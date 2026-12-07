@@ -1651,12 +1651,12 @@ module.exports = function (app, client) {
                 
                 <style>
                     :root {
-                        --bg-main: #060c1d;
-                        --bg-sidebar: #081026;
-                        --bg-card: #0b1530;
-                        --bg-card-hover: #101e44;
-                        --primary: #2563eb;
-                        --border: rgba(59, 130, 246, 0.28);
+                        --bg-main: #0b0714;
+                        --bg-sidebar: #110b1f;
+                        --bg-card: #160e29;
+                        --bg-card-hover: #1f1538;
+                        --primary: #6d28d9;
+                        --border: rgba(139, 92, 246, 0.22);
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
@@ -12677,12 +12677,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 <style>
                     :root {
-                        --bg-main: #060c1d;
-                        --bg-sidebar: #081026;
-                        --bg-card: #0b1530;
-                        --bg-card-hover: #101e44;
-                        --primary: #2563eb;
-                        --border: rgba(59, 130, 246, 0.28);
+                        --bg-main: #0b0714;
+                        --bg-sidebar: #110b1f;
+                        --bg-card: #160e29;
+                        --bg-card-hover: #1f1538;
+                        --primary: #6d28d9;
+                        --border: rgba(139, 92, 246, 0.22);
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
