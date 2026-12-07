@@ -1442,6 +1442,23 @@ module.exports = function (app, client) {
             // في حال تم إضافة سيرفر جديد للبوت أثناء جلسته، نتحقق من سيرفراته المدارة
             if (client?.guilds?.cache) {
                 guilds = guilds.filter(g => client.guilds.cache.has(g.id));
+                const existingIds = new Set(guilds.map(g => g.id));
+                for (const [, cg] of client.guilds.cache) {
+                    if (existingIds.has(cg.id)) continue;
+                    const member = cg.members.cache.get(user.id);
+                    const isOwner = cg.ownerId === user.id;
+                    const hasAdmin = member && (member.permissions.has('Administrator') || member.permissions.has('ManageGuild'));
+                    if (isOwner || hasAdmin) {
+                        guilds.push({
+                            id: cg.id,
+                            name: cg.name,
+                            icon: cg.icon,
+                            owner: isOwner,
+                            permissions: '8'
+                        });
+                    }
+                }
+                req.session.guilds = guilds;
             }
 
             const userAvatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png';
