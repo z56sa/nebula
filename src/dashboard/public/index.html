@@ -301,6 +301,24 @@
             border-color: rgba(167, 139, 250, 0.7) !important;
             box-shadow: 0 0 24px rgba(139, 92, 246, 0.3) !important;
         }
+        /* Remove all remaining blue accents on landing page */
+        body:not(.light-mode) [class*="border-blue-"],
+        body:not(.light-mode) [class*="border-indigo-"],
+        body:not(.light-mode) [class*="border-white/"] {
+            border-color: rgba(147, 102, 255, 0.35) !important;
+        }
+        body:not(.light-mode) [class*="bg-blue-"] {
+            background-color: rgba(139, 92, 246, 0.16) !important;
+        }
+        body:not(.light-mode) [class*="text-blue-"] {
+            color: #c4b5fd !important;
+        }
+        body:not(.light-mode) [class*="bg-[#091124]"],
+        body:not(.light-mode) [class*="bg-[#0d1733]"],
+        body:not(.light-mode) [class*="bg-[#0b1530]"],
+        body:not(.light-mode) [class*="bg-[#060c1d]"] {
+            background-color: #0c0b14 !important;
+        }
     </style>
 </head>
 
