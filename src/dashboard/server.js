@@ -1651,30 +1651,30 @@ module.exports = function (app, client) {
                 
                 <style>
                     :root {
-                        --bg-main: #0B0F19;
-                        --bg-sidebar: #0E1422;
-                        --bg-card: #111827;
-                        --bg-card-hover: #182235;
-                        --primary: #3B82F6;
-                        --accent: #38BDF8;
-                        --border: rgba(56, 189, 248, 0.16);
+                        --bg-main: #0D0A14;
+                        --bg-sidebar: #120D1D;
+                        --bg-card: #161124;
+                        --bg-card-hover: #1E1730;
+                        --primary: #8B5CF6;
+                        --accent: #A855F7;
+                        --border: rgba(168, 85, 247, 0.22);
                     }
-                    /* Space Indigo & Electric Blue Theme */
+                    /* Deep Nebula Purple & Neon Theme */
                     button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
                     button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
                         background-image: none !important;
-                        background-color: #3B82F6 !important;
-                        border-color: rgba(56, 189, 248, 0.35) !important;
+                        background-color: #8B5CF6 !important;
+                        border-color: rgba(168, 85, 247, 0.4) !important;
                     }
                     div.bg-gradient-to-r, div.bg-gradient-to-br {
                         background-image: none !important;
-                        background-color: #111827 !important;
+                        background-color: #161124 !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(56, 189, 248, 0.16) !important;
+                        border-color: rgba(168, 85, 247, 0.2) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
-                        background-color: #111827 !important;
+                        background-color: #161124 !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
@@ -12695,30 +12695,30 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 <style>
                     :root {
-                        --bg-main: #0B0F19;
-                        --bg-sidebar: #0E1422;
-                        --bg-card: #111827;
-                        --bg-card-hover: #182235;
-                        --primary: #3B82F6;
-                        --accent: #38BDF8;
-                        --border: rgba(56, 189, 248, 0.16);
+                        --bg-main: #0D0A14;
+                        --bg-sidebar: #120D1D;
+                        --bg-card: #161124;
+                        --bg-card-hover: #1E1730;
+                        --primary: #8B5CF6;
+                        --accent: #A855F7;
+                        --border: rgba(168, 85, 247, 0.22);
                     }
-                    /* Space Indigo & Electric Blue Theme */
+                    /* Deep Nebula Purple & Neon Theme */
                     button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
                     button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
                         background-image: none !important;
-                        background-color: #3B82F6 !important;
-                        border-color: rgba(56, 189, 248, 0.35) !important;
+                        background-color: #8B5CF6 !important;
+                        border-color: rgba(168, 85, 247, 0.4) !important;
                     }
                     div.bg-gradient-to-r, div.bg-gradient-to-br {
                         background-image: none !important;
-                        background-color: #111827 !important;
+                        background-color: #161124 !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(56, 189, 248, 0.16) !important;
+                        border-color: rgba(168, 85, 247, 0.2) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
-                        background-color: #111827 !important;
+                        background-color: #161124 !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
