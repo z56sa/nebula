@@ -252,6 +252,52 @@
             animation-play-state: paused;
         }
     </style>
+    <style>
+        body:not(.light-mode) {
+            background-color: #05050a !important;
+            background-image: radial-gradient(circle at 50% 25%, rgba(139, 92, 246, 0.14) 0%, rgba(5, 5, 10, 0) 60%) !important;
+            color: #f8fafc !important;
+        }
+        body:not(.light-mode) h1, body:not(.light-mode) .hero-title {
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #8b5cf6 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+        body:not(.light-mode) .nebula-badge, body:not(.light-mode) .hero-badge {
+            background: rgba(12, 11, 20, 0.9) !important;
+            border: 1px solid rgba(147, 102, 255, 0.45) !important;
+            box-shadow: 0 0 14px rgba(139, 92, 246, 0.25) !important;
+            color: #e9d5ff !important;
+        }
+        body:not(.light-mode) .btn-primary,
+        body:not(.light-mode) a[href*="discord.com/oauth2"],
+        body:not(.light-mode) a.bg-gradient-to-r,
+        body:not(.light-mode) button.bg-gradient-to-r {
+            background: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%) !important;
+            border: 1px solid rgba(196, 181, 253, 0.3) !important;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.45) !important;
+            color: #ffffff !important;
+        }
+        body:not(.light-mode) .btn-secondary {
+            background: #0c0b14 !important;
+            border: 1px solid rgba(147, 102, 255, 0.4) !important;
+            color: #f8fafc !important;
+        }
+        body:not(.light-mode) .stat-card,
+        body:not(.light-mode) .glass-card,
+        body:not(.light-mode) .card {
+            background: #0c0b14 !important;
+            border: 1px solid rgba(147, 102, 255, 0.35) !important;
+            box-shadow: 0 0 18px rgba(139, 92, 246, 0.15) !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        body:not(.light-mode) .stat-card:hover,
+        body:not(.light-mode) .glass-card:hover,
+        body:not(.light-mode) .card:hover {
+            border-color: rgba(167, 139, 250, 0.7) !important;
+            box-shadow: 0 0 24px rgba(139, 92, 246, 0.3) !important;
+        }
+    </style>
 </head>
 
 <body class="min-h-screen flex flex-col justify-between bg-[#050a16] purple-glow-bg" data-nebula-manual-lang="1">
