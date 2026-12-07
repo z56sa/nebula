@@ -53,15 +53,19 @@ for (const folder of commandFolders) {
     }
 }
 
+const uniqueCommands = Array.from(
+    new Map(commands.map(cmd => [cmd.name, cmd])).values()
+);
+
 const rest = new REST({ version: '10' }).setToken(token);
 
 (async () => {
     try {
-        console.log(`Started refreshing ${commands.length} application (/) commands.`);
+        console.log(`Started refreshing ${uniqueCommands.length} application (/) commands.`);
 
         const data = await rest.put(
             Routes.applicationCommands(clientId),
-            { body: commands },
+            { body: uniqueCommands },
         );
 
         console.log(`Successfully reloaded ${data.length} application (/) commands.`);
