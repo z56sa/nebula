@@ -1682,8 +1682,13 @@ module.exports = function (app, client) {
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
                         border-color: rgba(226, 232, 240, 0.16) !important;
                     }
-                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
+                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
+                    [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
                         background-color: #101015 !important;
+                    }
+                    [class*="bg-blue-500/"], [class*="bg-purple-500/"], [class*="bg-indigo-500/"] {
+                        background-color: rgba(226, 232, 240, 0.12) !important;
+                        color: #e2e8f0 !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
@@ -12735,8 +12740,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
                         border-color: rgba(226, 232, 240, 0.16) !important;
                     }
-                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
+                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
+                    [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
                         background-color: #101015 !important;
+                    }
+                    [class*="bg-blue-500/"], [class*="bg-purple-500/"], [class*="bg-indigo-500/"] {
+                        background-color: rgba(226, 232, 240, 0.12) !important;
+                        color: #e2e8f0 !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
