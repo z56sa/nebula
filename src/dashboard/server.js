@@ -1651,24 +1651,24 @@ module.exports = function (app, client) {
                 
                 <style>
                     :root {
-                        --bg-main: #0b0714;
-                        --bg-sidebar: #110b1f;
-                        --bg-card: #160e29;
-                        --bg-card-hover: #1f1538;
-                        --primary: #6d28d9;
-                        --border: rgba(139, 92, 246, 0.22);
+                        --bg-main: #0c0d10;
+                        --bg-sidebar: #111318;
+                        --bg-card: #16181f;
+                        --bg-card-hover: #1d2029;
+                        --primary: #6366f1;
+                        --border: rgba(255, 255, 255, 0.08);
                     }
-                    /* Clean Solid Nebula Override (No bright blue/purple gradients) */
+                    /* Modern Charcoal + Crisp Indigo Override */
                     .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
                         background-image: none !important;
-                        background-color: #2d1b4e !important;
-                        border-color: rgba(167, 139, 250, 0.25) !important;
+                        background-color: #4f46e5 !important;
+                        border-color: rgba(99, 102, 241, 0.4) !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(167, 139, 250, 0.16) !important;
+                        border-color: rgba(255, 255, 255, 0.08) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
-                        background-color: #160e29 !important;
+                        background-color: #16181f !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
@@ -12689,24 +12689,24 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 <style>
                     :root {
-                        --bg-main: #0b0714;
-                        --bg-sidebar: #110b1f;
-                        --bg-card: #160e29;
-                        --bg-card-hover: #1f1538;
-                        --primary: #6d28d9;
-                        --border: rgba(139, 92, 246, 0.22);
+                        --bg-main: #0c0d10;
+                        --bg-sidebar: #111318;
+                        --bg-card: #16181f;
+                        --bg-card-hover: #1d2029;
+                        --primary: #6366f1;
+                        --border: rgba(255, 255, 255, 0.08);
                     }
-                    /* Clean Solid Nebula Override (No bright blue/purple gradients) */
+                    /* Modern Charcoal + Crisp Indigo Override */
                     .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
                         background-image: none !important;
-                        background-color: #2d1b4e !important;
-                        border-color: rgba(167, 139, 250, 0.25) !important;
+                        background-color: #4f46e5 !important;
+                        border-color: rgba(99, 102, 241, 0.4) !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(167, 139, 250, 0.16) !important;
+                        border-color: rgba(255, 255, 255, 0.08) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
-                        background-color: #160e29 !important;
+                        background-color: #16181f !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
