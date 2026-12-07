@@ -1658,11 +1658,16 @@ module.exports = function (app, client) {
                         --primary: #6366f1;
                         --border: rgba(255, 255, 255, 0.08);
                     }
-                    /* Modern Charcoal + Crisp Indigo Override */
-                    .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
+                    /* Modern Charcoal + Crisp Indigo Override (buttons & links only) */
+                    button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
+                    button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
                         background-image: none !important;
                         background-color: #4f46e5 !important;
                         border-color: rgba(99, 102, 241, 0.4) !important;
+                    }
+                    div.bg-gradient-to-r, div.bg-gradient-to-br {
+                        background-image: none !important;
+                        background-color: #16181f !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
                         border-color: rgba(255, 255, 255, 0.08) !important;
@@ -12696,11 +12701,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         --primary: #6366f1;
                         --border: rgba(255, 255, 255, 0.08);
                     }
-                    /* Modern Charcoal + Crisp Indigo Override */
-                    .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
+                    /* Modern Charcoal + Crisp Indigo Override (buttons & links only) */
+                    button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
+                    button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
                         background-image: none !important;
                         background-color: #4f46e5 !important;
                         border-color: rgba(99, 102, 241, 0.4) !important;
+                    }
+                    div.bg-gradient-to-r, div.bg-gradient-to-br {
+                        background-image: none !important;
+                        background-color: #16181f !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
                         border-color: rgba(255, 255, 255, 0.08) !important;
