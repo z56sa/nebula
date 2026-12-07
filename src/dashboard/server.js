@@ -1678,8 +1678,10 @@ module.exports = function (app, client) {
                         background-image: none !important;
                         background-color: #0c0b14 !important;
                     }
-                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(147, 102, 255, 0.35) !important;
+                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"],
+                    [class*="border-white/"], [class*="border-slate-"], [class*="border-gray-"], .probot-card {
+                        border-color: rgba(147, 102, 255, 0.45) !important;
+                        box-shadow: 0 0 12px rgba(139, 92, 246, 0.12) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
                     [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
@@ -12735,8 +12737,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         background-image: none !important;
                         background-color: #0c0b14 !important;
                     }
-                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(147, 102, 255, 0.35) !important;
+                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"],
+                    [class*="border-white/"], [class*="border-slate-"], [class*="border-gray-"], .probot-card {
+                        border-color: rgba(147, 102, 255, 0.45) !important;
+                        box-shadow: 0 0 12px rgba(139, 92, 246, 0.12) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
                     [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
