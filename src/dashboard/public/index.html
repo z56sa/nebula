@@ -295,6 +295,12 @@
             box-shadow: 0 0 18px rgba(139, 92, 246, 0.22) !important;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
+        body:not(.light-mode) div:has(> #statServers) > div:first-child,
+        body:not(.light-mode) div:has(> #statPing) > div:first-child,
+        body:not(.light-mode) div:has(> #statUsers) > div:first-child {
+            background-color: rgba(139, 92, 246, 0.16) !important;
+            border: 1px solid rgba(147, 102, 255, 0.3) !important;
+        }
         body:not(.light-mode) .stat-card:hover,
         body:not(.light-mode) .glass-card:hover,
         body:not(.light-mode) .card:hover {
