@@ -1651,44 +1651,43 @@ module.exports = function (app, client) {
                 
                 <style>
                     :root {
-                        --bg-main: #050507;
-                        --bg-sidebar: #0a0a0e;
-                        --bg-card: #101015;
-                        --bg-card-hover: #181820;
-                        --border-color: rgba(226, 232, 240, 0.16);
-                        --border-glow: rgba(168, 85, 247, 0.3);
-                        --primary: #e2e8f0;
-                        --accent-primary: #e2e8f0;
-                        --accent-secondary: #94a3b8;
-                        --btn-gradient: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
-                        --btn-text: #09090b;
-                        --glow-shadow: 0 0 15px rgba(226, 232, 240, 0.2);
-                        --text-primary: #ffffff;
-                        --text-secondary: #9ca3af;
-                        --border: rgba(226, 232, 240, 0.16);
+                        --bg-main: #05050a;
+                        --bg-sidebar: #090812;
+                        --bg-card: #0c0b14;
+                        --bg-card-hover: #131122;
+                        --border-color: rgba(147, 102, 255, 0.35);
+                        --border-glow: rgba(167, 139, 250, 0.6);
+                        --primary: #8b5cf6;
+                        --accent-primary: #8b5cf6;
+                        --accent-secondary: #4f46e5;
+                        --btn-gradient: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+                        --glow-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+                        --text-primary: #f8fafc;
+                        --text-secondary: #94a3b8;
+                        --border: rgba(147, 102, 255, 0.35);
                     }
-                    /* Silver Moon & Space Black Theme */
+                    /* Dark Obsidian with Purple Edge Glow */
                     button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
                     button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
-                        background-image: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%) !important;
-                        color: #09090b !important;
-                        border-color: rgba(226, 232, 240, 0.35) !important;
-                        box-shadow: 0 0 15px rgba(226, 232, 240, 0.2) !important;
+                        background-image: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%) !important;
+                        color: #f8fafc !important;
+                        border-color: rgba(167, 139, 250, 0.6) !important;
+                        box-shadow: 0 0 16px rgba(139, 92, 246, 0.35) !important;
                     }
                     div.bg-gradient-to-r, div.bg-gradient-to-br {
                         background-image: none !important;
-                        background-color: #101015 !important;
+                        background-color: #0c0b14 !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(226, 232, 240, 0.16) !important;
+                        border-color: rgba(147, 102, 255, 0.35) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
                     [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
-                        background-color: #101015 !important;
+                        background-color: #0c0b14 !important;
                     }
                     [class*="bg-blue-500/"], [class*="bg-purple-500/"], [class*="bg-indigo-500/"] {
-                        background-color: rgba(226, 232, 240, 0.12) !important;
-                        color: #e2e8f0 !important;
+                        background-color: rgba(139, 92, 246, 0.16) !important;
+                        color: #c4b5fd !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
@@ -12709,44 +12708,43 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 <style>
                     :root {
-                        --bg-main: #050507;
-                        --bg-sidebar: #0a0a0e;
-                        --bg-card: #101015;
-                        --bg-card-hover: #181820;
-                        --border-color: rgba(226, 232, 240, 0.16);
-                        --border-glow: rgba(168, 85, 247, 0.3);
-                        --primary: #e2e8f0;
-                        --accent-primary: #e2e8f0;
-                        --accent-secondary: #94a3b8;
-                        --btn-gradient: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
-                        --btn-text: #09090b;
-                        --glow-shadow: 0 0 15px rgba(226, 232, 240, 0.2);
-                        --text-primary: #ffffff;
-                        --text-secondary: #9ca3af;
-                        --border: rgba(226, 232, 240, 0.16);
+                        --bg-main: #05050a;
+                        --bg-sidebar: #090812;
+                        --bg-card: #0c0b14;
+                        --bg-card-hover: #131122;
+                        --border-color: rgba(147, 102, 255, 0.35);
+                        --border-glow: rgba(167, 139, 250, 0.6);
+                        --primary: #8b5cf6;
+                        --accent-primary: #8b5cf6;
+                        --accent-secondary: #4f46e5;
+                        --btn-gradient: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+                        --glow-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+                        --text-primary: #f8fafc;
+                        --text-secondary: #94a3b8;
+                        --border: rgba(147, 102, 255, 0.35);
                     }
-                    /* Silver Moon & Space Black Theme */
+                    /* Dark Obsidian with Purple Edge Glow */
                     button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
                     button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
-                        background-image: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%) !important;
-                        color: #09090b !important;
-                        border-color: rgba(226, 232, 240, 0.35) !important;
-                        box-shadow: 0 0 15px rgba(226, 232, 240, 0.2) !important;
+                        background-image: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%) !important;
+                        color: #f8fafc !important;
+                        border-color: rgba(167, 139, 250, 0.6) !important;
+                        box-shadow: 0 0 16px rgba(139, 92, 246, 0.35) !important;
                     }
                     div.bg-gradient-to-r, div.bg-gradient-to-br {
                         background-image: none !important;
-                        background-color: #101015 !important;
+                        background-color: #0c0b14 !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(226, 232, 240, 0.16) !important;
+                        border-color: rgba(147, 102, 255, 0.35) !important;
                     }
                     [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
                     [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
-                        background-color: #101015 !important;
+                        background-color: #0c0b14 !important;
                     }
                     [class*="bg-blue-500/"], [class*="bg-purple-500/"], [class*="bg-indigo-500/"] {
-                        background-color: rgba(226, 232, 240, 0.12) !important;
-                        color: #e2e8f0 !important;
+                        background-color: rgba(139, 92, 246, 0.16) !important;
+                        color: #c4b5fd !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
