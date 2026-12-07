@@ -1431,6 +1431,9 @@ module.exports = function (app, client) {
             if (!user) return res.redirect('/auth/discord');
 
             // تحقق من cache أولاً
+            if (req.query.refresh === '1') {
+                _pageCache.delete(user.id);
+            }
             const cached = _pageCache.get(user.id);
             if (cached && (Date.now() - cached.ts) < _PAGE_TTL) {
                 return res.send(cached.html);
@@ -1710,7 +1713,17 @@ module.exports = function (app, client) {
                         color: #c4b5fd !important;
                     }
                     [class*="text-emerald-"], [class*="text-green-"] {
-                        color: #c4b5fd !important;
+                        color: #34d399 !important;
+                    }
+                    button[class*="bg-emerald-"], button[class*="bg-green-"] {
+                        background-color: #10b981 !important;
+                        color: #ffffff !important;
+                        border-color: rgba(52, 211, 153, 0.5) !important;
+                    }
+                    button[class*="bg-rose-"], button[class*="bg-red-"] {
+                        background-color: #ef4444 !important;
+                        color: #ffffff !important;
+                        border-color: rgba(248, 113, 113, 0.5) !important;
                     }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
                     ::-webkit-scrollbar-track { background: #05050a !important; }
@@ -2066,7 +2079,10 @@ module.exports = function (app, client) {
                             <!-- خوادمك المتاحة للإدارة (Servers List) -->
                             <div class="bg-[#080e1c] border border-blue-500/20 rounded-3xl p-6 shadow-xl space-y-4">
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
-                                    <span class="text-xs text-blue-400 font-bold bg-blue-800/40 px-2.5 py-1 rounded-lg">${guilds.length} Servers</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-blue-400 font-bold bg-blue-800/40 px-2.5 py-1 rounded-lg">${guilds.length} Servers</span>
+                                        <a href="/dashboard/manage?refresh=1" class="text-xs font-bold px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-200 hover:bg-purple-500/30 transition">🔄 تحديث السيرفرات</a>
+                                    </div>
                                     <h3 class="text-sm font-black text-white text-right flex items-center gap-2"><span>🛡️</span><span>Your Manageable Servers</span></h3>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -12777,7 +12793,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         color: #c4b5fd !important;
                     }
                     [class*="text-emerald-"], [class*="text-green-"] {
-                        color: #c4b5fd !important;
+                        color: #34d399 !important;
+                    }
+                    button[class*="bg-emerald-"], button[class*="bg-green-"] {
+                        background-color: #10b981 !important;
+                        color: #ffffff !important;
+                        border-color: rgba(52, 211, 153, 0.5) !important;
+                    }
+                    button[class*="bg-rose-"], button[class*="bg-red-"] {
+                        background-color: #ef4444 !important;
+                        color: #ffffff !important;
+                        border-color: rgba(248, 113, 113, 0.5) !important;
                     }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
                     ::-webkit-scrollbar-track { background: #05050a !important; }
