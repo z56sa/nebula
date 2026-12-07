@@ -7114,7 +7114,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم إرسال لوحة التذاكر بنجاح إلى القناة!' + (data.warn ? '\n\n⚠️ تنبيه: ' + data.warn : ''));
+                                alert('✅ تم إرسال لوحة التذاكر بنجاح إلى القناة!' + (data.warn ? '\\n\\n⚠️ تنبيه: ' + data.warn : ''));
                             } else {
                                 alert('❌ فشل الإرسال: ' + (data.error || 'تأكد من صلاحيات البوت في القناة'));
                             }
