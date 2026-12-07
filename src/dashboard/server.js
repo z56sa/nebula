@@ -1658,6 +1658,18 @@ module.exports = function (app, client) {
                         --primary: #e4e4e7;
                         --border: rgba(255, 255, 255, 0.1);
                     }
+                    /* Obsidian Monochrome Override */
+                    .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
+                        background-image: none !important;
+                        background-color: #27272a !important;
+                        border-color: rgba(255, 255, 255, 0.15) !important;
+                    }
+                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
+                        border-color: rgba(255, 255, 255, 0.1) !important;
+                    }
+                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
+                        background-color: #121216 !important;
+                    }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
                     body.light-mode .bg-\[\#060c1d\], body.light-mode .bg-\[\#0b1530\] { background-color: #ffffff !important; border-color: #e5e7eb !important; }
@@ -12683,6 +12695,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         --bg-card-hover: #18181d;
                         --primary: #e4e4e7;
                         --border: rgba(255, 255, 255, 0.1);
+                    }
+                    /* Obsidian Monochrome Override */
+                    .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
+                        background-image: none !important;
+                        background-color: #27272a !important;
+                        border-color: rgba(255, 255, 255, 0.15) !important;
+                    }
+                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
+                        border-color: rgba(255, 255, 255, 0.1) !important;
+                    }
+                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
+                        background-color: #121216 !important;
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
