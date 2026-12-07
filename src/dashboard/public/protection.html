@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Nebula BOT - Protection & Anti-Nuke</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #040714 !important; color: #fff !important; font-family: 'Cairo', sans-serif !important; }
+        .lang-ar { display: inline; } .lang-en { display: none; }
+        html[lang="ar"] .lang-ar { display: inline !important; } html[lang="ar"] .lang-en { display: none !important; }
+        html[lang="en"] .lang-ar { display: none !important; } html[lang="en"] .lang-en { display: inline !important; }
+        .nebula-btn-primary { background: linear-gradient(135deg, #a855f7 0%, #2563eb 100%); color: #fff; }
+    </style>
+    <script>
+        (function(){
+            var s = localStorage.getItem('nebula_dashboard_lang') || localStorage.getItem('nebula_lang') || 'en';
+            document.documentElement.setAttribute('lang', s);
+            document.documentElement.setAttribute('dir', s === 'ar' ? 'rtl' : 'ltr');
+        })();
+        function toggleNebulaLang() {
+            var c = document.documentElement.getAttribute('lang') || 'en';
+            var n = c === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('nebula_dashboard_lang', n);
+            localStorage.setItem('nebula_lang', n);
+            location.reload();
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#050a16]">
+    <header class="h-20 bg-[#050a16]/90 backdrop-blur-md border-b border-blue-700/50 px-4 sm:px-8 md:px-12 flex items-center justify-between sticky top-0 z-50">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+            <img src="/logo.png" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" alt="Nebula" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-blue-400/40">
+            <span class="text-lg sm:text-2xl font-black text-white whitespace-nowrap">Nebula BOT</span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-white/90">
+            <a href="/" class="hover:text-blue-400 transition"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+            <a href="/protection" class="text-blue-400 transition"><span class="lang-ar">الحماية</span><span class="lang-en">Protection</span></a>
+            <a href="/tickets" class="hover:text-blue-400 transition"><span class="lang-ar">التذاكر</span><span class="lang-en">Tickets</span></a>
+            <a href="/custom-commands" class="hover:text-blue-400 transition"><span class="lang-ar">الأوامر المخصصة</span><span class="lang-en">Custom Commands</span></a>
+        </nav>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleNebulaLang()" class="px-3 py-2 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl text-xs font-black">🌐 <span class="lang-ar">EN</span><span class="lang-en">AR</span></button>
+            <a href="/dashboard/manage" class="hidden sm:inline-flex px-4 py-2 nebula-btn-primary rounded-xl text-xs font-black"><span class="lang-ar">لوحة التحكم</span><span class="lang-en">Dashboard</span></a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-16 flex-1 w-full">
+        <div class="text-center mb-14">
+            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-black bg-blue-500/10 border border-blue-500/30 text-blue-300 mb-4">🛡️ <span class="lang-ar">نظام الحماية المتكامل</span><span class="lang-en">Complete Server Protection</span></span>
+            <h1 class="text-4xl sm:text-5xl font-black text-white mb-4"><span class="lang-ar">حماية السيرفر ومكافحة التخريب</span><span class="lang-en">Protection & Anti-Nuke</span></h1>
+            <p class="text-gray-300 max-w-2xl mx-auto text-sm sm:text-base"><span class="lang-ar">دفاع تلقائي على مدار الساعة ضد الحسابات المخترقة، البوتات المجهولة، السبام، وتخريب القنوات والرتب.</span><span class="lang-en">24/7 automated defense against hacked accounts, unknown bots, spam raids, and unauthorized channel/role changes.</span></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">🔐</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">حماية الحسابات المخترقة</span><span class="lang-en">Hacked-Account Protection</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">تايم أوت فوري، حذف الرسائل المشبوهة، وتنبيه فريق الإدارة عند رصد اختراق.</span><span class="lang-en">Instant timeout, suspicious message deletion, and immediate staff alerts.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">🤖</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">حظر البوتات المجهولة</span><span class="lang-en">Unknown Bot Blocker</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">طرد أي بوت غير مصرح به فور إضافته مع معاقبة العضو الذي أضافه.</span><span class="lang-en">Automatically kicks unauthorized bots on join and punishes the inviter.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">🆕</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">فلتر الحسابات الجديدة</span><span class="lang-en">New Account Filter</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">منع الحسابات المنشأة حديثاً من الدخول لحماية السيرفر من الريد والسبام.</span><span class="lang-en">Block freshly created accounts below your minimum age threshold.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">⚖️</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">حدود المشرفين (Staff Limits)</span><span class="lang-en">Staff Action Caps</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">تحديد حد أقصى للحظر والطرد وحذف القنوات والرتب مع معاقبة المخالف تلقائياً.</span><span class="lang-en">Cap bans, kicks, and channel/role deletions with automatic punishment.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-amber-500/30 rounded-3xl p-6">
+                <div class="text-2xl mb-3">🚨</div>
+                <h3 class="text-lg font-black text-amber-300 mb-2"><span class="lang-ar">الإغلاق التلقائي (Auto Protection)</span><span class="lang-en">Auto Protection Lockdown</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">مراقبة تصرفات المشرفين وإغلاق السيرفر وسحب الرتب فوراً عند رصد تخريب.</span><span class="lang-en">Watches staff actions and locks down the server + strips offender roles on sabotage.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">📝</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">قوائم التجاهل (Ignore Lists)</span><span class="lang-en">Protection Ignore Lists</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">استثناء قنوات أو رتب موثوقة من فلاتر السبام والروابط والحماية.</span><span class="lang-en">Exempt trusted channels and roles from spam, link, and raid filters.</span></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-blue-700/50 bg-[#04070f] py-8 text-center text-gray-400 text-xs">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>© Nebula BOT 2026</span>
+            <div class="flex gap-4">
+                <a href="/" class="hover:text-blue-400"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+                <a href="/privacy" class="hover:text-blue-400"><span class="lang-ar">الخصوصية</span><span class="lang-en">Privacy</span></a>
+                <a href="/terms" class="hover:text-blue-400"><span class="lang-ar">الشروط</span><span class="lang-en">Terms</span></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

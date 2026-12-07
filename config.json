@@ -1,0 +1,21 @@
+{
+  "prefix": "#",
+  "botName": "Nebula",
+  "colors": {
+    "primary": "#7c3aed",
+    "secondary": "#5865F2",
+    "success": "#22c55e",
+    "danger": "#ef4444",
+    "warning": "#f59e0b",
+    "info": "#3b82f6",
+    "gold": "#eab308"
+  },
+  "footer": "Nebula Security & Management",
+  "clientId": "1541281382871994419",
+  "dashboardUrl": "https://nebula-mqwb.onrender.com",
+  "supportServer": "https://discord.gg/nebula",
+  "embeds": {
+    "author": "Nebula System",
+    "footerText": "Nebula Bot • All Rights Reserved"
+  }
+}

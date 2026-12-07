@@ -1,0 +1,1397 @@
+/**
+ * @module tursoSync
+ * @description Background synchronization between local SQLite (better-sqlite3) and remote Turso database.
+ * Ensures that coins, XP, daily streak, and essential settings persist across Render redeploys and restarts.
+ *
+ * Designed for Render:
+ * - TURSO_DATABASE_URL / TURSO_URL
+ * - TURSO_AUTH_TOKEN / TURSO_TOKEN
+ */
+
+const { createClient } = require('@libsql/client');
+
+class TursoSync {
+  constructor() {
+    this.client = null;
+    this.enabled = false;
+    this.syncQueue = [];
+    this.isProcessingQueue = false;
+
+    // 🔍 حقول تشخيص (تُعرض على صفحة الداشبورد لمعرفة سبب أي فارغ)
+    this.lastPull = { at: 0, rows: 0, ok: null, err: null };
+    this.lastPacketError = null;
+
+    // Support Turso environment variables configured in Render Dashboard
+    const cleanEnv = (value) => String(value || '').trim().replace(/^['"]|['"]$/g, '');
+    const url = cleanEnv(
+      process.env.TURSO_DATABASE_URL ||
+      process.env.TURSO_DATABASE_UR ||
+      process.env.TURSO_URL ||
+      process.env.TURSO_DB_URL ||
+      process.env.LIBSQL_URL ||
+      process.env.DATABASE_URL
+    );
+    const authToken = cleanEnv(
+      process.env.TURSO_AUTH_TOKEN ||
+      process.env.TURSO_TOKEN ||
+      process.env.TURSO_DATABASE_TOKEN ||
+      process.env.LIBSQL_AUTH_TOKEN ||
+      process.env.LIBSQL_TOKEN
+    );
+
+    if (url && (url.startsWith('libsql://') || url.startsWith('https://'))) {
+      try {
+        this.client = createClient({
+          url,
+          authToken: authToken || undefined,
+        });
+        this.enabled = true;
+        console.log('[TURSO] 🌐 Turso Cloud Database Sync initialized on Render successfully.');
+        console.log('[TURSO] 🔐 URL configured: yes | Auth token configured: ' + (authToken ? 'yes' : 'no'));
+      } catch (err) {
+        console.error('[TURSO] ⚠️ Failed to initialize Turso client on Render:', err.message);
+      }
+    } else {
+      console.log('[TURSO] ℹ️ Turso credentials not detected. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to BOTH Render services (nebula-bot AND nebula-dashboard).');
+    }
+  }
+
+  /**
+   * Initializes tables on Turso and restores data into local SQLite at startup
+   */
+  async initAndRestore(localDb) {
+    if (!this.enabled || !this.client) return;
+
+    try {
+      // 1. Create essential persistent tables in Turso
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS users (
+          user_id TEXT NOT NULL,
+          guild_id TEXT NOT NULL,
+          xp INTEGER DEFAULT 0,
+          level INTEGER DEFAULT 1,
+          coins INTEGER DEFAULT 0,
+          bank_balance INTEGER DEFAULT 0,
+          reputation INTEGER DEFAULT 0,
+          last_daily INTEGER DEFAULT 0,
+          last_work INTEGER DEFAULT 0,
+          last_game_reward INTEGER DEFAULT 0,
+          last_message_xp INTEGER DEFAULT 0,
+          wallpaper TEXT DEFAULT 'default',
+          warnings INTEGER DEFAULT 0,
+          streak INTEGER DEFAULT 0,
+          PRIMARY KEY (user_id, guild_id)
+        );
+      `);
+
+      // Add columns safely if table already existed
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN bank_balance INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN last_work INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN last_game_reward INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN reputation INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN last_message_xp INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN streak INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN wallpaper TEXT DEFAULT 'default';"); } catch (e) {}
+
+      // 🧬 فحص مخطط users عن بُعد: لو الجدول قديم بلا PRIMARY KEY(user_id, guild_id)
+      // فإن كل upsert (queueUserSync / pull) يفشل بصمت والمزامنة تموت — نصلحه تلقائياً
+      try {
+        const sch = await this.client.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'");
+        const schSql = String(sch?.rows?.[0]?.sql || sch?.rows?.[0]?.Sql || '');
+        if (schSql && !/PRIMARY\s+KEY\s*\(\s*user_id\s*,\s*guild_id\s*\)/i.test(schSql)) {
+          console.error('[TURSO] ⚠️ users table in Turso has an OLD schema without PRIMARY KEY(user_id, guild_id) — migrating automatically...');
+          await this.client.execute(`
+            CREATE TABLE users_fixed_sync (
+              user_id TEXT NOT NULL,
+              guild_id TEXT NOT NULL,
+              xp INTEGER DEFAULT 0,
+              level INTEGER DEFAULT 1,
+              coins INTEGER DEFAULT 0,
+              bank_balance INTEGER DEFAULT 0,
+              reputation INTEGER DEFAULT 0,
+              last_daily INTEGER DEFAULT 0,
+              last_work INTEGER DEFAULT 0,
+              last_game_reward INTEGER DEFAULT 0,
+              last_message_xp INTEGER DEFAULT 0,
+              wallpaper TEXT DEFAULT 'default',
+              warnings INTEGER DEFAULT 0,
+              streak INTEGER DEFAULT 0,
+              PRIMARY KEY (user_id, guild_id)
+            );
+          `);
+          try {
+            await this.client.execute(`INSERT OR IGNORE INTO users_fixed_sync
+              (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
+              SELECT user_id, guild_id, COALESCE(xp,0), COALESCE(level,1), COALESCE(coins,0), COALESCE(bank_balance,0), COALESCE(reputation,0), COALESCE(last_daily,0), COALESCE(last_work,0), COALESCE(last_game_reward,0), COALESCE(last_message_xp,0), COALESCE(wallpaper,'default'), COALESCE(warnings,0), COALESCE(streak,0) FROM users`);
+          } catch (copyErr) {
+            await this.client.execute(`INSERT OR IGNORE INTO users_fixed_sync (user_id, guild_id, xp, level, coins)
+              SELECT user_id, guild_id, COALESCE(xp,0), COALESCE(level,1), COALESCE(coins,0) FROM users`);
+          }
+          await this.client.execute('DROP TABLE users');
+          await this.client.execute('ALTER TABLE users_fixed_sync RENAME TO users');
+          console.log('[TURSO] ✅ users table schema fixed and data preserved.');
+        }
+      } catch (pkErr) {
+        console.error('[TURSO] PK schema check/fix error:', pkErr.message);
+      }
+
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS guild_settings (
+          guild_id TEXT PRIMARY KEY,
+          prefix TEXT DEFAULT '#',
+          welcome_channel TEXT,
+          log_channel TEXT,
+          economy_enabled INTEGER DEFAULT 1,
+          settings_json TEXT DEFAULT '{}'
+        );
+      `);
+
+      // Add settings_json column to existing guild_settings table if missing
+      try { await this.client.execute("ALTER TABLE guild_settings ADD COLUMN settings_json TEXT DEFAULT '{}';"); } catch (e) {}
+
+      // 1.4b Banner bytes table (بانر الترحيب — منفصل عن settings_json حتى لا تتضخم المزامنة)
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS guild_banners (
+          guild_id TEXT PRIMARY KEY,
+          mime TEXT,
+          data_b64 TEXT,
+          updated_at INTEGER DEFAULT 0
+        );
+      `);
+
+      // 1.5 Create user_profiles table in Turso for persistent usernames & avatars
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS user_profiles (
+          user_id TEXT PRIMARY KEY,
+          username TEXT,
+          display_name TEXT,
+          avatar TEXT,
+          avatar_url TEXT,
+          updated_at INTEGER DEFAULT 0
+        );
+      `);
+
+      // 🪙 1.5b سجل حركات العملات الموحّد + جداول المتجر — تنشأ بTurso بعدّه حتى النسخة الجديدة تعمل بطبق
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS coin_transactions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL,
+          guild_id TEXT NOT NULL,
+          source TEXT NOT NULL DEFAULT 'unknown',
+          amount INTEGER NOT NULL DEFAULT 0,
+          balance_after INTEGER DEFAULT 0,
+          note TEXT,
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+      try { await this.client.execute(`CREATE INDEX IF NOT EXISTS idx_coin_tx_user ON coin_transactions (user_id, created_at);`); } catch (e) {}
+
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS store_items (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          description TEXT,
+          item_type TEXT DEFAULT 'role',
+          icon TEXT DEFAULT '🎁',
+          image_url TEXT,
+          price INTEGER DEFAULT 0,
+          original_price INTEGER DEFAULT 0,
+          stock INTEGER DEFAULT -1,
+          role_id TEXT,
+          booster_multiplier REAL DEFAULT 1,
+          booster_duration INTEGER DEFAULT 0,
+          cooldown_seconds INTEGER DEFAULT 0,
+          is_featured INTEGER DEFAULT 0,
+          badge_label TEXT,
+          is_active INTEGER DEFAULT 1,
+          total_sold INTEGER DEFAULT 0,
+          updated_at INTEGER DEFAULT (strftime('%s','now')),
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS store_transactions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          item_id INTEGER NOT NULL,
+          item_name TEXT NOT NULL,
+          amount INTEGER DEFAULT 1,
+          price_paid INTEGER DEFAULT 0,
+          status TEXT DEFAULT 'success',
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS user_inventory (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL,
+          guild_id TEXT NOT NULL,
+          item_id INTEGER NOT NULL,
+          quantity INTEGER DEFAULT 1,
+          is_active INTEGER DEFAULT 1,
+          expires_at INTEGER DEFAULT 0,
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+
+      // 1.6 Create auto_responders table in Turso
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS auto_responders (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          trigger_word TEXT NOT NULL,
+          reply_text TEXT NOT NULL,
+          match_mode TEXT DEFAULT 'contains',
+          reply_type TEXT DEFAULT 'text',
+          case_sensitive INTEGER DEFAULT 0,
+          delete_trigger INTEGER DEFAULT 0,
+          cooldown_seconds INTEGER DEFAULT 0,
+          allowed_channels TEXT DEFAULT '',
+          allowed_roles TEXT DEFAULT '',
+          exempt_channels TEXT DEFAULT '',
+          exempt_roles TEXT DEFAULT '',
+          is_active INTEGER DEFAULT 1,
+          uses_count INTEGER DEFAULT 0,
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN match_mode TEXT DEFAULT 'contains';"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN reply_type TEXT DEFAULT 'text';"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN case_sensitive INTEGER DEFAULT 0;"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN delete_trigger INTEGER DEFAULT 0;"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN cooldown_seconds INTEGER DEFAULT 0;"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN allowed_channels TEXT DEFAULT '';"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN allowed_roles TEXT DEFAULT '';"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN exempt_channels TEXT DEFAULT '';"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN exempt_roles TEXT DEFAULT '';"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN is_active INTEGER DEFAULT 1;"); } catch(e) {}
+      try { await this.client.execute("ALTER TABLE auto_responders ADD COLUMN uses_count INTEGER DEFAULT 0;"); } catch(e) {}
+
+      // 1.6b Ticket system tables (panels/tickets/ratings/transcripts — persistence across restarts)
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS tickets (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          channel_id TEXT NOT NULL UNIQUE,
+          user_id TEXT NOT NULL,
+          category TEXT DEFAULT 'General',
+          status TEXT DEFAULT 'open',
+          created_at INTEGER DEFAULT (strftime('%s','now')),
+          closed_at INTEGER,
+          ticket_number INTEGER DEFAULT 1,
+          claimed_by TEXT,
+          claimed_at INTEGER,
+          closed_by TEXT,
+          close_reason TEXT,
+          transcript_url TEXT
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS ticket_panels (
+          panel_id TEXT PRIMARY KEY,
+          guild_id TEXT NOT NULL,
+          channel_id TEXT,
+          message_id TEXT,
+          title TEXT,
+          description TEXT,
+          button_label TEXT,
+          button_emoji TEXT,
+          button_style TEXT,
+          welcome_msg TEXT,
+          support_role TEXT,
+          category_id TEXT,
+          naming_scheme TEXT,
+          logs_channel TEXT,
+          categories_json TEXT,
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS ticket_ratings (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          ticket_channel_id TEXT,
+          user_id TEXT NOT NULL,
+          staff_id TEXT NOT NULL,
+          stars INTEGER NOT NULL,
+          feedback TEXT,
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS ticket_transcripts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          channel_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          closed_by TEXT,
+          reason TEXT,
+          html_content TEXT,
+          created_at INTEGER DEFAULT (strftime('%s','now'))
+        );
+      `);
+      // 🔒 العقوبات + الجيوايز/الاقتراحات/الشيفتات: القرص مؤقت على Render — بدونها فريم الريستارت يخرب عقوبات شغّالة (سجن/كتم/بان مؤقت)
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS jail_users (
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          moderator_id TEXT NOT NULL,
+          reason TEXT,
+          old_roles TEXT DEFAULT '[]',
+          jailed_at INTEGER,
+          jail_until INTEGER,
+          PRIMARY KEY (guild_id, user_id)
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS temp_mutes (
+          id INTEGER PRIMARY KEY,
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          moderator_id TEXT NOT NULL,
+          reason TEXT,
+          unmute_at INTEGER NOT NULL,
+          created_at INTEGER
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS temp_bans (
+          id INTEGER PRIMARY KEY,
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          moderator_id TEXT NOT NULL,
+          reason TEXT,
+          unban_at INTEGER NOT NULL,
+          created_at INTEGER
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS temp_roles (
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          role_id TEXT NOT NULL,
+          expires_at INTEGER,
+          added_by TEXT,
+          created_at INTEGER,
+          PRIMARY KEY (guild_id, user_id, role_id)
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS giveaways (
+          id INTEGER PRIMARY KEY,
+          guild_id TEXT NOT NULL,
+          channel_id TEXT NOT NULL,
+          message_id TEXT UNIQUE,
+          prize TEXT NOT NULL,
+          winners_count INTEGER DEFAULT 1,
+          host_id TEXT NOT NULL,
+          end_time INTEGER NOT NULL,
+          required_role TEXT,
+          min_level INTEGER DEFAULT 0,
+          min_account_age INTEGER DEFAULT 0,
+          extra_role TEXT,
+          status TEXT DEFAULT 'active',
+          entries TEXT DEFAULT '[]',
+          description TEXT,
+          color TEXT,
+          image TEXT,
+          emoji TEXT,
+          btn_style TEXT,
+          entry_mode TEXT,
+          notify_winners INTEGER DEFAULT 1,
+          created_at INTEGER
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS suggestions (
+          id INTEGER PRIMARY KEY,
+          guild_id TEXT NOT NULL,
+          channel_id TEXT,
+          message_id TEXT UNIQUE,
+          user_id TEXT NOT NULL,
+          title TEXT,
+          content TEXT NOT NULL,
+          category TEXT,
+          status TEXT,
+          status_reason TEXT,
+          reviewed_by TEXT,
+          reviewed_at INTEGER,
+          upvotes TEXT DEFAULT '[]',
+          downvotes TEXT DEFAULT '[]',
+          created_at INTEGER
+        );
+      `);
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS staff_shifts (
+          id INTEGER PRIMARY KEY,
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          start_time INTEGER NOT NULL,
+          status TEXT DEFAULT 'active',
+          end_time INTEGER,
+          duration_seconds INTEGER DEFAULT 0,
+          ended_by TEXT DEFAULT 'user',
+          last_action_time INTEGER
+        );
+      `);
+      // 🔒 (سد R5-2) عمود آخر تفاعل للشيفت بالتلسو كمان — إعادة إنشاء الجدول ما تكفي للقواعد القديمة
+      try { await this.client.execute('ALTER TABLE staff_shifts ADD COLUMN last_action_time INTEGER'); } catch (e) {}
+      // 1.6.1 يجب التأكد ان الاعمدة الجديدة للباقات موجودة (قواعد تورسو أقدم من الأعمدة الجديدة)
+      for (const col of ['required_role TEXT', 'min_level INTEGER DEFAULT 0', 'min_account_age INTEGER DEFAULT 0', 'extra_role TEXT', 'description TEXT', 'color TEXT', 'image TEXT', 'emoji TEXT', 'btn_style TEXT', 'entry_mode TEXT', 'notify_winners INTEGER DEFAULT 1', 'created_at INTEGER']) {
+        try {
+          const parts = col.split(' ');
+          await this.client.execute({ sql: `ALTER TABLE giveaways ADD COLUMN ${parts[0]} ${parts.slice(1).join(' ')}` });
+        } catch (e) { /* العمود موجود مسبقاً */ }
+      }
+      // 1.7 Create staff_activity and staff_ranks tables in Turso
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS staff_activity (
+          guild_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          tickets_closed INTEGER DEFAULT 0,
+          mod_actions INTEGER DEFAULT 0,
+          bans_count INTEGER DEFAULT 0,
+          kicks_count INTEGER DEFAULT 0,
+          mutes_count INTEGER DEFAULT 0,
+          warns_count INTEGER DEFAULT 0,
+          messages_count INTEGER DEFAULT 0,
+          voice_seconds INTEGER DEFAULT 0,
+          streak_days INTEGER DEFAULT 0,
+          last_active_day TEXT,
+          points INTEGER DEFAULT 0,
+          shift_seconds INTEGER DEFAULT 0,
+          total_shifts INTEGER DEFAULT 0,
+          PRIMARY KEY (guild_id, user_id)
+        );
+      `);
+
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS staff_ranks (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          role_id TEXT NOT NULL,
+          required_points INTEGER NOT NULL,
+          rank_name TEXT,
+          created_at INTEGER DEFAULT (strftime('%s','now')),
+          UNIQUE(guild_id, role_id)
+        );
+      `);
+
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS invite_rewards (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guild_id TEXT NOT NULL,
+          role_id TEXT NOT NULL,
+          required_invites INTEGER NOT NULL,
+          UNIQUE(guild_id, role_id)
+        );
+      `);
+
+      console.log('[TURSO] ✅ Turso remote tables verified.');
+
+
+      // 2. Restore users data from Turso to local SQLite (Restoring coins/streak/XP after container restart)
+      try {
+      const usersResult = await this.client.execute('SELECT * FROM users');
+      if (usersResult.rows && usersResult.rows.length > 0) {
+        console.log(`[TURSO] 🔄 Restoring ${usersResult.rows.length} users from Turso into local SQLite...`);
+        const insertOrReplace = localDb.prepare(`
+          INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
+          VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @last_work, @last_game_reward, @last_message_xp, @wallpaper, @warnings, @streak)
+          ON CONFLICT(user_id, guild_id) DO UPDATE SET
+            coins = MAX(users.coins, excluded.coins),
+            bank_balance = MAX(users.bank_balance, excluded.bank_balance),
+            xp = MAX(users.xp, excluded.xp),
+            level = MAX(users.level, excluded.level),
+            last_daily = MAX(users.last_daily, excluded.last_daily),
+            last_work = MAX(users.last_work, excluded.last_work),
+            last_game_reward = MAX(users.last_game_reward, excluded.last_game_reward),
+            streak = MAX(users.streak, excluded.streak);
+        `);
+
+        const restoreTransaction = localDb.transaction((rows) => {
+          for (const row of rows) {
+            insertOrReplace.run({
+              user_id: String(row.user_id),
+              guild_id: String(row.guild_id),
+              xp: Number(row.xp || 0),
+              level: Number(row.level || 1),
+              coins: Number(row.coins || 0),
+              bank_balance: Number(row.bank_balance || 0),
+              reputation: Number(row.reputation || 0),
+              last_daily: Number(row.last_daily || 0),
+              last_work: Number(row.last_work || 0),
+              last_game_reward: Number(row.last_game_reward || 0),
+              last_message_xp: Number(row.last_message_xp || 0),
+              wallpaper: String(row.wallpaper || 'default'),
+              warnings: Number(row.warnings || 0),
+              streak: Number(row.streak || 0)
+            });
+          }
+        });
+
+        restoreTransaction(usersResult.rows);
+        console.log('[TURSO] 🎉 Data restoration complete! All gold and users successfully preserved.');
+      } else {
+        // If Turso is currently empty, push existing local users to Turso
+        console.log('[TURSO] ℹ️ Turso is currently empty. Initializing remote database with local data...');
+        this.backupAllLocalUsers(localDb);
+      }
+      } catch (usersErr) {
+        console.error('[TURSO] ⚠️ Error restoring users table:', usersErr.message);
+      }
+
+      // 3. Restore user_profiles from Turso into local SQLite
+      try {
+        const profilesResult = await this.client.execute('SELECT * FROM user_profiles');
+        if (profilesResult.rows && profilesResult.rows.length > 0) {
+          console.log(`[TURSO] 🔄 Restoring ${profilesResult.rows.length} user profiles from Turso into local SQLite...`);
+          const insertProfile = localDb.prepare(`
+            INSERT INTO user_profiles (user_id, username, display_name, avatar, avatar_url, updated_at)
+            VALUES (@user_id, @username, @display_name, @avatar, @avatar_url, @updated_at)
+            ON CONFLICT(user_id) DO UPDATE SET
+              username = COALESCE(excluded.username, user_profiles.username),
+              display_name = COALESCE(excluded.display_name, user_profiles.display_name),
+              avatar = COALESCE(excluded.avatar, user_profiles.avatar),
+              avatar_url = COALESCE(excluded.avatar_url, user_profiles.avatar_url),
+              updated_at = excluded.updated_at
+          `);
+
+          const restoreProfilesTx = localDb.transaction((rows) => {
+            for (const row of rows) {
+              insertProfile.run({
+                user_id: String(row.user_id),
+                username: row.username ? String(row.username) : null,
+                display_name: row.display_name ? String(row.display_name) : null,
+                avatar: row.avatar ? String(row.avatar) : null,
+                avatar_url: row.avatar_url ? String(row.avatar_url) : null,
+                updated_at: Number(row.updated_at || 0)
+              });
+            }
+          });
+
+          restoreProfilesTx(profilesResult.rows);
+          console.log('[TURSO] 🎉 User profiles successfully restored from Turso!');
+        } else {
+          this.backupAllLocalProfiles(localDb);
+        }
+      } catch (profErr) {
+        console.error('[TURSO] ⚠️ Error restoring user profiles:', profErr.message);
+      }
+
+      // 4. ✅ Restore guild_settings (including command_configs/aliases) from Turso into local SQLite
+      try {
+        const guildSettingsResult = await this.client.execute(
+          "SELECT guild_id, settings_json FROM guild_settings WHERE settings_json IS NOT NULL AND settings_json != '{}'"
+        );
+        if (guildSettingsResult.rows && guildSettingsResult.rows.length > 0) {
+          console.log(`[TURSO] 🔄 Restoring ${guildSettingsResult.rows.length} guild settings from Turso into local SQLite...`);
+          const restoreSettingsTx = localDb.transaction((rows) => {
+            for (const row of rows) {
+              try {
+                const settingsObj = JSON.parse(row.settings_json || '{}');
+                if (!settingsObj || typeof settingsObj !== 'object') continue;
+                // Ensure guild row exists
+                localDb.prepare('INSERT OR IGNORE INTO guild_settings (guild_id) VALUES (?)').run(String(row.guild_id));
+                // Apply each setting key
+                for (const [key, value] of Object.entries(settingsObj)) {
+                  // 🔒 حراسة: المفتاح لازم يكون معرّف SQLite صالح — بيانات بعيدة تالفة/مسروقة لا تلمس SQL أبداً
+                  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(String(key))) continue;
+                  try {
+                    localDb.prepare(`UPDATE guild_settings SET ${key} = ? WHERE guild_id = ?`).run(
+                      typeof value === 'object' ? JSON.stringify(value) : value,
+                      String(row.guild_id)
+                    );
+                  } catch (colErr) {
+                    if (colErr.message && colErr.message.includes('no such column')) {
+                      try {
+                        const colType = typeof value === 'number' ? 'INTEGER' : 'TEXT';
+                        localDb.exec(`ALTER TABLE guild_settings ADD COLUMN ${key} ${colType};`);
+                        localDb.prepare(`UPDATE guild_settings SET ${key} = ? WHERE guild_id = ?`).run(
+                          typeof value === 'object' ? JSON.stringify(value) : value,
+                          String(row.guild_id)
+                        );
+                      } catch (addErr) {}
+                    }
+                  }
+                }
+              } catch (parseErr) {
+                console.error(`[TURSO] ⚠️ Failed to parse settings_json for guild ${row.guild_id}:`, parseErr.message);
+              }
+            }
+          });
+          restoreSettingsTx(guildSettingsResult.rows);
+          console.log('[TURSO] ✅ Guild settings (including command aliases) restored from Turso!');
+          // ✅ Restore ticket system + autoresponders (user content must survive restarts)
+          try { await this.restoreTable(localDb, 'auto_responders', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'ticket_panels', 'panel_id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'tickets', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'ticket_ratings', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'ticket_transcripts', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'coin_transactions', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'store_items', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'store_transactions', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'user_inventory', 'id'); } catch (e) {}
+          // 🔒 ضروري: العقوبات/القرع/الاقتراحات/الشيفتات تستعاد من Turso — فقدانها على القرص المؤقت يعني تيمبان/سجن دائم وقرعة مسحوبة
+          try { await this.restoreTable(localDb, 'jail_users', ['guild_id', 'user_id']); } catch (e) {}
+          try { await this.restoreTable(localDb, 'temp_mutes', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'temp_bans', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'temp_roles', ['guild_id', 'user_id', 'role_id']); } catch (e) {}
+          try { await this.restoreTable(localDb, 'giveaways', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'suggestions', 'id'); } catch (e) {}
+          try { await this.restoreTable(localDb, 'staff_shifts', 'id'); } catch (e) {}
+          // ✅ Push back any local-only rows (created before sync existed) so nothing is lost
+          try { await this.backupTable(localDb, 'auto_responders', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'ticket_panels', 'panel_id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'tickets', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'ticket_ratings', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'ticket_transcripts', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'coin_transactions', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'store_items', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'store_transactions', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'user_inventory', 'id'); } catch (e) {}
+          // 🔒 ونفسها بالعكس: صفوف محلية قديمة أُنشئت قبل وجود التزامن — تُدفع ب Turso حتى لا تضيع
+          try { await this.backupTable(localDb, 'jail_users', ['guild_id', 'user_id']); } catch (e) {}
+          try { await this.backupTable(localDb, 'temp_mutes', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'temp_bans', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'temp_roles', ['guild_id', 'user_id', 'role_id']); } catch (e) {}
+          try { await this.backupTable(localDb, 'giveaways', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'suggestions', 'id'); } catch (e) {}
+          try { await this.backupTable(localDb, 'staff_shifts', 'id'); } catch (e) {}
+        } else {
+          // Turso has no guild settings yet — push local ones to Turso
+          console.log('[TURSO] ℹ️ No guild settings in Turso yet. Pushing local guild settings to Turso...');
+          this.backupAllLocalGuildSettings(localDb);
+        }
+      } catch (gsErr) {
+        console.error('[TURSO] ⚠️ Error restoring guild settings:', gsErr.message);
+      }
+
+      // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
+      try {
+        const bannerRes = await this.client.execute('SELECT guild_id, mime, data_b64 FROM guild_banners');
+        if (bannerRes?.rows?.length > 0) {
+          console.log(`[TURSO] 🔄 Restoring ${bannerRes.rows.length} guild banners from Turso...`);
+          const upBanner = localDb.prepare(`
+            INSERT INTO guild_banners (guild_id, mime, data_b64, updated_at)
+            VALUES (@guild_id, @mime, @data_b64, @updated_at)
+            ON CONFLICT(guild_id) DO UPDATE SET
+              mime = excluded.mime, data_b64 = excluded.data_b64, updated_at = excluded.updated_at
+          `);
+          const fs = require('fs');
+          const path = require('path');
+          const upDir = path.join(__dirname, '..', 'dashboard', 'public', 'uploads');
+          try { if (!fs.existsSync(upDir)) fs.mkdirSync(upDir, { recursive: true }); } catch {}
+          const txB = localDb.transaction((rows) => {
+            for (const r of rows) {
+              try {
+                const gid = String(r.guild_id);
+                const b64 = r.data_b64 ? String(r.data_b64) : '';
+                if (!b64) continue;
+                upBanner.run({ guild_id: gid, mime: r.mime ? String(r.mime) : 'image/png', data_b64: b64, updated_at: Date.now() });
+                // أعد كتابة الملف المحلي بنفس الاسم المخزن في welcome_banner_image حتى يعمل الرابط مجدداً
+                try {
+                  const gs = localDb.prepare('SELECT welcome_banner_image FROM guild_settings WHERE guild_id = ?').get(gid);
+                  const m = String(gs?.welcome_banner_image || '').match(/\/uploads\/([^?#\/]+)$/);
+                  if (m) {
+                    const fp = path.join(upDir, path.basename(m[1]));
+                    if (!fs.existsSync(fp)) {
+                      // 🔒 فحص magic bytes قبل الكتابة: الصف القادم من Turso لازم يكون صورة حقيقية (لا HTML/JS مخادع)
+                      const _b = Buffer.from(b64, 'base64');
+                      const _isImage = _b.length > 16 && (
+                        (_b[0] === 0x89 && _b[1] === 0x50 && _b[2] === 0x4E && _b[3] === 0x47) ||        // PNG
+                        (_b[0] === 0xFF && _b[1] === 0xD8) ||                                          // JPEG
+                        (_b.toString('ascii', 0, 3) === 'GIF') ||                                      // GIF
+                        (_b.toString('ascii', 0, 4) === 'RIFF' && _b.toString('ascii', 8, 12) === 'WEBP') // WEBP
+                      );
+                      if (_isImage) fs.writeFileSync(fp, _b); else console.log('[TURSO] ⚠️ Banner restore skipped — payload is not a real image (guild ' + gid + ').');
+                    }
+                  }
+                } catch {}
+              } catch {}
+            }
+          });
+          txB(bannerRes.rows);
+          console.log('[TURSO] ✅ Guild banners restored (bytes + files).');
+        } else {
+          this.backupAllLocalBanners(localDb);
+        }
+      } catch (bErr) {
+        console.error('[TURSO] ⚠️ Error restoring guild banners:', bErr.message);
+      }
+
+      // 5. Restore staff_activity from Turso
+      try {
+        const staffRes = await this.client.execute('SELECT * FROM staff_activity');
+        if (staffRes?.rows?.length > 0) {
+          console.log(`[TURSO] 🔄 Restoring ${staffRes.rows.length} staff activity records from Turso into local SQLite...`);
+          const insStaff = localDb.prepare(`
+            INSERT INTO staff_activity (guild_id, user_id, tickets_closed, mod_actions, bans_count, kicks_count, mutes_count, warns_count, messages_count, voice_seconds, streak_days, last_active_day, points, shift_seconds, total_shifts)
+            VALUES (@guild_id, @user_id, @tickets_closed, @mod_actions, @bans_count, @kicks_count, @mutes_count, @warns_count, @messages_count, @voice_seconds, @streak_days, @last_active_day, @points, @shift_seconds, @total_shifts)
+            ON CONFLICT(guild_id, user_id) DO UPDATE SET
+              tickets_closed = MAX(staff_activity.tickets_closed, excluded.tickets_closed),
+              mod_actions = MAX(staff_activity.mod_actions, excluded.mod_actions),
+              points = MAX(staff_activity.points, excluded.points),
+              shift_seconds = MAX(staff_activity.shift_seconds, excluded.shift_seconds),
+              total_shifts = MAX(staff_activity.total_shifts, excluded.total_shifts);
+          `);
+          const tx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              insStaff.run({
+                guild_id: String(r.guild_id),
+                user_id: String(r.user_id),
+                tickets_closed: Number(r.tickets_closed || 0),
+                mod_actions: Number(r.mod_actions || 0),
+                bans_count: Number(r.bans_count || 0),
+                kicks_count: Number(r.kicks_count || 0),
+                mutes_count: Number(r.mutes_count || 0),
+                warns_count: Number(r.warns_count || 0),
+                messages_count: Number(r.messages_count || 0),
+                voice_seconds: Number(r.voice_seconds || 0),
+                streak_days: Number(r.streak_days || 0),
+                last_active_day: r.last_active_day ? String(r.last_active_day) : null,
+                points: Number(r.points || 0),
+                shift_seconds: Number(r.shift_seconds || 0),
+                total_shifts: Number(r.total_shifts || 0)
+              });
+            }
+          });
+          tx(staffRes.rows);
+          console.log('[TURSO] ✅ Staff activity successfully restored from Turso!');
+        } else {
+          this.backupAllLocalStaffActivity(localDb);
+        }
+      } catch (staffErr) {
+        console.error('[TURSO] ⚠️ Error restoring staff activity:', staffErr.message);
+      }
+
+      // 6. Restore staff_ranks from Turso
+      try {
+        const ranksRes = await this.client.execute('SELECT * FROM staff_ranks');
+        if (ranksRes?.rows?.length > 0) {
+          const insRank = localDb.prepare(`
+            INSERT INTO staff_ranks (guild_id, role_id, required_points, rank_name)
+            VALUES (@guild_id, @role_id, @required_points, @rank_name)
+            ON CONFLICT(guild_id, role_id) DO UPDATE SET
+              required_points = excluded.required_points,
+              rank_name = excluded.rank_name;
+          `);
+          const rTx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              insRank.run({
+                guild_id: String(r.guild_id),
+                role_id: String(r.role_id),
+                required_points: Number(r.required_points || 0),
+                rank_name: r.rank_name ? String(r.rank_name) : null
+              });
+            }
+          });
+          rTx(ranksRes.rows);
+          console.log('[TURSO] ✅ Staff ranks successfully restored from Turso!');
+        } else {
+          this.backupAllLocalStaffRanks(localDb);
+        }
+      } catch (rankErr) {
+        console.error('[TURSO] ⚠️ Error restoring staff ranks:', rankErr.message);
+      }
+
+      // 7. Restore invite_rewards from Turso
+      try {
+        const rewardsRes = await this.client.execute('SELECT * FROM invite_rewards');
+        if (rewardsRes?.rows?.length > 0) {
+          const insReward = localDb.prepare(`
+            INSERT INTO invite_rewards (guild_id, role_id, required_invites)
+            VALUES (@guild_id, @role_id, @required_invites)
+            ON CONFLICT(guild_id, role_id) DO UPDATE SET
+              required_invites = excluded.required_invites;
+          `);
+          const rewTx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              insReward.run({
+                guild_id: String(r.guild_id),
+                role_id: String(r.role_id),
+                required_invites: Number(r.required_invites || 0)
+              });
+            }
+          });
+          rewTx(rewardsRes.rows);
+          console.log('[TURSO] ✅ Invite rewards successfully restored from Turso!');
+        } else {
+          this.backupAllLocalInviteRewards(localDb);
+        }
+      } catch (rewErr) {
+        console.error('[TURSO] ⚠️ Error restoring invite rewards:', rewErr.message);
+      }
+
+      // ✅ بعد انتهاء كل الاستعادة — مسح cache الداشبورد حتى يظهر الـ leaderboard بالبيانات الصحيحة
+      if (typeof global._nebulaDashboardClearCaches === 'function') {
+        setTimeout(() => {
+          try { global._nebulaDashboardClearCaches(); } catch(e) {}
+        }, 1000);
+      }
+
+    } catch (err) {
+      console.error('[TURSO] ⚠️ Error during initAndRestore:', err.message);
+    } finally {
+      // ⏱️ المزامنة الدورية تبدأ دائماً حتى لو فشلت خطوة من خطوات الاستعادة
+      try { this._startPeriodicPull(localDb); } catch (e) {}
+    }
+  }
+
+  /**
+   * 🔄 جدولة مزامنة دورية خفيفة لسحب أحدث الرصيد والبروفايلات من Turso كل دقيقتين
+   */
+  _startPeriodicPull(localDb) {
+    if (!this.enabled || !this.client) return;
+    if (this._periodicSyncStarted) return;
+    this._periodicSyncStarted = true;
+    setInterval(() => {
+      this.pullLatestFromTurso(localDb).catch(e => console.error('[TURSO] Periodic pull error:', e.message));
+    }, 2 * 60 * 1000);
+    console.log('[TURSO] ⏱️ Periodic pull from Turso scheduled (every 2 minutes).');
+  }
+
+  /**
+   * 🩹 Self-heal: سحب فوري من Turso عند حاجة الداشبورد (مخنوق — مرّة بالدقيقة كحد أقصى)
+   * يعيد true إذا نفّذ سحبة فعلية.
+   */
+  async ensureFreshPull(localDb, minIntervalMs = 60000) {
+    if (!this.enabled || !this.client || !localDb || !localDb.prepare) return false;
+    const now = Date.now();
+    if (this._lastTursoPull && (now - this._lastTursoPull) < minIntervalMs) return false;
+    this._lastTursoPull = now;
+    try {
+      const before = localDb.prepare('SELECT COUNT(*) as n FROM users').get()?.n || 0;
+      await this.pullLatestFromTurso(localDb);
+      const after = localDb.prepare('SELECT COUNT(*) as n FROM users').get()?.n || 0;
+      if (after > before) console.log(`[TURSO] 🩹 Self-heal pull: +${after - before} users pulled into local DB.`);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * 🔄 يسحب أحدث العملات والبيانات من Turso لتحديث SQLite المحلي باستمرار
+   */
+  async pullLatestFromTurso(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const res = await this.client.execute('SELECT user_id, guild_id, coins, bank_balance, xp, level, reputation, streak, last_daily, wallpaper FROM users');
+      if (res?.rows?.length > 0) {
+        const updateStmt = localDb.prepare(`
+          INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, wallpaper, streak)
+          VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @wallpaper, @streak)
+          ON CONFLICT(user_id, guild_id) DO UPDATE SET
+            coins = MAX(users.coins, excluded.coins),
+            bank_balance = MAX(users.bank_balance, excluded.bank_balance),
+            xp = MAX(users.xp, excluded.xp),
+            level = MAX(users.level, excluded.level),
+            reputation = MAX(users.reputation, excluded.reputation),
+            last_daily = MAX(users.last_daily, excluded.last_daily),
+            streak = MAX(users.streak, excluded.streak),
+            wallpaper = CASE WHEN excluded.wallpaper IS NOT NULL AND excluded.wallpaper != 'default' THEN excluded.wallpaper ELSE users.wallpaper END;
+        `);
+        const tx = localDb.transaction((rows) => {
+          for (const row of rows) {
+            updateStmt.run({
+              user_id: String(row.user_id),
+              guild_id: String(row.guild_id || 'global'),
+              xp: Number(row.xp || 0),
+              level: Number(row.level || 1),
+              coins: Number(row.coins || 0),
+              bank_balance: Number(row.bank_balance || 0),
+              reputation: Number(row.reputation || 0),
+              last_daily: Number(row.last_daily || 0),
+              wallpaper: String(row.wallpaper || 'default'),
+              streak: Number(row.streak || 0)
+            });
+          }
+        });
+        tx(res.rows);
+        this._lastPullRows = res.rows.length;
+      }
+
+      // أيضا سحب user_profiles
+      const profRes = await this.client.execute('SELECT user_id, username, display_name, avatar, avatar_url, updated_at FROM user_profiles');
+      if (profRes?.rows?.length > 0) {
+        const profStmt = localDb.prepare(`
+          INSERT INTO user_profiles (user_id, username, display_name, avatar, avatar_url, updated_at)
+          VALUES (@user_id, @username, @display_name, @avatar, @avatar_url, @updated_at)
+          ON CONFLICT(user_id) DO UPDATE SET
+            display_name = COALESCE(excluded.display_name, user_profiles.display_name),
+            username = COALESCE(excluded.username, user_profiles.username),
+            avatar = COALESCE(excluded.avatar, user_profiles.avatar),
+            avatar_url = COALESCE(excluded.avatar_url, user_profiles.avatar_url),
+            updated_at = MAX(user_profiles.updated_at, excluded.updated_at);
+        `);
+        const profTx = localDb.transaction((rows) => {
+          for (const r of rows) {
+            profStmt.run({
+              user_id: String(r.user_id),
+              username: r.username ? String(r.username) : null,
+              display_name: r.display_name ? String(r.display_name) : null,
+              avatar: r.avatar ? String(r.avatar) : null,
+              avatar_url: r.avatar_url ? String(r.avatar_url) : null,
+              updated_at: Number(r.updated_at || 0)
+            });
+          }
+        });
+        profTx(profRes.rows);
+      }
+      this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };
+    } catch (e) {
+      this.lastPull = { at: Date.now(), rows: 0, ok: false, err: e.message };
+      console.error('[TURSO] ⚠️ Pull from Turso failed:', e.message);
+    }
+  }
+
+  /**
+   * Syncs a specific user's latest coins, streak, and daily state immediately to Turso
+   */
+  queueUserSync(userData) {
+    if (!this.enabled || !this.client || !userData || !userData.user_id) return;
+
+    const sql = `
+      INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id, guild_id) DO UPDATE SET
+        coins = excluded.coins,
+        bank_balance = excluded.bank_balance,
+        xp = excluded.xp,
+        level = excluded.level,
+        last_daily = excluded.last_daily,
+        last_work = excluded.last_work,
+        last_game_reward = excluded.last_game_reward,
+        streak = excluded.streak,
+        reputation = excluded.reputation,
+        wallpaper = excluded.wallpaper,
+        warnings = excluded.warnings;
+    `;
+    const args = [
+      String(userData.user_id),
+      String(userData.guild_id || 'global'),
+      Number(userData.xp || 0),
+      Number(userData.level || 1),
+      Number(userData.coins || 0),
+      Number(userData.bank_balance || 0),
+      Number(userData.reputation || 0),
+      Number(userData.last_daily || 0),
+      Number(userData.last_work || 0),
+      Number(userData.last_game_reward || 0),
+      Number(userData.last_message_xp || 0),
+      String(userData.wallpaper || 'default'),
+      Number(userData.warnings || 0),
+      Number(userData.streak || 0)
+    ];
+
+    this.enqueue({ sql, args });
+  }
+
+  // 🛡️ pkCol يقبل مصفوفة (مفاتيح مركبة مثل jail_users(guild_id, user_id)) أو نص مفرد
+  _normPks(pkCol) {
+    const list = Array.isArray(pkCol) ? pkCol : String(pkCol || '').split('|');
+    const ok = list.map(c => String(c || '').trim()).filter(c => /^[A-Za-z_][A-Za-z0-9_]*$/.test(c));
+    return (ok.length > 0 && ok.length === list.length) ? ok : null;
+  }
+
+  /**
+   * ✅ Generic row sync for any table with a PK (auto_responders, tickets, ticket_panels, ...
+   * and composite-key rows like jail_users / temp_roles). Upserts the full row into Turso.
+   */
+  queueTableRowSync(table, pkCol, row) {
+    if (!this.enabled || !this.client || !table || !pkCol || !row) return;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return;
+    const pks = this._normPks(pkCol);
+    if (!pks) return;
+    try {
+      const cols = Object.keys(row).filter(c => /^[A-Za-z_][A-Za-z0-9_]*$/.test(c) && row[c] !== undefined);
+      if (!pks.every(pk => cols.includes(pk))) return;
+      const args = cols.map(c => {
+        const v = row[c];
+        if (typeof v === 'bigint') return Number(v);
+        return (typeof v === 'object' && v !== null) ? JSON.stringify(v) : v;
+      });
+      const ph = cols.map(() => '?').join(', ');
+      const upd = cols.filter(c => !pks.includes(c)).map(c => `${c} = excluded.${c}`).join(', ');
+      const sql = upd
+        ? `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${ph}) ON CONFLICT(${pks.join(', ')}) DO UPDATE SET ${upd};`
+        : `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${ph});`;
+      this.enqueue({ sql, args });
+    } catch (e) {}
+  }
+
+  /**
+   * ✅ Generic row delete for any table (single or composite pk).
+   * `id` يقبل قيمة واحدة أو قيم مرتّبة بنفس ترتيب pkCol للمركب.
+   */
+  queueTableRowDelete(table, pkCol, id) {
+    if (!this.enabled || !this.client || !table || !pkCol || id === undefined || id === null) return;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return;
+    const pks = this._normPks(pkCol);
+    if (!pks) return;
+    try {
+      const vals = Array.isArray(id) ? id : [id];
+      if (vals.length !== pks.length) return;
+      const whr = pks.map(pk => `${pk} = ?`).join(' AND ');
+      this.enqueue({ sql: `DELETE FROM ${table} WHERE ${whr}`, args: vals });
+    } catch (e) {}
+  }
+
+  /**
+   * ✅ Pushes all local rows of a table to Turso (used at boot to preserve
+   * pre-existing rows created before sync existed — union with restore).
+   */
+  async backupTable(localDb, table, pkCol) {
+    if (!this.enabled || !this.client) return 0;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return 0;
+    // 🔒 (سد R5-1) دعم المفتاح المركّب — كان يتخرب على المصفوفة ("guild_id,user_id" تفشل بالـregex)
+    // فاستعادة/دفع jail_users وtemp_roles عند الإقلاع كانت ترجع 0 صامتة والعقوبات تضيع بعد كل نشر
+    const pks = this._normPks(pkCol);
+    if (!pks) return 0;
+    try {
+      const rows = localDb.prepare(`SELECT * FROM ${table}`).all();
+      let n = 0;
+      for (const r of rows) {
+        try {
+          if (!r || typeof r !== 'object' || Array.isArray(r)) continue;
+          if (!pks.every(pk => r[pk] !== undefined && r[pk] !== null)) continue;
+          this.queueTableRowSync(table, pks, r);
+          n++;
+        } catch (e) {}
+      }
+      if (n > 0) console.log(`[TURSO] 📤 Pushed ${n} local rows of ${table} to Turso.`);
+      return n;
+    } catch (e) { return 0; }
+  }
+
+  /**
+   * ✅ Generic restore of a whole table from Turso into local SQLite at boot.
+   */
+  async restoreTable(localDb, table, pkCol) {
+    if (!this.enabled || !this.client) return 0;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return 0;
+    // 🔒 (سد R5-1) نفس الدعم المركب — استعادة jail_users/temp_roles من تلسو كانت واقفة هنا بصمت
+    const pks = this._normPks(pkCol);
+    if (!pks) return 0;
+    try {
+      const res = await this.client.execute(`SELECT * FROM ${table}`);
+      if (!res || !res.rows || res.rows.length === 0) return 0;
+      let n = 0;
+      const tx = localDb.transaction((rows) => {
+        for (const r of rows) {
+          try {
+            if (!r || typeof r !== 'object' || Array.isArray(r)) continue;
+            const cols = Object.keys(r).filter(c => /^[A-Za-z_][A-Za-z0-9_]*$/.test(c));
+            if (!pks.every(pk => cols.includes(pk))) continue;
+            const vals = cols.map(c => {
+              const v = r[c];
+              if (typeof v === 'bigint') return Number(v);
+              return (typeof v === 'object' && v !== null) ? JSON.stringify(v) : v;
+            });
+            const ph = cols.map(() => '?').join(', ');
+            const upd = cols.filter(c => !pks.includes(c)).map(c => `${c} = excluded.${c}`).join(', ');
+            const sql = upd
+              ? `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${ph}) ON CONFLICT(${pks.join(', ')}) DO UPDATE SET ${upd}`
+              : `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${ph})`;
+            localDb.prepare(sql).run(...vals);
+            n++;
+          } catch (e) {}
+        }
+      });
+      tx(res.rows);
+      if (n > 0) console.log(`[TURSO] ✅ Restored ${n} rows into ${table}.`);
+      return n;
+    } catch (e) { return 0; }
+  }
+
+  /**
+   * ✅ Syncs a guild's full settings (as JSON) to Turso immediately.
+   * Call this whenever guild settings are updated (e.g., from the dashboard).
+   */
+  queueGuildSettingsSync(guildId, settingsRow) {
+    if (!this.enabled || !this.client || !guildId || !settingsRow) return;
+
+    // Store the full settings row as JSON (excluding guild_id itself)
+    const { guild_id, ...rest } = settingsRow;
+    const settingsJson = JSON.stringify(rest);
+
+    const sql = `
+      INSERT INTO guild_settings (guild_id, settings_json)
+      VALUES (?, ?)
+      ON CONFLICT(guild_id) DO UPDATE SET
+        settings_json = excluded.settings_json;
+    `;
+    this.enqueue({ sql, args: [String(guildId), settingsJson] });
+  }
+
+  /**
+   * ✅ Syncs a guild's banner bytes to Turso (separate table — never touches settings_json).
+   */
+  queueBannerSync(guildId, mime, dataB64) {
+    if (!this.enabled || !this.client || !guildId || !dataB64) return;
+    const sql = `
+      INSERT INTO guild_banners (guild_id, mime, data_b64, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(guild_id) DO UPDATE SET
+        mime = excluded.mime, data_b64 = excluded.data_b64, updated_at = excluded.updated_at;
+    `;
+    this.enqueue({ sql, args: [String(guildId), String(mime || 'image/png'), String(dataB64), Date.now()] });
+  }
+
+  queueBannerDelete(guildId) {
+    if (!this.enabled || !this.client || !guildId) return;
+    this.enqueue({ sql: 'DELETE FROM guild_banners WHERE guild_id = ?', args: [String(guildId)] });
+  }
+
+  async backupAllLocalBanners(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT guild_id, mime, data_b64 FROM guild_banners').all();
+      for (const row of rows) {
+        if (row && row.guild_id && row.data_b64) this.queueBannerSync(row.guild_id, row.mime, String(row.data_b64));
+      }
+      console.log(`[TURSO] 📤 Pushed ${rows.length} guild banners to Turso.`);
+    } catch (e) {}
+  }
+
+  /**
+   * Pushes all local users to Turso
+   */
+  async backupAllLocalUsers(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT * FROM users').all();
+      for (const row of rows) {
+        this.queueUserSync(row);
+      }
+    } catch (e) {}
+  }
+
+  /**
+   * ✅ Pushes all local guild settings to Turso
+   */
+  async backupAllLocalGuildSettings(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT * FROM guild_settings').all();
+      for (const row of rows) {
+        if (row && row.guild_id) {
+          this.queueGuildSettingsSync(row.guild_id, row);
+        }
+      }
+      console.log(`[TURSO] 📤 Pushed ${rows.length} guild settings to Turso.`);
+    } catch (e) {
+      console.error('[TURSO] ⚠️ Failed to backup guild settings:', e.message);
+    }
+  }
+
+  /**
+   * Syncs a specific user's profile (username, avatar, display name) immediately to Turso
+   */
+  queueProfileSync(profileData) {
+    if (!this.enabled || !this.client || !profileData || !profileData.user_id) return;
+
+    const sql = `
+      INSERT INTO user_profiles (user_id, username, display_name, avatar, avatar_url, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        username = COALESCE(excluded.username, user_profiles.username),
+        display_name = COALESCE(excluded.display_name, user_profiles.display_name),
+        avatar = COALESCE(excluded.avatar, user_profiles.avatar),
+        avatar_url = COALESCE(excluded.avatar_url, user_profiles.avatar_url),
+        updated_at = excluded.updated_at;
+    `;
+    const args = [
+      String(profileData.user_id),
+      profileData.username ? String(profileData.username) : null,
+      profileData.display_name ? String(profileData.display_name) : null,
+      profileData.avatar ? String(profileData.avatar) : null,
+      profileData.avatar_url ? String(profileData.avatar_url) : null,
+      Number(profileData.updated_at || Date.now())
+    ];
+
+    this.enqueue({ sql, args });
+  }
+
+  /**
+   * Pushes all local user profiles to Turso
+   */
+  async backupAllLocalProfiles(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT * FROM user_profiles').all();
+      for (const row of rows) {
+        this.queueProfileSync(row);
+      }
+    } catch (e) {}
+  }
+
+  /**
+   * Syncs a single staff_activity row to Turso immediately
+   */
+  queueStaffActivitySync(guildId, userId, data) {
+    if (!this.enabled || !this.client || !guildId || !userId) return;
+    const sql = `
+      INSERT INTO staff_activity (guild_id, user_id, tickets_closed, mod_actions, bans_count, kicks_count, mutes_count, warns_count, messages_count, voice_seconds, streak_days, last_active_day, points, shift_seconds, total_shifts)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(guild_id, user_id) DO UPDATE SET
+        tickets_closed = MAX(staff_activity.tickets_closed, excluded.tickets_closed),
+        mod_actions = MAX(staff_activity.mod_actions, excluded.mod_actions),
+        bans_count = MAX(staff_activity.bans_count, excluded.bans_count),
+        kicks_count = MAX(staff_activity.kicks_count, excluded.kicks_count),
+        mutes_count = MAX(staff_activity.mutes_count, excluded.mutes_count),
+        warns_count = MAX(staff_activity.warns_count, excluded.warns_count),
+        messages_count = MAX(staff_activity.messages_count, excluded.messages_count),
+        voice_seconds = MAX(staff_activity.voice_seconds, excluded.voice_seconds),
+        points = MAX(staff_activity.points, excluded.points),
+        shift_seconds = MAX(staff_activity.shift_seconds, excluded.shift_seconds),
+        total_shifts = MAX(staff_activity.total_shifts, excluded.total_shifts),
+        last_active_day = COALESCE(excluded.last_active_day, staff_activity.last_active_day);
+    `;
+    const args = [
+      String(guildId), String(userId),
+      Number(data.tickets_closed || 0), Number(data.mod_actions || 0),
+      Number(data.bans_count || 0), Number(data.kicks_count || 0),
+      Number(data.mutes_count || 0), Number(data.warns_count || 0),
+      Number(data.messages_count || 0), Number(data.voice_seconds || 0),
+      Number(data.streak_days || 0), data.last_active_day ? String(data.last_active_day) : null,
+      Number(data.points || 0), Number(data.shift_seconds || 0), Number(data.total_shifts || 0)
+    ];
+    this.enqueue({ sql, args });
+  }
+
+  /**
+   * Pushes all local staff_activity rows to Turso
+   */
+  async backupAllLocalStaffActivity(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT * FROM staff_activity').all();
+      for (const row of rows) {
+        if (row && row.guild_id && row.user_id) {
+          this.queueStaffActivitySync(row.guild_id, row.user_id, row);
+        }
+      }
+      console.log(`[TURSO] 📤 Pushed ${rows.length} staff activity rows to Turso.`);
+    } catch (e) {
+      console.error('[TURSO] ⚠️ Failed to backup staff activity:', e.message);
+    }
+  }
+
+  /**
+   * Pushes all local staff_ranks rows to Turso
+   */
+  async backupAllLocalStaffRanks(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT * FROM staff_ranks').all();
+      for (const row of rows) {
+        if (row && row.guild_id && row.role_id) {
+          const sql = `
+            INSERT INTO staff_ranks (guild_id, role_id, required_points, rank_name)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(guild_id, role_id) DO UPDATE SET
+              required_points = excluded.required_points,
+              rank_name = excluded.rank_name;
+          `;
+          this.enqueue({ sql, args: [String(row.guild_id), String(row.role_id), Number(row.required_points || 0), row.rank_name ? String(row.rank_name) : null] });
+        }
+      }
+      console.log(`[TURSO] 📤 Pushed ${rows.length} staff ranks to Turso.`);
+    } catch (e) {
+      console.error('[TURSO] ⚠️ Failed to backup staff ranks:', e.message);
+    }
+  }
+
+  /**
+   * Pushes all local invite_rewards rows to Turso
+   */
+  async backupAllLocalInviteRewards(localDb) {
+    if (!this.enabled || !this.client) return;
+    try {
+      const rows = localDb.prepare('SELECT * FROM invite_rewards').all();
+      for (const row of rows) {
+        if (row && row.guild_id && row.role_id) {
+          const sql = `
+            INSERT INTO invite_rewards (guild_id, role_id, required_invites)
+            VALUES (?, ?, ?)
+            ON CONFLICT(guild_id, role_id) DO UPDATE SET
+              required_invites = excluded.required_invites;
+          `;
+          this.enqueue({ sql, args: [String(row.guild_id), String(row.role_id), Number(row.required_invites || 0)] });
+        }
+      }
+      console.log(`[TURSO] 📤 Pushed ${rows.length} invite rewards to Turso.`);
+    } catch (e) {
+      console.error('[TURSO] ⚠️ Failed to backup invite rewards:', e.message);
+    }
+  }
+
+  enqueue(statement) {
+    // 🔒 (سد R5-9) سقف صلب للطابور — انقطاع تلسو طويل ما يبلع الذاكرة، الجمل الجديدة تُسلّب بهدوء حتى ينفجس الصرف
+    if (this.syncQueue.length > 5000) {
+      if (!this._queueOverflowWarned) {
+        this._queueOverflowWarned = true;
+        console.error('[TURSO] ⛔ Sync queue overflow (>5000) — dropping new statements until the queue drains');
+      }
+      return;
+    }
+    this.syncQueue.push(statement);
+    if (!this.isProcessingQueue) {
+      this.processQueue();
+    }
+  }
+
+  /**
+   * Flushes all pending queued writes to Turso and resolves when done.
+   * Use before responding to settings saves and before process shutdown
+   * so dashboard changes (aliases, prefixes, ...) are never lost on restart.
+   */
+  async flush(timeoutMs = 10000) {
+    if (!this.enabled || !this.client) return;
+    try {
+      if (!this.isProcessingQueue && this.syncQueue.length > 0) {
+        this.processQueue().catch(() => {});
+      }
+      const start = Date.now();
+      while ((this.isProcessingQueue || this.syncQueue.length > 0) && Date.now() - start < timeoutMs) {
+        await new Promise(r => setTimeout(r, 100));
+      }
+    } catch (e) {}
+  }
+
+  async processQueue() {
+    if (this.isProcessingQueue || this.syncQueue.length === 0) return;
+    this.isProcessingQueue = true;
+
+    while (this.syncQueue.length > 0) {
+      const batch = this.syncQueue.splice(0, 20); // Process up to 20 statements in a batch
+      try {
+        await this.client.batch(batch, 'write');
+        this.lastPacketError = null;
+      } catch (err) {
+        this.lastPacketError = err.message;
+        console.error('[TURSO] Sync batch failed:', err.message);
+        // 🔒 سد الصمت: الدفعة الفاشلة ما تنمسح كلها — كل جملة تنعاد ٣ مرات كأقصى حد (بدل رميها فوراً بلا سؤال)
+        // — بعدها تتسرف مع تسجيل الخطأ؛ ما في سبام لانهائي ولا حلقة ميتة لأن العداد لكل جملة ثابت
+        const _retryItems = [];
+        for (const st of batch) {
+          const _atm = (st._tAttempts || 0) + 1;
+          if (_atm <= 3) { st._tAttempts = _atm; _retryItems.push(st); }
+        }
+        if (_retryItems.length > 0) this.syncQueue.push(..._retryItems);
+        else console.error('[TURSO] ❌ سقطت جمل مزامنة نهائياً بعد ٣ محاولات (تم تسربها):', err.message);
+      }
+    }
+
+    this.isProcessingQueue = false;
+    this._queueOverflowWarned = false;
+  }
+}
+
+module.exports = new TursoSync();

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Nebula BOT - Custom Commands & Automation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #040714 !important; color: #fff !important; font-family: 'Cairo', sans-serif !important; }
+        .lang-ar { display: inline; } .lang-en { display: none; }
+        html[lang="ar"] .lang-ar { display: inline !important; } html[lang="ar"] .lang-en { display: none !important; }
+        html[lang="en"] .lang-ar { display: none !important; } html[lang="en"] .lang-en { display: inline !important; }
+        .nebula-btn-primary { background: linear-gradient(135deg, #a855f7 0%, #2563eb 100%); color: #fff; }
+    </style>
+    <script>
+        (function(){
+            var s = localStorage.getItem('nebula_dashboard_lang') || localStorage.getItem('nebula_lang') || 'en';
+            document.documentElement.setAttribute('lang', s);
+            document.documentElement.setAttribute('dir', s === 'ar' ? 'rtl' : 'ltr');
+        })();
+        function toggleNebulaLang() {
+            var c = document.documentElement.getAttribute('lang') || 'en';
+            var n = c === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('nebula_dashboard_lang', n);
+            localStorage.setItem('nebula_lang', n);
+            location.reload();
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#050a16]">
+    <header class="h-20 bg-[#050a16]/90 backdrop-blur-md border-b border-blue-700/50 px-4 sm:px-8 md:px-12 flex items-center justify-between sticky top-0 z-50">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+            <img src="/logo.png" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" alt="Nebula" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-blue-400/40">
+            <span class="text-lg sm:text-2xl font-black text-white whitespace-nowrap">Nebula BOT</span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-white/90">
+            <a href="/" class="hover:text-blue-400 transition"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+            <a href="/protection" class="hover:text-blue-400 transition"><span class="lang-ar">الحماية</span><span class="lang-en">Protection</span></a>
+            <a href="/tickets" class="hover:text-blue-400 transition"><span class="lang-ar">التذاكر</span><span class="lang-en">Tickets</span></a>
+            <a href="/custom-commands" class="text-blue-400 transition"><span class="lang-ar">الأوامر المخصصة</span><span class="lang-en">Custom Commands</span></a>
+        </nav>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleNebulaLang()" class="px-3 py-2 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl text-xs font-black">🌐 <span class="lang-ar">EN</span><span class="lang-en">AR</span></button>
+            <a href="/dashboard/manage" class="hidden sm:inline-flex px-4 py-2 nebula-btn-primary rounded-xl text-xs font-black"><span class="lang-ar">لوحة التحكم</span><span class="lang-en">Dashboard</span></a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-16 flex-1 w-full">
+        <div class="text-center mb-14">
+            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-black bg-amber-500/10 border border-amber-500/30 text-amber-300 mb-4">⚡ <span class="lang-ar">الأوامر المخصصة والأتمتة</span><span class="lang-en">Custom Commands & Automation</span></span>
+            <h1 class="text-4xl sm:text-5xl font-black text-white mb-4"><span class="lang-ar">أتمتة كاملة لسيرفرك</span><span class="lang-en">Automate Your Server</span></h1>
+            <p class="text-gray-300 max-w-2xl mx-auto text-sm sm:text-base"><span class="lang-ar">أنشئ أوامر مخصصة وأحداث تلقائية عند إرسال رسالة، دخول عضو، أو فتح/إغلاق تذكرة مع شروط وقوالب جاهزة.</span><span class="lang-en">Create custom commands and event triggers on message, member join, or ticket open/close with conditions and ready-made templates.</span></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <h3 class="text-lg font-black text-white mb-2">✅ <span class="lang-ar">قالب تفعيل عضو</span><span class="lang-en">Activate a Member Template</span></h3>
+                <p class="text-xs text-gray-300"><span class="lang-ar">إضافة رتب التفعيل وإزالة رتبة غير المفعلين بأمر واحد.</span><span class="lang-en">Add verified roles and remove unverified roles in a single command.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <h3 class="text-lg font-black text-white mb-2">🏷️ <span class="lang-ar">لقب تلقائي (Auto Nickname)</span><span class="lang-en">Auto Nickname Template</span></h3>
+                <p class="text-xs text-gray-300"><span class="lang-ar">تعديل اسم العضو تلقائياً عند الدخول مثل: DR | Name.</span><span class="lang-en">Automatically format member nicknames on join (e.g., DR | Name).</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <h3 class="text-lg font-black text-white mb-2">🖼️ <span class="lang-ar">روم ميديا فقط (Media-Only)</span><span class="lang-en">Media-Only Channel</span></h3>
+                <p class="text-xs text-gray-300"><span class="lang-ar">حذف الرسائل النصية تلقائياً والسماح بالصور والفيديو فقط.</span><span class="lang-en">Automatically delete text-only messages and keep images/videos.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <h3 class="text-lg font-black text-white mb-2">💬 <span class="lang-ar">تفاعل تلقائي (Auto Engagement)</span><span class="lang-en">Auto Engagement</span></h3>
+                <p class="text-xs text-gray-300"><span class="lang-ar">إضافة رياكشن أو فتح Thread تلقائياً على كل رسالة في قناة محددة.</span><span class="lang-en">Auto-add reactions or create a discussion thread on every message.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <h3 class="text-lg font-black text-white mb-2">🎯 <span class="lang-ar">مشغّلات الأحداث (Event Triggers)</span><span class="lang-en">Event Triggers</span></h3>
+                <p class="text-xs text-gray-300"><span class="lang-ar">تشغيل الأوامر تلقائياً عند إرسال رسالة، دخول عضو، أو فتح/إغلاق تذكرة.</span><span class="lang-en">Run actions automatically on message, member join, or ticket open/close.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <h3 class="text-lg font-black text-white mb-2">⚙️ <span class="lang-ar">أمر /customcmd المباشر</span><span class="lang-en">Direct /customcmd Command</span></h3>
+                <p class="text-xs text-gray-300"><span class="lang-ar">أضف أوامرك المخصصة مباشرة من ديسكورد أو لوحة التحكم مع حفظ فوري في قاعدة البيانات.</span><span class="lang-en">Create custom commands directly in Discord or the dashboard with instant database sync.</span></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-blue-700/50 bg-[#04070f] py-8 text-center text-gray-400 text-xs">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>© Nebula BOT 2026</span>
+            <div class="flex gap-4">
+                <a href="/" class="hover:text-blue-400"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+                <a href="/privacy" class="hover:text-blue-400"><span class="lang-ar">الخصوصية</span><span class="lang-en">Privacy</span></a>
+                <a href="/terms" class="hover:text-blue-400"><span class="lang-ar">الشروط</span><span class="lang-en">Terms</span></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

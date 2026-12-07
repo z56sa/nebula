@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Nebula BOT - Ticket System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #040714 !important; color: #fff !important; font-family: 'Cairo', sans-serif !important; }
+        .lang-ar { display: inline; } .lang-en { display: none; }
+        html[lang="ar"] .lang-ar { display: inline !important; } html[lang="ar"] .lang-en { display: none !important; }
+        html[lang="en"] .lang-ar { display: none !important; } html[lang="en"] .lang-en { display: inline !important; }
+        .nebula-btn-primary { background: linear-gradient(135deg, #a855f7 0%, #2563eb 100%); color: #fff; }
+    </style>
+    <script>
+        (function(){
+            var s = localStorage.getItem('nebula_dashboard_lang') || localStorage.getItem('nebula_lang') || 'en';
+            document.documentElement.setAttribute('lang', s);
+            document.documentElement.setAttribute('dir', s === 'ar' ? 'rtl' : 'ltr');
+        })();
+        function toggleNebulaLang() {
+            var c = document.documentElement.getAttribute('lang') || 'en';
+            var n = c === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('nebula_dashboard_lang', n);
+            localStorage.setItem('nebula_lang', n);
+            location.reload();
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#050a16]">
+    <header class="h-20 bg-[#050a16]/90 backdrop-blur-md border-b border-blue-700/50 px-4 sm:px-8 md:px-12 flex items-center justify-between sticky top-0 z-50">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+            <img src="/logo.png" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" alt="Nebula" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-blue-400/40">
+            <span class="text-lg sm:text-2xl font-black text-white whitespace-nowrap">Nebula BOT</span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-white/90">
+            <a href="/" class="hover:text-blue-400 transition"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+            <a href="/protection" class="hover:text-blue-400 transition"><span class="lang-ar">الحماية</span><span class="lang-en">Protection</span></a>
+            <a href="/tickets" class="text-blue-400 transition"><span class="lang-ar">التذاكر</span><span class="lang-en">Tickets</span></a>
+            <a href="/custom-commands" class="hover:text-blue-400 transition"><span class="lang-ar">الأوامر المخصصة</span><span class="lang-en">Custom Commands</span></a>
+        </nav>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleNebulaLang()" class="px-3 py-2 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl text-xs font-black">🌐 <span class="lang-ar">EN</span><span class="lang-en">AR</span></button>
+            <a href="/dashboard/manage" class="hidden sm:inline-flex px-4 py-2 nebula-btn-primary rounded-xl text-xs font-black"><span class="lang-ar">لوحة التحكم</span><span class="lang-en">Dashboard</span></a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-16 flex-1 w-full">
+        <div class="text-center mb-14">
+            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-black bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 mb-4">🎫 <span class="lang-ar">نظام التذاكر الاحترافي</span><span class="lang-en">Professional Ticket System</span></span>
+            <h1 class="text-4xl sm:text-5xl font-black text-white mb-4"><span class="lang-ar">إدارة التذاكر بضغطة زر</span><span class="lang-en">One-Click Ticket Management</span></h1>
+            <p class="text-gray-300 max-w-2xl mx-auto text-sm sm:text-base"><span class="lang-ar">إعداد سريع، نماذج أسئلة قبل الفتح، لوحات متعددة الأقسام، حفظ السجلات، وتقييم طاقم العمل.</span><span class="lang-en">One-click setup, pre-open intake forms, multi-category panels, full transcripts, and staff ratings.</span></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">⚡</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">إعداد بضغطة زر</span><span class="lang-en">One-Click Setup</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">إنشاء الأقسام ولوحة التذاكر وقناة السجلات تلقائياً في ثوانٍ.</span><span class="lang-en">Automatically creates categories, ticket panel, and log channel in seconds.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">📋</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">نماذج قبل فتح التذكرة</span><span class="lang-en">Pre-Ticket Intake Forms</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">اطلب من العضو تعبئة أسئلة محددة قبل فتح التذكرة لتصل مكتملة للدعم.</span><span class="lang-en">Collect structured answers via modal forms before the ticket opens.</span></p>
+            </div>
+            <div class="bg-[#0a1224]/90 border border-blue-500/20 rounded-3xl p-6">
+                <div class="text-2xl mb-3">📄</div>
+                <h3 class="text-lg font-black text-white mb-2"><span class="lang-ar">حفظ السجلات والتقييم</span><span class="lang-en">Transcripts & Staff Rating</span></h3>
+                <p class="text-xs text-gray-300 leading-relaxed"><span class="lang-ar">حفظ نسخة HTML كاملة من المحادثة مع تقييم العضو لأداء المشرف.</span><span class="lang-en">Full HTML conversation transcripts saved automatically with staff rating.</span></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-blue-700/50 bg-[#04070f] py-8 text-center text-gray-400 text-xs">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>© Nebula BOT 2026</span>
+            <div class="flex gap-4">
+                <a href="/" class="hover:text-blue-400"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+                <a href="/privacy" class="hover:text-blue-400"><span class="lang-ar">الخصوصية</span><span class="lang-en">Privacy</span></a>
+                <a href="/terms" class="hover:text-blue-400"><span class="lang-ar">الشروط</span><span class="lang-en">Terms</span></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

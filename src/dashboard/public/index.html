@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="shortcut icon" href="/favicon.svg">
+
+    <title>Nebula BOT - اصنع خادم ديسكورد احترافي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background-color: #040714 !important;
+            color: #ffffff !important;
+            font-family: 'Cairo', sans-serif !important;
+            margin: 0;
+            padding: 0;
+        }
+        html[lang="en"] body, html.nebula-lang-en body {
+            font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+            letter-spacing: -0.01em;
+        }
+        html[lang="en"] h1, html.nebula-lang-en h1,
+        html[lang="en"] h2, html.nebula-lang-en h2,
+        html[lang="en"] h3, html.nebula-lang-en h3,
+        html[lang="en"] h4, html.nebula-lang-en h4 {
+            font-family: 'Cairo', 'Segoe UI', 'Poppins', system-ui, sans-serif !important;
+        }
+        html[dir="rtl"] * { direction: rtl; }
+        html[dir="ltr"] * { direction: ltr; }
+        html[dir="rtl"] main, html[dir="rtl"] section, html[dir="rtl"] #features {
+            text-align: center;
+        }
+        html[dir="rtl"] #features {
+            text-align: right !important;
+        }
+        html[dir="ltr"] #features {
+            text-align: left !important;
+        }
+        .purple-glow-bg {
+            background: radial-gradient(circle at 50% 20%, rgba(168, 85, 247, 0.16), transparent 65%);
+        }
+        .nebula-badge {
+            background: rgba(192, 132, 252, 0.08);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            color: #c084fc;
+        }
+        body.light-mode .nebula-badge { color: #0284c7 !important; background: rgba(2, 132, 199, 0.1) !important; }
+        .nebula-btn-primary {
+            background: linear-gradient(135deg, #a855f7 0%, #2563eb 100%);
+            color: #ffffff;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
+            transition: all 0.2s ease;
+        }
+        .nebula-btn-primary:hover {
+            background: linear-gradient(135deg, #c084fc 0%, #3b82f6 100%);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+        .nebula-btn-secondary {
+            background-color: #091124;
+            border: 1px solid rgba(192, 132, 252, 0.25);
+            color: #ffffff;
+            transition: all 0.25s ease;
+        }
+        .nebula-btn-secondary:hover {
+            background-color: #0d1733;
+            border-color: rgba(37, 99, 235, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ===== Bilingual system: show/hide based on html[lang] =====
+           RULES ARE: 
+           .lang-ar / .lang-en     = inline text (span inside a parent)
+           .lang-ar-block / .lang-en-block = block-level content (full row)
+        */
+        .lang-ar       { display: inline; }
+        .lang-en       { display: none; }
+        .lang-ar-block { display: block; }
+        .lang-en-block { display: none; }
+
+        html[lang="ar"] .lang-ar        { display: inline !important; }
+        html[lang="ar"] .lang-en        { display: none   !important; }
+        html[lang="ar"] .lang-ar-block  { display: block  !important; }
+        html[lang="ar"] .lang-en-block  { display: none   !important; }
+
+        html[lang="en"] .lang-ar        { display: none   !important; }
+        html[lang="en"] .lang-en        { display: inline !important; }
+        html[lang="en"] .lang-ar-block  { display: none   !important; }
+        html[lang="en"] .lang-en-block  { display: block  !important; }
+
+        /* Compatibility with nebula-lang-* class names on <html> */
+        html.nebula-lang-ar .lang-ar        { display: inline !important; }
+        html.nebula-lang-ar .lang-en        { display: none   !important; }
+        html.nebula-lang-ar .lang-ar-block  { display: block  !important; }
+        html.nebula-lang-ar .lang-en-block  { display: none   !important; }
+        html.nebula-lang-en .lang-ar        { display: none   !important; }
+        html.nebula-lang-en .lang-en        { display: inline !important; }
+        html.nebula-lang-en .lang-ar-block  { display: none   !important; }
+        html.nebula-lang-en .lang-en-block  { display: block  !important; }
+
+        /* Inline-level elements: always inline when active */
+        html[lang="ar"] h1 .lang-ar, html[lang="ar"] h2 .lang-ar, html[lang="ar"] h3 .lang-ar, html[lang="ar"] h4 .lang-ar, html[lang="ar"] p .lang-ar, html[lang="ar"] a .lang-ar, html[lang="ar"] button .lang-ar, html[lang="ar"] span .lang-ar,
+        html.nebula-lang-ar h1 .lang-ar, html.nebula-lang-ar h2 .lang-ar, html.nebula-lang-ar h3 .lang-ar, html.nebula-lang-ar h4 .lang-ar, html.nebula-lang-ar p .lang-ar, html.nebula-lang-ar a .lang-ar, html.nebula-lang-ar button .lang-ar, html.nebula-lang-ar span .lang-ar {
+            display: inline !important;
+        }
+        html[lang="ar"] .lang-en, html.nebula-lang-ar .lang-en {
+            display: none !important;
+        }
+        html[lang="en"] h1 .lang-en, html[lang="en"] h2 .lang-en, html[lang="en"] h3 .lang-en, html[lang="en"] h4 .lang-en, html[lang="en"] p .lang-en, html[lang="en"] a .lang-en, html[lang="en"] button .lang-en, html[lang="en"] span .lang-en,
+        html.nebula-lang-en h1 .lang-en, html.nebula-lang-en h2 .lang-en, html.nebula-lang-en h3 .lang-en, html.nebula-lang-en h4 .lang-en, html.nebula-lang-en p .lang-en, html.nebula-lang-en a .lang-en, html.nebula-lang-en button .lang-en, html.nebula-lang-en span .lang-en {
+            display: inline !important;
+        }
+        html[lang="en"] .lang-ar, html.nebula-lang-en .lang-ar {
+            display: none !important;
+        }
+
+        /* ===== Force layout stability for Hero & Stats ===== */
+        main {
+            width: 100% !important;
+            max-width: 1100px !important;
+            padding-bottom: 4rem !important;
+        }
+        main > .nebula-badge { margin-bottom: 2.5rem !important; }
+        main > h1 { margin-bottom: 2.5rem !important; line-height: 1.15 !important; white-space: normal !important; word-break: normal !important; }
+        main > p { margin-bottom: 3rem !important; }
+        main > .flex.flex-wrap { margin-bottom: 3.5rem !important; }
+        main > .grid.grid-cols-3 { margin-bottom: 5rem !important; }
+        #features {
+            padding-top: 3rem !important;
+            margin-top: 3rem !important;
+            border-top: 1px solid rgba(96, 165, 250, 0.18);
+        }
+        #features > div {
+            margin-bottom: 3rem !important;
+        }
+        #features > .grid {
+            width: 100% !important;
+        }
+
+        html[dir="ltr"] #features .md\:col-span-3,
+        html[dir="ltr"] #features [dir="rtl"] {
+            direction: ltr !important;
+            text-align: left !important;
+        }
+        html[dir="ltr"] #features [class*="justify-end"] { justify-content: flex-start !important; }
+        html[dir="ltr"] #features .flex-row-reverse { flex-direction: row !important; }
+        html[dir="rtl"] #features .flex-row-reverse { flex-direction: row-reverse !important; }
+
+        /* Ensure lang-en line-breaks inside headings match Arabic structure */
+        h1 br, h2 br, h3 br { display: inline !important; }
+
+        /* Fix nebula-lang-en class inconsistencies with inline stylesheet */
+        html.nebula-lang-en main,
+        html[lang="en"] main {
+            direction: ltr !important;
+            text-align: center !important;
+        }
+        html.nebula-lang-ar main,
+        html[lang="ar"] main {
+            direction: rtl !important;
+            text-align: center !important;
+        }
+
+        /* Prevent card stacking overlap on top of stats */
+        .grid.grid-cols-1.md\:grid-cols-3 > div { min-height: 190px; }
+
+        /* ===== Ensure all links/buttons are always clickable ===== */
+        html { scroll-behavior: smooth; }
+        a, button {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            position: relative;
+            z-index: 1;
+        }
+        a.nebula-btn-primary, a.nebula-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none !important;
+        }
+    /* Nebula glow theme */ button[class*=bg-blue-], a[class*=bg-blue-] { box-shadow: 0 0 20px rgba(168, 85, 247, .6), 0 0 55px rgba(59, 130, 246, .4); transition: box-shadow .25s ease; } button[class*=bg-blue-]:hover, a[class*=bg-blue-]:hover { box-shadow: 0 0 30px rgba(192, 132, 252, .8), 0 0 85px rgba(59, 130, 246, .5); } input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 2px rgba(147, 197, 253, .35), 0 0 22px rgba(147, 197, 253, .25); }/* Nebula blue text glow */ [class*="text-blue-100"], [class*="text-blue-200"], [class*="text-blue-300"] { text-shadow: 0 0 12px rgba(147, 197, 253, .4); }/* Nebula ambient background glow */ body::before { content:""; position:fixed; inset:0; pointer-events:none; background: radial-gradient(600px 300px at 85% -5%, rgba(59,130,246,.18), transparent 70%), radial-gradient(700px 350px at 10% 110%, rgba(59,130,246,.14), transparent 70%), radial-gradient(520px 260px at 12% 6%, rgba(168,85,247,.2), transparent 70%); }/* Nebula blended headings */ h1[class*="text-white"]:not([style]), h2[class*="text-white"]:not([style]) { background:linear-gradient(90deg,#c084fc,#60a5fa); -webkit-background-clip:text; background-clip:text; color:transparent !important; }</style>
+
+    <script>
+        /* ===== Apply saved lang on page load BEFORE body parsed ===== */
+        (function applySavedNebulaLang() {
+            var saved = null;
+            try { saved = localStorage.getItem('nebula_dashboard_lang') || localStorage.getItem('nebula_lang'); } catch(e){}
+            if (!saved) {
+                var cook = document.cookie.match(/nebula_dashboard_lang=([^;]+)/);
+                saved = cook ? cook[1] : null;
+            }
+            var lang = (saved === 'en' || saved === 'ar') ? saved : null;
+            if (!lang) {
+                try {
+                    var nav = navigator.language || navigator.userLanguage || '';
+                    lang = nav.toLowerCase().startsWith('ar') ? 'ar' : 'en';
+                } catch(e){ lang = 'en'; }
+            }
+            document.documentElement.setAttribute('lang', lang);
+            document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.classList.toggle('nebula-lang-en', lang === 'en');
+            document.documentElement.classList.toggle('nebula-lang-ar', lang === 'ar');
+        })();
+
+        /* ===== Global lang toggle: switch attr + persist + reload (guarantees clean render) ===== */
+        function toggleNebulaLang() {
+            var current = document.documentElement.getAttribute('lang') || 'ar';
+            var next = current === 'ar' ? 'en' : 'ar';
+            try {
+                localStorage.setItem('nebula_dashboard_lang', next);
+                localStorage.setItem('nebula_lang', next);
+            } catch(e){}
+            document.cookie = 'nebula_dashboard_lang=' + next + ';path=/;max-age=31536000;SameSite=Lax';
+            document.documentElement.setAttribute('lang', next);
+            document.documentElement.setAttribute('dir', next === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.classList.toggle('nebula-lang-en', next === 'en');
+            document.documentElement.classList.toggle('nebula-lang-ar', next === 'ar');
+            // Force clean re-render to avoid any CSS/DOM glitches
+            setTimeout(function(){ location.reload(); }, 50);
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .marquee-mask {
+            mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+        }
+        @keyframes floatMarqueeLtr {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+        @keyframes floatMarqueeRtl {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(50%, 0, 0); }
+        }
+        .animate-float-marquee {
+            display: flex;
+            width: max-content;
+            animation: floatMarqueeLtr 30s linear infinite;
+        }
+        html[dir="rtl"] .animate-float-marquee {
+            animation: floatMarqueeRtl 30s linear infinite;
+        }
+        .animate-float-marquee:hover {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between bg-[#050a16] purple-glow-bg" data-nebula-manual-lang="1">
+
+    <!-- Header Navbar -->
+    <header class="h-20 bg-[#050a16]/90 backdrop-blur-md border-b border-blue-700/50 px-4 sm:px-8 md:px-12 flex items-center justify-between sticky top-0 z-50">
+        
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+            <img id="navBotAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Nebula" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl object-cover ring-2 ring-blue-400/40 shadow-lg shadow-blue-400/20 group-hover:scale-105 transition-transform">
+            <span id="navBotName" class="text-lg sm:text-2xl font-black tracking-tight text-white whitespace-nowrap">Nebula BOT</span>
+        </a>
+
+        <!-- Center Nav Links -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-white/90">
+            <a href="/" class="text-blue-400 transition whitespace-nowrap">
+                <span class="lang-ar">الرئيسية</span>
+                <span class="lang-en">Home</span>
+            </a>
+            <a href="/protection" class="hover:text-blue-400 transition whitespace-nowrap">
+                <span class="lang-ar">الحماية</span>
+                <span class="lang-en">Protection</span>
+            </a>
+            <a href="/tickets" class="hover:text-blue-400 transition whitespace-nowrap">
+                <span class="lang-ar">التذاكر</span>
+                <span class="lang-en">Tickets</span>
+            </a>
+            <a href="/custom-commands" class="hover:text-blue-400 transition whitespace-nowrap">
+                <span class="lang-ar">الأوامر المخصصة</span>
+                <span class="lang-en">Custom Commands</span>
+            </a>
+            <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="hover:text-blue-400 transition whitespace-nowrap">
+                <span class="lang-ar">سيرفر الدعم</span>
+                <span class="lang-en">Support</span>
+            </a>
+        </nav>
+
+        <!-- CTA Buttons -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button type="button" onclick="toggleNebulaLang()" class="nebula-lang-toggle-btn px-2.5 sm:px-3 py-2 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                <span class="text-sm">🌐</span>
+                <span class="lang-toggle-label font-black text-xs uppercase tracking-wider">AR</span>
+            </button>
+            <a href="/dashboard/manage" class="hidden sm:inline-flex px-4 sm:px-5 py-2 sm:py-2.5 nebula-btn-primary rounded-xl text-xs font-black shadow-lg whitespace-nowrap">
+                <span class="lang-ar">لوحة التحكم</span>
+                <span class="lang-en">Dashboard</span>
+            </a>
+            <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" aria-label="Toggle menu" class="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-blue-500/20 text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden fixed inset-x-0 top-20 z-40 bg-[#050a16]/95 backdrop-blur-xl border-b border-blue-700/50 px-6 py-5 shadow-2xl">
+        <nav class="flex flex-col gap-3 text-sm font-bold text-white">
+            <a href="/" class="py-2 px-3 rounded-xl bg-blue-500/10 text-blue-400"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+            <a href="/protection" class="py-2 px-3 rounded-xl hover:bg-white/5"><span class="lang-ar">الحماية</span><span class="lang-en">Protection</span></a>
+            <a href="/tickets" class="py-2 px-3 rounded-xl hover:bg-white/5"><span class="lang-ar">التذاكر</span><span class="lang-en">Tickets</span></a>
+            <a href="/custom-commands" class="py-2 px-3 rounded-xl hover:bg-white/5"><span class="lang-ar">الأوامر المخصصة</span><span class="lang-en">Custom Commands</span></a>
+            <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="py-2 px-3 rounded-xl hover:bg-white/5"><span class="lang-ar">سيرفر الدعم</span><span class="lang-en">Support Server</span></a>
+            <a href="/dashboard/manage" class="mt-2 py-3 px-4 nebula-btn-primary rounded-xl text-center font-black"><span class="lang-ar">لوحة التحكم</span><span class="lang-en">Dashboard</span></a>
+        </nav>
+    </div>
+
+    <!-- Main Hero Section -->
+    <main class="max-w-4xl mx-auto px-6 py-20 text-center flex-1 flex flex-col items-center justify-center">
+        
+        <!-- Feature Badge -->
+        <div class="nebula-badge px-5 py-1.5 rounded-full text-xs font-black mb-8 tracking-wide shadow-sm flex items-center gap-2">
+            <span>✨</span>
+            <span class="lang-ar">جديد: نظام التذاكر والتحكم المتطور</span>
+            <span class="lang-en">New: Advanced Ticket System & Controls</span>
+        </div>
+
+        <!-- Main Heading -->
+        <h1 class="text-4xl sm:text-6xl md:text-7xl font-black text-white leading-tight mb-8 tracking-tight">
+            <span class="lang-ar">اصنع خادم ديسكورد</span>
+            <span class="lang-en">Build a Professional</span><br>
+            <span class="lang-ar bg-gradient-to-r from-purple-400 via-blue-400 to-blue-300 bg-clip-text text-transparent">احترافي!</span>
+            <span class="lang-en bg-gradient-to-r from-purple-400 via-blue-400 to-blue-300 bg-clip-text text-transparent">Discord Server!</span>
+        </h1>
+
+        <!-- Subtitle Description -->
+        <p class="text-white text-sm md:text-base leading-relaxed max-w-2xl mb-12 font-semibold">
+            <span class="lang-ar">بوت متعدد الأغراض قابل للتخصيص جداً حيث يوفر لك تخصيص صورة كرسالة ترحيبية وسجلات متعمقة وأوامر اجتماعية وإشراف وأكثر ...</span>
+            <span class="lang-en">A highly customizable multipurpose bot offering custom welcome images, deep server logs, social commands, moderation, and much more...</span>
+        </p>
+
+        <!-- Two Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 w-full max-w-md mb-12">
+            <!-- Add Bot -->
+            <a id="heroAddBotBtn" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&permissions=8&scope=bot%20applications.commands" target="_blank" class="flex-1 min-w-[180px] py-4 nebula-btn-primary font-black rounded-2xl text-sm text-center shadow-xl flex items-center justify-center gap-2">
+                <span>➕</span>
+                <span class="lang-ar">إضافة البوت في Discord</span>
+                <span class="lang-en">Add to Discord</span>
+            </a>
+
+            <!-- Dashboard -->
+            <a href="/dashboard/manage" class="flex-1 min-w-[150px] py-4 nebula-btn-secondary font-black rounded-2xl text-sm text-center flex items-center justify-center gap-2">
+                <span>⚙️</span>
+                <span class="lang-ar">لوحة التحكم</span>
+                <span class="lang-en">Dashboard</span>
+            </a>
+        </div>
+
+        <!-- Live Stats Strip -->
+        <div class="w-full max-w-2xl grid grid-cols-3 gap-3 sm:gap-4 mb-20">
+            <!-- Servers -->
+            <div class="bg-[#0b1526]/80 backdrop-blur-md border border-blue-500/20 hover:border-blue-400/50 rounded-2xl p-4 sm:p-5 text-center transition shadow-lg shadow-black/40 group">
+                <div class="w-10 h-10 rounded-xl bg-blue-400/10 text-blue-400 flex items-center justify-center text-lg mx-auto mb-2 group-hover:scale-110 transition-transform">
+                    🖥️
+                </div>
+                <div class="text-xl sm:text-2xl font-black text-white font-mono" id="statServers">...</div>
+                <div class="text-[11px] sm:text-xs text-white font-bold mt-1">
+                    <span class="lang-ar">السيرفرات النشطة</span>
+                    <span class="lang-en">Active Servers</span>
+                </div>
+            </div>
+
+            <!-- Ping -->
+            <div class="bg-[#0b1526]/80 backdrop-blur-md border border-blue-500/20 hover:border-emerald-500/40 rounded-2xl p-4 sm:p-5 text-center transition shadow-lg shadow-black/40 group">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg mx-auto mb-2 group-hover:scale-110 transition-transform">
+                    ⚡
+                </div>
+                <div class="text-xl sm:text-2xl font-black text-emerald-400 font-mono" dir="ltr" id="statPing">24ms</div>
+                <div class="text-[11px] sm:text-xs text-white font-bold mt-1">
+                    <span class="lang-ar">سرعة الاستجابة</span>
+                    <span class="lang-en">Response Time</span>
+                </div>
+            </div>
+
+            <!-- Members -->
+            <div class="bg-[#0b1526]/80 backdrop-blur-md border border-blue-500/20 hover:border-indigo-500/40 rounded-2xl p-4 sm:p-5 text-center transition shadow-lg shadow-black/40 group">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-lg mx-auto mb-2 group-hover:scale-110 transition-transform">
+                    👥
+                </div>
+                <div class="text-xl sm:text-2xl font-black text-white font-mono" id="statUsers">100+</div>
+                <div class="text-[11px] sm:text-xs text-white font-bold mt-1">
+                    <span class="lang-ar">إجمالي الأعضاء</span>
+                    <span class="lang-en">Total Members</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🌟 Live Active Guilds Carousel Bar -->
+        <div class="w-full max-w-5xl mb-12" id="guildsMarqueeContainer">
+            <div class="text-center mb-4">
+                <span class="text-xs font-black tracking-widest text-blue-400 uppercase bg-blue-500/10 border border-blue-500/20 px-3.5 py-1.5 rounded-full inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="lang-ar">السيرفرات التي تثق بـ Nebula</span>
+                    <span class="lang-en">Servers Powered by Nebula</span>
+                </span>
+            </div>
+            <div class="relative overflow-hidden w-full marquee-mask">
+                <div id="guildsTicker" class="animate-float-marquee flex items-center gap-4 py-2">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <section id="features" class="w-full max-w-5xl text-right pt-6">
+            <div class="text-center mb-12">
+                <span class="text-xs font-black tracking-widest text-blue-400 uppercase bg-blue-800/50 border border-blue-500/20 px-3 py-1 rounded-full">
+                    <span class="lang-ar">مميزات حقيقية وشاملة</span>
+                    <span class="lang-en">Real & Comprehensive Features</span>
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black text-white mt-3">
+                    <span class="lang-ar">كل ما يحتاجه سيرفرك في مكان واحد</span>
+                    <span class="lang-en">Everything Your Server Needs in One Place</span>
+                </h2>
+                <p class="text-white text-xs sm:text-sm mt-2 max-w-lg mx-auto">
+                    <span class="lang-ar">أنظمة برمجية متطورة مصممة بأعلى معايير الحماية والأداء، بتحكم كامل ولحظي.</span>
+                    <span class="lang-en">Advanced systems built with the highest standards of security and performance, with full real-time control.</span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- 1. Protection -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-400/20 border border-blue-500/20 flex items-center justify-center text-2xl text-blue-400 mb-4 shadow-lg shadow-blue-700/20">
+                        🛡️
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">حماية متقدمة ومانع تخريب</span>
+                        <span class="lang-en">Advanced Protection & Anti-Nuke</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">تصدي فوري لمحاولات السبام والروابط المشبوهة، حماية الرتب، منع تخريب القنوات، وسجل أمان ومراقبة متكامل لحظة بلحظة.</span>
+                        <span class="lang-en">Instant defense against spam and suspicious links, role protection, channel anti-nuke, and a comprehensive real-time security log.</span>
+                    </p>
+                </div>
+
+                <!-- 2. Welcome -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-2xl text-indigo-400 mb-4 shadow-lg shadow-indigo-900/20">
+                        👋
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">بطاقات ترحيب ورتب فورية</span>
+                        <span class="lang-en">Welcome Cards & Auto Roles</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">تصميم بطاقات ترحيب بالصور الاحترافية ومشاركتها فور دخول العضو، مع إسناد تلقائي للرتب وإرسال رسائل خاصة مميزة.</span>
+                        <span class="lang-en">Design professional image welcome cards sent instantly on member join, with automatic role assignment and custom private messages.</span>
+                    </p>
+                </div>
+
+                <!-- 3. Economy -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-2xl text-amber-400 mb-4 shadow-lg shadow-amber-900/20">
+                        🪙
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">نظام اقتصاد ومكافآت يومية</span>
+                        <span class="lang-en">Economy System & Daily Rewards</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">نظام راتب يومي مع مكافآت Streak متتالية، لوحة متصدرين بالذهب والخبرة، ومتجر خلفيات هوية غني بـ 105 خلفية حصرية.</span>
+                        <span class="lang-en">Daily salary with streak bonuses, gold & XP leaderboards, and an identity background shop with 105 exclusive backgrounds.</span>
+                    </p>
+                </div>
+
+                <!-- 4. Tickets -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-2xl text-emerald-400 mb-4 shadow-lg shadow-emerald-900/20">
+                        🎫
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">لوحات تذاكر متعددة الأقسام</span>
+                        <span class="lang-en">Multi-Category Ticket Panels</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">نظام تذاكر احترافي بأزرار تفاعلية، استلام التذاكر من فريق الدعم، حفظ سجل المحادثات (Transcripts)، وتقييم طاقم العمل.</span>
+                        <span class="lang-en">Professional ticket system with interactive buttons, staff claiming, conversation transcript saving, and staff rating.</span>
+                    </p>
+                </div>
+
+                <!-- 5. Logs -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-2xl text-rose-400 mb-4 shadow-lg shadow-rose-900/20">
+                        📜
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">سجلات دقيقة (Server Logs)</span>
+                        <span class="lang-en">Detailed Server Logs</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">تسجيل شامل لـ 13 فئة (حذف وتعديل الرسائل، دخول وخروج الصوت، تعديل الرتب والقنوات، الطرد والحظر) بأدق التفاصيل.</span>
+                        <span class="lang-en">Full logging of 13 categories: message delete/edit, voice join/leave, role/channel updates, kicks and bans — all in full detail.</span>
+                    </p>
+                </div>
+
+                <!-- 6. Voice Rooms -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-2xl text-cyan-400 mb-4 shadow-lg shadow-cyan-900/20">
+                        🎙️
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">رومات صوتية مؤقتة وتلقائية</span>
+                        <span class="lang-en">Auto Temporary Voice Rooms</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">إنشاء رومات صوتية خاصة تلقائياً فور دخول العضو، مع لوحة تحكم كاملة لقفل الروم، تحديد العدد، وتغيير الاسم والجودة.</span>
+                        <span class="lang-en">Automatically create private voice rooms when a member joins, with a full control panel to lock, limit, rename, and set quality.</span>
+                    </p>
+                </div>
+
+                <!-- 7. Games & Challenges -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/20 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-2xl text-purple-400 mb-4 shadow-lg shadow-purple-900/20">
+                        🎮
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">ألعاب وتحديات تفاعلية</span>
+                        <span class="lang-en">Interactive Games & Challenges</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">ألعاب جماعية ذكية ومسلية في الشات (عواصم، كلمات، سرعة)، مع تحديد روم مخصصة للألعاب والتحكم الكامل بتفعيلها.</span>
+                        <span class="lang-en">Engaging multiplayer chat games (Capitals, Word Scramble, Fast Typing) with dedicated channel binding and full control.</span>
+                    </p>
+                </div>
+
+                <!-- 8. Self-Roles, Embeds & Auto-Replies -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/40 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-2xl text-indigo-400 mb-4 shadow-lg shadow-indigo-900/20">
+                        🏷️
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">الرتب التلقائية والردود الذكية</span>
+                        <span class="lang-en">Self-Roles, Embeds & Auto-Replies</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">لوحات اختيار الرتب بضغطة زر، منشئ Embeds مخصص، ردود تلقائية ورسائل مجدولة، وتتبع الدعوات (Invite Tracking).</span>
+                        <span class="lang-en">One-click self-role panels, custom embed builder, smart auto-replies, scheduled auto-messages, and invite tracking.</span>
+                    </p>
+                </div>
+
+                <!-- 9. Custom Commands & Automation -->
+                <div class="bg-[#0a1224]/90 border border-blue-500/20 hover:border-blue-500/40 rounded-3xl p-6 shadow-xl transition-all hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-2xl text-amber-400 mb-4 shadow-lg shadow-amber-900/20">
+                        ⚡
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-2">
+                        <span class="lang-ar">الأوامر المخصصة والأتمتة</span>
+                        <span class="lang-en">Custom Commands & Automation</span>
+                    </h3>
+                    <p class="text-xs text-white leading-relaxed">
+                        <span class="lang-ar">أوامر وأحداث تلقائية عند إرسال رسالة أو دخول عضو أو فتح تذكرة، مع شروط وقوالب جاهزة (تفعيل عضو، لقب تلقائي، روم ميديا).</span>
+                        <span class="lang-en">Custom commands and event triggers on message, join, or ticket events with conditions and ready-made templates.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Preview Lightbox Modal -->
+        <div id="previewModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)this.classList.add('hidden')">
+            <div class="bg-[#0a1224] border border-blue-500/30 rounded-3xl max-w-2xl w-full p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="previewModalTitle" class="text-lg font-black text-white"></h3>
+                    <button type="button" onclick="document.getElementById('previewModal').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+                </div>
+                <div id="previewModalBody" class="bg-[#050a16] border border-blue-500/20 rounded-2xl p-5 text-sm text-gray-200 font-mono whitespace-pre-line"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-blue-700/50 bg-[#04070f] py-12 text-gray-400 text-xs font-semibold">
+        <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-start">
+            <div>
+                <div class="text-white font-black text-base mb-2">Nebula BOT</div>
+                <p class="text-gray-400 leading-relaxed mb-3">
+                    <span class="lang-ar">بوت ديسكورد متكامل للحماية، التذاكر، الاقتصاد، الأتمتة، ولوحة تحكم ويب شاملة.</span>
+                    <span class="lang-en">All-in-one Discord bot for protection, tickets, economy, automation, and a full web dashboard.</span>
+                </p>
+                <div class="text-gray-500">
+                    <span class="lang-ar">جميع الحقوق محفوظة ©</span>
+                    <span class="lang-en">All rights reserved ©</span>
+                    <span class="text-white font-bold"> Nebula BOT</span> 2026
+                </div>
+            </div>
+            <div class="flex flex-col gap-2">
+                <div class="text-white font-black mb-1">
+                    <span class="lang-ar">الصفحات</span>
+                    <span class="lang-en">Pages</span>
+                </div>
+                <a href="/protection" class="hover:text-blue-400 transition"><span class="lang-ar">الحماية</span><span class="lang-en">Protection</span></a>
+                <a href="/tickets" class="hover:text-blue-400 transition"><span class="lang-ar">التذاكر</span><span class="lang-en">Tickets</span></a>
+                <a href="/custom-commands" class="hover:text-blue-400 transition"><span class="lang-ar">الأوامر المخصصة</span><span class="lang-en">Custom Commands</span></a>
+            </div>
+            <div class="flex flex-col gap-2">
+                <div class="text-white font-black mb-1">
+                    <span class="lang-ar">روابط مهمة</span>
+                    <span class="lang-en">Links & Legal</span>
+                </div>
+                <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="hover:text-blue-400 transition"><span class="lang-ar">سيرفر الدعم الفني</span><span class="lang-en">Support Server</span></a>
+                <a href="/dashboard/manage" class="hover:text-blue-400 transition"><span class="lang-ar">لوحة التحكم</span><span class="lang-en">Dashboard</span></a>
+                <a href="/privacy" class="hover:text-blue-400 transition"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+                <a href="/terms" class="hover:text-blue-400 transition"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Use</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Bot info fetch
+        function loadBotInfo() {
+            fetch('/api/bot-info')
+                .then(res => {
+                    if (!res.ok) throw new Error('Network error');
+                    return res.json();
+                })
+                .then(data => {
+                    if (data && data.avatar) {
+                        const img = document.getElementById('navBotAvatar');
+                        if (img) img.src = data.avatar;
+                    }
+                    if (data && data.username) {
+                        const name = document.getElementById('navBotName');
+                        if (name) name.textContent = data.username.toUpperCase() + ' BOT';
+                    }
+                    if (data && data.id) {
+                        const addBtn = document.getElementById('heroAddBotBtn');
+                        if (addBtn) {
+                            addBtn.href = `https://discord.com/api/oauth2/authorize?client_id=${data.id}&permissions=8&scope=bot%20applications.commands`;
+                        }
+                    }
+                    if (data && data.guildsCount !== undefined) {
+                        const el = document.getElementById('statServers');
+                        if (el) el.textContent = (data.guildsCount > 0 ? data.guildsCount.toLocaleString() : '1+');
+                    }
+                    if (data && data.ping !== undefined) {
+                        const el = document.getElementById('statPing');
+                        if (el) el.textContent = (data.ping > 0 ? data.ping + 'ms' : '24ms');
+                    }
+                    const count = data.dashboardUsersCount || data.usersCount;
+                    if (count !== undefined) {
+                        const el = document.getElementById('statUsers');
+                        if (el) el.textContent = (count > 0 ? count.toLocaleString() : '+100');
+                    }
+                    if (data && data.guilds && Array.isArray(data.guilds)) {
+                        const ticker = document.getElementById('guildsTicker');
+                        if (ticker && data.guilds.length > 0) {
+                            // تكرار القائمة 4 مرات لتحقيق حركة دوران مستمرة لا نهائية تماماً بدون أي فراغ
+                            const list = [...data.guilds, ...data.guilds, ...data.guilds, ...data.guilds];
+                            ticker.innerHTML = list.map(g => {
+                                const initial = g.name ? g.name.charAt(0).toUpperCase() : '?';
+                                const iconHtml = g.icon 
+                                    ? `<img src="${g.icon}" class="w-10 h-10 rounded-2xl object-cover ring-2 ring-blue-500/30 shadow-md flex-shrink-0" alt="${g.name}">`
+                                    : `<div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black flex items-center justify-center text-sm shadow-md flex-shrink-0 ring-2 ring-blue-500/30">${initial}</div>`;
+                                return `
+                                    <div class="flex items-center gap-3 bg-[#0b1526]/80 backdrop-blur-md border border-blue-500/20 hover:border-blue-400/50 hover:bg-[#0f1d36] px-4 py-2.5 rounded-2xl flex-shrink-0 transition shadow-lg group cursor-default">
+                                        ${iconHtml}
+                                        <div class="text-right">
+                                            <div class="text-xs font-bold text-white group-hover:text-blue-300 transition truncate max-w-[140px]">${g.name}</div>
+                                            <div class="text-[10px] text-gray-400 font-mono flex items-center gap-1 justify-end">
+                                                <span>${g.memberCount.toLocaleString()}</span>
+                                                <span class="lang-ar">عضو 👥</span>
+                                                <span class="lang-en">Members 👥</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+        loadBotInfo();
+
+        // Language toggle button label update
+        function updateLangToggleLabel() {
+            const currentLang = document.documentElement.getAttribute('lang') || 'ar';
+            document.querySelectorAll('.lang-toggle-label').forEach(el => {
+                el.textContent = currentLang === 'ar' ? 'EN' : 'AR';
+            });
+        }
+
+        // Watch for lang attribute changes to update toggle label
+        const htmlObserver = new MutationObserver(updateLangToggleLabel);
+        htmlObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+        updateLangToggleLabel();
+    </script>
+
+</body>
+</html>

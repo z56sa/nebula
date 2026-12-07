@@ -1,0 +1,32 @@
+{
+  "prefix": "#",
+  "botName": "Nebula",
+  "ownerId": "1178342841882267744",
+  "colors": {
+    "primary": "#7c3aed",
+    "secondary": "#5865F2",
+    "success": "#22c55e",
+    "danger": "#ef4444",
+    "warning": "#f59e0b",
+    "info": "#3b82f6",
+    "gold": "#eab308"
+  },
+  "footer": "Nebula Security & Management",
+  "embeds": {
+    "author": "Nebula System",
+    "footerText": "Nebula Bot • All Rights Reserved"
+  },
+  "emojis": {
+    "success": "✅",
+    "error": "❌",
+    "warning": "⚠️",
+    "info": "ℹ️"
+  },
+  "economy": {
+    "xpCooldownMs": 60000,
+    "xpPerMessage": 5,
+    "coinsPerMessage": 2,
+    "dailyCoins": 200,
+    "weeklyCoins": 1000
+  }
+}

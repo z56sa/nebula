@@ -1,0 +1,82 @@
+const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const fs = require('fs');
+const path = require('path');
+
+const REP_FILE = path.join(__dirname, '../../../data/reputation.json');
+const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+function loadRep() {
+    if (!fs.existsSync(REP_FILE)) return { scores: {}, cooldowns: {} };
+    try {
+        return JSON.parse(fs.readFileSync(REP_FILE, 'utf8'));
+    } catch {
+        return { scores: {}, cooldowns: {} };
+    }
+}
+
+function saveRep(data) {
+    const dir = path.dirname(REP_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(REP_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('rep')
+        .setDescription('نظام السمعة (Reputation)')
+        .addSubcommand(sub =>
+            sub.setName('give')
+                .setDescription('منح نقطة سمعة لعضو')
+                .addUserOption(opt => opt.setName('user').setDescription('العضو').setRequired(true))
+        )
+        .addSubcommand(sub =>
+            sub.setName('check')
+                .setDescription('عرض نقاط سمعة عضو')
+                .addUserOption(opt => opt.setName('user').setDescription('العضو (اختياري)').setRequired(false))
+        ),
+
+    async execute(interaction) {
+        const sub = interaction.options.getSubcommand();
+        const target = interaction.options.getUser('user') || interaction.user;
+        const db = loadRep();
+
+        if (sub === 'give') {
+            if (target.id === interaction.user.id) {
+                return interaction.reply({ content: '❌ لا يمكنك منح نقطة سمعة لنفسك.', ephemeral: true });
+            }
+            if (target.bot) {
+                return interaction.reply({ content: '❌ لا يمكنك منح نقطة سمعة لبوت.', ephemeral: true });
+            }
+
+            const lastUsed = db.cooldowns[interaction.user.id] || 0;
+            const now = Date.now();
+            if (now - lastUsed < COOLDOWN_MS) {
+                const remainingHours = Math.ceil((COOLDOWN_MS - (now - lastUsed)) / (60 * 60 * 1000));
+                return interaction.reply({ content: `⏳ يمكنك منح نقطة سمعة جديدة بعد **${remainingHours} ساعة**.`, ephemeral: true });
+            }
+
+            db.scores[target.id] = (db.scores[target.id] || 0) + 1;
+            db.cooldowns[interaction.user.id] = now;
+            saveRep(db);
+
+            const embed = new EmbedBuilder()
+                .setColor(0x10b981)
+                .setTitle('⭐ تم منح نقطة سمعة!')
+                .setDescription(`منح <@${interaction.user.id}> نقطة سمعة إلى <@${target.id}>.\nالرصيد الحالي: **${db.scores[target.id]}** ⭐`)
+                .setTimestamp();
+
+            return interaction.reply({ embeds: [embed] });
+        }
+
+        if (sub === 'check') {
+            const score = db.scores[target.id] || 0;
+            const embed = new EmbedBuilder()
+                .setColor(0x3b82f6)
+                .setTitle(`⭐ سمعة ${target.username}`)
+                .setDescription(`إجمالي نقاط السمعة: **${score}** ⭐`)
+                .setThumbnail(target.displayAvatarURL());
+
+            return interaction.reply({ embeds: [embed] });
+        }
+    }
+};
