@@ -1679,6 +1679,7 @@ module.exports = function (app, client) {
                         background-color: #0c0b14 !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"],
+                    [class*="border-emerald-"], [class*="border-green-"],
                     [class*="border-white/"], [class*="border-slate-"], [class*="border-gray-"], .probot-card {
                         border-color: rgba(147, 102, 255, 0.45) !important;
                         box-shadow: 0 0 12px rgba(139, 92, 246, 0.12) !important;
@@ -12745,6 +12746,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         background-color: #0c0b14 !important;
                     }
                     [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"],
+                    [class*="border-emerald-"], [class*="border-green-"],
                     [class*="border-white/"], [class*="border-slate-"], [class*="border-gray-"], .probot-card {
                         border-color: rgba(147, 102, 255, 0.45) !important;
                         box-shadow: 0 0 12px rgba(139, 92, 246, 0.12) !important;
