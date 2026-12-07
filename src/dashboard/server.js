@@ -1651,24 +1651,12 @@ module.exports = function (app, client) {
                 
                 <style>
                     :root {
-                        --bg-main: #09090b;
-                        --bg-sidebar: #0e0e11;
-                        --bg-card: #121216;
-                        --bg-card-hover: #18181d;
-                        --primary: #e4e4e7;
-                        --border: rgba(255, 255, 255, 0.1);
-                    }
-                    /* Obsidian Monochrome Override */
-                    .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
-                        background-image: none !important;
-                        background-color: #27272a !important;
-                        border-color: rgba(255, 255, 255, 0.15) !important;
-                    }
-                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(255, 255, 255, 0.1) !important;
-                    }
-                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
-                        background-color: #121216 !important;
+                        --bg-main: #060c1d;
+                        --bg-sidebar: #081026;
+                        --bg-card: #0b1530;
+                        --bg-card-hover: #101e44;
+                        --primary: #2563eb;
+                        --border: rgba(59, 130, 246, 0.28);
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
@@ -12689,24 +12677,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 <style>
                     :root {
-                        --bg-main: #09090b;
-                        --bg-sidebar: #0e0e11;
-                        --bg-card: #121216;
-                        --bg-card-hover: #18181d;
-                        --primary: #e4e4e7;
-                        --border: rgba(255, 255, 255, 0.1);
-                    }
-                    /* Obsidian Monochrome Override */
-                    .bg-gradient-to-r, .bg-gradient-to-br, [class*="from-purple-"], [class*="from-blue-"], [class*="to-blue-"], [class*="to-purple-"] {
-                        background-image: none !important;
-                        background-color: #27272a !important;
-                        border-color: rgba(255, 255, 255, 0.15) !important;
-                    }
-                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"] {
-                        border-color: rgba(255, 255, 255, 0.1) !important;
-                    }
-                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"] {
-                        background-color: #121216 !important;
+                        --bg-main: #060c1d;
+                        --bg-sidebar: #081026;
+                        --bg-card: #0b1530;
+                        --bg-card-hover: #101e44;
+                        --primary: #2563eb;
+                        --border: rgba(59, 130, 246, 0.28);
                     }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
