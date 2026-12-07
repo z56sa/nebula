@@ -278,17 +278,21 @@
             box-shadow: 0 0 20px rgba(139, 92, 246, 0.45) !important;
             color: #ffffff !important;
         }
-        body:not(.light-mode) .btn-secondary {
+        body:not(.light-mode) .btn-secondary,
+        body:not(.light-mode) a[href="/dashboard/manage"] {
             background: #0c0b14 !important;
-            border: 1px solid rgba(147, 102, 255, 0.4) !important;
+            border: 1px solid rgba(147, 102, 255, 0.45) !important;
             color: #f8fafc !important;
         }
         body:not(.light-mode) .stat-card,
         body:not(.light-mode) .glass-card,
-        body:not(.light-mode) .card {
+        body:not(.light-mode) .card,
+        body:not(.light-mode) div:has(> #statServers),
+        body:not(.light-mode) div:has(> #statPing),
+        body:not(.light-mode) div:has(> #statUsers) {
             background: #0c0b14 !important;
-            border: 1px solid rgba(147, 102, 255, 0.35) !important;
-            box-shadow: 0 0 18px rgba(139, 92, 246, 0.15) !important;
+            border: 1px solid rgba(147, 102, 255, 0.45) !important;
+            box-shadow: 0 0 18px rgba(139, 92, 246, 0.22) !important;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         body:not(.light-mode) .stat-card:hover,
