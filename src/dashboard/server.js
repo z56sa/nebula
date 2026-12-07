@@ -1691,6 +1691,13 @@ module.exports = function (app, client) {
                         background-color: rgba(139, 92, 246, 0.16) !important;
                         color: #c4b5fd !important;
                     }
+                    [class*="text-emerald-"], [class*="text-green-"] {
+                        color: #c4b5fd !important;
+                    }
+                    ::-webkit-scrollbar { width: 6px; height: 6px; }
+                    ::-webkit-scrollbar-track { background: #05050a !important; }
+                    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.45) !important; border-radius: 9999px; }
+                    ::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.75) !important; }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
                     body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
                     body.light-mode .bg-\[\#060c1d\], body.light-mode .bg-\[\#0b1530\] { background-color: #ffffff !important; border-color: #e5e7eb !important; }
@@ -12750,6 +12757,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         background-color: rgba(139, 92, 246, 0.16) !important;
                         color: #c4b5fd !important;
                     }
+                    [class*="text-emerald-"], [class*="text-green-"] {
+                        color: #c4b5fd !important;
+                    }
+                    ::-webkit-scrollbar { width: 6px; height: 6px; }
+                    ::-webkit-scrollbar-track { background: #05050a !important; }
+                    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.45) !important; border-radius: 9999px; }
+                    ::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.75) !important; }
                     body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; }
                     ::-webkit-scrollbar { width: 6px; height: 6px; }
                     ::-webkit-scrollbar-track { background: #060c1d; }
