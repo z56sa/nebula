@@ -5004,26 +5004,6 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
 
-                        <!-- 3. حماية المتصفح (Browser Protection) -->
-                        <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl space-y-3 shadow-lg">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs text-gray-500 font-mono">PRO ONLY</span>
-                                <div class="flex items-center gap-3">
-                                    <div class="text-right">
-                                        <h4 class="font-black text-white text-sm">حماية المتصفح</h4>
-                                        <p class="text-white text-xs mt-0.5">يزيل رتب الأعضاء المحمية مؤقتاً عند الدخول من متصفح — بوتات خاصة فقط</p>
-                                    </div>
-                                    <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-lg border border-indigo-500/30">
-                                        🌐
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="bg-[#070d1d] border border-blue-500/20 p-3 rounded-xl flex items-center justify-end gap-2 text-white text-xs">
-                                <span>هذه الميزة تعمل فقط مع البوتات الخاصة — يتطلب اشتراك بوت خاص نشط لهذا السيرفر.</span>
-                                <span>🔒</span>
-                            </div>
-                        </div>
-
                         <!-- 4. تحديد وعقوبة -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl space-y-6 shadow-xl">
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
@@ -6178,8 +6158,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="text-sm font-black text-white">🎉 مرحباً بك!</h4>
                                         <p id="pvWlMsg" class="text-xs text-gray-300">مرحباً {user} في سيرفر **{server}**! أنت العضو رقم **{memberCount}**</p>
                                     </div>
-                                    <div class="border border-dashed border-blue-500/20 rounded-xl p-6 text-center text-gray-600 text-xs">
-                                        <span>🖼️ [صورة البنر أو بطاقة الترحيب]</span>
+                                    <div id="wlPreviewBannerBox" class="border border-dashed border-purple-500/30 rounded-xl overflow-hidden text-center text-gray-400 text-xs ${settings.welcome_image ? '' : 'p-6'}">
+                                        ${settings.welcome_image ? `<img id="wlPreviewImg" src="${settings.welcome_image}" alt="Welcome Banner" class="w-full max-h-48 object-cover rounded-xl">` : `<span>🖼️ [صورة البنر أو بطاقة الترحيب]</span>`}
                                     </div>
                                 </div>
                             </div>
