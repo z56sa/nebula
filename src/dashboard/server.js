@@ -4979,20 +4979,6 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
             } else if (section === 'protection') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
 
-                        <!-- Live Protection Alerts Log -->
-                        <div class="bg-[#0c0b14] border border-purple-500/35 p-5 rounded-2xl shadow-xl space-y-3">
-                            <div class="flex items-center justify-between border-b border-purple-500/20 pb-2">
-                                <span class="text-[11px] font-bold text-purple-300 bg-purple-500/15 px-2.5 py-1 rounded-lg">مراقبة مباشرة</span>
-                                <h4 class="text-xs font-black text-white flex items-center gap-2"><span>🛡️</span><span>سجل تنبيهات الحماية المباشر</span></h4>
-                            </div>
-                            <div class="text-xs text-gray-300 space-y-2">
-                                <div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-3 py-2">
-                                    <span class="text-[10px] text-purple-300 font-mono">ACTIVE</span>
-                                    <span>حالة درع الحماية (Anti-Nuke &amp; AutoMod): <strong class="text-white">${Number(settings.anti_nuke_enabled) === 1 ? 'مُفعّل ✅' : 'معطّل ⚠️'}</strong></span>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
                             <div class="flex items-center gap-2 text-rose-400 font-bold text-xs">
