@@ -5972,12 +5972,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         </div>
                                         <script>
                                             window.removeWelcomeBanner = window.removeWelcomeBanner || function() {
-                                                var inp = document.getElementById('welcome_image_input') || document.querySelector('[name="welcome_image"]');
+                                                var inp = document.getElementById('input_welcome_banner_image') || document.querySelector('[name="welcome_banner_image"]');
                                                 if (inp) inp.value = '';
-                                                fetch('/api/guild/${guildId}/settings', {
+                                                fetch('/dashboard/${guildId}/welcome', {
                                                     method: 'POST',
                                                     headers: { 'Content-Type': 'application/json' },
-                                                    body: JSON.stringify({ welcome_image: '' })
+                                                    body: JSON.stringify({ welcome_banner_image: '' })
                                                 }).then(function() { location.reload(); });
                                             };
                                         </script>
