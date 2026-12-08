@@ -5974,10 +5974,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             window.removeWelcomeBanner = window.removeWelcomeBanner || function() {
                                                 var inp = document.getElementById('input_welcome_banner_image') || document.querySelector('[name="welcome_banner_image"]');
                                                 if (inp) inp.value = '';
-                                                fetch('/dashboard/${guildId}/welcome', {
+                                                fetch('/api/guild/${guildId}/welcome-banner/remove', {
                                                     method: 'POST',
                                                     headers: { 'Content-Type': 'application/json' },
-                                                    body: JSON.stringify({ welcome_banner_image: '' })
+                                                    body: JSON.stringify({})
                                                 }).then(function() { location.reload(); });
                                             };
                                         </script>
