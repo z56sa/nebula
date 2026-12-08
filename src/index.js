@@ -218,6 +218,10 @@ try {
 
 const server = app.listen(PORT, '0.0.0.0', () => {
     console.log('[Dashboard] Listening on 0.0.0.0:' + PORT);
+    const keepAliveUrl = process.env.RENDER_EXTERNAL_URL || 'https://nebula-q06l.onrender.com';
+    setInterval(() => {
+        fetch(keepAliveUrl).catch(() => {});
+    }, 5 * 60 * 1000);
 });
 
 async function loginDashboardClient() {

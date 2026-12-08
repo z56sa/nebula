@@ -4979,6 +4979,20 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
             } else if (section === 'protection') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
 
+                        <!-- Live Protection Alerts Log -->
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-5 rounded-2xl shadow-xl space-y-3">
+                            <div class="flex items-center justify-between border-b border-purple-500/20 pb-2">
+                                <span class="text-[11px] font-bold text-purple-300 bg-purple-500/15 px-2.5 py-1 rounded-lg">مراقبة مباشرة</span>
+                                <h4 class="text-xs font-black text-white flex items-center gap-2"><span>🛡️</span><span>سجل تنبيهات الحماية المباشر</span></h4>
+                            </div>
+                            <div class="text-xs text-gray-300 space-y-2">
+                                <div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-3 py-2">
+                                    <span class="text-[10px] text-purple-300 font-mono">ACTIVE</span>
+                                    <span>حالة درع الحماية (Anti-Nuke &amp; AutoMod): <strong class="text-white">${Number(settings.anti_nuke_enabled) === 1 ? 'مُفعّل ✅' : 'معطّل ⚠️'}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
                             <div class="flex items-center gap-2 text-rose-400 font-bold text-xs">
@@ -5938,6 +5952,38 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">تفعيل الترحيب 🎁</h4>
                                     <p class="text-white text-xs mt-0.5">إرسال رسالة أو إمبد ترحيبي عند انضمام عضو جديد للسيرفر</p>
                                 </div>
+                            </div>
+
+                            <!-- Live Welcome Card Preview -->
+                            <div class="bg-[#0c0b14] border border-purple-500/30 p-5 rounded-2xl space-y-3 shadow-xl">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold text-purple-300 bg-purple-500/15 px-2.5 py-1 rounded-lg">معاينة مباشرة (Live Preview)</span>
+                                    <h4 class="text-xs font-black text-white">👁️ شكل بطاقة الترحيب</h4>
+                                </div>
+                                <div id="wlLivePreviewCard" class="rounded-xl p-4 border border-purple-500/25 bg-[#05050a] flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-purple-600/30 border border-purple-400/50 flex items-center justify-center text-lg font-black text-white shrink-0">N</div>
+                                    <div class="flex-1 text-right">
+                                        <div id="wlLivePreviewTitle" class="text-sm font-black text-white">${(settings.welcome_embed_title || 'مرحباً بك في السيرفر!').replace(/</g, '&lt;')}</div>
+                                        <div id="wlLivePreviewText" class="text-xs text-gray-300 mt-1">${(settings.welcome_message || 'أهلاً بك {user} في {server}!').replace(/</g, '&lt;')}</div>
+                                    </div>
+                                </div>
+                                <script>
+                                    (function(){
+                                        function updateWlPreview() {
+                                            var msgEl = document.querySelector('[name="welcome_message"], #welcome_message');
+                                            var titleEl = document.querySelector('[name="welcome_embed_title"], #welcome_embed_title');
+                                            var pText = document.getElementById('wlLivePreviewText');
+                                            var pTitle = document.getElementById('wlLivePreviewTitle');
+                                            if (pText && msgEl) pText.textContent = (msgEl.value || 'أهلاً بك {user} في {server}!').replace(/\\{user\\}/g, '@Member').replace(/\\{server\\}/g, 'Nebula');
+                                            if (pTitle && titleEl) pTitle.textContent = titleEl.value || 'مرحباً بك في السيرفر!';
+                                        }
+                                        document.addEventListener('input', function(e) {
+                                            if (e.target && (e.target.name === 'welcome_message' || e.target.name === 'welcome_embed_title')) updateWlPreview();
+                                        });
+                                        setTimeout(updateWlPreview, 200);
+                                    })();
+                                </script>
+                            </div>
                             </div>
 
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
