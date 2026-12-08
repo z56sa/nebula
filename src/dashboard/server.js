@@ -14867,7 +14867,9 @@ ${embedScriptHtml}
                 ];
             }
             cats = cats.filter(c => c && Number(c.enabled) !== 0 && c.label).slice(0, 10);
-            if (!cats.length) return res.status(400).json({ success: false, error: 'فعّل قسماً واحداً على الأقل من الداشبورد' });
+            if (!cats.length && req.body.ticket_panel_type !== 'button') {
+                return res.status(400).json({ success: false, error: 'فعّل قسماً واحداً على الأقل من الداشبورد' });
+            }
 
             // لوحة احترافية: بانر بالأعلى + عنوان + فاصل + وصف (نفس ترتيب الصورة المرجعية)
             const panelId = `dashboard_${guildId}`;
