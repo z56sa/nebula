@@ -5974,7 +5974,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             var titleEl = document.querySelector('[name="welcome_embed_title"], #welcome_embed_title');
                                             var pText = document.getElementById('wlLivePreviewText');
                                             var pTitle = document.getElementById('wlLivePreviewTitle');
-                                            if (pText && msgEl) pText.textContent = (msgEl.value || 'أهلاً بك {user} في {server}!').replace(/\\{user\\}/g, '@Member').replace(/\\{server\\}/g, 'Nebula');
+                                            if (pText && msgEl) pText.textContent = (msgEl.value || 'أهلاً بك {user} في {server}!').replace(/\\{user\\}/g, '@Member').replace(/\\{username\\}/g, 'Member').replace(/\\{server\\}/g, 'Nebula').replace(/\\{memberCount\\}/g, '42').replace(/\\{inviter\\}/g, 'Admin').replace(/\\{joinDate\\}/g, 'Today');
                                             if (pTitle && titleEl) pTitle.textContent = titleEl.value || 'مرحباً بك في السيرفر!';
                                         }
                                         document.addEventListener('input', function(e) {
