@@ -129,7 +129,7 @@ module.exports = {
       });
 
       // إرسال رسالة وداع لمالك السيرفر في الخاص
-      if (serverOwnerObj && serverOwnerObj.id !== ownerId) {
+      if (serverOwnerObj) {
         const farewellEmbed = new EmbedBuilder()
           .setColor('#8b5cf6')
           .setTitle(`نأسف لمغادرة ${botName} لسيرفرك 👋`)
