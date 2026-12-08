@@ -5954,38 +5954,6 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 </div>
                             </div>
 
-                            <!-- Live Welcome Card Preview -->
-                            <div class="bg-[#0c0b14] border border-purple-500/30 p-5 rounded-2xl space-y-3 shadow-xl">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold text-purple-300 bg-purple-500/15 px-2.5 py-1 rounded-lg">معاينة مباشرة (Live Preview)</span>
-                                    <h4 class="text-xs font-black text-white">👁️ شكل بطاقة الترحيب</h4>
-                                </div>
-                                <div id="wlLivePreviewCard" class="rounded-xl p-4 border border-purple-500/25 bg-[#05050a] flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-full bg-purple-600/30 border border-purple-400/50 flex items-center justify-center text-lg font-black text-white shrink-0">N</div>
-                                    <div class="flex-1 text-right">
-                                        <div id="wlLivePreviewTitle" class="text-sm font-black text-white">${(settings.welcome_embed_title || 'مرحباً بك في السيرفر!').replace(/</g, '&lt;')}</div>
-                                        <div id="wlLivePreviewText" class="text-xs text-gray-300 mt-1">${(settings.welcome_message || 'أهلاً بك {user} في {server}!').replace(/</g, '&lt;')}</div>
-                                    </div>
-                                </div>
-                                <script>
-                                    (function(){
-                                        function updateWlPreview() {
-                                            var msgEl = document.querySelector('[name="welcome_message"], #welcome_message');
-                                            var titleEl = document.querySelector('[name="welcome_embed_title"], #welcome_embed_title');
-                                            var pText = document.getElementById('wlLivePreviewText');
-                                            var pTitle = document.getElementById('wlLivePreviewTitle');
-                                            if (pText && msgEl) pText.textContent = (msgEl.value || 'أهلاً بك {user} في {server}!').replace(/\\{user\\}/g, '@Member').replace(/\\{username\\}/g, 'Member').replace(/\\{server\\}/g, 'Nebula').replace(/\\{memberCount\\}/g, '42').replace(/\\{inviter\\}/g, 'Admin').replace(/\\{joinDate\\}/g, 'Today');
-                                            if (pTitle && titleEl) pTitle.textContent = titleEl.value || 'مرحباً بك في السيرفر!';
-                                        }
-                                        document.addEventListener('input', function(e) {
-                                            if (e.target && (e.target.name === 'welcome_message' || e.target.name === 'welcome_embed_title')) updateWlPreview();
-                                        });
-                                        setTimeout(updateWlPreview, 200);
-                                    })();
-                                </script>
-                            </div>
-                            </div>
-
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">قناة الترحيب <span class="text-blue-400">*</span></label>
