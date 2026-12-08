@@ -6129,37 +6129,6 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 })();
                                 </script>
                             </div>
-
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
-                                <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <span class="text-[10px] font-mono bg-[#14233c] text-blue-400 px-2 py-0.5 rounded-lg border border-blue-500/20">{user}</span>
-                                        <span class="text-[10px] font-mono bg-[#14233c] text-blue-400 px-2 py-0.5 rounded-lg border border-blue-500/20">{username}</span>
-                                        <span class="text-[10px] font-mono bg-[#14233c] text-blue-400 px-2 py-0.5 rounded-lg border border-blue-500/20">{server}</span>
-                                        <span class="text-[10px] font-mono bg-[#14233c] text-blue-400 px-2 py-0.5 rounded-lg border border-blue-500/20">{memberCount}</span>
-                                        <span class="text-[10px] font-mono bg-[#14233c] text-blue-400 px-2 py-0.5 rounded-lg border border-blue-500/20">{user.avatar}</span>
-                                        <span class="text-[10px] font-mono bg-[#14233c] text-blue-400 px-2 py-0.5 rounded-lg border border-blue-500/20">{inviter}</span>
-                                    </div>
-                                    <h5 class="text-xs font-black text-white">تخصيص رسالة الترحيب</h5>
-                                </div>
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs font-mono text-white" id="wlColorLabel">${escHtml(settings.welcome_embed_color || '#ef5700')}</span>
-                                        <input type="color" name="welcome_embed_color" id="wlColorInput" value="${escHtml(settings.welcome_embed_color || '#ef5700')}" onchange="saveWl('welcome_embed_color', this.value); document.getElementById('wlPreviewEmbed').style.borderRightColor = this.value; document.getElementById('wlColorLabel').innerText = this.value;" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0">
-                                    </div>
-                                    <span class="text-xs font-bold text-gray-300">لون الإيمبد</span>
-                                </div>
-                                <div id="wlPreviewEmbed" class="bg-[#070d1d] border-r-4 border-blue-400 rounded-xl p-5 space-y-4 text-right shadow-inner">
-                                    <div class="flex items-center justify-end gap-2 text-xs font-bold text-white">
-                                        <span>${escHtml(guild.name)}</span>
-                                        <img src="${guildIcon}" class="w-5 h-5 rounded-full object-cover">
-                                    </div>
-                                    <div class="space-y-1">
-                                        <h4 class="text-sm font-black text-white">🎉 مرحباً بك!</h4>
-                                        <p id="pvWlMsg" class="text-xs text-gray-300">مرحباً {user} في سيرفر **{server}**! أنت العضو رقم **{memberCount}**</p>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
 
                         <!-- ============ LEAVE ============ -->
