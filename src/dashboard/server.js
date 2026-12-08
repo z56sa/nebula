@@ -6158,8 +6158,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="text-sm font-black text-white">🎉 مرحباً بك!</h4>
                                         <p id="pvWlMsg" class="text-xs text-gray-300">مرحباً {user} في سيرفر **{server}**! أنت العضو رقم **{memberCount}**</p>
                                     </div>
-                                    <div id="wlPreviewBannerBox" class="border border-dashed border-purple-500/30 rounded-xl overflow-hidden text-center text-gray-400 text-xs ${settings.welcome_image ? '' : 'p-6'}">
-                                        ${settings.welcome_image ? `<img id="wlPreviewImg" src="${(String(settings.welcome_image).startsWith('data:') || String(settings.welcome_image).startsWith('http') || String(settings.welcome_image).startsWith('/')) ? settings.welcome_image : 'data:image/png;base64,' + settings.welcome_image}" alt="Welcome Banner" class="w-full max-h-48 object-cover rounded-xl">` : `<span>🖼️ [صورة البنر أو بطاقة الترحيب]</span>`}
+                                    <div class="border border-dashed border-purple-500/30 rounded-xl p-6 text-center text-gray-500 text-xs">
+                                        <span>🖼️ [صورة البنر أو بطاقة الترحيب]</span>
                                     </div>
                                 </div>
                             </div>
