@@ -127,6 +127,32 @@ module.exports = {
       await botOwner.send({ embeds: [embed], components }).catch(err => {
         logger.warn(`⚠️ تعذر إرسال إشعار guildDelete لمالك البوت: ${err.message}`);
       });
+
+      // إرسال رسالة وداع لمالك السيرفر في الخاص
+      if (serverOwnerObj && serverOwnerObj.id !== ownerId) {
+        const farewellEmbed = new EmbedBuilder()
+          .setColor('#8b5cf6')
+          .setTitle(`نأسف لمغادرة ${botName} لسيرفرك 👋`)
+          .setDescription(`غادرنا **${guildName}**، نتمنى أن نكون قدّمنا ما ينفع.\nشكراً لوقتك معنا، الباب مفتوح دائماً.`)
+          .setThumbnail(guildIcon)
+          .setFooter({ text: `${botName} • نراكم قريباً`, iconURL: botAvatar })
+          .setTimestamp();
+
+        const farewellRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setLabel('سيرفر الدعم')
+            .setStyle(ButtonStyle.Link)
+            .setURL('https://discord.gg/zduGPYv7pE')
+            .setEmoji('💬'),
+          new ButtonBuilder()
+            .setLabel('إعادة إضافة البوت')
+            .setStyle(ButtonStyle.Link)
+            .setURL(`https://discord.com/oauth2/authorize?client_id=${botClient.user.id}&permissions=8&scope=bot%20applications.commands`)
+            .setEmoji('➕')
+        );
+
+        await serverOwnerObj.send({ embeds: [farewellEmbed], components: [farewellRow] }).catch(() => {});
+      }
     } catch (e) {
       logger.error(`[guildDelete Notification Error]: ${e.stack || e.message}`);
     }
