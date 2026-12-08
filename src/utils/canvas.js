@@ -160,42 +160,61 @@ const canvasUtil = {
    * إنشاء بطاقة ترحيب عصرية
    */
   async createWelcomeCard(member, bannerUrl = null) {
-    const width = 800;
-    const height = 350;
+    const width = 600;
+    const height = 300;
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
 
-    // ✅ خلفية البانر المخصص (من الداشبورد) أو التدرج الافتراضي
+    // بطاقة عائمة شفافة الخلفية بتصميم سدمي عصري (مثل Fanu)
+    const cardX = 60;
+    const cardY = 95;
+    const cardW = width - 120;
+    const cardH = 175;
+    const cardR = 65;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(cardX, cardY, cardW, cardH, cardR);
+    ctx.closePath();
+    ctx.clip();
+
+    // خلفية البانر المخصص أو تدرج سدمي داكن
     let bannerDrawn = false;
     const bg = await loadBannerImage(bannerUrl);
     if (bg) {
       try {
-        // تغطية كاملة مع الحفاظ على الأبعاد (cover)
-        const scale = Math.max(width / bg.width, height / bg.height);
+        const scale = Math.max(cardW / bg.width, cardH / bg.height);
         const dw = bg.width * scale, dh = bg.height * scale;
-        ctx.drawImage(bg, (width - dw) / 2, (height - dh) / 2, dw, dh);
-        // تعتيم خفيف لقراءة النصوص
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(bg, cardX + (cardW - dw) / 2, cardY + (cardH - dh) / 2, dw, dh);
+        ctx.fillStyle = 'rgba(12, 11, 20, 0.65)';
+        ctx.fillRect(cardX, cardY, cardW, cardH);
         bannerDrawn = true;
       } catch {}
     }
     if (!bannerDrawn) {
-      const bgGradient = ctx.createLinearGradient(0, 0, width, height);
-      bgGradient.addColorStop(0, '#0f172a');
-      bgGradient.addColorStop(0.5, '#1e1b4b');
-      bgGradient.addColorStop(1, '#0f172a');
-      ctx.fillStyle = bgGradient;
-      ctx.fillRect(0, 0, width, height);
+      const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+      cardGrad.addColorStop(0, '#090812');
+      cardGrad.addColorStop(0.55, '#131122');
+      cardGrad.addColorStop(1, '#2e1065');
+      ctx.fillStyle = cardGrad;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
     }
+    ctx.restore();
 
-    ctx.strokeStyle = '#6366f1';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, width - 20, height - 20);
+    // توهج وإطار بنفسجي حول البطاقة
+    ctx.save();
+    ctx.shadowColor = 'rgba(139, 92, 246, 0.55)';
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(cardX, cardY, cardW, cardH, cardR);
+    ctx.stroke();
+    ctx.restore();
 
     const centerX = width / 2;
-    const avatarY = 110;
-    const avatarRadius = 60;
+    const avatarY = 100;
+    const avatarRadius = 68;
 
     try {
       const avatarURL = member.user.displayAvatarURL({ extension: 'png', size: 256 });
@@ -209,7 +228,7 @@ const canvasUtil = {
       ctx.drawImage(avatar, centerX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
       ctx.restore();
 
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = '#c4b5fd';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(centerX, avatarY, avatarRadius, 0, Math.PI * 2);
@@ -217,18 +236,14 @@ const canvasUtil = {
     } catch {}
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('WELCOME TO THE SERVER', centerX, 210);
-
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
+    ctx.font = 'bold 28px sans-serif';
     const tag = member.user.username;
-    ctx.fillText(tag.length > 20 ? tag.substring(0, 18) + '...' : tag, centerX, 255);
+    ctx.fillText(tag.length > 20 ? tag.substring(0, 18) + '...' : tag, centerX, 210);
 
-    ctx.fillStyle = '#818cf8';
-    ctx.font = '18px sans-serif';
-    ctx.fillText(`Member #${member.guild.memberCount}`, centerX, 295);
+    ctx.fillStyle = '#c4b5fd';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`Member #${member.guild.memberCount}`, centerX, 242);
 
     return canvas.toBuffer('image/png');
   },
