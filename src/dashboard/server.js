@@ -5970,6 +5970,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <span>لا توجد صورة</span>
                                             </div>
                                         </div>
+                                        <script>
+                                            window.removeWelcomeBanner = window.removeWelcomeBanner || function() {
+                                                var inp = document.getElementById('welcome_image_input') || document.querySelector('[name="welcome_image"]');
+                                                if (inp) inp.value = '';
+                                                fetch('/api/guild/${guildId}/settings', {
+                                                    method: 'POST',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ welcome_image: '' })
+                                                }).then(function() { location.reload(); });
+                                            };
+                                        </script>
                                         <button type="button" id="btn_remove_welcome_banner" onclick="removeWelcomeBanner()" class="text-xs text-rose-400 hover:text-rose-300 font-bold py-1 px-3 rounded-lg hover:bg-rose-950/30 cursor-pointer">🗑️ إزالة الصورة</button>
                                     </div>
                                     <div class="flex-1 text-right space-y-1 w-full">
