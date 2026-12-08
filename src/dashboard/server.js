@@ -6158,9 +6158,6 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="text-sm font-black text-white">🎉 مرحباً بك!</h4>
                                         <p id="pvWlMsg" class="text-xs text-gray-300">مرحباً {user} في سيرفر **{server}**! أنت العضو رقم **{memberCount}**</p>
                                     </div>
-                                    <div class="border border-dashed border-purple-500/30 rounded-xl p-6 text-center text-gray-500 text-xs">
-                                        <span>🖼️ [صورة البنر أو بطاقة الترحيب]</span>
-                                    </div>
                                 </div>
                             </div>
                         </div>
