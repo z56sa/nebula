@@ -60,9 +60,8 @@ module.exports = {
       const role = interaction.options.getRole('role');
       const price = interaction.options.getInteger('price');
       try {
-        db.prepare('CREATE TABLE IF NOT EXISTS store_items (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, role_id TEXT, price INTEGER)').run();
         db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, role.id);
-        db.prepare('INSERT INTO store_items (guild_id, role_id, price) VALUES (?, ?, ?)').run(guildId, role.id, price);
+        db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, role.name, role.id, price);
         return interaction.reply({ content: `✅ تمت إضافة رتبة ${role} إلى المتجر بسعر **${price}** 🪙.` });
       } catch (err) {
         return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });

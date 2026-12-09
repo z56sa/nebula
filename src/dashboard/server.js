@@ -14048,9 +14048,10 @@ ${embedScriptHtml}
             const { guildId } = req.params;
             const { roleId, price } = req.body;
             if (!roleId || !price || Number(price) < 1) return res.status(400).json({ success: false, error: 'بيانات غير صالحة' });
-            db.prepare('CREATE TABLE IF NOT EXISTS store_items (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, role_id TEXT, price INTEGER)').run();
+            const guild = client.guilds.cache.get(guildId);
+            const roleName = guild?.roles?.cache?.get(roleId)?.name || roleId;
             db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
-            db.prepare('INSERT INTO store_items (guild_id, role_id, price) VALUES (?, ?, ?)').run(guildId, roleId, Number(price));
+            db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, roleName, roleId, Number(price));
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
     });
