@@ -1,10 +1,11 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
+const { checkAndAwardAutoBadges } = require('../../utils/autoBadges');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('roleshop')
-    .setDescription('عرض وشراء الرتب برصيد الذهب (Gold)')
+    .setDescription('متجر الرتب بالذهب والأوسمة التلقائية')
     .addSubcommand(sub =>
       sub.setName('list').setDescription('عرض الرتب المتاحة للشراء')
     )
@@ -15,11 +16,70 @@ module.exports = {
         .addRoleOption(opt =>
           opt.setName('role').setDescription('الرتبة المراد شراؤها').setRequired(true)
         )
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName('add')
+        .setDescription('إضافة رتبة للمتجر (للإدارة)')
+        .addRoleOption(opt => opt.setName('role').setDescription('الرتبة').setRequired(true))
+        .addIntegerOption(opt => opt.setName('price').setDescription('السعر بالذهب').setRequired(true).setMinValue(1))
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName('remove')
+        .setDescription('إزالة رتبة من المتجر (للإدارة)')
+        .addRoleOption(opt => opt.setName('role').setDescription('الرتبة').setRequired(true))
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName('badges')
+        .setDescription('التحقق من أوسمة وإنجازات عضو')
+        .addUserOption(opt => opt.setName('user').setDescription('العضو (اختياري)').setRequired(false))
     ),
 
   async execute(interaction) {
     const sub = interaction.options.getSubcommand();
     const guildId = interaction.guild.id;
+
+    if (sub === 'badges') {
+      const target = interaction.options.getUser('user') || interaction.user;
+      const earned = checkAndAwardAutoBadges(target.id);
+      const embed = new EmbedBuilder()
+        .setColor('#8b5cf6')
+        .setTitle(`🏅 أوسمة وإنجازات ${target.username}`)
+        .setDescription(earned.length ? earned.join('\n') : 'لا توجد أوسمة مكتسبة بعد.')
+        .setThumbnail(target.displayAvatarURL({ dynamic: true }));
+      return interaction.reply({ embeds: [embed] });
+    }
+
+    if (sub === 'add') {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        return interaction.reply({ content: '❌ تحتاج صلاحية `Manage Roles` لإضافة رتب للمتجر.', ephemeral: true });
+      }
+      const role = interaction.options.getRole('role');
+      const price = interaction.options.getInteger('price');
+      try {
+        db.prepare('CREATE TABLE IF NOT EXISTS store_items (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, role_id TEXT, price INTEGER)').run();
+        db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, role.id);
+        db.prepare('INSERT INTO store_items (guild_id, role_id, price) VALUES (?, ?, ?)').run(guildId, role.id, price);
+        return interaction.reply({ content: `✅ تمت إضافة رتبة ${role} إلى المتجر بسعر **${price}** 🪙.` });
+      } catch (err) {
+        return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });
+      }
+    }
+
+    if (sub === 'remove') {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        return interaction.reply({ content: '❌ تحتاج صلاحية `Manage Roles` لإزالة رتب من المتجر.', ephemeral: true });
+      }
+      const role = interaction.options.getRole('role');
+      try {
+        db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, role.id);
+        return interaction.reply({ content: `🗑️ تمت إزالة رتبة ${role} من المتجر.` });
+      } catch (err) {
+        return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });
+      }
+    }
 
     // جلب عناصر المتجر من قاعدة البيانات
     let items = [];
