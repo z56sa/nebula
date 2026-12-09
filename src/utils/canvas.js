@@ -165,6 +165,14 @@ const canvasUtil = {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
 
+    let theme = 'nebula';
+    try {
+      const _dbMod = require('../database');
+      const _db = _dbMod.db || _dbMod;
+      const row = _db.prepare('SELECT welcome_card_theme FROM guild_settings WHERE guild_id = ?').get(member.guild.id);
+      if (row && row.welcome_card_theme) theme = row.welcome_card_theme;
+    } catch {}
+
     // أشكال وتصاميم مختلفة لكل ثيم
     const isGold = theme === 'gold';
     const isSilver = theme === 'silver';
@@ -193,14 +201,6 @@ const canvasUtil = {
         bannerDrawn = true;
       } catch {}
     }
-    let theme = 'nebula';
-    try {
-      const _dbMod = require('../database');
-      const _db = _dbMod.db || _dbMod;
-      const row = _db.prepare('SELECT welcome_card_theme FROM guild_settings WHERE guild_id = ?').get(member.guild.id);
-      if (row && row.welcome_card_theme) theme = row.welcome_card_theme;
-    } catch {}
-
     const themes = {
       nebula: { c1: '#090812', c2: '#131122', c3: '#2e1065', glow: 'rgba(139, 92, 246, 0.45)', stroke: 'rgba(167, 139, 250, 0.35)', ring: '#c4b5fd' },
       gold:   { c1: '#0c0a06', c2: '#1c1608', c3: '#78350f', glow: 'rgba(251, 191, 36, 0.45)', stroke: 'rgba(251, 191, 36, 0.5)',  ring: '#fde68a' },
