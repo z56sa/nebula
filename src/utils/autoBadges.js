@@ -1,4 +1,5 @@
-const db = require('../database');
+const _dbMod = require('../database');
+const db = _dbMod.db || _dbMod;
 
 /**
  * التحقق من استحقاق الأوسمة التلقائية ومنحها للعضو

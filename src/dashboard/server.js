@@ -14043,7 +14043,8 @@ ${embedScriptHtml}
     // =============================================
     app.post('/api/guild/:guildId/roleshop/add', requireGuildPermission, express.json(), (req, res) => {
         try {
-            const db = require('../database');
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
             const { guildId } = req.params;
             const { roleId, price } = req.body;
             if (!roleId || !price || Number(price) < 1) return res.status(400).json({ success: false, error: 'بيانات غير صالحة' });
@@ -14056,7 +14057,8 @@ ${embedScriptHtml}
 
     app.post('/api/guild/:guildId/roleshop/remove', requireGuildPermission, express.json(), (req, res) => {
         try {
-            const db = require('../database');
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
             const { guildId } = req.params;
             const { roleId } = req.body;
             db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
@@ -14066,7 +14068,8 @@ ${embedScriptHtml}
 
     app.post('/api/guild/:guildId/roleshop/send-embed', requireGuildPermission, express.json(), async (req, res) => {
         try {
-            const db = require('../database');
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
             const { guildId } = req.params;
             const { channelId } = req.body;
             const guild = client.guilds.cache.get(guildId);

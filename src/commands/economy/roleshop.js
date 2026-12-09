@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
-const db = require('../../database');
+const _dbMod = require('../../database');
+const db = _dbMod.db || _dbMod;
 const { checkAndAwardAutoBadges } = require('../../utils/autoBadges');
 
 module.exports = {
