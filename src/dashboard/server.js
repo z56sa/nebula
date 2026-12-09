@@ -13493,7 +13493,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     function downscaleIfNeeded(f) {
                         return new Promise(function(resolve) {
                             try {
-                                if (!/^image\/(jpeg|jpg|png|webp)$/.test(f.type) || f.size <= 900 * 1024) return resolve(f);
+                                if (!/^image\\/(jpeg|jpg|png|webp)$/.test(f.type) || f.size <= 900 * 1024) return resolve(f);
                                 var url = URL.createObjectURL(f);
                                 var img = new Image();
                                 img.onload = function() {
@@ -14054,6 +14054,7 @@ ${embedScriptHtml}
             const roleName = guild?.roles?.cache?.get(roleId)?.name || roleId;
             db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
             db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, roleName, roleId, Number(price));
+            try { db.prepare('ALTER TABLE guild_settings ADD COLUMN roleshop_enabled INTEGER DEFAULT 0').run(); } catch {}
             try { db.prepare('UPDATE guild_settings SET roleshop_enabled = 1 WHERE guild_id = ?').run(guildId); } catch {}
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
