@@ -13095,7 +13095,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <span class="flex items-center gap-2"><span>Invite Tracker</span><span class="text-white group-hover:text-blue-400">🔗</span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/roleshop" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
-                                        <span></span>
+                                        ${navBadge('roleshop_enabled')}
                                         <span class="flex items-center gap-2"><span>متجر الرتب والأوسمة</span><span class="text-white group-hover:text-purple-400">🛒</span></span>
                                     </a>
                                 </div>
