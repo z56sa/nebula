@@ -2401,10 +2401,7 @@ module.exports = function (app, client) {
                         
                         <!-- Top Server Management Switcher Card (Novax Style) -->
                         <div class="p-3 relative">
-                            <button type="button" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');" class="w-full bg-[#0b1322] hover:bg-[#121e38] border border-blue-500/20 rounded-2xl p-3 flex items-center justify-between shadow-lg transition group cursor-pointer">
-                                <div class="text-white text-xs">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
-                                </div>
+                            <button type="button" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');" class="w-full bg-[#0b1322] hover:bg-[#121e38] border border-blue-500/20 rounded-2xl p-3 flex items-center justify-end shadow-lg transition group cursor-pointer">
                                 <div class="flex items-center gap-2.5">
                                     <span class="font-bold text-white text-xs">Manage Server</span>
                                     <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">
