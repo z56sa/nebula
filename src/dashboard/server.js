@@ -5003,9 +5003,15 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     if (Number(u.level || 0) >= 10) b.push('🌟 نجم متفاعل');
                     if (Number(u.coins || u.gold || 0) >= 1000) b.push('💰 ثري');
                     const uid = u.user_id || u.id || 'Member';
+                    const dUser = botGuild?.members?.cache?.get(uid)?.user || client.users.cache.get(uid);
+                    const dName = dUser ? dUser.username : (u.username || uid);
+                    const dAvatar = dUser ? dUser.displayAvatarURL({ dynamic: true, size: 64 }) : 'https://cdn.discordapp.com/embed/avatars/0.png';
                     return `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs">
                         <span class="text-purple-300 font-bold">${b.length ? b.join(' • ') : 'لا توجد أوسمة بعد'}</span>
-                        <span class="text-white font-bold">${escHtml(u.username || uid)} (Lv.${u.level || 0} | ${u.coins || u.gold || 0} 🪙)</span>
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-white font-bold">${escHtml(dName)} <span class="text-gray-400 font-normal">(Lv.${u.level || 0} | ${u.coins || u.gold || 0} 🪙)</span></span>
+                            <img src="${dAvatar}" alt="" class="w-7 h-7 rounded-full border border-purple-500/40 object-cover">
+                        </div>
                     </div>`;
                 }).join('') : '<p class="text-xs text-gray-400 text-center py-3">لا توجد بيانات أعضاء بعد.</p>';
 
