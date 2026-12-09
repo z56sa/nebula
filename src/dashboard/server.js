@@ -4980,6 +4980,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 </script>
 `;
             } else if (section === 'roleshop') {
+                const _dbMod = require('../database');
+                const db = _dbMod.db || _dbMod;
                 let shopItems = [];
                 try { shopItems = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id IS NOT NULL').all(guildId); } catch {}
                 let topBadgeUsers = [];
