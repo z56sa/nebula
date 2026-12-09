@@ -79,6 +79,7 @@ module.exports = {
       );
       if (statusChannel) {
         await statusChannel.send({
+          content: '<@&1561349486695948309>',
           embeds: [{
             color: 0x8b5cf6,
             title: `🟢 ${client.user.username} متصل الآن!`,
