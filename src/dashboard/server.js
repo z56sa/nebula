@@ -5039,6 +5039,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
+                            <h4 class="text-sm font-black text-white">📜 سجل مشتريات المتجر</h4>
+                            <div class="space-y-2">${(() => {
+                                try {
+                                    const logs = db.prepare('SELECT * FROM store_purchases WHERE guild_id = ? ORDER BY id DESC LIMIT 15').all(guildId);
+                                    if (!logs.length) return '<p class="text-xs text-gray-400 text-center py-3">لا توجد عمليات شراء بعد.</p>';
+                                    return logs.map(l => `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs"><span class="text-amber-400 font-bold">${l.price} 🪙</span><span class="text-white font-bold">${escHtml(l.username)} اشترى @${escHtml(l.role_name)}</span></div>`).join('');
+                                } catch { return '<p class="text-xs text-gray-400 text-center py-3">لا توجد عمليات شراء بعد.</p>'; }
+                            })()}</div>
+                        </div>
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
                             <h4 class="text-sm font-black text-white">🏅 أوسمة وإنجازات الأعضاء</h4>
                             <div class="space-y-2">${badgesRowsHtml}</div>
                         </div>
@@ -6019,6 +6029,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="text-right">
                                     <h4 class="font-black text-white text-base">تفعيل الترحيب 🎁</h4>
                                     <p class="text-white text-xs mt-0.5">إرسال رسالة أو إمبد ترحيبي عند انضمام عضو جديد للسيرفر</p>
+                                </div>
+                            </div>
+                            <div class="bg-[#0b1322] border border-purple-500/25 p-5 rounded-2xl flex items-center justify-between shadow-xl">
+                                <select name="welcome_card_theme" onchange="saveWl('welcome_card_theme', this.value)" class="bg-[#05050a] border border-purple-500/30 rounded-xl px-4 py-2 text-xs text-white font-bold outline-none">
+                                    <option value="nebula" ${(settings.welcome_card_theme || 'nebula') === 'nebula' ? 'selected' : ''}>🌌 سدمي بنفسجي (Nebula)</option>
+                                    <option value="gold" ${settings.welcome_card_theme === 'gold' ? 'selected' : ''}>👑 ذهبي ملكي (Royal Gold)</option>
+                                    <option value="silver" ${settings.welcome_card_theme === 'silver' ? 'selected' : ''}>🌙 فضي قمري (Silver Moon)</option>
+                                </select>
+                                <div class="text-right">
+                                    <h4 class="font-black text-white text-sm">🎨 ثيم بطاقة الترحيب</h4>
+                                    <p class="text-gray-400 text-xs mt-0.5">اختر ألوان بطاقة الترحيب العائمة عند دخول الأعضاء</p>
                                 </div>
                             </div>
 

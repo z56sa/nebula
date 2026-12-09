@@ -191,11 +191,26 @@ const canvasUtil = {
         bannerDrawn = true;
       } catch {}
     }
+    let theme = 'nebula';
+    try {
+      const _dbMod = require('../database');
+      const _db = _dbMod.db || _dbMod;
+      const row = _db.prepare('SELECT welcome_card_theme FROM guild_settings WHERE guild_id = ?').get(member.guild.id);
+      if (row && row.welcome_card_theme) theme = row.welcome_card_theme;
+    } catch {}
+
+    const themes = {
+      nebula: { c1: '#090812', c2: '#131122', c3: '#2e1065', glow: 'rgba(139, 92, 246, 0.45)', stroke: 'rgba(167, 139, 250, 0.35)', ring: '#c4b5fd' },
+      gold:   { c1: '#0c0a06', c2: '#1c1608', c3: '#78350f', glow: 'rgba(251, 191, 36, 0.45)', stroke: 'rgba(251, 191, 36, 0.5)',  ring: '#fde68a' },
+      silver: { c1: '#070709', c2: '#141419', c3: '#334155', glow: 'rgba(226, 232, 240, 0.35)', stroke: 'rgba(226, 232, 240, 0.45)', ring: '#f8fafc' }
+    };
+    const t = themes[theme] || themes.nebula;
+
     if (!bannerDrawn) {
       const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-      cardGrad.addColorStop(0, '#090812');
-      cardGrad.addColorStop(0.55, '#131122');
-      cardGrad.addColorStop(1, '#2e1065');
+      cardGrad.addColorStop(0, t.c1);
+      cardGrad.addColorStop(0.55, t.c2);
+      cardGrad.addColorStop(1, t.c3);
       ctx.fillStyle = cardGrad;
       ctx.fillRect(cardX, cardY, cardW, cardH);
     }
@@ -203,9 +218,9 @@ const canvasUtil = {
 
     // توهج خفيف حول البطاقة بدون إطار حاد
     ctx.save();
-    ctx.shadowColor = 'rgba(139, 92, 246, 0.45)';
+    ctx.shadowColor = t.glow;
     ctx.shadowBlur = 24;
-    ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+    ctx.strokeStyle = t.stroke;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(cardX, cardY, cardW, cardH, cardR);

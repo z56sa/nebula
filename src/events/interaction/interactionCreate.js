@@ -1109,6 +1109,10 @@ module.exports = {
           }
           await interaction.member.roles.add(role);
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
+          try {
+            db.prepare('CREATE TABLE IF NOT EXISTS store_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, user_id TEXT, username TEXT, role_name TEXT, price INTEGER, created_at TEXT)').run();
+            db.prepare('INSERT INTO store_purchases (guild_id, user_id, username, role_name, price, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(interaction.guild.id, interaction.user.id, interaction.user.username, role.name, price, new Date().toISOString());
+          } catch {}
           return interaction.editReply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** 🪙.` });
         } catch (err) {
           return interaction.editReply({ content: `❌ تعذر منح الرتبة: ${err.message}` });
