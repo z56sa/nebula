@@ -3382,6 +3382,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
             <button type="button" id="btnCatInvites" onclick="window.switchCmdCategory('invites')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatInvites" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span>Invite Tracker</span><span>🔗</span></span>
+            </a>
+            <a href="/dashboard/${guildId}/roleshop" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
+                <span class="flex items-center gap-1.5"><span>متجر الرتب والأوسمة</span><span>🛒</span></span>
             </button>
             <button type="button" id="btnCatApplications" onclick="window.switchCmdCategory('applications')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatApplications" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">3/3</span>
@@ -4976,6 +4979,69 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 })();
 </script>
 `;
+            } else if (section === 'roleshop') {
+                let shopItems = [];
+                try { shopItems = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id IS NOT NULL').all(guildId); } catch {}
+                let topBadgeUsers = [];
+                try { topBadgeUsers = db.prepare('SELECT user_id, username, level, coins FROM users ORDER BY level DESC, coins DESC LIMIT 15').all(); } catch {}
+                const shopRowsHtml = shopItems.length ? shopItems.map(it => {
+                    const rObj = guildRoles.find(r => r.id === it.role_id);
+                    const rName = rObj ? '@' + escHtml(rObj.name) : it.role_id;
+                    return `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/25 rounded-xl px-4 py-3">
+                        <button type="button" onclick="removeShopRole('${it.role_id}')" class="px-3 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer">حذف</button>
+                        <div class="text-right">
+                            <div class="text-xs font-black text-white">${rName}</div>
+                            <div class="text-[11px] text-amber-400 font-bold">${it.price || 0} 🪙</div>
+                        </div>
+                    </div>`;
+                }).join('') : '<p class="text-xs text-gray-400 text-center py-4">لا توجد رتب في المتجر حالياً.</p>';
+
+                const badgesRowsHtml = topBadgeUsers.map(u => {
+                    const b = [];
+                    if (Number(u.level || 0) >= 10) b.push('🌟 نجم متفاعل');
+                    if (Number(u.coins || 0) >= 1000) b.push('💰 ثري');
+                    return `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs">
+                        <span class="text-purple-300 font-bold">${b.length ? b.join(' • ') : 'لا توجد أوسمة بعد'}</span>
+                        <span class="text-white font-bold">${escHtml(u.username || u.user_id)} (Lv.${u.level || 0} | ${u.coins || 0} 🪙)</span>
+                    </div>`;
+                }).join('');
+
+formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
+                            <h4 class="text-sm font-black text-white">🛒 إدارة متجر الرتب بالذهب</h4>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="addShopRole()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة للمتجر</button>
+                                <input type="number" id="shopRolePrice" placeholder="السعر بالذهب" min="1" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                ${renderRoleSelect('shop_role_id', '')}
+                            </div>
+                            <div class="space-y-2">${shopRowsHtml}</div>
+                        </div>
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
+                            <h4 class="text-sm font-black text-white">🏅 أوسمة وإنجازات الأعضاء</h4>
+                            <div class="space-y-2">${badgesRowsHtml}</div>
+                        </div>
+                        <script>
+                            async function addShopRole() {
+                                const roleId = document.querySelector('[name="shop_role_id"]')?.value;
+                                const price = Number(document.getElementById('shopRolePrice')?.value || 0);
+                                if (!roleId || price < 1) return alert('اختر الرتبة وأدخل سعراً صحيحاً');
+                                const res = await fetch('/api/guild/${guildId}/settings', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ _shop_add_role: roleId, _shop_add_price: price })
+                                });
+                                location.reload();
+                            }
+                            async function removeShopRole(roleId) {
+                                await fetch('/api/guild/${guildId}/settings', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ _shop_remove_role: roleId })
+                                });
+                                location.reload();
+                            }
+                        </script>
+                    </div>`;
             } else if (section === 'protection') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
 

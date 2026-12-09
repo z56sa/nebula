@@ -75,7 +75,7 @@ module.exports = {
     // إشعار حالة البوت عند التشغيل (Status Webhook / #bot-status)
     try {
       const statusChannel = client.channels.cache.find(
-        c => c.isTextBased && c.isTextBased() && c.name && c.name.includes('bot-status')
+        c => c.isTextBased && c.isTextBased() && c.name && c.name.toLowerCase().replace(/[^a-z]/g, '').includes('botstatus')
       );
       if (statusChannel) {
         await statusChannel.send({
