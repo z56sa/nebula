@@ -1092,23 +1092,26 @@ module.exports = {
 
       // 4.1 التعامل مع اختيار خيار من قائمة خيارات التذكرة (Dropdown Actions)
       if (interaction.isStringSelectMenu() && interaction.customId === 'roleshop_buy_select') {
-        const roleId = interaction.values[0];
-        const role = interaction.guild.roles.cache.get(roleId);
-        if (!role) return interaction.reply({ content: '❌ هذه الرتبة غير موجودة.', ephemeral: true });
-        const item = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id = ?').get(interaction.guild.id, roleId);
-        if (!item) return interaction.reply({ content: '❌ هذه الرتبة غير متوفرة في المتجر.', ephemeral: true });
-        const price = Number(item.price || 0);
-        const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
-        const balance = Number(userRow?.coins || 0);
-        if (balance < price) {
-          return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** 🪙 ولديك **${balance}** 🪙.`, ephemeral: true });
-        }
+        await interaction.deferReply({ ephemeral: true });
         try {
+          const _dbMod = require('../../database');
+          const db = _dbMod.db || _dbMod;
+          const roleId = interaction.values[0];
+          const role = interaction.guild.roles.cache.get(roleId);
+          if (!role) return interaction.editReply({ content: '❌ هذه الرتبة غير موجودة.' });
+          const item = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id = ?').get(interaction.guild.id, roleId);
+          if (!item) return interaction.editReply({ content: '❌ هذه الرتبة غير متوفرة في المتجر.' });
+          const price = Number(item.price || 0);
+          const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
+          const balance = Number(userRow?.coins || 0);
+          if (balance < price) {
+            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** 🪙 ولديك **${balance}** 🪙.` });
+          }
           await interaction.member.roles.add(role);
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
-          return interaction.reply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** 🪙.`, ephemeral: true });
+          return interaction.editReply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** 🪙.` });
         } catch (err) {
-          return interaction.reply({ content: `❌ تعذر منح الرتبة: ${err.message}`, ephemeral: true });
+          return interaction.editReply({ content: `❌ تعذر منح الرتبة: ${err.message}` });
         }
       }
 
