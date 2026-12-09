@@ -2400,8 +2400,8 @@ module.exports = function (app, client) {
                     <aside class="w-72 bg-[#060b16] border-l border-blue-500/20 flex flex-col shrink-0 h-full select-none">
                         
                         <!-- Top Server Management Switcher Card (Novax Style) -->
-                        <div class="p-3">
-                            <a href="#servers" onclick="switchTab('tabOverview')" class="bg-[#0b1322] hover:bg-[#121e38] border border-blue-500/20 rounded-2xl p-3 flex items-center justify-between shadow-lg transition group">
+                        <div class="p-3 relative">
+                            <button type="button" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');" class="w-full bg-[#0b1322] hover:bg-[#121e38] border border-blue-500/20 rounded-2xl p-3 flex items-center justify-between shadow-lg transition group cursor-pointer">
                                 <div class="text-white text-xs">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
                                 </div>
@@ -2411,7 +2411,10 @@ module.exports = function (app, client) {
                                         🗂️
                                     </div>
                                 </div>
-                            </a>
+                            </button>
+                            <div id="manageServerDropdown" class="hidden mt-2 bg-[#0c0b14] border border-purple-500/35 rounded-xl p-2 space-y-1 shadow-2xl">
+                                ${guilds.map(g => `<a href="/dashboard/${g.id}" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-white hover:bg-purple-500/20 transition"><span>⚙️</span><span class="truncate font-bold">${escHtml(g.name)}</span></a>`).join('')}
+                            </div>
                         </div>
 
                         <!-- Categorized Scrollable Nav Menu -->
