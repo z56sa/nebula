@@ -14054,6 +14054,7 @@ ${embedScriptHtml}
             const roleName = guild?.roles?.cache?.get(roleId)?.name || roleId;
             db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
             db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, roleName, roleId, Number(price));
+            try { db.prepare('UPDATE guild_settings SET roleshop_enabled = 1 WHERE guild_id = ?').run(guildId); } catch {}
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
     });
