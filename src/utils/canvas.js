@@ -201,15 +201,29 @@ const canvasUtil = {
     }
     ctx.restore();
 
-    // توهج وإطار بنفسجي حول البطاقة
+    // توهج خفيف حول البطاقة بدون إطار حاد
     ctx.save();
-    ctx.shadowColor = 'rgba(139, 92, 246, 0.55)';
-    ctx.shadowBlur = 18;
-    ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
-    ctx.lineWidth = 2.5;
+    ctx.shadowColor = 'rgba(139, 92, 246, 0.45)';
+    ctx.shadowBlur = 24;
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(cardX, cardY, cardW, cardH, cardR);
     ctx.stroke();
+    ctx.restore();
+
+    // نجوم سدمية خفيفة داخل البطاقة
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(cardX, cardY, cardW, cardH, cardR);
+    ctx.clip();
+    const stars = [[110,130,1.5],[160,220,1],[210,145,1.2],[420,135,1.5],[470,210,1.2],[500,150,1],[380,235,1.3],[140,185,1]];
+    for (const [sx, sy, sr] of stars) {
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
 
     const centerX = width / 2;
