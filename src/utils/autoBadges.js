@@ -1,0 +1,20 @@
+const db = require('../database');
+
+/**
+ * التحقق من استحقاق الأوسمة التلقائية ومنحها للعضو
+ * @param {string} userId
+ */
+function checkAndAwardAutoBadges(userId) {
+  try {
+    const user = db.prepare('SELECT xp, level, coins FROM users WHERE user_id = ?').get(userId);
+    if (!user) return [];
+    const awarded = [];
+    if (Number(user.level || 0) >= 10) awarded.push('🌟 نجم متفاعل (Level 10+)');
+    if (Number(user.coins || 0) >= 1000) awarded.push('💰 ثري (1000+ Gold)');
+    return awarded;
+  } catch {
+    return [];
+  }
+}
+
+module.exports = { checkAndAwardAutoBadges };

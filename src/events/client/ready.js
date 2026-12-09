@@ -71,5 +71,22 @@ module.exports = {
       activities,
       status: String((savedPresence && savedPresence.status) || 'online')
     });
+
+    // إشعار حالة البوت عند التشغيل (Status Webhook / #bot-status)
+    try {
+      const statusChannel = client.channels.cache.find(
+        c => c.isTextBased && c.isTextBased() && c.name && c.name.includes('bot-status')
+      );
+      if (statusChannel) {
+        await statusChannel.send({
+          embeds: [{
+            color: 0x8b5cf6,
+            title: `🟢 ${client.user.username} متصل الآن!`,
+            description: `تم تشغيل البوت بنجاح على **${client.guilds.cache.size}** سيرفر.`,
+            timestamp: new Date().toISOString()
+          }]
+        }).catch(() => {});
+      }
+    } catch {}
   }
 };
