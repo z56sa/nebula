@@ -165,12 +165,14 @@ const canvasUtil = {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
 
-    // بطاقة عائمة شفافة الخلفية بتصميم سدمي عصري (مثل Fanu)
-    const cardX = 60;
-    const cardY = 95;
-    const cardW = width - 120;
-    const cardH = 175;
-    const cardR = 65;
+    // أشكال وتصاميم مختلفة لكل ثيم
+    const isGold = theme === 'gold';
+    const isSilver = theme === 'silver';
+    const cardX = isGold ? 40 : (isSilver ? 50 : 60);
+    const cardY = isGold ? 40 : (isSilver ? 60 : 95);
+    const cardW = width - cardX * 2;
+    const cardH = isGold ? 220 : (isSilver ? 180 : 175);
+    const cardR = isGold ? 18 : (isSilver ? 24 : 65);
 
     ctx.save();
     ctx.beginPath();
@@ -242,8 +244,9 @@ const canvasUtil = {
     ctx.restore();
 
     const centerX = width / 2;
-    const avatarY = 100;
-    const avatarRadius = 68;
+    const avatarX = isGold ? 135 : (isSilver ? width - 135 : centerX);
+    const avatarY = isGold ? height / 2 : (isSilver ? height / 2 : 100);
+    const avatarRadius = isGold ? 58 : (isSilver ? 54 : 68);
 
     try {
       const avatarURL = member.user.displayAvatarURL({ extension: 'png', size: 256 });
@@ -251,28 +254,52 @@ const canvasUtil = {
 
       ctx.save();
       ctx.beginPath();
-      ctx.arc(centerX, avatarY, avatarRadius, 0, Math.PI * 2, true);
+      ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2, true);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(avatar, centerX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
+      ctx.drawImage(avatar, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
       ctx.restore();
 
-      ctx.strokeStyle = '#c4b5fd';
+      ctx.strokeStyle = t.ring;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(centerX, avatarY, avatarRadius, 0, Math.PI * 2);
+      ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
       ctx.stroke();
     } catch {}
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 28px sans-serif';
     const tag = member.user.username;
-    ctx.fillText(tag.length > 20 ? tag.substring(0, 18) + '...' : tag, centerX, 210);
+    const displayTag = tag.length > 20 ? tag.substring(0, 18) + '...' : tag;
 
-    ctx.fillStyle = '#c4b5fd';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(`Member #${member.guild.memberCount}`, centerX, 242);
+    if (isGold) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('WELCOME TO THE SERVER', 225, 118);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(displayTag, 225, 158);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`Member #${member.guild.memberCount}`, 225, 192);
+    } else if (isSilver) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(90, 108, 4, 84);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(displayTag, 110, 145);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`Member #${member.guild.memberCount}`, 110, 178);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(displayTag, centerX, 210);
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`Member #${member.guild.memberCount}`, centerX, 242);
+    }
 
     return canvas.toBuffer('image/png');
   },
