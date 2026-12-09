@@ -4996,15 +4996,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     </div>`;
                 }).join('') : '<p class="text-xs text-gray-400 text-center py-4">لا توجد رتب في المتجر حالياً.</p>';
 
-                const badgesRowsHtml = topBadgeUsers.map(u => {
+                const badgesRowsHtml = topBadgeUsers.length ? topBadgeUsers.map(u => {
                     const b = [];
                     if (Number(u.level || 0) >= 10) b.push('🌟 نجم متفاعل');
-                    if (Number(u.coins || 0) >= 1000) b.push('💰 ثري');
+                    if (Number(u.coins || u.gold || 0) >= 1000) b.push('💰 ثري');
+                    const uid = u.user_id || u.id || 'Member';
                     return `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs">
                         <span class="text-purple-300 font-bold">${b.length ? b.join(' • ') : 'لا توجد أوسمة بعد'}</span>
-                        <span class="text-white font-bold">${escHtml(u.username || u.user_id)} (Lv.${u.level || 0} | ${u.coins || 0} 🪙)</span>
+                        <span class="text-white font-bold">${escHtml(u.username || uid)} (Lv.${u.level || 0} | ${u.coins || u.gold || 0} 🪙)</span>
                     </div>`;
-                }).join('');
+                }).join('') : '<p class="text-xs text-gray-400 text-center py-3">لا توجد بيانات أعضاء بعد.</p>';
 
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
@@ -5016,6 +5017,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                             <div class="space-y-2">${shopRowsHtml}</div>
                         </div>
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
+                            <h4 class="text-sm font-black text-white">📩 إرسال لوحة المتجر للروم (لشراء الأعضاء مباشرة)</h4>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="sendShopEmbed()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">📩 إرسال للروم</button>
+                                ${renderChannelSelect('shop_channel_id', '')}
+                            </div>
+                        </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
                             <h4 class="text-sm font-black text-white">🏅 أوسمة وإنجازات الأعضاء</h4>
                             <div class="space-y-2">${badgesRowsHtml}</div>
@@ -5025,20 +5033,34 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 const roleId = document.querySelector('[name="shop_role_id"]')?.value;
                                 const price = Number(document.getElementById('shopRolePrice')?.value || 0);
                                 if (!roleId || price < 1) return alert('اختر الرتبة وأدخل سعراً صحيحاً');
-                                const res = await fetch('/api/guild/${guildId}/settings', {
+                                const res = await fetch('/api/guild/${guildId}/roleshop/add', {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ _shop_add_role: roleId, _shop_add_price: price })
+                                    body: JSON.stringify({ roleId, price })
                                 });
+                                const d = await res.json();
+                                if (!d.success) return alert(d.error || 'حدث خطأ');
                                 location.reload();
                             }
                             async function removeShopRole(roleId) {
-                                await fetch('/api/guild/${guildId}/settings', {
+                                await fetch('/api/guild/${guildId}/roleshop/remove', {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ _shop_remove_role: roleId })
+                                    body: JSON.stringify({ roleId })
                                 });
                                 location.reload();
+                            }
+                            async function sendShopEmbed() {
+                                const channelId = document.querySelector('[name="shop_channel_id"]')?.value;
+                                if (!channelId) return alert('اختر الروم أولاً');
+                                const res = await fetch('/api/guild/${guildId}/roleshop/send-embed', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ channelId })
+                                });
+                                const d = await res.json();
+                                if (d.success) alert('✅ تم إرسال لوحة المتجر للروم بنجاح!');
+                                else alert('❌ ' + (d.error || 'تعذر الإرسال'));
                             }
                         </script>
                     </div>`;
@@ -14019,6 +14041,57 @@ ${embedScriptHtml}
     // =============================================
     // Welcome Banner Remove API (إزالة صورة البانر + حذف الملف المحلي)
     // =============================================
+    app.post('/api/guild/:guildId/roleshop/add', requireGuildPermission, express.json(), (req, res) => {
+        try {
+            const { guildId } = req.params;
+            const { roleId, price } = req.body;
+            if (!roleId || !price || Number(price) < 1) return res.status(400).json({ success: false, error: 'بيانات غير صالحة' });
+            db.prepare('CREATE TABLE IF NOT EXISTS store_items (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, role_id TEXT, price INTEGER)').run();
+            db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
+            db.prepare('INSERT INTO store_items (guild_id, role_id, price) VALUES (?, ?, ?)').run(guildId, roleId, Number(price));
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/guild/:guildId/roleshop/remove', requireGuildPermission, express.json(), (req, res) => {
+        try {
+            const { guildId } = req.params;
+            const { roleId } = req.body;
+            db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/guild/:guildId/roleshop/send-embed', requireGuildPermission, express.json(), async (req, res) => {
+        try {
+            const { guildId } = req.params;
+            const { channelId } = req.body;
+            const guild = client.guilds.cache.get(guildId);
+            const channel = guild?.channels.cache.get(channelId);
+            if (!channel || !channel.isTextBased()) return res.status(404).json({ success: false, error: 'الروم غير موجود' });
+            const items = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id IS NOT NULL').all(guildId);
+            if (!items.length) return res.status(400).json({ success: false, error: 'أضف رتبة واحدة على الأقل للمتجر أولاً' });
+
+            const { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
+            const lines = items.map(it => `• <@&${it.role_id}> — **${it.price}** 🪙`).join('\n');
+            const embed = new EmbedBuilder()
+                .setColor('#8b5cf6')
+                .setTitle('🛒 متجر الرتب بالذهب')
+                .setDescription(`اختر الرتبة التي تريد شراءها من القائمة بالأسفل:\n\n${lines}`)
+                .setFooter({ text: guild.name, iconURL: guild.iconURL({ dynamic: true }) || undefined });
+
+            const options = items.slice(0, 25).map(it => {
+                const r = guild.roles.cache.get(it.role_id);
+                return { label: r ? r.name : it.role_id, description: `السعر: ${it.price} ذهب`, value: it.role_id, emoji: '🪙' };
+            });
+            const row = new ActionRowBuilder().addComponents(
+                new StringSelectMenuBuilder().setCustomId('roleshop_buy_select').setPlaceholder('اختر رتبة للشراء...').addOptions(options)
+            );
+            await channel.send({ embeds: [embed], components: [row] });
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
     app.post('/api/guild/:guildId/welcome-banner/remove', requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
         try {
             if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
