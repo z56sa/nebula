@@ -82,8 +82,8 @@ module.exports = {
           content: '<@&1561349486695948309>',
           embeds: [{
             color: 0x8b5cf6,
-            title: `🟢 ${client.user.username} متصل الآن!`,
-            description: `تم تشغيل البوت بنجاح على **${client.guilds.cache.size}** سيرفر.`,
+            title: `🟢 ${client.user.username} is now Online!`,
+            description: `Bot is up and running across **${client.guilds.cache.size}** server(s).`,
             timestamp: new Date().toISOString()
           }]
         }).catch(() => {});
