@@ -4985,7 +4985,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 let shopItems = [];
                 try { shopItems = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id IS NOT NULL').all(guildId); } catch {}
                 let topBadgeUsers = [];
-                try { topBadgeUsers = db.prepare('SELECT * FROM users LIMIT 15').all(); } catch {}
+                try {
+                    const allUsers = db.prepare('SELECT * FROM users').all();
+                    topBadgeUsers = allUsers.filter(u => {
+                        const uid = u.user_id || u.id;
+                        return uid && botGuild?.members?.cache?.has(uid);
+                    }).slice(0, 15);
+                } catch {}
                 const shopRowsHtml = shopItems.length ? shopItems.map(it => {
                     const rObj = guildRoles.find(r => r.id === it.role_id);
                     const rName = rObj ? '@' + escHtml(rObj.name) : it.role_id;
