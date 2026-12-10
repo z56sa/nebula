@@ -1,39 +1,37 @@
-# 🔒 Privacy Policy for Nebula
+# سياسة الخصوصية - بوت Nebula (Privacy Policy)
 
-*Last updated: August 2026*
+**تاريخ التحديث:** 2026-12-10
 
-Your privacy is paramount to us. This Privacy Policy explains what information **Nebula** collects, how it is used, and how it is protected.
+## 1. البيانات التي نعالجها ونخزنها
+- **معرّفات Discord:** معرّف المستخدم (`User ID`) ومعرّف السيرفر (`Guild ID`) ومعرّفات القنوات والرتب لإعدادات السيرفر.
+- **بيانات الاقتصاد والمستويات:** رصيد الذهب، نقاط الخبرة (XP)، المستوى، السمعة، وسجل المعاملات للمراجعة.
+- **بيانات لوحة التحكم (OAuth2):** اسم المستخدم، الصورة الرمزية، وقائمة السيرفرات التي تملك فيها صلاحية الإدارة، تُحفظ مؤقتاً في جلسة مشفرة باستخدام كوكيز آمنة (`httpOnly`, `sameSite=lax`).
+- **التذاكر والأمان:** عند تفعيل نظام التذاكر أو الحماية، يتم حفظ سجلات التذاكر (`Transcripts`) وتقارير المخالفات. لا يتم تخزين محتوى الرسائل العامة إلا عند الحاجة لتوثيق تذكرة أو مخالفة.
 
----
+## 2. التخزين والأمان
+- تُخزن البيانات في قاعدة بيانات **SQLite** مع مزامنة سحابية عبر **Turso Cloud** عبر اتصال مشفر (`HTTPS/TLS`).
+- لا نبيع أو نشارك بياناتك مع أي طرف ثالث.
 
-### 1. Data We Collect
-Nebula only collects the minimum necessary data to perform its functions:
-* **Discord IDs:** User IDs, Guild (Server) IDs, Role IDs, and Channel IDs to manage configurations, Star Coin balances, leveling XP, and ticket logs.
-* **Guild Settings:** Ticket panel configurations, verification role IDs, scheduled broadcasts, and Anti-Nuke limits configured by server administrators.
-
-### 2. What We DO NOT Collect
-* We **never** read, log, or store your private messages (DMs) or general server chat history.
-* We **never** collect passwords, payment information, or personal identifying data.
-* We **never** sell, rent, or trade any user or guild data to third parties.
-
-### 3. Data Storage & Security
-All data is stored securely in an encrypted local database. Access is strictly limited to bot operational services.
-
-### 4. Data Deletion
-Server owners can request complete data reset and deletion by removing the bot from their guild or contacting our support team:
-* **Discord Support Server:** [https://discord.gg/zduGPYv7pE](https://discord.gg/zduGPYv7pE)
-* **Website:** [https://nebulabot.com](https://nebulabot.com)
+## 3. الاحتفاظ بالبيانات وحذفها
+- تُحفظ بيانات السيرفر والمستخدمين طوال فترة استخدام البوت.
+- يمكنك طلب حذف بياناتك أو بيانات سيرفرك في أي وقت عبر سيرفر الدعم الفني: https://discord.gg/zduGPYv7pE
 
 ---
 
-# 🔒 سياسة الخصوصية (باللغة العربية)
+# Privacy Policy - Nebula Bot
 
-نحن في **Nebula** نلتزم بحماية خصوصية بياناتك:
-1. **البيانات المجمعة:** معرّفات ديسكورد العامة (User ID, Guild ID) لحفظ الرصيد، اللفلات، وإعدادات السيرفر.
-2. **ما لا نجمعه:** لا نقرأ ولا نخزن الرسائل الخاصة أو المحادثات إطلاقاً.
+**Last Updated:** 2026-12-10
 
-## 7. الاتصال بنا وإدارة البيانات
-1. **الوصول للبيانات:** يحق لمالك السيرفر طلب تقرير أو مراجعة بالبيانات المحفوظة لسيرفره.
-2. **تعديل الإعدادات:** يمكن تعديل كافة الإعدادات والبيانات فورياً عبر لوحة التحكم (Dashboard).
-3. **حذف البيانات:** يمكنك طلب حذف بيانات سيرفرك في أي وقت عبر سيرفر الدعم الفني: https://discord.gg/zduGPYv7pE
-4. **تحديث السياسة:** قد يتم تحديث هذه السياسة دورياً لمواكبة التحديثات والميزات الجديدة للبوت. يتم إشعار المستخدمين بالتغييرات الجوهرية.
+## 1. Data We Process and Store
+- **Discord Identifiers:** User IDs, Guild IDs, Channel IDs, and Role IDs required for bot configuration.
+- **Economy & Leveling:** Gold balance, XP, level, reputation, and transaction logs for auditing.
+- **Dashboard (OAuth2):** Username, avatar, and manageable servers list stored in secure session cookies (`httpOnly`, `sameSite=lax`).
+- **Tickets & Moderation:** Ticket transcripts and moderation logs when enabled. General chat messages are not stored outside ticket transcripts or security logs.
+
+## 2. Storage & Security
+- Data is stored in **SQLite** and synced to **Turso Cloud** over encrypted connections (`HTTPS/TLS`).
+- We do not sell or share your data with third parties.
+
+## 3. Data Retention & Deletion
+- Data is retained while the bot is active in your server.
+- You may request deletion of your data at any time via our support server: https://discord.gg/zduGPYv7pE

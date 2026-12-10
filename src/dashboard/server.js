@@ -190,6 +190,11 @@ module.exports = function (app, client) {
 
     // Apply API rate limiter to all API endpoints
     app.use('/api/', apiLimiter);
+    app.get('/health', (req, res) => {
+        const dbOk = Boolean(require('../database').getDb?.());
+        const discordOk = Boolean(client?.isReady?.());
+        res.status(dbOk ? 200 : 503).json({ status: dbOk ? 'ok' : 'degraded', discord: discordOk, db: dbOk });
+    });
     // 🔒 Rate limit مسارات الدخول — يمنع زراعة جلسات شبح (صفوف جلسات لا تنتهي) وضرب نقطة OAuth
     app.use(['/auth/discord', '/auth/discord/callback', '/logout'], authLimiter);
 
