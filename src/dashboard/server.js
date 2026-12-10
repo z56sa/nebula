@@ -2888,6 +2888,12 @@ module.exports = function (app, client) {
                                         <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
                                         <span class="flex items-center gap-2"><span>نظرة عامة</span><span class="text-white">🎛️</span></span>
                                     </button>
+                                    <a href="/dashboard/account" class="px-3 py-2 rounded-xl hover:bg-white/5 text-gray-300 hover:text-white font-bold flex items-center justify-end gap-2 w-full transition">
+                                        <span>بروفايلي</span><span>👤</span>
+                                    </a>
+                                    <a href="/dashboard/shop" class="px-3 py-2 rounded-xl hover:bg-white/5 text-gray-300 hover:text-white font-bold flex items-center justify-end gap-2 w-full transition">
+                                        <span>المتجر</span><span>🛒</span>
+                                    </a>
                                 </div>
                             </div>
 
