@@ -2457,45 +2457,43 @@ module.exports = function (app, client) {
                                 <span class="text-blue-400">🎛️</span>
                             </div>
 
-                            <!-- Top Stats 4-Grid (Novax Exact Order & Icons: Gold / Reputation / Rank / Level) -->
-                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                
-                                <!-- 1. Gold (Golds / Gold) -->
-                                <div class="bg-[#080e1c] border border-blue-500/20 hover:border-blue-500/20 rounded-2xl p-4 flex items-center justify-between shadow-lg transition">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-400/10 text-amber-400 flex items-center justify-center text-xl font-bold shadow-inner">🪙</div>
-                                    <div class="text-right">
-                                        <span class="text-xs font-bold text-white">Gold</span>
-                                        <h3 id="userCoinsDisplay" class="text-xl font-black text-white mt-0.5">${userCoins.toLocaleString()}</h3>
+                            <!-- Top Welcome + Stats Grid (Same Nebula Theme, Clean Layout) -->
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                <div class="lg:col-span-6 bg-[#080e1c] border border-blue-500/20 rounded-2xl p-6 flex items-center justify-between shadow-lg">
+                                    <div class="w-16 h-16 rounded-full border-4 border-indigo-500/40 bg-indigo-500/10 flex flex-col items-center justify-center shrink-0">
+                                        <span class="text-[10px] text-gray-400">المستوى</span>
+                                        <span class="text-xl font-black text-white">${userLevel}</span>
+                                    </div>
+                                    <div class="text-right space-y-1">
+                                        <h2 class="text-xl font-black text-white">مرحباً ${user.username} 👋</h2>
+                                        <p class="text-xs text-gray-400">تابع رصيدك وإنجازاتك وسيرفراتك من مكان واحد</p>
+                                        <a href="/dashboard/account" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-400 hover:text-indigo-300 pt-1">ملفي الشخصي ↗</a>
                                     </div>
                                 </div>
 
-                                <!-- 2. Reputation (Reputation) -->
-                                <div class="bg-[#080e1c] border border-blue-500/20 hover:border-blue-500/20 rounded-2xl p-4 flex items-center justify-between shadow-lg transition">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-400/10 text-blue-400 flex items-center justify-center text-xl shadow-inner">👍</div>
-                                    <div class="text-right">
-                                        <span class="text-xs font-bold text-white">Reputation</span>
-                                        <h3 class="text-xl font-black text-white mt-0.5">${userStars}</h3>
+                                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-gray-400">المحفظة</span>
+                                            <span class="text-lg">🪙</span>
+                                        </div>
+                                        <h3 id="userCoinsDisplay" class="text-xl font-black text-amber-400 mt-2 text-right font-mono">${userCoins.toLocaleString()}</h3>
+                                    </div>
+                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-gray-400">السمعة</span>
+                                            <span class="text-lg">👍</span>
+                                        </div>
+                                        <h3 class="text-xl font-black text-white mt-2 text-right font-mono">${userStars}</h3>
+                                    </div>
+                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-gray-400">الترتيب</span>
+                                            <span class="text-lg">🏆</span>
+                                        </div>
+                                        <h3 class="text-xl font-black text-emerald-400 mt-2 text-right font-mono">#${userRankXp}</h3>
                                     </div>
                                 </div>
-
-                                <!-- 3. Rank (Rank) -->
-                                <div class="bg-[#080e1c] border border-blue-500/20 hover:border-blue-500/20 rounded-2xl p-4 flex items-center justify-between shadow-lg transition">
-                                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl shadow-inner">🏆</div>
-                                    <div class="text-right">
-                                        <span class="text-xs font-bold text-white">Rank</span>
-                                        <h3 class="text-xl font-black text-white mt-0.5">#${userRankXp}</h3>
-                                    </div>
-                                </div>
-
-                                <!-- 4. Level (Level) -->
-                                <div class="bg-[#080e1c] border border-blue-500/20 hover:border-blue-500/20 rounded-2xl p-4 flex items-center justify-between shadow-lg transition">
-                                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-xl shadow-inner">📈</div>
-                                    <div class="text-right">
-                                        <span class="text-xs font-bold text-white">Level</span>
-                                        <h3 class="text-xl font-black text-white mt-0.5">${userLevel}</h3>
-                                    </div>
-                                </div>
-
                             </div>
 
                             <!-- خوادمك المتاحة للإدارة (Servers List) -->
