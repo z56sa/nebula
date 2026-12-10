@@ -1619,6 +1619,231 @@ module.exports = function (app, client) {
         }
     });
 
+    const _SHOP_CATALOG = [
+        { id: 'wp_mountains', name: 'خلفية جبال ليلية', desc: 'خلفية احترافية لبطاقة /profile', price: 0, image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80' },
+        { id: 'wp_nebula', name: 'خلفية سديم فضائي', desc: 'خلفية فضائية لبطاقة /profile', price: 500, image: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=80' },
+        { id: 'wp_city', name: 'خلفية مدينة ليلية', desc: 'أضواء المدينة لبطاقة /profile', price: 750, image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=80' },
+        { id: 'wp_aurora', name: 'خلفية شفق قطبي', desc: 'أضواء الشفق القطبي لبطاقة /profile', price: 1000, image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80' },
+        { id: 'wp_forest', name: 'خلفية غابة ضبابية', desc: 'طبيعة هادئة لبطاقة /profile', price: 600, image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=80' },
+        { id: 'wp_ocean', name: 'خلفية محيط هادئ', desc: 'أمواج المحيط لبطاقة /profile', price: 600, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80' }
+    ];
+    const _shopLocks = new Set();
+
+    app.get('/dashboard/shop', async (req, res) => {
+        try {
+            const user = req.session?.user || null;
+            if (!user) return res.redirect('/auth/discord');
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+
+            if (!req.session.csrfToken) {
+                req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
+            }
+
+            const userRow = db.prepare('SELECT SUM(coins) as coins FROM users WHERE user_id = ?').get(user.id) || {};
+            const coins = Number(userRow.coins || 0);
+            const userAvatar = user.avatar
+                ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+                : 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+            res.send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتجر | Nebula</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Cairo', sans-serif; background: #060c1d; color: #fff; }</style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-[#060c1d] text-white">
+    <aside class="w-full md:w-64 bg-[#081026] border-b md:border-b-0 md:border-l border-blue-500/20 p-5 flex flex-col justify-between shrink-0">
+        <div>
+            <div class="flex items-center gap-3 mb-6 p-3 rounded-xl bg-white/5 border border-blue-500/20">
+                <img src="${userAvatar}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-yellow-500/40">
+                <div class="min-w-0">
+                    <div class="font-black text-sm text-white truncate">${user.username}</div>
+                    <div id="sidebarCoins" class="text-xs text-yellow-400 font-mono">🪙 ${coins.toLocaleString()}</div>
+                </div>
+            </div>
+            <nav class="space-y-1.5 text-sm font-bold">
+                <a href="/dashboard/manage" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏠 نظرة عامة</a>
+                <a href="/dashboard/account" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">👤 بروفايلي</a>
+                <a href="/dashboard/shop" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">🛒 المتجر</a>
+                <a href="/dashboard/manage#leaderboard" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏆 المتصدرين</a>
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-500 cursor-not-allowed">
+                    <span>🎁 المكافأة اليومية</span>
+                    <span class="text-[10px] bg-white/5 px-2 py-0.5 rounded-md">قريباً</span>
+                </div>
+            </nav>
+        </div>
+        <div class="pt-5 border-t border-blue-500/20 mt-6 flex items-center justify-between text-xs">
+            <a href="${logoutHref(req)}" class="text-rose-400 hover:text-rose-300 font-bold">تسجيل خروج</a>
+            <a href="/dashboard/manage" class="text-gray-400 hover:text-white">السيرفرات</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-5 md:p-8 space-y-6 overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blue-500/20 pb-4">
+            <div>
+                <h1 class="text-2xl font-black">🛒 متجر الحساب</h1>
+                <p class="text-xs text-gray-400 mt-1">اشترِ خلفيات بطاقة البروفايل باستخدام رصيدك من الذهب</p>
+            </div>
+            <div id="headerCoins" class="px-4 py-2 rounded-xl bg-[#081026] border border-yellow-500/30 text-sm font-black text-yellow-400 font-mono">
+                🪙 ${coins.toLocaleString()} Gold
+            </div>
+        </div>
+
+        <div id="shopAlert" class="hidden rounded-xl p-4 text-sm font-bold border"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${_SHOP_CATALOG.map(item => `
+            <div class="bg-[#081026] border border-blue-500/20 rounded-2xl overflow-hidden flex flex-col justify-between">
+                <img src="${item.image}" alt="${item.name}" class="w-full h-40 object-cover">
+                <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-black text-base text-white">${item.name}</h3>
+                        <p class="text-xs text-gray-400 mt-1">${item.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                        <span class="text-sm font-black text-yellow-400 font-mono">${item.price === 0 ? 'مجاني' : `🪙 ${item.price.toLocaleString()}`}</span>
+                        <button type="button" onclick="openConfirm('${item.id}', '${item.name}', ${item.price})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">شراء</button>
+                    </div>
+                </div>
+            </div>`).join('')}
+        </div>
+    </main>
+
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#081026] border border-blue-500/30 rounded-2xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-lg font-black text-white">تأكيد الشراء</h3>
+            <p id="confirmText" class="text-sm text-gray-300"></p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="closeConfirm()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold">إلغاء</button>
+                <button type="button" id="confirmBtn" onclick="confirmPurchase()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">تأكيد الشراء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const CSRF_TOKEN = ${JSON.stringify(req.session.csrfToken)};
+    let pendingItemId = null;
+    let isBuying = false;
+
+    function openConfirm(id, name, price) {
+        pendingItemId = id;
+        document.getElementById('confirmText').textContent = price === 0
+            ? 'هل تريد تفعيل "' + name + '" مجاناً؟'
+            : 'هل تريد شراء "' + name + '" مقابل ' + price.toLocaleString() + ' ذهب؟';
+        document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingItemId = null;
+    }
+
+    function showAlert(msg, ok) {
+        const el = document.getElementById('shopAlert');
+        el.textContent = msg;
+        el.className = ok
+            ? 'rounded-xl p-4 text-sm font-bold border bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+            : 'rounded-xl p-4 text-sm font-bold border bg-rose-500/10 border-rose-500/30 text-rose-300';
+        el.classList.remove('hidden');
+    }
+
+    async function confirmPurchase() {
+        if (!pendingItemId || isBuying) return;
+        isBuying = true;
+        const btn = document.getElementById('confirmBtn');
+        btn.disabled = true;
+        btn.textContent = 'جاري التنفيذ...';
+        try {
+            const res = await fetch('/api/shop/buy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+                body: JSON.stringify({ itemId: pendingItemId, csrfToken: CSRF_TOKEN })
+            });
+            const data = await res.json();
+            closeConfirm();
+            if (data.success) {
+                showAlert('✅ ' + data.message, true);
+                if (typeof data.newBalance === 'number') {
+                    document.getElementById('sidebarCoins').textContent = '🪙 ' + data.newBalance.toLocaleString();
+                    document.getElementById('headerCoins').textContent = '🪙 ' + data.newBalance.toLocaleString() + ' Gold';
+                }
+            } else {
+                showAlert('❌ ' + (data.error || 'فشل الشراء'), false);
+            }
+        } catch {
+            closeConfirm();
+            showAlert('❌ تعذر الاتصال بالسيرفر', false);
+        } finally {
+            isBuying = false;
+            btn.disabled = false;
+            btn.textContent = 'تأكيد الشراء';
+        }
+    }
+    </script>
+</body>
+</html>`);
+        } catch (e) {
+            res.status(500).send('Error loading shop');
+        }
+    });
+
+    app.post('/api/shop/buy', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+
+        const token = req.headers['x-csrf-token'] || req.body?.csrfToken;
+        if (!token || token !== req.session?.csrfToken) {
+            return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        }
+
+        const item = _SHOP_CATALOG.find(i => i.id === String(req.body?.itemId || ''));
+        if (!item) return res.status(404).json({ success: false, error: 'المنتج غير موجود' });
+
+        if (_shopLocks.has(user.id)) {
+            return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
+        }
+        _shopLocks.add(user.id);
+
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+
+            const result = db.transaction(() => {
+                const row = db.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
+                const balance = Number(row?.total || 0);
+                if (balance < item.price) {
+                    return { ok: false, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
+                }
+
+                if (item.price > 0) {
+                    const userGuildRow = db.prepare('SELECT guild_id, coins FROM users WHERE user_id = ? AND coins > 0 ORDER BY coins DESC LIMIT 1').get(user.id);
+                    if (!userGuildRow) return { ok: false, error: 'رصيدك لا يكفي' };
+                    db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, userGuildRow.guild_id);
+                    try {
+                        db.prepare('INSERT INTO coin_transactions (user_id, guild_id, amount, type, description) VALUES (?, ?, ?, ?, ?)').run(user.id, userGuildRow.guild_id, -item.price, 'shop_buy', `شراء: ${item.name}`);
+                    } catch {}
+                }
+
+                db.prepare('CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, wallpaper_url TEXT)').run();
+                db.prepare('INSERT INTO user_profiles (user_id, wallpaper_url) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET wallpaper_url = excluded.wallpaper_url').run(user.id, item.wallpaper);
+                return { ok: true, newBalance: balance - item.price };
+            })();
+
+            if (!result.ok) return res.status(400).json({ success: false, error: result.error });
+            try { if (typeof _dbMod.setWallpaper === 'function') _dbMod.setWallpaper(user.id, item.wallpaper); } catch {}
+            res.json({ success: true, message: `تم شراء وتفعيل "${item.name}" بنجاح!`, newBalance: result.newBalance });
+        } catch (e) {
+            res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
+        } finally {
+            _shopLocks.delete(user.id);
+        }
+    });
+
     app.get('/dashboard/manage', async (req, res) => {
 
 
