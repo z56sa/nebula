@@ -1519,7 +1519,29 @@ module.exports = function (app, client) {
         </div>
 
         <section id="tab-overview" class="tab-panel space-y-6">
-            <h1 class="text-2xl font-black">مرحباً ${user.username} 👋</h1>
+            <h1 class="text-2xl font-black">ملفي الشخصي</h1>
+            <div class="bg-[#081026] border border-blue-500/20 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
+                <img src="${userAvatar}" class="w-24 h-24 rounded-full object-cover ring-4 ring-indigo-500/40 shrink-0">
+                <div class="flex-1 w-full space-y-3 text-center sm:text-right">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-black text-white">${user.username}</h2>
+                            <span class="text-xs text-indigo-300 font-bold">المستوى ${level}</span>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm font-black">
+                            <span class="text-amber-400 font-mono">🪙 ${coins.toLocaleString()}</span>
+                            <span class="text-emerald-400">+${rep} REP</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-gray-400 font-mono">
+                            <span>XP: ${xp.toLocaleString()} / ${nextXp.toLocaleString()}</span>
+                            <span>${xpPct}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:${xpPct}%"></div></div>
+                    </div>
+                </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-[#12141f] border border-white/10 rounded-2xl p-5">
                     <div class="text-xs text-gray-400 mb-1">الرصيد</div>
@@ -1581,7 +1603,25 @@ module.exports = function (app, client) {
                         </tr>`).join('')}
                     </tbody>
                 </table>
-            </div>` : '<p class="text-sm text-gray-400">لا توجد عمليات مسجلة بعد.</p>'}
+            </div>` : '<div class="bg-[#081026] border border-blue-500/20 rounded-2xl p-8 text-center text-sm text-gray-400">لا توجد عمليات مسجلة بعد.</div>'}
+        </section>
+
+        <section id="tab-privacy" class="tab-panel space-y-4">
+            <h2 class="text-xl font-black">🛡️ الخصوصية</h2>
+            <div class="bg-[#081026] border border-blue-500/20 rounded-2xl divide-y divide-white/5">
+                <label class="flex items-center justify-between p-4 cursor-pointer">
+                    <span class="text-sm font-bold text-gray-200">إخفاء من متصدري العملة</span>
+                    <input type="checkbox" class="w-5 h-5 accent-indigo-500 rounded">
+                </label>
+                <label class="flex items-center justify-between p-4 cursor-pointer">
+                    <span class="text-sm font-bold text-gray-200">إخفاء من متصدري الخبرة</span>
+                    <input type="checkbox" class="w-5 h-5 accent-indigo-500 rounded">
+                </label>
+                <label class="flex items-center justify-between p-4 cursor-pointer">
+                    <span class="text-sm font-bold text-gray-200">إخفاء رصيدي عن الآخرين</span>
+                    <input type="checkbox" class="w-5 h-5 accent-indigo-500 rounded">
+                </label>
+            </div>
         </section>
     </main>
 
