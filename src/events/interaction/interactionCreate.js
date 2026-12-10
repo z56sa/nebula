@@ -1132,11 +1132,33 @@ module.exports = {
 
           if (action === 'dispute') {
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('disputed', tradeId);
-            return interaction.editReply({ content: `⚖️ تم فتح نزاع للصفقة #${tradeId}! يرجى من المشرفين مراجعتها.` });
+            const modCh = interaction.guild.channels.cache.find(c => c.isTextBased() && c.name && (c.name.includes('moderator') || c.name.includes('logs') || c.name.includes('bot-status')));
+            if (modCh) {
+              await modCh.send({ content: `⚖️ **نزاع في صفقة وساطة #${tradeId}** بين <@${t.buyer_id}> و <@${t.seller_id}> بمبلغ **${t.amount}** 🪙\n🔗 رابط الصفقة: ${interaction.message.url}` }).catch(() => {});
+            }
+            return interaction.editReply({ content: `⚖️ تم فتح نزاع للصفقة #${tradeId} وإرسال تنبيه للإدارة!` });
           }
         } catch (err) {
           return interaction.editReply({ content: `❌ خطأ: ${err.message}` });
         }
+      }
+
+      if (interaction.isButton() && interaction.customId.startsWith('auction_cancel_')) {
+        await interaction.deferReply({ ephemeral: true });
+        if (!interaction.member.permissions.has('Administrator')) {
+          return interaction.editReply({ content: '❌ إلغاء المزاد متاح للأدمن فقط.' });
+        }
+        const _dbMod = require('../../database');
+        const db = _dbMod.db || _dbMod;
+        const auctionId = Number(interaction.customId.split('_')[2]);
+        const a = db.prepare('SELECT * FROM auctions WHERE id = ?').get(auctionId);
+        if (!a || a.status !== 'active') return interaction.editReply({ content: '⚠️ المزاد منتهي بالفعل.' });
+        db.prepare('UPDATE auctions SET status = ? WHERE id = ?').run('cancelled', auctionId);
+        if (a.highest_bidder) {
+          db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
+        }
+        await interaction.message.edit({ components: [] }).catch(() => {});
+        return interaction.editReply({ content: `🗑️ تم إلغاء المزاد #${auctionId} وإرجاع الذهب للمزايد.` });
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('auction_bid_')) {
@@ -1164,6 +1186,7 @@ module.exports = {
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(newBid, interaction.user.id);
           if (a.highest_bidder) {
             db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
+            interaction.client.users.fetch(a.highest_bidder).then(u => u.send(`⚠️ تم تجاوز مزايدتك في مزاد **${a.item_name}**! تم إرجاع **${a.current_bid}** 🪙 لرصيدك.`).catch(() => {})).catch(() => {});
           }
           // تمديد 30 ثانية إذا بقي أقل من 30 ثانية (منع القنص)
           let newEndsAt = a.ends_at;

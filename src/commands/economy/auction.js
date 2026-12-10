@@ -68,7 +68,8 @@ module.exports = {
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(`زايد +${minBid} 🪙`).setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(`زايد +${minBid * 5} 🪙`).setStyle(ButtonStyle.Success)
+      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(`زايد +${minBid * 5} 🪙`).setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(`auction_cancel_${auctionId}`).setLabel('❌ إلغاء المزاد').setStyle(ButtonStyle.Danger)
     );
 
     const msg = await interaction.reply({ embeds: [embed], components: [row], fetchReply: true });
