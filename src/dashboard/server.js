@@ -1435,11 +1435,23 @@ module.exports = function (app, client) {
             const db = _dbMod.db || _dbMod;
 
             const userRow = db.prepare('SELECT SUM(coins) as coins, MAX(reputation) as rep, MAX(level) as level, MAX(xp) as xp, MAX(streak) as streak FROM users WHERE user_id = ?').get(user.id) || {};
-            const coins = Number(userRow.coins || 0);
-            const rep = Number(userRow.rep || 0);
-            const level = Number(userRow.level || 1);
-            const xp = Number(userRow.xp || 0);
-            const streak = Number(userRow.streak || 0);
+            let coins = Number(userRow.coins || 0);
+            let rep = Number(userRow.rep || 0);
+            let level = Number(userRow.level || 1);
+            let xp = Number(userRow.xp || 0);
+            let streak = Number(userRow.streak || 0);
+            try {
+                if (typeof _dbMod.getTursoUser === 'function') {
+                    const tUser = await _dbMod.getTursoUser(user.id);
+                    if (tUser) {
+                        if (tUser.coins !== null && Number(tUser.coins) > coins) coins = Number(tUser.coins);
+                        if (tUser.reputation !== null && Number(tUser.reputation) > rep) rep = Number(tUser.reputation);
+                        if (tUser.level !== null && Number(tUser.level) > level) level = Number(tUser.level);
+                        if (tUser.xp !== null && Number(tUser.xp) > xp) xp = Number(tUser.xp);
+                        if (tUser.streak !== null && Number(tUser.streak) > streak) streak = Number(tUser.streak);
+                    }
+                }
+            } catch {}
             const nextXp = level * 250;
             const xpPct = Math.min(100, Math.round((xp / Math.max(1, nextXp)) * 100));
 
@@ -1681,7 +1693,13 @@ module.exports = function (app, client) {
             }
 
             const userRow = db.prepare('SELECT SUM(coins) as coins FROM users WHERE user_id = ?').get(user.id) || {};
-            const coins = Number(userRow.coins || 0);
+            let coins = Number(userRow.coins || 0);
+            try {
+                if (typeof _dbMod.getTursoUser === 'function') {
+                    const tUser = await _dbMod.getTursoUser(user.id);
+                    if (tUser && tUser.coins !== null && Number(tUser.coins) > coins) coins = Number(tUser.coins);
+                }
+            } catch {}
             const userAvatar = user.avatar
                 ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
                 : 'https://cdn.discordapp.com/embed/avatars/0.png';
@@ -1711,10 +1729,7 @@ module.exports = function (app, client) {
                 <a href="/dashboard/account" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">👤 بروفايلي</a>
                 <a href="/dashboard/shop" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">🛒 المتجر</a>
                 <a href="/dashboard/manage#leaderboard" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏆 المتصدرين</a>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-500 cursor-not-allowed">
-                    <span>🎁 المكافأة اليومية</span>
-                    <span class="text-[10px] bg-white/5 px-2 py-0.5 rounded-md">قريباً</span>
-                </div>
+                <a href="/dashboard/manage#daily" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🎁 المكافأة اليومية</a>
             </nav>
         </div>
         <div class="pt-5 border-t border-blue-500/20 mt-6 flex items-center justify-between text-xs">
