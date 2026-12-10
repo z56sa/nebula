@@ -1116,18 +1116,22 @@ module.exports = {
 
           if (action === 'confirm') {
             if (!isAdmin) return interaction.editReply({ content: '❌ تأكيد وإتمام الصفقة متاح للإدارة فقط لمنع الاحتيال.' });
-            db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.seller_id);
+            if ((t.currency || 'nebula') === 'nebula') {
+              db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.seller_id);
+            }
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('completed', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
-            return interaction.editReply({ content: `✅ تم تأكيد الصفقة وتسليم **${t.amount}** 🪙 للبائع <@${t.seller_id}>.` });
+            return interaction.editReply({ content: `✅ تم تأكيد إتمام الصفقة #${tradeId} لصالح <@${t.seller_id}>.` });
           }
 
           if (action === 'cancel') {
-            if (!isAdmin) return interaction.editReply({ content: '❌ إلغاء الصفقة وإرجاع الذهب متاح للإدارة فقط لمنع التلاعب.' });
-            db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.buyer_id);
+            if (!isAdmin) return interaction.editReply({ content: '❌ إلغاء الصفقة متاح للإدارة فقط لمنع التلاعب.' });
+            if ((t.currency || 'nebula') === 'nebula') {
+              db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.buyer_id);
+            }
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('cancelled', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
-            return interaction.editReply({ content: `♻️ تم إلغاء الصفقة وإرجاع **${t.amount}** 🪙 للمشتري <@${t.buyer_id}>.` });
+            return interaction.editReply({ content: `♻️ تم إلغاء الصفقة #${tradeId}.` });
           }
 
           if (action === 'dispute') {

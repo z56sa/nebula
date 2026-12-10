@@ -23,8 +23,14 @@ module.exports = {
     .addSubcommand(sub =>
       sub.setName('create').setDescription('إنشاء صفقة بضمان البوت')
         .addUserOption(o => o.setName('seller').setDescription('البائع').setRequired(true))
-        .addIntegerOption(o => o.setName('amount').setDescription('المبلغ المحجوز بالذهب').setRequired(true).setMinValue(1))
+        .addIntegerOption(o => o.setName('amount').setDescription('المبلغ').setRequired(true).setMinValue(1))
         .addStringOption(o => o.setName('description').setDescription('وصف الصفقة أو الخدمة').setRequired(true))
+        .addStringOption(o => o.setName('currency').setDescription('نوع العملة (افتراضي: ذهب Nebula)').setRequired(false)
+          .addChoices(
+            { name: '🪙 ذهب Nebula (حجز تلقائي)', value: 'nebula' },
+            { name: '💳 ProBot Credits / عملة خارجية (ضمان إداري)', value: 'external' }
+          )
+        )
     ),
 
   async execute(interaction) {
@@ -32,23 +38,28 @@ module.exports = {
     const seller = interaction.options.getUser('seller');
     const amount = interaction.options.getInteger('amount');
     const description = interaction.options.getString('description');
+    const currency = interaction.options.getString('currency') || 'nebula';
 
     if (seller.id === interaction.user.id || seller.bot) {
       return interaction.reply({ content: '❌ لا يمكنك إنشاء صفقة مع نفسك أو مع بوت.', ephemeral: true });
     }
 
-    const row = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
-    const bal = Number(row?.coins || 0);
-    if (bal < amount) {
-      return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${amount}** 🪙 ولديك **${bal}** 🪙.`, ephemeral: true });
+    if (currency === 'nebula') {
+      const row = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
+      const bal = Number(row?.coins || 0);
+      if (bal < amount) {
+        return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${amount}** 🪙 ولديك **${bal}** 🪙.`, ephemeral: true });
+      }
+      db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(amount, interaction.user.id);
     }
 
-    db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(amount, interaction.user.id);
+    try { db.prepare('ALTER TABLE escrow_trades ADD COLUMN currency TEXT DEFAULT "nebula"').run(); } catch {}
     const info = db.prepare(
-      'INSERT INTO escrow_trades (guild_id, buyer_id, seller_id, amount, description, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    ).run(interaction.guild.id, interaction.user.id, seller.id, amount, description, 'held', new Date().toISOString());
+      'INSERT INTO escrow_trades (guild_id, buyer_id, seller_id, amount, description, currency, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(interaction.guild.id, interaction.user.id, seller.id, amount, description, currency, 'held', new Date().toISOString());
 
     const tradeId = info.lastInsertRowid;
+    const currLabel = currency === 'nebula' ? '🪙 ذهب Nebula' : '💳 ProBot / عملة خارجية';
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
       .setTitle(`🤝 صفقة وساطة آمنة #${tradeId}`)
@@ -56,8 +67,8 @@ module.exports = {
       .addFields(
         { name: '🛒 المشتري', value: `<@${interaction.user.id}>`, inline: true },
         { name: '🏷️ البائع', value: `<@${seller.id}>`, inline: true },
-        { name: '💰 المبلغ المحجوز', value: `**${amount}** 🪙`, inline: true },
-        { name: '📌 الحالة', value: '🔒 المبلغ محجوز لدى البوت', inline: false }
+        { name: '💰 المبلغ', value: `**${amount}** (${currLabel})`, inline: true },
+        { name: '📌 الحالة', value: currency === 'nebula' ? '🔒 المبلغ محجوز لدى البوت' : '🛡️ بانتظار إتمام التبادل بإشراف الإدارة', inline: false }
       );
 
     const buttons = new ActionRowBuilder().addComponents(
