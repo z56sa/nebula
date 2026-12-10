@@ -2655,7 +2655,7 @@ module.exports = function (app, client) {
                                     </div>
                                     <div class="nb-avatars">
                                         ${(xpLeaderboard || []).slice(0, 3).map(r => `<img src="${r.avatar_url || (r.avatar ? `https://cdn.discordapp.com/avatars/${r.user_id}/${r.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png')}" alt="" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">`).join('')}
-                                        <span class="more">+${Math.max(0, (xpLeaderboard || []).length - 3)}</span>
+                                        ${(xpLeaderboard || []).length > 3 ? `<span class="more">+${xpLeaderboard.length - 3}</span>` : ''}
                                         <span class="lbl">أعلى الأعضاء XP</span>
                                     </div>
                                 </div>
