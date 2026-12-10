@@ -2179,6 +2179,60 @@ module.exports = function (app, client) {
 
             const identityWallpapersHtml = `<div id="wallpapersGrid" class="contents"><div class="col-span-full flex items-center justify-center py-12"><div class="text-blue-400 text-sm font-bold animate-pulse">⏳ جارٍ تحميل الخلفيات...</div></div></div>`;
 
+            // ===== بيانات النظرة العامة (أول سيرفر مُدار) =====
+            const _pg = guilds[0] || null;
+            const _pgId = _pg?.id || null;
+            const _pgGuild = _pgId ? client?.guilds?.cache?.get(_pgId) : null;
+            let _pgSettings = {};
+            let _pgStats = { users: 0, active: 0, coins: 0, autos: 0, ticketsOpen: 0, ticketsClosed: 0, tempBans: 0, tempMutes: 0 };
+            let _recentLogs = [];
+            try {
+                const _gsRow = rawDb.prepare('SELECT settings_json FROM guild_settings WHERE guild_id = ?').get(_pgId);
+                _pgSettings = JSON.parse(_gsRow?.settings_json || '{}');
+            } catch (e) {}
+            if (_pgId) {
+                const _since7 = Date.now() - 7 * 86400000;
+                try {
+                    const u = rawDb.prepare('SELECT COUNT(*) n, COALESCE(SUM(coins),0) coins, SUM(CASE WHEN last_message_xp >= ? THEN 1 ELSE 0 END) active FROM users WHERE guild_id = ?').get(_since7, _pgId) || {};
+                    _pgStats.users = Number(u.n || 0);
+                    _pgStats.coins = Number(u.coins || 0);
+                    _pgStats.active = Number(u.active || 0);
+                } catch (e) {}
+                try { _pgStats.autos = Number(rawDb.prepare('SELECT COUNT(*) n FROM auto_responders WHERE guild_id = ?').get(_pgId)?.n || 0); } catch (e) {}
+                try {
+                    const t = rawDb.prepare("SELECT SUM(CASE WHEN status='open' THEN 1 ELSE 0 END) o, SUM(CASE WHEN status IN ('closed','resolved') THEN 1 ELSE 0 END) c FROM tickets WHERE guild_id = ?").get(_pgId) || {};
+                    _pgStats.ticketsOpen = Number(t.o || 0);
+                    _pgStats.ticketsClosed = Number(t.c || 0);
+                } catch (e) {}
+                try { _pgStats.tempBans = Number(rawDb.prepare('SELECT COUNT(*) n FROM temp_bans WHERE guild_id = ?').get(_pgId)?.n || 0); } catch (e) {}
+                try { _pgStats.tempMutes = Number(rawDb.prepare('SELECT COUNT(*) n FROM temp_mutes WHERE guild_id = ?').get(_pgId)?.n || 0); } catch (e) {}
+                try { _recentLogs = rawDb.prepare('SELECT source, amount, created_at FROM coin_transactions WHERE guild_id = ? ORDER BY created_at DESC LIMIT 4').all(_pgId) || []; } catch (e) {}
+            }
+            const _flag = (k, d = false) => {
+                const v = _pgSettings[k];
+                if (v === undefined || v === null || v === '') return d;
+                return !(v === 0 || v === '0' || v === false || v === 'false');
+            };
+            const _gLink = (sec) => _pgId ? `/dashboard/${_pgId}/${sec}` : '/dashboard';
+            const _pgMembers = Number(_pgGuild?.memberCount || 0);
+            const _pgRoles = Number(_pgGuild?.roles?.cache?.size || 0);
+            const _pgChannels = Number(_pgGuild?.channels?.cache?.size || 0);
+            const _logLabel = (src) => {
+                const map = { daily: 'استلام المكافأة اليومية', work: 'أمر العمل', 'game': 'جائزة لعبة', 'game:fast': 'لعبة السرعة', 'game:gartic': 'لعبة غارتيك', 'transfer:in': 'تحويل وارد', 'transfer:out': 'تحويل صادر', 'admin:add': 'إضافة إدارية', 'admin:remove': 'خصم إداري', 'admin:set': 'ضبط إداري', 'shop_buy': 'شراء من المتجر' };
+                return map[String(src || '')] || 'تحديث الرصيد';
+            };
+            const _when = (v) => {
+                const n = Number(v || 0);
+                if (!n) return '';
+                const d = new Date(n > 1e12 ? n : n * 1000);
+                try { return d.toLocaleDateString('ar', { day: '2-digit', month: 'short' }); } catch { return ''; }
+            };
+            const _dailyReward = (() => {
+                const s = Number(userStreak || 0);
+                if (s >= 30) return 1000; if (s >= 7) return 750; if (s >= 3) return 600; return 500;
+            })();
+
+
             const _pageHtml = `
             <!DOCTYPE html>
             <html lang="ar" dir="rtl" class="dark">
@@ -2189,6 +2243,7 @@ module.exports = function (app, client) {
                 <!-- ✅ Tailwind - يُحمَّل بدون تجميد الصفحة -->
                 <link rel="stylesheet" href="/tw.css" onerror="this.remove()">
                 <link rel="stylesheet" href="/nebula-dash.css" onerror="this.remove()">
+                <link rel="stylesheet" href="/nebula-teal.css" onerror="this.remove()">
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 
@@ -2271,11 +2326,12 @@ module.exports = function (app, client) {
         }
 
         if (btn) {
-            document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('is-active'); });
+            document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('is-active'); b.classList.remove('active'); });
             btn.classList.add('is-active');
+            btn.classList.add('active');
         }
         // Close the mobile sidebar after navigating.
-        var __sb = document.querySelector('.mk-sidebar');
+        var __sb = document.querySelector('.mk-sidebar, .nb-side');
         var __sc = document.querySelector('.mk-scrim');
         if (__sb) __sb.classList.remove('open');
         if (__sc) __sc.classList.remove('show');
@@ -2452,316 +2508,383 @@ module.exports = function (app, client) {
 
     <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
 </head>
-            <body data-nebula-manual-lang="true" class="mk grain min-h-screen">
-                <header class="mk-topbar">
-                    <div class="mk-crumbs">
-                        <button type="button" id="mkMenuBtn" class="mk-iconbtn" onclick="window.mkToggleSidebar()" aria-label="القائمة">☰</button>
-                        <a href="/" class="hidden sm:inline" style="color:inherit;text-decoration:none">الرئيسية</a>
-                        <span class="sep hidden sm:inline">/</span>
-                        <a href="/dashboard/manage" class="hidden sm:inline" style="color:inherit;text-decoration:none">لوحة التحكم</a>
-                        <span class="sep hidden sm:inline">/</span>
-                        <span class="now">نظرة عامة</span>
+            <body data-nebula-manual-lang="true" class="nb mk grain min-h-screen">
+                <header class="nb-top">
+                    <button type="button" id="mkMenuBtn" class="nb-pill icon nb-only-mobile" onclick="window.mkToggleSidebar()" aria-label="القائمة">☰</button>
+                    <div class="nb-top-brand">
+                        <div class="nb-logo">🪐</div>
+                        <div class="nb-brand">
+                            <span class="en">NEBULA <small>DASHBOARD</small></span>
+                            <span class="line2">لوحة تحكم السيرفرات</span>
+                        </div>
                     </div>
-                    <div class="mk-topbar-actions">
-                        <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn mk-btn mk-btn-ghost mk-btn-sm" title="تبديل اللغة">
-                            <span>🌐</span><span style="font-weight:600">EN</span>
-                        </button>
-                        <a href="https://discord.gg/zduGPYv7pE" target="_blank" data-i18n="support_server" class="mk-btn mk-btn-ghost mk-btn-sm hidden sm:inline-flex">الدعم</a>
-                        <div style="display:flex;align-items:center;gap:9px;padding-inline-start:8px;border-inline-start:1px solid var(--line)">
-                            <div style="text-align:end;line-height:1.15" class="hidden sm:block">
-                                <span style="display:block;font-size:12.5px;font-weight:500">${escHtml(user.username)}</span>
-                                <span style="display:block;font-size:11px;color:var(--copper);font-family:'IBM Plex Mono',monospace">🪙 ${userCoins.toLocaleString()}</span>
+                    <nav class="nb-top-nav">
+                        <button type="button" class="nb-pill" onclick="switchTab('tabOverview', this)">نظرة عامة</button>
+                        <a href="/dashboard/shop" class="nb-pill">المتجر</a>
+                        <a href="/dashboard/account" class="nb-pill">سجلي</a>
+                        <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="nb-pill">الدعم ↗</a>
+                    </nav>
+                    <div class="nb-top-actions">
+                        <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="nb-support">
+                            <img src="${botAvatarUrl}" alt="">
+                            <span>Nebula<span class="sub">سيرفر الدعم</span></span>
+                        </a>
+                        <div class="nb-user">
+                            <div style="text-align:end;line-height:1.2">
+                                <span class="nm">${escHtml(user.username)}</span>
+                                <span class="sub">🪙 <b>${Number(userCoins || 0).toLocaleString()}</b></span>
                             </div>
-                            <img src="${userAvatar}" class="mk-avatar" style="width:36px;height:36px;box-shadow:0 0 0 1px var(--line-strong)" alt="">
+                            <img src="${userAvatar}" alt="">
                         </div>
                     </div>
                 </header>
-                <div class="mk-shell">
-                    <div class="mk-scrim" id="mkScrim" onclick="window.mkToggleSidebar()"></div>
-                    <main class="mk-main">
-                        <div class="mk-content">
+                <div class="nb-shell">
+                    <aside class="nb-side" id="mkSidebar">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 8px 12px">
+                            <span style="font-size:10.5px;font-weight:800;letter-spacing:.16em;color:var(--faint)">القائمة</span>
+                            <button type="button" class="nb-pill icon nb-only-mobile" onclick="window.mkToggleSidebar()" aria-label="إغلاق">✕</button>
+                        </div>
+
+                        <div style="padding:0 4px 14px;position:relative">
+                            <button type="button" class="nb-side-user" style="width:100%;text-align:start;cursor:pointer" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');">
+                                <span class="mk-avatar-fallback" style="width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#0d2c25;border:1px solid var(--line2)">🗂️</span>
+                                <span style="min-width:0">
+                                    <span class="nm">${guilds.length ? 'اختر سيرفراً' : 'لا توجد سيرفرات'}</span>
+                                    <span class="sub">تبديل السيرفر</span>
+                                </span>
+                                <span class="out" style="font-size:12px">⌄</span>
+                            </button>
+                            <div id="manageServerDropdown" class="mk-dropdown hidden" style="position:absolute;inset-inline:0;top:100%;z-index:80">
+                                ${guilds.map(g => `<a href="/dashboard/${g.id}" class="mk-dd-item"><img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="mk-avatar" style="width:28px;height:28px" alt=""><span class="nm">${escHtml(g.name)}</span><span class="trail">↗</span></a>`).join('') || `<div class="mk-dd-label">لا توجد سيرفرات متاحة</div>`}
+                                <div class="mk-dd-label">إضافة إلى سيرفر</div>
+                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="mk-dd-item muted"><span class="mk-avatar-fallback" style="width:28px;height:28px">＋</span><span class="nm">أضف البوت</span><span class="trail">↗</span></a>
+                            </div>
+                        </div>
+
+                        <div class="nb-grp">
+                            <span class="t">الحساب</span>
+                            <nav class="nb-nav">
+                                <button type="button" onclick="switchTab('tabOverview', this)" class="nav-btn active"><span class="ic">▦</span><span class="lbl">نظرة عامة</span></button>
+                                <a href="/dashboard/account"><span class="ic">👤</span><span class="lbl">ملفي الشخصي</span><span class="trail">↗</span></a>
+                                <a href="/dashboard/shop"><span class="ic">🛒</span><span class="lbl">المتجر</span><span class="trail">↗</span></a>
+                                <button type="button" onclick="switchTab('tabDaily', this)" class="nav-btn"><span class="ic">🎁</span><span class="lbl">الراتب اليومي</span></button>
+                            </nav>
+                        </div>
+
+                        <div class="nb-grp">
+                            <span class="t">المجتمع</span>
+                            <nav class="nb-nav">
+                                <button type="button" onclick="switchTab('tabCoinsLeaderboard', this)" class="nav-btn"><span class="ic">🪙</span><span class="lbl">أغنى الأثرياء</span></button>
+                                <button type="button" onclick="switchTab('tabLeaderboard', this)" class="nav-btn"><span class="ic">🏆</span><span class="lbl">المتصدرون · XP</span></button>
+                                <a href="https://discord.gg/zduGPYv7pE" target="_blank"><span class="ic">💬</span><span class="lbl">سيرفر الدعم</span><span class="trail">↗</span></a>
+                            </nav>
+                        </div>
+
+                        <div class="nb-grp">
+                            <span class="t">البوت</span>
+                            <nav class="nb-nav">
+                                <a href="https://top.gg/ar/bot/${client?.user?.id || config.clientId}/vote" target="_blank"><span class="ic">🗳️</span><span class="lbl">صوّت للبوت</span><span class="trail">↗</span></a>
+                                <a href="/"><span class="ic">🌐</span><span class="lbl">الموقع الرئيسي</span><span class="trail">↗</span></a>
+                            </nav>
+                        </div>
+
+                        <div class="nb-side-user" style="margin-top:auto">
+                            <img src="${userAvatar}" alt="">
+                            <span style="min-width:0">
+                                <span class="nm">${escHtml(user.username)}</span>
+                                <span class="sub">ID · ${escHtml(String(user.id || ''))}</span>
+                            </span>
+                            <a href="${logoutHref(req)}" class="out" title="تسجيل الخروج" aria-label="تسجيل الخروج">⏻</a>
+                        </div>
+                    </aside>
+                    <main class="nb-main">
+                        <div class="nb-head">
+                            <div>
+                                <h1>نظرة عامة</h1>
+                                <p><span class="nb-dot"></span> متصل · ${guilds.length} سيرفر متاح للإدارة</p>
+                            </div>
+                            <div class="nb-actions">
+                                <a href="/dashboard/account" class="nb-btn">👤 ملفي الشخصي</a>
+                                <a href="/dashboard/shop" class="nb-btn">🛒 المتجر</a>
+                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="nb-btn primary">＋ أضف البوت</a>
+                            </div>
+                        </div>
+                        <div class="mk-content" style="max-width:none;padding:0">
                         
-                        <!-- Tab 1: نظرة عامة والملف الشخصي (Novax Exact Style) -->
-                        <div id="tabOverview" class="tab-content space-y-6">
-                            
-                            <!-- ===== Hero + stats (MLKC home) ===== -->
-                            <div class="mk-home-top">
-                                <div class="mk-card mk-hero mk-spotlight">
-                                    <div class="waves"></div>
-                                    <div class="mk-hero-inner">
-                                        <div class="mk-ring">
-                                            <svg viewBox="0 0 120 120">
-                                                <circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="7"></circle>
-                                                <circle class="bar" cx="60" cy="60" r="50" fill="none" stroke-width="7"
-                                                    stroke-dasharray="314.16" stroke-dashoffset="${(314.16 * (1 - (xpProgress / 100))).toFixed(2)}"></circle>
-                                            </svg>
-                                            <div class="center"><span class="lbl">المستوى</span><span class="val">${userLevel}</span></div>
+                        <!-- Tab 1: نظرة عامة -->
+                        <div id="tabOverview" class="tab-content">
+                            <div class="nb-grid">
+
+                                <!-- المحفظة -->
+                                <div class="nb-card nb-gold c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>المحفظة</h3>
+                                            <p class="nb-sub">رصيدك الفعلي — مباشرةً من قاعدة البيانات</p>
                                         </div>
-                                        <div style="min-width:0">
-                                            <h1 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.25">مرحباً ${escHtml(user.username)}</h1>
-                                            <p style="margin-top:5px;font-size:13.5px;color:var(--muted)">متبقي ${xpRemaining.toLocaleString()} XP للمستوى ${userLevel + 1}</p>
-                                            <a href="/dashboard/account" style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--copper);text-decoration:none;font-weight:500">ملفي الشخصي <span style="font-size:12px">↗</span></a>
+                                        <span class="nb-ico gold">🪙</span>
+                                    </div>
+                                    <div class="nb-gold-balance">
+                                        <span>الرصيد المتاح</span>
+                                        <b><span id="userCoinsDisplay" class="user-coins-val">${Number(userCoins || 0).toLocaleString()}</span> <small>عملة</small></b>
+                                    </div>
+                                    <div class="nb-gold-bottom">
+                                        <a href="/dashboard/shop" class="nb-chip">🛒 المتجر</a>
+                                        <a href="/dashboard/account" class="nb-chip">📊 سجلي</a>
+                                        <span class="nb-chip ${userStreak > 0 ? 'ok' : ''}">🔥 ${Number(userStreak || 0)} يوم متتالي</span>
+                                    </div>
+                                </div>
+
+                                <!-- المستوى -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>المستوى والتقدم</h3>
+                                            <p class="nb-sub">نقاط الخبرة الحقيقية من Turso</p>
+                                        </div>
+                                        <span class="nb-ico violet">⚡</span>
+                                    </div>
+                                    <div class="nb-lvl">
+                                        <span class="lv">Lv. ${Number(userLevel || 1)}</span>
+                                        <span class="rk">ترتيبك <b>#${Number(userRankXp || 0)}</b></span>
+                                    </div>
+                                    <div class="nb-bar"><i style="width:${Math.max(2, Math.min(100, Number(xpProgress) || 0))}%"></i></div>
+                                    <div class="nb-bar-lbl">
+                                        <span>${Number(xpInto || 0).toLocaleString()} / ${Number(xpNeeded || 0).toLocaleString()} XP</span>
+                                        <span>${Number(xpRemaining || 0).toLocaleString()} متبقية</span>
+                                    </div>
+                                    <div class="nb-avatars">
+                                        ${(xpLeaderboard || []).slice(0, 3).map(r => `<img src="${r.avatar_url || (r.avatar ? `https://cdn.discordapp.com/avatars/${r.user_id}/${r.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png')}" alt="" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">`).join('')}
+                                        <span class="more">+${Math.max(0, (xpLeaderboard || []).length - 3)}</span>
+                                        <span class="lbl">أعلى الأعضاء XP</span>
+                                    </div>
+                                </div>
+
+                                <!-- نظرة سريعة -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>نظرة سريعة</h3>
+                                            <p class="nb-sub">ملخّص حسابك في Nebula</p>
+                                        </div>
+                                        <span class="nb-ico blue">📈</span>
+                                    </div>
+                                    <div class="nb-mini-grid">
+                                        <div class="nb-mini">
+                                            <span>مجموع XP</span>
+                                            <b>${Number(userXp || 0).toLocaleString()}</b>
+                                            <svg width="46" height="18" viewBox="0 0 46 18" fill="none"><polyline points="0,14 9,11 17,12 25,7 33,9 40,4 46,2" stroke="#2ee6c5" stroke-width="1.6" fill="none"/></svg>
+                                        </div>
+                                        <div class="nb-mini">
+                                            <span>السمعة</span>
+                                            <b>${Number(userStars || 0).toLocaleString()}</b>
+                                            <svg width="46" height="18" viewBox="0 0 46 18" fill="none"><polyline points="0,12 8,13 16,8 24,10 32,6 40,7 46,3" stroke="#f9a8d4" stroke-width="1.6" fill="none"/></svg>
+                                        </div>
+                                        <div class="nb-mini">
+                                            <span>الدعوات</span>
+                                            <b>${Number(userInvites || 0).toLocaleString()}</b>
+                                        </div>
+                                        <div class="nb-mini">
+                                            <span>السيرفرات</span>
+                                            <b>${guilds.length}</b>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="mk-stats">
-                                    <a href="/dashboard/account" class="mk-stat wide">
-                                        <span class="top"><span class="ic">🪙</span>المحفظة</span>
-                                        <span style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
-                                            <span id="userCoinsDisplay" class="val accent user-coins-val" style="margin-top:0">${userCoins.toLocaleString()}</span>
-                                            <span class="sub">Nebula</span>
-                                        </span>
-                                    </a>
-                                    <a href="/dashboard/account" class="mk-stat">
-                                        <span class="top"><span class="ic">👍</span>السمعة</span>
-                                        <span class="val">${Number(userStars || 0).toLocaleString()}</span>
-                                    </a>
-                                    <a href="/dashboard/account" class="mk-stat">
-                                        <span class="top"><span class="ic">⚡</span>الترتيب</span>
-                                        <span class="val">#${userRankXp}</span>
-                                    </a>
-                                    <a href="/dashboard/account" class="mk-stat">
-                                        <span class="top"><span class="ic">✨</span>XP</span>
-                                        <span class="val">${Number(userXp || 0).toLocaleString()}</span>
-                                    </a>
-                                    <a href="/dashboard/account" class="mk-stat">
-                                        <span class="top"><span class="ic">💬</span>الدعوات</span>
-                                        <span class="val">${Number(userInvites || 0).toLocaleString()}</span>
-                                    </a>
-                                </div>
-                            </div>
-
-                            <!-- ===== Server picker ===== -->
-                            <section class="mk-section">
-                                <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                                    <div>
-                                        <h2 class="mk-h2">اختر سيرفراً لإدارته</h2>
-                                        <p class="mk-lead">السيرفرات التي تملك فيها صلاحية الإدارة.</p>
+                                <!-- المكافأة اليومية -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>المكافأة اليومية</h3>
+                                            <p class="nb-sub">تُستلم مرة كل 24 ساعة</p>
+                                        </div>
+                                        <span class="nb-ico gold">🎁</span>
                                     </div>
-                                    <a href="/dashboard/manage?refresh=1" class="mk-btn mk-btn-ghost mk-btn-sm">🔄 تحديث السيرفرات</a>
-                                </div>
-                                <div class="mk-grid">
-                                    ${userDashboardGuildsHtml}
-                                </div>
-                            </section>
-
-                            <!-- ===== Recent activity (MLKC home) ===== -->
-                            <section class="mk-section">
-                                <div class="mk-card" style="padding:10px">
-                                    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px 2px">
-                                        <h2 style="margin:0;font-size:15px;font-weight:500">آخر العمليات</h2>
-                                        <a href="/dashboard/account" style="font-size:12.5px;color:var(--muted);text-decoration:none">عرض الكل</a>
+                                    <div class="nb-daily">
+                                        <div class="big">
+                                            <div class="ic">🎁</div>
+                                            <div>
+                                                <b>+${Number(_dailyReward).toLocaleString()} عملة</b>
+                                                <span>${canClaimDaily ? 'جاهزة للاستلام الآن' : 'المكافأة التالية بعد:'}</span>
+                                            </div>
+                                        </div>
+                                        ${canClaimDaily ? '' : `<span class="nb-timer" id="liveDailyTimer" data-target="${now + nextDailyIn}">${nextDailyHours}س ${nextDailyMinutes}د</span>`}
                                     </div>
-                                    <div class="mk-list">
-                                    ${(() => {
-                                        // ✅ سجل فعلي موحّد: صفوف المتجر (خصم) + سجل حركات العملات (دفع/خصم بأسماء المصادر)
-                                        const SRC_LABELS = {
-                                            'game:capitals': ['🌍', 'لعبة العواصم'],
-                                            'game:words': ['🧩', 'لعبة الكلمات'],
-                                            'game:fast': ['⚡', 'لعبة السرعة'],
-                                            'game:gartic': ['🎨', 'لعبة غارتيك'],
-                                            'game:roulette': ['🎡', 'الروليت'],
-                                            'game:mafia': ['🔪', 'لعبة المافيا'],
-                                            'game': ['🎮', 'لعبة'],
-                                            'daily': ['🎁', 'المكافأة اليومية'],
-                                            'work': ['💼', 'أمر العمل'],
-                                            'coins:add': ['🪙', 'إضافة عملات'],
-                                            'admin:add': ['🛠️', 'تعديل إداري (إضافة)'],
-                                            'admin:set': ['🛠️', 'تعديل إداري (تعيين)'],
-                                            'admin:remove': ['🛠️', 'تعديل إداري (خصم)'],
-                                            'transfer:out': ['📤', 'تحويل صادر'],
-                                            'transfer:in': ['📥', 'تحويل وارد'],
-                                            'unknown': ['🪙', 'عملات']
-                                        };
-                                        let txRows = [];
-                                        try {
-                                            const storeRows = rawDb.prepare(`SELECT item_name as label, price_paid as amount, 'store' as kind, created_at FROM store_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 8`).all(user.id);
-                                            let coinRows = [];
+                                    <div id="dailyActionBox" style="margin-top:12px">${dailyActionBoxHtml}</div>
+                                </div>
+
+                                <!-- الإيمبدات -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>الإيمبدات</h3>
+                                            <p class="nb-sub">قوالب الرسائل والبطاقات</p>
+                                        </div>
+                                        <a href="${_gLink('embed')}" class="nb-chip">فتح ↗</a>
+                                    </div>
+                                    <div class="nb-tiles">
+                                        <a class="nb-tile" href="${_gLink('embed')}"><span class="thumb">🎉</span>ترحيب</a>
+                                        <a class="nb-tile" href="${_gLink('embed')}"><span class="thumb p">📈</span>مستويات</a>
+                                        <a class="nb-tile" href="${_gLink('embed')}"><span class="thumb g">🗂️</span>سجل</a>
+                                        <a class="nb-tile" href="${_gLink('embed')}"><span class="thumb">🧱</span>مخصص</a>
+                                    </div>
+                                    <div class="nb-colors">
+                                        <i style="background:#2ee6c5"></i><i style="background:#a855f7"></i><i style="background:#38bdf8"></i><i style="background:#22c55e"></i><i style="background:#f59e0b"></i>
+                                    </div>
+                                </div>
+
+                                <!-- التذاكر -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>التذاكر</h3>
+                                            <p class="nb-sub">${_pg ? escHtml(_pg.name) : 'لا يوجد سيرفر محدد'}</p>
+                                        </div>
+                                        <a href="${_gLink('general')}" class="nb-chip">الإعدادات ↗</a>
+                                    </div>
+                                    <div class="nb-kpis">
+                                        <div class="nb-kpi"><b>${Number(_pgStats.ticketsOpen || 0)}</b><span>مفتوحة</span></div>
+                                        <div class="nb-kpi"><b>${Number(_pgStats.ticketsClosed || 0)}</b><span>مغلقة</span></div>
+                                    </div>
+                                    <div class="nb-inline">
+                                        <a href="${_gLink('general')}" class="nb-btn" style="height:30px;font-size:10.5px;padding:0 10px">إعدادات التذاكر</a>
+                                        <a href="${_gLink('logs')}" class="nb-btn" style="height:30px;font-size:10.5px;padding:0 10px">سجل التذاكر</a>
+                                    </div>
+                                </div>
+
+                                <!-- الحماية -->
+                                <div class="nb-card nb-green c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>الحماية والأمان</h3>
+                                            <p class="nb-sub">حالة أنظمة الحماية</p>
+                                        </div>
+                                        <span class="nb-ico green">🛡️</span>
+                                    </div>
+                                    <div class="nb-rows">
+                                        <div class="nb-row"><span class="rt"><span class="i">🛡️</span>مكافحة النيوك</span><span class="nb-switch ${_flag('anti_nuke_enabled') ? 'on' : ''}"></span></div>
+                                        <div class="nb-row"><span class="rt"><span class="i">🚫</span>مكافحة السبام</span><span class="nb-switch ${_flag('anti_spam', true) ? 'on' : ''}"></span></div>
+                                        <div class="nb-row"><span class="rt"><span class="i">🔗</span>حظر الروابط</span><span class="nb-switch ${_flag('anti_link') ? 'on' : ''}"></span></div>
+                                        <div class="nb-row"><span class="rt"><span class="i">📣</span>مكافحة المنشن</span><span class="nb-switch ${_flag('anti_mass_mention', true) ? 'on' : ''}"></span></div>
+                                    </div>
+                                </div>
+
+                                <!-- الأنظمة -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>الأنظمة</h3>
+                                            <p class="nb-sub">حالة الميزات في السيرفر</p>
+                                        </div>
+                                        <span class="nb-ico violet">🧩</span>
+                                    </div>
+                                    <div class="nb-rows">
+                                        <div class="nb-row"><a class="rt" href="${_gLink('levels')}"><span class="i">📈</span>المستويات و XP</a><span class="nb-switch ${_flag('leveling_enabled', true) ? 'on' : ''}"></span></div>
+                                        <div class="nb-row"><a class="rt" href="${_gLink('autoroles')}"><span class="i">🎭</span>الرتب التلقائية</a><span class="nb-switch ${_flag('auto_role') ? 'on' : ''}"></span></div>
+                                        <div class="nb-row"><a class="rt" href="${_gLink('autoresponder')}"><span class="i blue">💬</span>الرد التلقائي</a><span class="nb-count-badge">${Number(_pgStats.autos || 0)} رد</span></div>
+                                        <div class="nb-row"><a class="rt" href="${_gLink('logs')}"><span class="i">🗂️</span>السجل</a><span class="nb-switch ${_flag('log_channel') ? 'on' : ''}"></span></div>
+                                    </div>
+                                </div>
+
+                                <!-- المتجر -->
+                                <div class="nb-card c4">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>متجر الرتب</h3>
+                                            <p class="nb-sub">اشترِ مكافآت بعملاتك</p>
+                                        </div>
+                                        <a href="/dashboard/shop" class="nb-chip">المتجر ↗</a>
+                                    </div>
+                                    <div class="nb-shop">
+                                        <a class="it gold" href="/dashboard/shop">👑<br>رتبة مميزة<span class="price">من المتجر</span></a>
+                                        <a class="it purple" href="/dashboard/shop">🎨<br>خلفية بروفايل<span class="price">من المتجر</span></a>
+                                    </div>
+                                    <div class="nb-inline">
+                                        <a href="/dashboard/shop" class="nb-btn primary" style="height:32px;font-size:11px;padding:0 12px">تصفح المتجر</a>
+                                        <a href="/dashboard/account" class="nb-btn" style="height:32px;font-size:11px;padding:0 12px">سجل المشتريات</a>
+                                    </div>
+                                </div>
+
+                                <!-- آخر العمليات -->
+                                <div class="nb-card c6">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>آخر العمليات</h3>
+                                            <p class="nb-sub">أحدث حركات العملات</p>
+                                        </div>
+                                        <a href="/dashboard/account" class="nb-chip">عرض الكل ↗</a>
+                                    </div>
+                                    <div class="nb-tl">
+                                        ${_recentLogs.length ? _recentLogs.map(t => {
+                                            const amt = Number(t.amount || 0);
+                                            return `<div class="nb-tl-item"><b>${_logLabel(t.source)}</b> <span style="color:${amt >= 0 ? '#4ade80' : '#fb7185'};font-weight:800">${amt >= 0 ? '+' : ''}${amt.toLocaleString()}</span><span class="t">${_when(t.created_at)}</span></div>`;
+                                        }).join('') : '<div class="nb-empty">لا توجد عمليات بعد</div>'}
+                                    </div>
+                                </div>
+
+                                <!-- السيرفرات -->
+                                <div class="nb-card c6">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>سيرفراتك</h3>
+                                            <p class="nb-sub">${guilds.length} سيرفر متاح للإدارة</p>
+                                        </div>
+                                        <a href="/dashboard/manage?refresh=1" class="nb-chip">🔄 تحديث</a>
+                                    </div>
+                                    <div class="nb-rows">
+                                        ${guilds.length ? guilds.slice(0, 6).map(g => `
+                                            <div class="nb-row">
+                                                <a class="rt" href="/dashboard/${g.id}">
+                                                    <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" alt="" style="width:24px;height:24px;border-radius:7px;object-fit:cover" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px">${escHtml(g.name)}</span>
+                                                </a>
+                                                <a href="/dashboard/${g.id}" class="nb-chip">إدارة ⚙️</a>
+                                            </div>`).join('') : '<div class="nb-empty">لا توجد سيرفرات متاحة</div>'}
+                                    </div>
+                                </div>
+
+                                <!-- خلفيات البروفايل -->
+                                <div class="nb-card c12">
+                                    <div class="nb-card-head">
+                                        <div>
+                                            <h3>خلفيات بطاقة البروفايل</h3>
+                                            <p class="nb-sub">اختر خلفية لتطبيقها فوراً على بطاقتك في /profile</p>
+                                        </div>
+                                        <span id="wpSaveStatus" class="nb-chip">اختر خلفية لتطبيقها فوراً</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                                        ${[
+                                            { name: 'سديم فضائي', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=960&q=80' },
+                                            { name: 'جبال ليلية', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=960&q=80' },
+                                            { name: 'شفق قطبي', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=960&q=80' },
+                                            { name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=960&q=80' },
+                                            { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=960&q=80' },
+                                            { name: 'غابة ضبابية', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=960&q=80' }
+                                        ].map(w => `<button type="button" onclick="selectProfileWallpaper('${w.url}', this)" class="wp-choice group relative rounded-xl overflow-hidden border transition cursor-pointer" style="border-color:var(--line);background:var(--raised)">
+                                            <img src="${w.url}" alt="${w.name}" class="w-full h-16 object-cover group-hover:scale-105 transition">
+                                            <div style="background:rgba(4,6,16,.82);font-size:10px;font-weight:600;color:var(--text);padding:5px 0;text-align:center">${w.name}</div>
+                                        </button>`).join('')}
+                                    </div>
+                                    <script>
+                                        async function selectProfileWallpaper(url, btn) {
+                                            var st = document.getElementById('wpSaveStatus');
+                                            if (st) st.textContent = '⏳ جاري الحفظ...';
+                                            document.querySelectorAll('.wp-choice').forEach(b => b.style.borderColor = '');
+                                            if (btn) btn.style.borderColor = '#2ee6c5';
                                             try {
-                                                coinRows = rawDb.prepare(`SELECT source as label, amount as amount, 'coin' as kind, created_at FROM coin_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 8`).all(user.id);
-                                            } catch (e) {}
-                                            txRows = [...storeRows, ...coinRows].sort((a, b) => (b.created_at || 0) - (a.created_at || 0)).slice(0, 5);
-                                        } catch (e) {}
-
-                                        if (txRows && txRows.length > 0) {
-                                            return txRows.map(t => {
-                                                const isCoin = t.kind === 'coin';
-                                                const d = new Date(t.created_at * 1000);
-                                                const dStr = d.toLocaleDateString('ar-SA', { day: '2-digit', month: 'short' });
-                                                const srcMeta = isCoin ? (SRC_LABELS[String(t.label || '')] || ['🪙', 'عملات']) : null;
-                                                const title = isCoin ? srcMeta[1] : escHtml(String(t.label || ''));
-                                                const icon = isCoin ? srcMeta[0] : '🛒';
-                                                const positive = isCoin ? (t.amount >= 0) : false;
-                                                const amountText = isCoin
-                                                    ? (t.amount >= 0 ? `+${Number(t.amount).toLocaleString()}` : `${Number(t.amount).toLocaleString()}`)
-                                                    : `-${Number(t.amount).toLocaleString()}`;
-                                                return `<div class="mk-activity">
-                                                    <span class="ai ${positive ? 'in' : 'out'}">${icon}</span>
-                                                    <span class="txt">
-                                                        <span class="t1" style="display:block">${title}</span>
-                                                        <span class="t2" style="display:block">${isCoin ? 'Nebula Bot' : 'شراء من المتجر'} · ${dStr}</span>
-                                                    </span>
-                                                    <span class="amt ${positive ? 'in' : 'out'}">${amountText}</span>
-                                                </div>`;
-                                            }).join('');
+                                                const res = await fetch('/api/user/wallpaper', {
+                                                    method: 'POST',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ wallpaper_url: url })
+                                                });
+                                                const d = await res.json();
+                                                if (st) st.textContent = d.success ? '✅ تم حفظ الخلفية بنجاح!' : '❌ خطأ في الحفظ';
+                                            } catch { if (st) st.textContent = '❌ تعذر الاتصال'; }
                                         }
+                                    </script>
+                                </div>
 
-                                        return `<div style="padding:28px;text-align:center;color:var(--faint);font-size:12.5px">لا توجد عمليات بعد</div>`;
-                                    })()}
-                                    </div>
-                                </div>
-                            </section>
-
-                            <!-- اختيار خلفية البروفايل من صور حقيقية جاهزة -->
-                            <section class="mk-section">
-                            <div class="mk-card" style="padding:18px">
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                                    <span id="wpSaveStatus" style="font-size:12.5px;font-weight:500;color:var(--copper)">اختر خلفية لتطبيقها فوراً</span>
-                                    <h2 class="mk-h2" style="font-size:14px">🖼️ خلفيات بطاقة البروفايل (/profile)</h2>
-                                </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3" style="margin-top:14px">
-                                    ${[
-                                        { name: 'سديم فضائي', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=960&q=80' },
-                                        { name: 'جبال ليلية', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=960&q=80' },
-                                        { name: 'شفق قطبي', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=960&q=80' },
-                                        { name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=960&q=80' },
-                                        { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=960&q=80' },
-                                        { name: 'غابة ضبابية', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=960&q=80' }
-                                    ].map(w => `<button type="button" onclick="selectProfileWallpaper('${w.url}', this)" class="wp-choice group relative rounded-xl overflow-hidden border transition cursor-pointer" style="border-color:var(--line);background:var(--raised)">
-                                        <img src="${w.url}" alt="${w.name}" class="w-full h-16 object-cover group-hover:scale-105 transition">
-                                        <div style="background:rgba(11,8,13,.82);font-size:10px;font-weight:600;color:var(--text);padding:5px 0;text-align:center">${w.name}</div>
-                                    </button>`).join('')}
-                                </div>
-                                <script>
-                                    async function selectProfileWallpaper(url, btn) {
-                                        var st = document.getElementById('wpSaveStatus');
-                                        if (st) st.textContent = '⏳ جاري الحفظ...';
-                                        document.querySelectorAll('.wp-choice').forEach(b => b.style.borderColor = '');
-                                        if (btn) btn.style.borderColor = '#a855f7';
-                                        try {
-                                            const res = await fetch('/api/user/wallpaper', {
-                                                method: 'POST',
-                                                headers: { 'Content-Type': 'application/json' },
-                                                body: JSON.stringify({ wallpaper_url: url })
-                                            });
-                                            const d = await res.json();
-                                            if (st) st.textContent = d.success ? '✅ تم حفظ الخلفية بنجاح!' : '❌ خطأ في الحفظ';
-                                        } catch { if (st) st.textContent = '❌ تعذر الاتصال'; }
-                                    }
-                                </script>
                             </div>
-                            </section>
-
-                            <!-- قسم الملف الشخصي وبطاقة الهوية (Profile Card & Identity Card) -->
-                            <section class="mk-section">
-                                <h2 class="mk-h2" style="margin:0 0 14px">👤 الملف الشخصي</h2>
-                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-                                    <!-- 1. الملف الشخصي (Main Profile Card) -->
-                                    <div class="mk-card" style="padding:18px">
-                                        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px">
-                                            <h4 style="font-size:13px;font-weight:600">الملف الشخصي</h4>
-                                        </div>
-
-                                        <!-- The Graphic Discord Card -->
-                                        <div class="relative rounded-2xl overflow-hidden p-5 space-y-4" style="background:linear-gradient(135deg, rgba(88,28,135,.55), rgba(20,16,23,.9) 55%, rgba(11,8,13,.95));border:1px solid var(--line-strong)">
-                                            <!-- Top Header in Card -->
-                                            <div class="flex items-center justify-between">
-                                                <span class="px-2.5 py-1 bg-blue-700/60 border border-blue-500/20 text-gray-300 text-[10px] font-bold rounded-lg">+${userStars} REP</span>
-                                                <div class="flex items-center gap-3">
-                                                    <div class="text-right">
-                                                        <h4 class="text-sm font-black text-white leading-tight">@${user.username}</h4>
-                                                    </div>
-                                                    <img src="${userAvatar}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-blue-400/60 shadow-lg shadow-black/40">
-                                                </div>
-                                            </div>
-
-                                            <!-- About Me Box -->
-                                            <div class="bg-black/30 border border-blue-500/20 rounded-xl p-3 text-right">
-                                                <span class="text-[9px] font-bold text-white block mb-0.5">ABOUT ME</span>
-                                                <p class="text-xs text-blue-100">مرحباً بك في لوحة تحكم Nebula Bot!</p>
-                                            </div>
-
-                                            <!-- Stats & Gold in Card -->
-                                            <div class="grid grid-cols-2 gap-3 text-right">
-                                                <div class="bg-black/30 border border-blue-500/20 rounded-xl p-3 space-y-1 text-xs">
-                                                    <span class="text-[9px] font-bold text-white block">STATISTICS</span>
-                                                    <div class="text-[11px] text-gray-300 flex items-center justify-between">
-                                                        <span class="font-bold text-white">${userLevel}</span>
-                                                        <span>⚡ LEVEL:</span>
-                                                    </div>
-                                                    <div class="text-[11px] text-gray-300 flex items-center justify-between">
-                                                        <span class="font-bold text-emerald-400">#${userRankXp}</span>
-                                                        <span>🏆 RANK:</span>
-                                                    </div>
-                                                    <div class="text-[11px] text-gray-300 flex items-center justify-between">
-                                                        <span class="font-bold text-blue-100 font-mono">${userXp} XP</span>
-                                                        <span>✨ XP:</span>
-                                                    </div>
-                                                </div>
-
-                                                <div class="bg-black/30 border border-blue-500/20 rounded-xl p-3 space-y-2 text-right">
-                                                    <span class="text-[9px] font-bold text-white block">GOLDS</span>
-                                                    <div class="flex items-center justify-end gap-1.5 text-amber-400 font-black text-sm">
-                                                        <span class="user-coins-val">${userCoins.toLocaleString()}</span>
-                                                        <span class="text-base">🪙</span>
-                                                    </div>
-                                                    <span class="text-[9px] font-bold text-white block pt-1">BADGES</span>
-                                                    <div class="flex items-center justify-end gap-1 text-base">
-                                                        <span>👑</span><span>💎</span><span>🔥</span><span>⚡</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- 2. بطاقة الهوية (Identity / Voice & Invites Card) -->
-                                    <div class="mk-card" style="padding:18px">
-                                        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px">
-                                            <h4 style="font-size:13px;font-weight:600">بطاقة الهوية</h4>
-                                        </div>
-
-                                        <!-- The Graphic Identity Card -->
-                                        <div class="relative rounded-2xl overflow-hidden p-5 space-y-4" style="background:linear-gradient(135deg, rgba(76,29,149,.6), rgba(20,16,23,.92) 55%, rgba(11,8,13,.96));border:1px solid var(--line-strong)">
-                                            <div class="flex items-center justify-between">
-                                                <div class="text-left text-xs font-bold text-indigo-300 bg-indigo-950/60 border border-indigo-800/40 px-3 py-1 rounded-xl">
-                                                    <span>INVITES: ${userInvites}</span>
-                                                </div>
-                                                <div class="flex items-center gap-3">
-                                                    <div class="text-right">
-                                                        <h4 class="text-sm font-black text-white leading-tight">@${user.username}</h4>
-                                                        <span class="text-[10px] text-white">ID CARD</span>
-                                                    </div>
-                                                    <img src="${userAvatar}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-indigo-500/60 shadow-lg shadow-black/40">
-                                                </div>
-                                            </div>
-
-                                            <div class="grid grid-cols-2 gap-3 text-right">
-                                                <div class="bg-black/30 border border-blue-500/20 rounded-xl p-3 space-y-1">
-                                                    <div class="flex items-center justify-between text-xs text-indigo-400 font-bold mb-1">
-                                                        <span>TOP #${userRankXp}</span>
-                                                        <span>💬 TEXT</span>
-                                                    </div>
-                                                    <div class="text-[10px] text-gray-300">TOTAL XP: <span class="font-mono text-white">${userXp}</span></div>
-                                                    <div class="text-[10px] text-gray-300">STREAK: <span id="userIdentityStreak" class="font-mono text-emerald-400">${userStreak > 0 ? `${userStreak} Days 🔥` : 'Active'}</span></div>
-                                                </div>
-
-                                                <div class="bg-black/30 border border-blue-500/20 rounded-xl p-3 space-y-1">
-                                                    <div class="flex items-center justify-between text-xs text-blue-400 font-bold mb-1">
-                                                        <span>TOP #${userRankCoins}</span>
-                                                        <span>🎙️ VOICE</span>
-                                                    </div>
-                                                    <div class="text-[10px] text-gray-300">VOICE TIME: <span class="font-mono text-white">Online</span></div>
-                                                    <div class="text-[10px] text-gray-300">LEVEL: <span class="font-mono text-emerald-400">Level ${userLevel}</span></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </section>
-
                         </div>
 
 
@@ -2869,65 +2992,6 @@ module.exports = function (app, client) {
 
                         </div>
                     </main>
-
-                    <aside class="mk-sidebar" id="mkSidebar">
-                        <div class="mk-brand">
-                            <img src="${botAvatarUrl}" alt="">
-                            <div>
-                                <span class="name">Nebula</span>
-                                <span class="sub">Dashboard</span>
-                            </div>
-                        </div>
-
-                        <div class="mk-switcher-wrap">
-                            <button type="button" class="mk-switcher" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');">
-                                <span class="mk-avatar-fallback" style="width:36px;height:36px">🗂️</span>
-                                <span class="txt">
-                                    <span class="t1">${guilds.length ? 'اختر سيرفراً' : 'لا توجد سيرفرات'}</span>
-                                    <span class="t2">تبديل السيرفر</span>
-                                </span>
-                                <span class="chev">⌄</span>
-                            </button>
-                            <div id="manageServerDropdown" class="mk-dropdown hidden">
-                                ${guilds.map(g => `<a href="/dashboard/${g.id}" class="mk-dd-item"><img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="mk-avatar" style="width:28px;height:28px" alt=""><span class="nm">${escHtml(g.name)}</span><span class="trail">↗</span></a>`).join('') || `<div class="mk-dd-label">لا توجد سيرفرات متاحة</div>`}
-                                <div class="mk-dd-label">إضافة إلى سيرفر</div>
-                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="mk-dd-item muted"><span class="mk-avatar-fallback" style="width:28px;height:28px">＋</span><span class="nm">أضف البوت</span><span class="trail">↗</span></a>
-                            </div>
-                        </div>
-
-                        <nav class="mk-nav">
-                            <div class="mk-nav-group">
-                                <span class="title">الحساب</span>
-                                <button onclick="switchTab('tabOverview', this)" class="nav-btn mk-nav-link is-active"><span class="ic">▦</span><span class="lbl">نظرة عامة</span></button>
-                                <a href="/dashboard/account" class="mk-nav-link"><span class="ic">👤</span><span class="lbl">ملفي الشخصي</span></a>
-                                <a href="/dashboard/shop" class="mk-nav-link"><span class="ic">🛒</span><span class="lbl">المتجر</span></a>
-                                <button onclick="switchTab('tabDaily', this)" class="nav-btn mk-nav-link"><span class="ic">🎁</span><span class="lbl">الراتب اليومي</span></button>
-                            </div>
-                            <div class="mk-nav-group">
-                                <span class="title">المجتمع</span>
-                                <button onclick="switchTab('tabCoinsLeaderboard', this)" class="nav-btn mk-nav-link"><span class="ic">🪙</span><span class="lbl">أغنى الأثرياء</span></button>
-                                <button onclick="switchTab('tabLeaderboard', this)" class="nav-btn mk-nav-link"><span class="ic">🏆</span><span class="lbl">المتصدرون · XP</span></button>
-                                <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="mk-nav-link"><span class="ic">💬</span><span class="lbl">سيرفر الدعم</span><span class="trail">↗</span></a>
-                            </div>
-                            <div class="mk-nav-group">
-                                <span class="title">البوت</span>
-                                <a href="https://top.gg/ar/bot/${client?.user?.id || config.clientId}/vote" target="_blank" class="mk-nav-link"><span class="ic">🗳️</span><span class="lbl">صوّت للبوت</span><span class="trail">↗</span></a>
-                                <a href="/" class="mk-nav-link"><span class="ic">🌐</span><span class="lbl">الموقع الرئيسي</span></a>
-                            </div>
-                        </nav>
-
-                        <div class="mk-userbar">
-                            <a href="/dashboard/account" class="who">
-                                <img src="${userAvatar}" class="mk-avatar" style="width:36px;height:36px" alt="">
-                                <span style="min-width:0">
-                                    <span class="nm">${escHtml(user.username)}</span>
-                                    <span class="hd">ID · ${escHtml(String(user.id||''))}</span>
-                                </span>
-                            </a>
-                            <a href="${logoutHref(req)}" class="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">⏻</a>
-                        </div>
-                    </aside>
-
                 </div>
 
                 <script>
