@@ -2511,8 +2511,8 @@ module.exports = function (app, client) {
                                     </div>
                                 </div>
 
-                                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                                    <div style="grid-column: span 2;" class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
                                         <div class="flex items-center justify-between">
                                             <span class="text-xs font-bold text-gray-400">المحفظة</span>
                                             <span class="text-lg">🪙</span>
