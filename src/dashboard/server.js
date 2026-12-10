@@ -5039,6 +5039,21 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
+                            <h4 class="text-sm font-black text-white">🎟️ أكواد الخصم (Coupons)</h4>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="addShopCoupon()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة كود</button>
+                                <input type="number" id="couponPercent" placeholder="النسبة %" min="1" max="90" class="w-28 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="text" id="couponCode" placeholder="كود الخصم (مثال: NEBULA20)" class="w-48 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
+                            <div class="space-y-2">${(() => {
+                                try {
+                                    const cps = db.prepare('SELECT * FROM store_coupons WHERE guild_id = ?').all(guildId);
+                                    if (!cps.length) return '<p class="text-xs text-gray-400 text-center py-2">لا توجد أكواد خصم.</p>';
+                                    return cps.map(c => `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2 text-xs"><button type="button" onclick="removeShopCoupon('${escHtml(c.code)}')" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg font-bold cursor-pointer">حذف</button><span class="text-white font-bold">${escHtml(c.code)} — خصم ${c.percent}%</span></div>`).join('');
+                                } catch { return '<p class="text-xs text-gray-400 text-center py-2">لا توجد أكواد خصم.</p>'; }
+                            })()}</div>
+                        </div>
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
                             <h4 class="text-sm font-black text-white">📜 سجل مشتريات المتجر</h4>
                             <div class="space-y-2">${(() => {
                                 try {
@@ -5072,6 +5087,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({ roleId })
                                 });
+                                location.reload();
+                            }
+                            async function addShopCoupon() {
+                                const code = document.getElementById('couponCode')?.value?.trim();
+                                const percent = Number(document.getElementById('couponPercent')?.value || 0);
+                                if (!code || percent < 1 || percent > 90) return alert('أدخل الكود ونسبة خصم صحيحة (1-90)');
+                                await fetch('/api/guild/${guildId}/roleshop/coupon/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, percent }) });
+                                location.reload();
+                            }
+                            async function removeShopCoupon(code) {
+                                await fetch('/api/guild/${guildId}/roleshop/coupon/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
                                 location.reload();
                             }
                             async function sendShopEmbed() {
@@ -14196,6 +14222,28 @@ ${embedScriptHtml}
                 const vals = allowed.map(k => settings[k]);
                 db.prepare(`UPDATE guild_settings SET ${sets} WHERE guild_id = ?`).run(...vals, guildId);
             }
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/guild/:guildId/roleshop/coupon/add', requireGuildPermission, express.json(), (req, res) => {
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            const code = String(req.body.code || '').trim().toUpperCase();
+            const percent = Number(req.body.percent || 0);
+            if (!code || percent < 1 || percent > 90) return res.status(400).json({ success: false });
+            db.prepare('CREATE TABLE IF NOT EXISTS store_coupons (code TEXT PRIMARY KEY, guild_id TEXT, percent INTEGER)').run();
+            db.prepare('INSERT OR REPLACE INTO store_coupons (code, guild_id, percent) VALUES (?, ?, ?)').run(code, req.params.guildId, percent);
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/guild/:guildId/roleshop/coupon/remove', requireGuildPermission, express.json(), (req, res) => {
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            db.prepare('DELETE FROM store_coupons WHERE code = ? AND guild_id = ?').run(req.body.code, req.params.guildId);
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
     });
