@@ -432,15 +432,6 @@ const canvasUtil = {
       ctx.fillStyle = bGrad;
       ctx.fillRect(0, 0, width, bannerHeight);
     }
-      ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
-    } catch {
-      const grad = ctx.createLinearGradient(0, 0, width, bannerHeight);
-      grad.addColorStop(0, '#1e1b4b');
-      grad.addColorStop(0.5, '#312e81');
-      grad.addColorStop(1, '#0f172a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, bannerHeight);
-    }
 
     // تدرج ظل سفلي خفيف جداً على حافة البانر ليدمج بسلاسة مع الجسم
     const bannerFade = ctx.createLinearGradient(0, bannerHeight - 45, 0, bannerHeight);
