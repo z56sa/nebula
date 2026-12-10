@@ -428,13 +428,18 @@ const canvasUtil = {
     let bannerLoaded = false;
     if (wallpaperUrl) {
       try {
-        const res = await fetch(wallpaperUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        const fetchUrl = (wallpaperUrl.includes('images.unsplash.com') && !wallpaperUrl.includes('fm='))
+          ? `${wallpaperUrl}${wallpaperUrl.includes('?') ? '&' : '?'}fm=jpg`
+          : wallpaperUrl;
+        const res = await fetch(fetchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = Buffer.from(await res.arrayBuffer());
         const bgImg = await loadImage(buf);
         ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
         bannerLoaded = true;
-      } catch {}
+      } catch (e) {
+        console.error('[PROFILE-CARD] Wallpaper load failed:', wallpaperUrl, e.message);
+      }
     }
     if (!bannerLoaded) {
       const bGrad = ctx.createLinearGradient(0, 0, width, bannerHeight);
