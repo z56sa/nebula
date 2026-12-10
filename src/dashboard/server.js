@@ -2498,8 +2498,8 @@ module.exports = function (app, client) {
                             </div>
 
                             <!-- Top Welcome + Stats Grid (Same Nebula Theme, Clean Layout) -->
-                            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
-                                <div class="lg:col-span-6 bg-[#080e1c] border border-blue-500/20 rounded-2xl p-6 flex items-center justify-between shadow-lg">
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; width: 100%;">
+                                <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-6 flex items-center justify-between shadow-lg">
                                     <div class="w-16 h-16 rounded-full border-4 border-indigo-500/40 bg-indigo-500/10 flex flex-col items-center justify-center shrink-0">
                                         <span class="text-[10px] text-gray-400">المستوى</span>
                                         <span class="text-xl font-black text-white">${userLevel}</span>
