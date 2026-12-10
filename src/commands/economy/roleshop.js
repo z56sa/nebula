@@ -36,29 +36,11 @@ module.exports = {
         .setName('badges')
         .setDescription('التحقق من أوسمة وإنجازات عضو')
         .addUserOption(opt => opt.setName('user').setDescription('العضو (اختياري)').setRequired(false))
-    )
-    .addSubcommand(sub =>
-      sub
-        .setName('coupon')
-        .setDescription('إنشاء كود خصم للمتجر (للإدارة)')
-        .addStringOption(opt => opt.setName('code').setDescription('كود الخصم').setRequired(true))
-        .addIntegerOption(opt => opt.setName('percent').setDescription('نسبة الخصم %').setRequired(true).setMinValue(1).setMaxValue(90))
     ),
 
   async execute(interaction) {
     const sub = interaction.options.getSubcommand();
     const guildId = interaction.guild.id;
-
-    if (sub === 'coupon') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
-        return interaction.reply({ content: '❌ تحتاج صلاحية `Manage Roles` لإنشاء كوبونات.', ephemeral: true });
-      }
-      const code = interaction.options.getString('code').toUpperCase();
-      const percent = interaction.options.getInteger('percent');
-      db.prepare('CREATE TABLE IF NOT EXISTS store_coupons (code TEXT PRIMARY KEY, guild_id TEXT, percent INTEGER)').run();
-      db.prepare('INSERT OR REPLACE INTO store_coupons (code, guild_id, percent) VALUES (?, ?, ?)').run(code, guildId, percent);
-      return interaction.reply({ content: `🎟️ تم إنشاء كود الخصم **${code}** بنسبة **${percent}%**!` });
-    }
 
     if (sub === 'badges') {
       const target = interaction.options.getUser('user') || interaction.user;
