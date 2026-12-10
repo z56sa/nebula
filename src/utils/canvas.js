@@ -409,7 +409,7 @@ const canvasUtil = {
         if (pRow && pRow.wallpaper_url) rawWallpaper = pRow.wallpaper_url;
       } catch {}
     }
-    const wallpaperUrl = isSafeExternalUrl(rawWallpaper)
+    const wallpaperUrl = (rawWallpaper.startsWith('https://images.unsplash.com/') || isSafeExternalUrl(rawWallpaper))
       ? rawWallpaper
       : '';
 
@@ -428,7 +428,9 @@ const canvasUtil = {
     let bannerLoaded = false;
     if (wallpaperUrl) {
       try {
-        const bgImg = await loadImage(wallpaperUrl);
+        const res = await fetch(wallpaperUrl);
+        const buf = Buffer.from(await res.arrayBuffer());
+        const bgImg = await loadImage(buf);
         ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
         bannerLoaded = true;
       } catch {}
