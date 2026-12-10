@@ -693,8 +693,16 @@ module.exports = function (app, client) {
             const cooldown = 24 * 60 * 60 * 1000;
 
             const lastDaily = database.getLastDaily(userId);
+            let tursoLastDaily = 0;
+            try {
+                const _dbModD = require('../database');
+                if (typeof _dbModD.getTursoUser === 'function') {
+                    const _tud = await _dbModD.getTursoUser(userId);
+                    if (_tud && _tud.last_daily) tursoLastDaily = Number(_tud.last_daily) || 0;
+                }
+            } catch (e) {}
             const memLast = _dailyMemoryGuard.get(String(userId)) || 0;
-            const effectiveLast = Math.max(lastDaily || 0, memLast);
+            const effectiveLast = Math.max(lastDaily || 0, tursoLastDaily || 0, memLast);
             if (now - effectiveLast < cooldown) {
                 const remaining = cooldown - (now - effectiveLast);
                 const h = Math.floor(remaining / 3600000);
@@ -715,7 +723,7 @@ module.exports = function (app, client) {
             const userData = database.getUser(userId, targetGuildId);
             let streak = userData.streak || 0;
             const twoDaysMs = 48 * 60 * 60 * 1000;
-            if ((now - Math.max(lastDaily, memLast)) <= twoDaysMs && (lastDaily > 0 || memLast > 0)) {
+            if ((now - effectiveLast) <= twoDaysMs && effectiveLast > 0) {
                 streak += 1;
             } else {
                 streak = 1;
@@ -1463,8 +1471,26 @@ module.exports = function (app, client) {
 
             let txRows = [];
             try {
-                txRows = db.prepare('SELECT amount, type, description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 15').all(user.id) || [];
+                txRows = db.prepare('SELECT amount, source as type, note as description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 15').all(user.id) || [];
             } catch {}
+
+            const _txLabel = (t) => {
+                const s = String(t || '');
+                const map = {
+                    daily: 'المكافأة اليومية', game: 'جائزة لعبة', 'game:gartic': 'لعبة: Gartic', 'game:fast': 'لعبة: Fast',
+                    'transfer:in': 'تحويل وارد', 'transfer:out': 'تحويل صادر',
+                    'admin:add': 'إضافة إدارية', 'admin:remove': 'خصم إداري', 'admin:set': 'ضبط إداري',
+                    shop_buy: 'شراء من المتجر', 'mute': 'كتم', 'warn': 'تحذير'
+                };
+                return map[s] || s || 'عملية';
+            };
+            const _txWhen = (v) => {
+                const n = Number(v || 0);
+                if (!n) return '-';
+                const d = new Date(n > 1e12 ? n : n * 1000);
+                try { return d.toLocaleString('ar', { dateStyle: 'short', timeStyle: 'short' }); }
+                catch { return d.toISOString().slice(0, 16).replace('T', ' '); }
+            };
 
             const userAvatar = user.avatar
                 ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
@@ -1609,9 +1635,9 @@ module.exports = function (app, client) {
                     <tbody class="divide-y divide-white/5">
                         ${txRows.map(tx => `
                         <tr>
-                            <td class="p-3 font-bold">${tx.description || tx.type || 'عملية'}</td>
+                            <td class="p-3 font-bold">${escHtml(tx.description || _txLabel(tx.type))}</td>
                             <td class="p-3 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString()}</td>
-                            <td class="p-3 text-xs text-gray-400">${tx.created_at || '-'}</td>
+                            <td class="p-3 text-xs text-gray-400">${_txWhen(tx.created_at)}</td>
                         </tr>`).join('')}
                     </tbody>
                 </table>
@@ -2026,6 +2052,23 @@ module.exports = function (app, client) {
                 if (cIndex !== -1) userRankCoins = cIndex + 1;
             } catch (err) {}
 
+            // ✅ اقرأ الأرقام الحقيقية مباشرةً من Turso (مصدر الحقيقة) فوق المخزن المحلي
+            try {
+                const _dbMod = require('../database');
+                if (typeof _dbMod.getTursoUser === 'function') {
+                    const _tu = await _dbMod.getTursoUser(user.id);
+                    if (_tu) {
+                        if (_tu.coins !== null && _tu.coins !== undefined) userCoins = Number(_tu.coins) || 0;
+                        if (_tu.level) userLevel = Number(_tu.level) || 1;
+                        if (_tu.xp !== null && _tu.xp !== undefined) userXp = Number(_tu.xp) || 0;
+                        if (_tu.reputation !== null && _tu.reputation !== undefined) userStars = Number(_tu.reputation) || 0;
+                        if (_tu.streak !== null && _tu.streak !== undefined) userStreak = Number(_tu.streak) || 0;
+                        if (_tu.last_daily) userLastDaily = Number(_tu.last_daily) || 0;
+                        if (_tu.wallpaper) userWallpaper = _tu.wallpaper;
+                    }
+                }
+            } catch (e) {}
+
             const now = Date.now();
             const canClaimDaily = (now - userLastDaily) >= 24 * 60 * 60 * 1000;
             const nextDailyIn = Math.max(0, 24 * 60 * 60 * 1000 - (now - userLastDaily));
@@ -2043,17 +2086,27 @@ module.exports = function (app, client) {
             `).join('');
 
             const userDashboardGuildsHtml = guilds.length > 0 ? guilds.map(g => `
-                <div class="bg-[#091124] border border-blue-500/20 hover:border-blue-500/40 p-4 rounded-2xl flex items-center justify-between transition group shadow-lg">
-                    <a href="/dashboard/${g.id}" class="px-5 py-2.5 bg-gradient-to-r from-[#a855f7] to-[#2563eb] hover:from-[#c084fc] hover:to-[#3b82f6] text-white font-black text-xs rounded-xl transition shadow-lg shadow-purple-500/30 flex items-center gap-1.5 hover:scale-105">
-                        <span>إدارة</span>
-                        <span>⚙️</span>
-                    </a>
-                    <div class="flex items-center gap-3">
-                        <div class="text-right">
-                            <h4 class="font-bold text-white text-sm group-hover:text-blue-400 transition truncate max-w-[160px]">${escHtml(g.name)}</h4>
-                            <span class="text-[10px] text-gray-400 font-mono">${g.id}</span>
+                <div class="bg-[#091124] border border-blue-500/20 hover:border-blue-500/40 p-4 rounded-2xl transition group shadow-lg space-y-3">
+                    <div class="flex items-center justify-between">
+                        <a href="/dashboard/${g.id}" class="px-5 py-2.5 bg-gradient-to-r from-[#a855f7] to-[#2563eb] hover:from-[#c084fc] hover:to-[#3b82f6] text-white font-black text-xs rounded-xl transition shadow-lg shadow-purple-500/30 flex items-center gap-1.5 hover:scale-105">
+                            <span>إدارة</span>
+                            <span>⚙️</span>
+                        </a>
+                        <div class="flex items-center gap-3">
+                            <div class="text-right">
+                                <h4 class="font-bold text-white text-sm group-hover:text-blue-400 transition truncate max-w-[160px]">${escHtml(g.name)}</h4>
+                                <span class="text-[10px] text-gray-400 font-mono">${g.id}</span>
+                            </div>
+                            <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="w-12 h-12 rounded-2xl bg-[#040714] object-cover ring-2 ring-blue-500/20">
                         </div>
-                        <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="w-12 h-12 rounded-2xl bg-[#040714] object-cover ring-2 ring-blue-500/20">
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-blue-500/10">
+                        <a href="/dashboard/${g.id}/levels" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">المستويات</span><span class="text-[11px]">📈</span></a>
+                        <a href="/dashboard/${g.id}/analytics" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">المتصدرون</span><span class="text-[11px]">🏅</span></a>
+                        <a href="/dashboard/${g.id}/autoresponder" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">الرد التلقائي</span><span class="text-[11px]">💬</span></a>
+                        <a href="/dashboard/${g.id}/logs" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">السجل</span><span class="text-[11px]">🗂️</span></a>
+                        <a href="/dashboard/${g.id}/autoroles" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">الرتب</span><span class="text-[11px]">🎭</span></a>
+                        <a href="/dashboard/${g.id}/embed" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">الإيمبدات</span><span class="text-[11px]">🧱</span></a>
                     </div>
                 </div>
             `).join('') : `
@@ -2416,7 +2469,19 @@ module.exports = function (app, client) {
             timerEl.textContent = (h < 10 ? '0' + h : h) + 'س ' + (m < 10 ? '0' + m : m) + 'د ' + (sec < 10 ? '0' + sec : sec) + 'ث';
         }
     }, 1000);
-    
+
+    // Live countdown for the overview daily-reward card
+    setInterval(function() {
+        var t = document.getElementById('overviewDailyTimer');
+        if (!t) return;
+        var target = parseInt(t.getAttribute('data-target'), 10);
+        if (!target) return;
+        var diff = target - Date.now();
+        if (diff <= 0) { t.textContent = _isEn() ? 'ready' : 'جاهز'; return; }
+        var h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+        t.textContent = (h < 10 ? '0' + h : h) + (_isEn() ? 'h ' : 'س ') + (m < 10 ? '0' + m : m) + (_isEn() ? 'm ' : 'د ') + (s < 10 ? '0' + s : s) + (_isEn() ? 's' : 'ث');
+    }, 1000);
+
     window.buyItem = async function(type, name, price, btn) {
         const confirmMsg = _isEn()
             ? 'Are you sure you want to buy and activate "' + name + '" for ' + price.toLocaleString() + ' 🪙?'
@@ -2562,6 +2627,25 @@ module.exports = function (app, client) {
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                     ${userDashboardGuildsHtml}
+                                </div>
+                            </div>
+
+                            <!-- المكافأة اليومية (Daily Reward) -->
+                            <div class="bg-[#080e1c] border border-amber-500/20 rounded-3xl p-6 shadow-xl text-right">
+                                <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
+                                    <span class="text-xs text-gray-400">تُقرأ من Turso · كل 24 ساعة</span>
+                                    <h3 class="text-sm font-black text-white flex items-center gap-2"><span>المكافأة اليومية</span><span>🎁</span></h3>
+                                </div>
+                                <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div class="text-right">
+                                        <span class="text-[11px] text-gray-400 block">رصيدك الحالي</span>
+                                        <span class="text-2xl font-black text-amber-400 font-mono">${userCoins.toLocaleString()} 🪙</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        ${canClaimDaily
+                                            ? `<button type="button" onclick="claimDailyReward(); this.disabled=true; this.classList.add('opacity-60');" class="px-6 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#1b0f07] font-black text-xs rounded-xl shadow-lg shadow-amber-900/30 transition flex items-center gap-2 cursor-pointer"><span>استلام الآن</span><span>🎁</span></button>`
+                                            : `<div class="px-5 py-2.5 bg-[#0b1322] border border-blue-500/20 rounded-xl text-[11px] font-bold text-gray-300 flex items-center gap-2"><span>⏳</span><span>متاح بعد</span><span id="overviewDailyTimer" class="font-mono text-amber-300" data-target="${now + nextDailyIn}">${nextDailyHours}س ${nextDailyMinutes}د</span></div>`}
+                                    </div>
                                 </div>
                             </div>
 
@@ -3575,233 +3659,191 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             let formFieldsHtml = '';
             let embedScriptHtml = '';
 
-            if (section === 'overview') {
+                    if (section === 'overview') {
+            // ── إحصائيات النظرة العامة — من Turso مباشرةً ──
+            const _ovPeriod = ['24h', '7d', '30d'].includes(String(req.query?.period || '')) ? String(req.query.period) : '7d';
+            const _ovDays = _ovPeriod === '24h' ? 1 : _ovPeriod === '30d' ? 30 : 7;
+            const _ovSince = Math.floor(Date.now() / 1000) - _ovDays * 86400;
+            let _ov = { members: botGuild?.memberCount || 0, coins: 0, active: 0, txCount: 0, inflow: 0 };
+            try {
+                const _u = rawDb.prepare("SELECT COALESCE(SUM(coins),0) coins, SUM(CASE WHEN last_message_xp >= ? THEN 1 ELSE 0 END) active FROM users WHERE guild_id = ?").get(_ovSince, guildId) || {};
+                _ov.coins = Number(_u.coins || 0);
+                _ov.active = Number(_u.active || 0);
+            } catch (e) {}
+            try {
+                const _tx = rawDb.prepare("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END),0) inflow FROM coin_transactions WHERE guild_id = ? AND created_at >= ?").get(guildId, _ovSince) || {};
+                _ov.txCount = Number(_tx.n || 0);
+                _ov.inflow = Number(_tx.inflow || 0);
+            } catch (e) {}
+
+            // ✅ نفس الأرقام مباشرةً من Turso إن كان متاحاً (مصدر الحقيقة)
+            try {
+                const _ts = require('../database/tursoSync');
+                if (_ts && _ts.enabled && _ts.client) {
+                    const _ovSinceMs = Date.now() - _ovDays * 86400000;
+                    const _tu = await _ts.client.execute({
+                        sql: 'SELECT COALESCE(SUM(coins),0) coins, SUM(CASE WHEN last_message_xp >= ? THEN 1 ELSE 0 END) active FROM users WHERE guild_id = ?',
+                        args: [_ovSinceMs, guildId]
+                    });
+                    const _r0 = _tu.rows && _tu.rows[0];
+                    if (_r0) { _ov.coins = Number(_r0.coins || 0); _ov.active = Number(_r0.active || 0); }
+                    const _ttx = await _ts.client.execute({
+                        sql: 'SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END),0) inflow FROM coin_transactions WHERE guild_id = ? AND created_at >= ?',
+                        args: [guildId, _ovSince]
+                    });
+                    const _r1 = _ttx.rows && _ttx.rows[0];
+                    if (_r1) { _ov.txCount = Number(_r1.n || 0); _ov.inflow = Number(_r1.inflow || 0); }
+                    const _tlb = await _ts.client.execute({
+                        sql: 'SELECT user_id, MAX(level) as level, MAX(xp) as total_xp, SUM(coins) as coins FROM users WHERE guild_id = ? GROUP BY user_id ORDER BY total_xp DESC LIMIT 5',
+                        args: [guildId]
+                    });
+                    if (_tlb.rows && _tlb.rows.length) {
+                        guildLeaderboardUsers = _tlb.rows.map(r => {
+                            const cached = client?.users?.cache?.get(String(r.user_id));
+                            const uname = cached ? (cached.globalName || cached.username || cached.tag) : null;
+                            const label = uname || `عضو #${String(r.user_id).slice(-4)}`;
+                            return {
+                                user_id: String(r.user_id),
+                                level: Number(r.level || 1),
+                                total_xp: Number(r.total_xp || 0),
+                                coins: Number(r.coins || 0),
+                                username: label,
+                                display_name: label,
+                                avatar: cached?.avatar || null,
+                                avatar_url: cached ? cached.displayAvatarURL({ dynamic: true, size: 128 }) : 'https://cdn.discordapp.com/embed/avatars/0.png'
+                            };
+                        });
+                    }
+                }
+            } catch (e) {}
+
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
 
-                        <!-- Server Overview Hero Banner -->
-                        <div class="bg-[#091124] border border-blue-500/20 p-6 rounded-3xl shadow-xl relative overflow-hidden">
-                            <div class="relative flex items-center justify-between">
+                        <!-- بطاقة السيرفر -->
+                        <div class="relative rounded-3xl overflow-hidden border border-blue-500/20 shadow-xl" style="background:linear-gradient(120deg, rgba(88,28,135,.55), rgba(17,24,49,.92) 55%, rgba(7,13,29,.96));">
+                            <div class="relative p-6 flex items-center justify-between gap-4 flex-wrap">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span class="text-xs font-bold text-emerald-300">البوت متصل ويعمل</span>
+                                </div>
                                 <div class="flex items-center gap-4">
                                     <div class="text-right">
-                                        <h2 class="text-2xl font-black text-white">${escHtml(guild.name || "Nebula'BOT")}</h2>
-                                        <p class="text-white/80 text-xs font-mono mt-0.5">ID: ${guildId}</p>
-                                        <div class="flex items-center gap-1.5 mt-2 justify-end">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                            <span class="text-xs text-emerald-300 font-bold">البوت متصل ويعمل</span>
-                                        </div>
+                                        <h2 class="text-2xl font-black text-white">${escHtml(guild.name || "Nebula")}</h2>
+                                        <p class="text-[11px] text-blue-200/70 font-mono mt-0.5">ID: ${guildId}</p>
+                                        <p class="text-[11px] text-white/70 mt-1">${(botGuild?.memberCount || 0).toLocaleString()} عضو · ${(botGuild?.channels?.cache?.size || 0)} قناة</p>
                                     </div>
-                                    <img src="${guild.icon ? `https://cdn.discordapp.com/icons/${guildId}/${guild.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="w-20 h-20 rounded-3xl ring-4 ring-blue-400/40 shadow-xl object-cover">
-                                </div>
-                                <div class="text-left">
-                                    <div class="text-5xl font-black text-white/10 select-none">🏰</div>
+                                    <img src="${guild.icon ? `https://cdn.discordapp.com/icons/${guildId}/${guild.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-purple-400/40 shadow-xl" alt="">
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Real-Time Stats Grid (4 Counters) -->
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-blue-500/20 transition group">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 border border-blue-500/20 text-blue-400 flex items-center justify-center text-sm">👥</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">MEMBERS</span>
+                        <!-- إحصائيات السيرفر + المدة -->
+                        <div>
+                            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    ${['24h'].map(p => `<a href="/dashboard/${guildId}?period=${p}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${p === _ovPeriod ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white shadow-md shadow-purple-500/30' : 'bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 border border-white/10'}">24 ساعة</a>`).join('')}
+                                    ${['7d'].map(p => `<a href="/dashboard/${guildId}?period=${p}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${p === _ovPeriod ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white shadow-md shadow-purple-500/30' : 'bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 border border-white/10'}">7 أيام</a>`).join('')}
+                                    ${['30d'].map(p => `<a href="/dashboard/${guildId}?period=${p}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${p === _ovPeriod ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white shadow-md shadow-purple-500/30' : 'bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 border border-white/10'}">30 يوماً</a>`).join('')}
                                 </div>
-                                <div class="text-2xl font-black text-white">${(botGuild?.memberCount || 0).toLocaleString()}</div>
-                                <p class="text-xs text-white mt-1 font-bold">إجمالي الأعضاء</p>
+                                <h3 class="text-sm font-black text-white">📊 إحصائيات السيرفر</h3>
                             </div>
-                            <div class="bg-[#0b1322] border border-emerald-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-emerald-500/40 transition group">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-sm">🟢</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">ONLINE</span>
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div class="bg-[#0b1322] border border-blue-500/20 rounded-2xl p-4 shadow-xl text-right">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="w-8 h-8 rounded-xl bg-blue-400/20 border border-blue-500/20 text-blue-300 flex items-center justify-center text-sm">👥</div>
+                                        <span class="text-[10px] text-gray-500 font-mono">MEMBERS</span>
+                                    </div>
+                                    <div class="text-2xl font-black text-white">${(botGuild?.memberCount || 0).toLocaleString()}</div>
+                                    <p class="text-[11px] text-white/70 mt-1">الأعضاء</p>
                                 </div>
-                                <div class="text-2xl font-black text-white" id="onlineMembersCount">…</div>
-                                <p class="text-xs text-white mt-1 font-bold">الأعضاء المتصلون</p>
-                            </div>
-                            <div class="bg-[#0b1322] border border-indigo-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-indigo-500/40 transition group">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm">📁</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">CHANNELS</span>
+                                <div class="bg-[#0b1322] border border-emerald-500/20 rounded-2xl p-4 shadow-xl text-right">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="w-8 h-8 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 flex items-center justify-center text-sm">🟢</div>
+                                        <span class="text-[10px] text-gray-500 font-mono">ACTIVE</span>
+                                    </div>
+                                    <div class="text-2xl font-black text-white">${_ov.active.toLocaleString()}</div>
+                                    <p class="text-[11px] text-white/70 mt-1">أعضاء نشطون</p>
                                 </div>
-                                <div class="text-2xl font-black text-white">${(botGuild?.channels?.cache?.size || 0)}</div>
-                                <p class="text-xs text-white mt-1 font-bold">إجمالي القنوات</p>
-                            </div>
-                            <div class="bg-[#0b1322] border border-amber-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-amber-500/40 transition group">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-amber-600/20 border border-amber-500/30 text-amber-400 flex items-center justify-center text-sm">💎</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">BOOSTS</span>
+                                <div class="bg-[#0b1322] border border-amber-500/20 rounded-2xl p-4 shadow-xl text-right">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="w-8 h-8 rounded-xl bg-amber-600/20 border border-amber-500/30 text-amber-300 flex items-center justify-center text-sm">🪙</div>
+                                        <span class="text-[10px] text-gray-500 font-mono">COINS</span>
+                                    </div>
+                                    <div class="text-2xl font-black text-white">${_ov.coins.toLocaleString()}</div>
+                                    <p class="text-[11px] text-white/70 mt-1">إجمالي العملات (Turso)</p>
                                 </div>
-                                <div class="text-2xl font-black text-white">${(botGuild?.premiumSubscriptionCount || 0)}</div>
-                                <p class="text-xs text-white mt-1 font-bold">بوستات السيرفر</p>
+                                <div class="bg-[#0b1322] border border-indigo-500/20 rounded-2xl p-4 shadow-xl text-right">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-sm">🔁</div>
+                                        <span class="text-[10px] text-gray-500 font-mono">TX</span>
+                                    </div>
+                                    <div class="text-2xl font-black text-white">${_ov.txCount.toLocaleString()}</div>
+                                    <p class="text-[11px] text-white/70 mt-1">العمليات</p>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Second Row Stats -->
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-blue-500/20 transition">
+                        <!-- أفضل 5 + اختصارات -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl p-5 shadow-xl text-right">
                                 <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-pink-600/20 border border-pink-500/30 text-pink-400 flex items-center justify-center text-sm">🎖️</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">ROLES</span>
+                                    <a href="/dashboard/${guildId}/levels" class="text-[11px] text-purple-300 hover:text-white font-bold transition">عرض الكل ←</a>
+                                    <h4 class="font-black text-white text-sm flex items-center gap-2"><span>أفضل 5 في السيرفر</span><span>🏆</span></h4>
                                 </div>
-                                <div class="text-2xl font-black text-white">${(botGuild?.roles?.cache?.size || 0)}</div>
-                                <p class="text-xs text-white mt-1 font-bold">إجمالي الرتب</p>
-                            </div>
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-blue-500/20 transition">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/20 text-blue-400 flex items-center justify-center text-sm">😃</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">EMOJIS</span>
-                                </div>
-                                <div class="text-2xl font-black text-white">${(botGuild?.emojis?.cache?.size || 0)}</div>
-                                <p class="text-xs text-white mt-1 font-bold">الإيموجيات المخصصة</p>
-                            </div>
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-blue-500/20 transition">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-cyan-600/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-sm">🤖</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">BOTS</span>
-                                </div>
-                                <div class="text-2xl font-black text-white" id="botsCount">…</div>
-                                <p class="text-xs text-white mt-1 font-bold">عدد البوتات</p>
-                            </div>
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl text-right hover:border-blue-500/20 transition">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 border border-blue-500/20 text-blue-400 flex items-center justify-center text-sm">🎁</div>
-                                    <span class="text-[10px] text-gray-500 font-mono">GIVEAWAYS</span>
-                                </div>
-                                <div class="text-2xl font-black text-white" id="giveawaysCount">${guildGiveawaysList?.length || 0}</div>
-                                <p class="text-xs text-white mt-1 font-bold">إجمالي القيف اوايز</p>
-                            </div>
-                        </div>
-
-                        <!-- Server Info & Boost Level -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <!-- Server Details -->
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl space-y-3 text-right">
-                                <h4 class="font-black text-white text-sm flex items-center justify-end gap-2"><span>🏰</span><span>Server Information</span></h4>
-                                <div class="space-y-2.5 text-xs text-white">
-                                    <div class="flex items-center justify-between bg-[#070d1d] p-3 rounded-xl border border-blue-500/20">
-                                        <span class="text-white font-bold font-mono">${new Date((parseInt(guildId) / 4194304 + 1420070400000)).toLocaleDateString(dashDateLocale(req, 'ar-IQ'), {year:'numeric',month:'long',day:'numeric'})}</span>
-                                        <span>Server Creation Date</span>
-                                    </div>
-                                    <div class="flex items-center justify-between bg-[#070d1d] p-3 rounded-xl border border-blue-500/20">
-                                        <span class="text-white font-bold">مستوى ${botGuild?.premiumTier || 0}</span>
-                                        <span>مستوى البوست</span>
-                                    </div>
-                                    <div class="flex items-center justify-between bg-[#070d1d] p-3 rounded-xl border border-blue-500/20">
-                                        <span class="text-white font-bold font-mono">${botGuild?.vanityURLCode ? `discord.gg/${botGuild.vanityURLCode}` : '—'}</span>
-                                        <span>Vanity URL</span>
-                                    </div>
-                                    <div class="flex items-center justify-between bg-[#070d1d] p-3 rounded-xl border border-blue-500/20">
-                                        <span class="text-white font-bold">${botGuild?.verificationLevel === 0 ? 'لا يوجد' : botGuild?.verificationLevel === 1 ? 'منخفض' : botGuild?.verificationLevel === 2 ? 'متوسط' : botGuild?.verificationLevel === 3 ? 'عالي' : 'عالي جداً'}</span>
-                                        <span>مستوى التحقق</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Quick Actions -->
-                            <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl space-y-3 text-right">
-                                <h4 class="font-black text-white text-sm flex items-center justify-end gap-2"><span>الإجراءات السريعة</span><span>⚡</span></h4>
                                 <div class="space-y-2">
-                                    <a href="/dashboard/${guildId}/commands" class="flex items-center justify-between bg-[#060c1d] hover:bg-[#c084fc]/10 border border-[#c084fc]/20 hover:border-[#c084fc]/50 p-3.5 rounded-xl transition group shadow-sm">
-                                        <span class="text-[#c084fc] text-xs group-hover:translate-x-[-3px] transition-transform">←</span>
-                                        <div class="flex items-center gap-2 text-right">
-                                            <span class="text-xs font-bold text-white group-hover:text-[#c084fc] transition">إدارة الأوامر</span>
-                                            <span class="text-sm">🎛️</span>
-                                        </div>
-                                    </a>
-                                    <a href="/dashboard/${guildId}/moderation" class="flex items-center justify-between bg-[#060c1d] hover:bg-[#c084fc]/10 border border-[#c084fc]/20 hover:border-[#c084fc]/50 p-3.5 rounded-xl transition group shadow-sm">
-                                        <span class="text-[#c084fc] text-xs group-hover:translate-x-[-3px] transition-transform">←</span>
-                                        <div class="flex items-center gap-2 text-right">
-                                            <span class="text-xs font-bold text-white group-hover:text-[#c084fc] transition">إعدادات الإشراف</span>
-                                            <span class="text-sm">🔨</span>
-                                        </div>
-                                    </a>
-                                    <a href="/dashboard/${guildId}/protection" class="flex items-center justify-between bg-[#060c1d] hover:bg-[#c084fc]/10 border border-[#c084fc]/20 hover:border-[#c084fc]/50 p-3.5 rounded-xl transition group shadow-sm">
-                                        <span class="text-[#c084fc] text-xs group-hover:translate-x-[-3px] transition-transform">←</span>
-                                        <div class="flex items-center gap-2 text-right">
-                                            <span class="text-xs font-bold text-white group-hover:text-[#c084fc] transition">نظام الحماية</span>
-                                            <span class="text-sm">🛡️</span>
-                                        </div>
-                                    </a>
-                                    <a href="/dashboard/${guildId}/analytics" class="flex items-center justify-between bg-[#060c1d] hover:bg-[#c084fc]/10 border border-[#c084fc]/20 hover:border-[#c084fc]/50 p-3.5 rounded-xl transition group shadow-sm">
-                                        <span class="text-[#c084fc] text-xs group-hover:translate-x-[-3px] transition-transform">←</span>
-                                        <div class="flex items-center gap-2 text-right">
-                                            <span class="text-xs font-bold text-white group-hover:text-[#c084fc] transition">الإحصائيات والتحليلات</span>
-                                            <span class="text-sm">📊</span>
-                                        </div>
-                                    </a>
-                                    <a href="/dashboard/${guildId}/stat-channels" class="flex items-center justify-between bg-[#060c1d] hover:bg-[#c084fc]/10 border border-[#c084fc]/20 hover:border-[#c084fc]/50 p-3.5 rounded-xl transition group shadow-sm">
-                                        <span class="text-[#c084fc] text-xs group-hover:translate-x-[-3px] transition-transform">←</span>
-                                        <span class="flex items-center gap-2"><span>قنوات الإحصائيات</span><span class="text-white group-hover:text-[#c084fc]">📈</span></span>
-                                    </a>
+                                    ${guildLeaderboardUsers.slice(0, 5).map((u, i) => {
+                                        const _n = escHtml(u.display_name || u.username || `عضو #${String(u.user_id).slice(-4)}`);
+                                        const _av = u.avatar_url || (u.avatar ? `https://cdn.discordapp.com/avatars/${u.user_id}/${u.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png');
+                                        const _medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `<span class="text-[10px] font-mono text-gray-500">#${i + 1}</span>`;
+                                        return `<div class="flex items-center justify-between bg-[#070d1d] border border-blue-500/15 hover:border-purple-500/40 p-2.5 rounded-xl transition">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-6 text-center">${_medal}</span>
+                                                <img src="${_av}" class="w-7 h-7 rounded-lg object-cover ring-1 ring-white/10" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                                <span class="text-xs text-white font-bold truncate max-w-[130px]">${_n}</span>
+                                            </div>
+                                            <div class="text-left">
+                                                <span class="text-[11px] font-mono text-purple-300 block">⚡ ${Number(u.total_xp || 0).toLocaleString()}</span>
+                                                <span class="text-[9px] text-gray-500 block">Lv.${u.level || u.max_level || 1}</span>
+                                            </div>
+                                        </div>`;
+                                    }).join('')}
+                                    ${guildLeaderboardUsers.length === 0 ? '<p class="text-xs text-gray-500 text-center py-4">لا توجد بيانات نشاط حتى الآن</p>' : ''}
+                                </div>
+                            </div>
+
+                            <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl p-5 shadow-xl text-right">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span></span>
+                                    <h4 class="font-black text-white text-sm flex items-center gap-2"><span>اختصارات</span><span>⚡</span></h4>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <a href="/dashboard/${guildId}/general" class="flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white">الأوامر</span><span>⌨️</span></a>
+                                    <a href="/dashboard/${guildId}/settings" class="flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white">الإعدادات العامة</span><span>⚙️</span></a>
+                                    <a href="/dashboard/${guildId}/levels" class="flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white">المستويات</span><span>📈</span></a>
+                                    <a href="/dashboard/${guildId}/logs" class="flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white">سجل السيرفر</span><span>🗂️</span></a>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Top Members & Leaderboard Preview -->
-                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl text-right">
-                            <div class="flex items-center justify-between mb-4">
-                                <a href="/dashboard/${guildId}/analytics" class="text-xs text-blue-400 hover:text-white font-bold transition">عرض الكل ←</a>
-                                <h4 class="font-black text-white text-sm flex items-center gap-2"><span>أكثر الأعضاء نشاطاً</span><span>🏆</span></h4>
+                        <!-- الأنظمة -->
+                        <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl p-5 shadow-xl text-right">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[10px] text-gray-500 font-mono">SYSTEMS</span>
+                                <h4 class="font-black text-white text-sm flex items-center gap-2"><span>الأنظمة</span><span>🧩</span></h4>
                             </div>
-                            <div class="space-y-2">
-                                ${guildLeaderboardUsers.slice(0, 5).map((u, i) => {
-                                    const uNameRaw = u.display_name || u.username || `عضو #${String(u.user_id).slice(-4)}`;
-                                    const uName = escHtml(uNameRaw);
-                                    const uTag = escHtml(u.username && u.username !== uNameRaw ? `@${u.username}` : `ID: ${u.user_id}`);
-                                    const uAvatar = u.avatar_url || (u.avatar ? `https://cdn.discordapp.com/avatars/${u.user_id}/${u.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png');
-                                    const badgeClass = i === 0 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                                                       i === 1 ? 'bg-gray-400/20 text-blue-200 border border-gray-400/30' :
-                                                       i === 2 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/20' :
-                                                                 'bg-blue-400/20 text-blue-400 border border-blue-500/20';
-                                    return `
-                                    <div class="flex items-center justify-between bg-[#070d1d] border border-blue-500/20 p-3 rounded-xl hover:border-blue-500/20 transition group">
-                                        <div class="text-left">
-                                            <span class="text-xs font-mono font-black text-blue-400">⚡ ${Number(u.total_xp || 0).toLocaleString()} XP</span>
-                                            <span class="text-[10px] text-gray-500 block font-mono">Level: ${u.level || 1}</span>
-                                        </div>
-                                        <div class="flex items-center gap-3">
-                                            <div class="text-right">
-                                                <span class="text-xs text-white font-bold block group-hover:text-white transition truncate max-w-[130px]">${uName}</span>
-                                                <span class="text-[10px] text-white font-mono block">${uTag}</span>
-                                            </div>
-                                            <img src="${uAvatar}" alt="${uName}" class="w-8 h-8 rounded-xl object-cover ring-2 ring-blue-300/10 group-hover:ring-blue-400/50 transition shrink-0" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
-                                            <span class="w-6 h-6 rounded-lg ${badgeClass} text-[10px] font-black flex items-center justify-center shrink-0">#${i+1}</span>
-                                        </div>
-                                    </div>
-                                    `;
-                                }).join('')}
-                                ${guildLeaderboardUsers.length === 0 ? '<p class="text-xs text-gray-500 text-center py-4">لا توجد بيانات نشاط حتى الآن</p>' : ''}
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <a href="/dashboard/${guildId}/levels" class="group flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white group-hover:text-purple-200">المستويات</span><span>📈</span></a>
+                                <a href="/dashboard/${guildId}/analytics" class="group flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white group-hover:text-purple-200">متصدرو السيرفر</span><span>🏅</span></a>
+                                <a href="/dashboard/${guildId}/autoresponder" class="group flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white group-hover:text-purple-200">الرد التلقائي</span><span>💬</span></a>
+                                <a href="/dashboard/${guildId}/logs" class="group flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white group-hover:text-purple-200">سجل السيرفر</span><span>🗂️</span></a>
+                                <a href="/dashboard/${guildId}/autoroles" class="group flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white group-hover:text-purple-200">الرتبة التلقائية</span><span>🎭</span></a>
+                                <a href="/dashboard/${guildId}/embed" class="group flex items-center justify-between bg-[#070d1d] hover:bg-purple-500/10 border border-blue-500/15 hover:border-purple-500/40 p-3 rounded-xl transition"><span class="text-xs font-bold text-white group-hover:text-purple-200">الإيمبدات</span><span>🧱</span></a>
                             </div>
                         </div>
 
                     </div>
-
-<script>
-(function() {
-    var guildId = '${guildId}';
-    function fetchStats() {
-        fetch('/api/guild/' + guildId + '/online-count')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (!data.success) return;
-                var elOnline = document.getElementById('onlineMembersCount');
-                if (elOnline) elOnline.textContent = (data.online || 0).toLocaleString();
-                var elBots = document.getElementById('botsCount');
-                if (elBots) elBots.textContent = (data.bots || 0).toLocaleString();
-                var elGw = document.getElementById('giveawaysCount');
-                if (elGw) elGw.textContent = (data.giveaways || 0).toLocaleString();
-            })
-            .catch(function() {
-                var elOnline = document.getElementById('onlineMembersCount');
-                if (elOnline && elOnline.textContent === '\u2026') elOnline.textContent = '0';
-                var elBots = document.getElementById('botsCount');
-                if (elBots && elBots.textContent === '\u2026') elBots.textContent = '0';
-            });
-    }
-    fetchStats();
-    setInterval(fetchStats, 30000);
-})();
-</script>
 `;
-            } else if (section === 'general' || section === 'commands') {
+} else if (section === 'general' || section === 'commands') {
               formFieldsHtml = `<div id="cmdsMgmtRoot" data-nebula-manual-lang="true" class="space-y-6 text-right" dir="rtl" style="margin-top:0">
 
     <!-- Header Card -->
