@@ -5089,7 +5089,47 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         </script>
                     </div>`;
             } else if (section === 'protection') {
+                const { ensureTrustTables } = require('../utils/trustShield');
+                ensureTrustTables();
+                const _dbT = require('../database');
+                const _dbt = _dbT.db || _dbT;
+                let trustDetections = [];
+                try { trustDetections = _dbt.prepare('SELECT * FROM trust_detections WHERE guild_id = ? ORDER BY id DESC LIMIT 10').all(guildId); } catch {}
+                const detectionsHtml = trustDetections.length ? trustDetections.map(d => `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2 text-xs"><span class="text-rose-400 font-bold">${escHtml(d.risk_level)} (${escHtml(d.action_taken)})</span><span class="text-white font-bold">${escHtml(d.username || d.user_id)}</span></div>`).join('') : '<p class="text-xs text-gray-400 text-center py-2">لا توجد حسابات مشبوهة مرصودة حتى الآن.</p>';
+
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
+
+                        <!-- Global Trust & Scam Shield -->
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
+                            <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
+                                <label class="toggle">
+                                    <input type="checkbox" name="trust_shield_enabled" value="1" ${Number(settings.trust_shield_enabled) === 1 ? 'checked' : ''} onchange="saveProtectionSetting('trust_shield_enabled', this.checked, this)">
+                                    <span class="slider"></span>
+                                </label>
+                                <div class="text-right">
+                                    <h4 class="font-black text-white text-sm">🛡️ درع السمعة ومكافحة الاحتيال (Global Trust &amp; Scam Shield)</h4>
+                                    <p class="text-gray-400 text-xs mt-0.5">فحص الأعضاء الجدد عبر شبكة السمعة العابرة للسيرفرات وتطبيق الإجراء التلقائي</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2">روم تنبيهات الإدارة</label>
+                                    ${renderChannelSelect('trust_alert_channel', settings.trust_alert_channel || '')}
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2">الإجراء التلقائي للحسابات عالية الخطورة</label>
+                                    <select name="trust_action" onchange="saveProtectionSetting('trust_action', this.value, this)" class="w-full bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none">
+                                        <option value="alert" ${(settings.trust_action || 'alert') === 'alert' ? 'selected' : ''}>📢 تنبيه الإدارة فقط</option>
+                                        <option value="restrict_tickets" ${settings.trust_action === 'restrict_tickets' ? 'selected' : ''}>🎫 تقييد فتح التذاكر</option>
+                                        <option value="ban" ${settings.trust_action === 'ban' ? 'selected' : ''}>🔨 حظر فوري</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="space-y-2 pt-2">
+                                <h5 class="text-xs font-black text-purple-300">آخر الحسابات المشبوهة المرصودة:</h5>
+                                ${detectionsHtml}
+                            </div>
+                        </div>
 
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
