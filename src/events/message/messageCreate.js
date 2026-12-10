@@ -175,6 +175,37 @@ module.exports = {
   async execute(message, client) {
     if (!message.guild || message.author.bot) return;
 
+    // السحب التلقائي عند المنشن داخل التذاكر (Auto-Add & Ping on Mention)
+    try {
+      if (
+        message.channel?.name?.startsWith('ticket-') &&
+        message.mentions?.users?.size > 0 &&
+        (message.member?.permissions?.has('ManageChannels') || message.member?.permissions?.has('Administrator'))
+      ) {
+        const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
+        for (const [, targetUser] of message.mentions.users) {
+          if (targetUser.bot || targetUser.id === message.author.id) continue;
+          const perms = message.channel.permissionsFor(targetUser.id);
+          if (perms && perms.has('ViewChannel')) continue;
+          await message.channel.permissionOverwrites.edit(targetUser.id, {
+            ViewChannel: true,
+            SendMessages: true,
+            AttachFiles: true
+          }).catch(() => {});
+          const addEmbed = new EmbedBuilder()
+            .setColor('#8b5cf6')
+            .setDescription(`📥 تم سحب ${targetUser} إلى التذكرة بواسطة ${message.author}.`);
+          const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+              .setCustomId(`ticket_remove_mention_${targetUser.id}`)
+              .setLabel('🗑️ إزالة من التذكرة')
+              .setStyle(ButtonStyle.Danger)
+          );
+          await message.channel.send({ content: `${targetUser}`, embeds: [addEmbed], components: [row] }).catch(() => {});
+        }
+      }
+    } catch {}
+
     // حفظ بيانات الرسالة في الذاكرة وقاعدة البيانات لضمان معرفة محتوى الرسائل المحذوفة
     try { cacheMessage(message); } catch {}
     try {
