@@ -399,7 +399,16 @@ const canvasUtil = {
     const ctx = canvas.getContext('2d');
 
     // دفاع-في-العمق: حتى لو جاء الرابط من صف قديم قبل صفّ أوامر setwallpaper — الرابط غير الآمن يسقط للـ fallback
-    const rawWallpaper = userData.wallpaper_url || '';
+    let rawWallpaper = userData.wallpaper_url || '';
+    if (!rawWallpaper) {
+      try {
+        const _dbMod = require('../database');
+        const _db = _dbMod.db || _dbMod;
+        const pRow = _db.prepare('SELECT wallpaper_url FROM user_profiles WHERE user_id = ?').get(member.id)
+          || _db.prepare('SELECT wallpaper_url FROM users WHERE user_id = ?').get(member.id);
+        if (pRow && pRow.wallpaper_url) rawWallpaper = pRow.wallpaper_url;
+      } catch {}
+    }
     const wallpaperUrl = isSafeExternalUrl(rawWallpaper)
       ? rawWallpaper
       : '';
