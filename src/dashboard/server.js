@@ -2171,24 +2171,40 @@ module.exports = function (app, client) {
                                 </div>
                             </div>
 
-                            <!-- تغيير خلفية البروفايل -->
-                            <div class="bg-[#0c0b14] border border-purple-500/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
-                                <div class="flex items-center gap-2 flex-1">
-                                    <button type="button" onclick="saveProfileWallpaper()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">💾 حفظ الخلفية</button>
-                                    <input type="text" id="profileWallpaperInput" placeholder="رابط الصورة المباشر (https://...)" class="flex-1 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none" dir="ltr">
+                            <!-- اختيار خلفية البروفايل من صور حقيقية جاهزة -->
+                            <div class="bg-[#0c0b14] border border-purple-500/35 rounded-2xl p-5 space-y-3 shadow-xl">
+                                <div class="flex items-center justify-between">
+                                    <span id="wpSaveStatus" class="text-xs font-bold text-purple-300">اختر خلفية لتطبيقها فوراً</span>
+                                    <span class="text-xs font-black text-white">🖼️ خلفيات بطاقة البروفايل (/profile)</span>
                                 </div>
-                                <span class="text-xs font-black text-white">🖼️ خلفية بطاقة البروفايل (/profile)</span>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                                    ${[
+                                        { name: 'سديم فضائي', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=960&q=80' },
+                                        { name: 'جبال ليلية', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=960&q=80' },
+                                        { name: 'شفق قطبي', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=960&q=80' },
+                                        { name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=960&q=80' },
+                                        { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=960&q=80' },
+                                        { name: 'غابة ضبابية', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=960&q=80' }
+                                    ].map(w => `<button type="button" onclick="selectProfileWallpaper('${w.url}', this)" class="wp-choice group relative rounded-xl overflow-hidden border border-purple-500/30 hover:border-purple-400 transition cursor-pointer">
+                                        <img src="${w.url}" alt="${w.name}" class="w-full h-16 object-cover group-hover:scale-105 transition">
+                                        <div class="bg-[#05050a]/80 text-[10px] font-bold text-white py-1 text-center">${w.name}</div>
+                                    </button>`).join('')}
+                                </div>
                                 <script>
-                                    async function saveProfileWallpaper() {
-                                        const url = document.getElementById('profileWallpaperInput')?.value?.trim() || '';
-                                        const res = await fetch('/api/user/wallpaper', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ wallpaper_url: url })
-                                        });
-                                        const d = await res.json();
-                                        if (d.success) alert('✅ تم حفظ خلفية البروفايل بنجاح!');
-                                        else alert('❌ ' + (d.error || 'حدث خطأ'));
+                                    async function selectProfileWallpaper(url, btn) {
+                                        var st = document.getElementById('wpSaveStatus');
+                                        if (st) st.textContent = '⏳ جاري الحفظ...';
+                                        document.querySelectorAll('.wp-choice').forEach(b => b.style.borderColor = '');
+                                        if (btn) btn.style.borderColor = '#a855f7';
+                                        try {
+                                            const res = await fetch('/api/user/wallpaper', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ wallpaper_url: url })
+                                            });
+                                            const d = await res.json();
+                                            if (st) st.textContent = d.success ? '✅ تم حفظ الخلفية بنجاح!' : '❌ خطأ في الحفظ';
+                                        } catch { if (st) st.textContent = '❌ تعذر الاتصال'; }
                                     }
                                 </script>
                             </div>
