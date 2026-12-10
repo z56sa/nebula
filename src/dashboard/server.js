@@ -11069,6 +11069,39 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <p class="text-white text-xs mt-0.5">إعدادات البوت لسيرفر ${escHtml(guild.name || "Nebula'BOT")}</p>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Backup & Restore Card -->
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl">
+                            <div class="flex items-center gap-2">
+                                <a href="/api/guild/${guildId}/backup" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black transition">💾 تحميل نسخة احتياطية</a>
+                                <label class="px-4 py-2 bg-[#161124] border border-purple-500/40 hover:bg-purple-500/20 text-white rounded-xl text-xs font-black cursor-pointer transition">
+                                    ♻️ استعادة من ملف
+                                    <input type="file" accept=".json" class="hidden" onchange="restoreGuildBackup(this)">
+                                </label>
+                            </div>
+                            <div class="text-right">
+                                <h4 class="text-sm font-black text-white">النسخ الاحتياطي والاستعادة (Backup &amp; Restore)</h4>
+                                <p class="text-gray-400 text-xs mt-0.5">احفظ نسخة من جميع إعدادات السيرفر أو استعدها بضغطة زر</p>
+                            </div>
+                            <script>
+                                async function restoreGuildBackup(inp) {
+                                    const file = inp.files && inp.files[0];
+                                    if (!file) return;
+                                    try {
+                                        const json = JSON.parse(await file.text());
+                                        const res = await fetch('/api/guild/${guildId}/restore', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify(json)
+                                        });
+                                        const d = await res.json();
+                                        if (d.success) { alert('✅ تم استعادة الإعدادات بنجاح!'); location.reload(); }
+                                        else alert('❌ ' + (d.error || 'فشل الاستعادة'));
+                                    } catch (e) { alert('❌ ملف غير صالح'); }
+                                }
+                            </script>
+                            </div>
                             <div class="bg-[#070d1d] border border-blue-500/20 px-4 py-2 rounded-2xl flex items-center gap-2.5 shadow-inner">
                                 <span class="w-2 h-2 rounded-full bg-gradient-to-l from-purple-600 to-blue-500 animate-pulse"></span>
                                 <span class="text-xs font-bold text-white">${escHtml(guild.name || "Nebula'BOT")}</span>
