@@ -31,6 +31,8 @@ module.exports = {
         .addIntegerOption(o => o.setName('min_bid').setDescription('أقل قيمة مزايدة').setRequired(true).setMinValue(1))
         .addIntegerOption(o => o.setName('minutes').setDescription('مدة المزاد بالدقائق').setRequired(true).setMinValue(1).setMaxValue(1440))
         .addRoleOption(o => o.setName('role').setDescription('رتبة تُسلم للفائز تلقائياً (اختياري)').setRequired(false))
+        .addStringOption(o => o.setName('description').setDescription('وصف الجائزة أو تفاصيل المزاد').setRequired(false))
+        .addStringOption(o => o.setName('image').setDescription('رابط صورة للجائزة (اختياري)').setRequired(false))
     ),
 
   async execute(interaction) {
@@ -40,6 +42,8 @@ module.exports = {
     const minBid = interaction.options.getInteger('min_bid');
     const minutes = interaction.options.getInteger('minutes');
     const role = interaction.options.getRole('role');
+    const description = interaction.options.getString('description') || 'مزاد مفتوح — زايد الآن للفوز بهذه الجائزة!';
+    const image = interaction.options.getString('image');
     const endsAt = Date.now() + minutes * 60 * 1000;
 
     const info = db.prepare(
@@ -52,6 +56,7 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
       .setTitle(`🔨 مزاد حي: ${item}`)
+      .setDescription(`📝 **التفاصيل:** ${description}${role ? `\n🎖️ **الرتبة المرفقة:** ${role}` : ''}`)
       .addFields(
         { name: '💰 السعر الحالي', value: `**${startPrice}** 🪙`, inline: true },
         { name: '📈 أقل زيادة', value: `**+${minBid}** 🪙`, inline: true },
@@ -59,6 +64,7 @@ module.exports = {
         { name: '⏳ ينتهي', value: `<t:${endsTs}:R>`, inline: false }
       )
       .setFooter({ text: `رقم المزاد #${auctionId} • تمديد تلقائي 30 ثانية لمنع القنص` });
+    if (image && image.startsWith('http')) embed.setImage(image);
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(`زايد +${minBid} 🪙`).setStyle(ButtonStyle.Primary),

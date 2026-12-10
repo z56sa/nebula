@@ -1091,6 +1091,43 @@ module.exports = {
       }
 
       // 4.1 التعامل مع اختيار خيار من قائمة خيارات التذكرة (Dropdown Actions)
+      if (interaction.isButton() && interaction.customId.startsWith('escrow_')) {
+        await interaction.deferReply({ ephemeral: true });
+        try {
+          const _dbMod = require('../../database');
+          const db = _dbMod.db || _dbMod;
+          const parts = interaction.customId.split('_');
+          const action = parts[1];
+          const tradeId = Number(parts[2]);
+          const t = db.prepare('SELECT * FROM escrow_trades WHERE id = ?').get(tradeId);
+          if (!t || t.status !== 'held') return interaction.editReply({ content: '⚠️ هذه الصفقة منتهية بالفعل.' });
+
+          if (action === 'confirm') {
+            if (interaction.user.id !== t.buyer_id) return interaction.editReply({ content: '❌ المشتري فقط يمكنه تأكيد الاستلام.' });
+            db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.seller_id);
+            db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('completed', tradeId);
+            await interaction.message.edit({ components: [] }).catch(() => {});
+            return interaction.editReply({ content: `✅ تم تأكيد الصفقة وتسليم **${t.amount}** 🪙 للبائع <@${t.seller_id}>.` });
+          }
+
+          if (action === 'cancel') {
+            const isAdmin = interaction.member.permissions.has('Administrator');
+            if (interaction.user.id !== t.seller_id && !isAdmin) return interaction.editReply({ content: '❌ البائع أو الأدمن فقط يمكنه إلغاء الصفقة.' });
+            db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.buyer_id);
+            db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('cancelled', tradeId);
+            await interaction.message.edit({ components: [] }).catch(() => {});
+            return interaction.editReply({ content: `♻️ تم إلغاء الصفقة وإرجاع **${t.amount}** 🪙 للمشتري <@${t.buyer_id}>.` });
+          }
+
+          if (action === 'dispute') {
+            db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('disputed', tradeId);
+            return interaction.editReply({ content: `⚖️ تم فتح نزاع للصفقة #${tradeId}! يرجى من المشرفين مراجعتها.` });
+          }
+        } catch (err) {
+          return interaction.editReply({ content: `❌ خطأ: ${err.message}` });
+        }
+      }
+
       if (interaction.isButton() && interaction.customId.startsWith('auction_bid_')) {
         await interaction.deferReply({ ephemeral: true });
         try {
