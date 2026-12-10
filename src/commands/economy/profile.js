@@ -24,7 +24,8 @@ module.exports = {
     if (!member) return interaction.editReply(t(interaction.guild.id, 'common.member_not_found'));
 
     const userData = db.getUser(targetUser.id, interaction.guild.id);
-    userData.wallpaper_url = db.getWallpaper(targetUser.id);
+    const savedWp = db.getWallpaper(targetUser.id);
+    userData.wallpaper_url = (savedWp && savedWp !== 'default') ? savedWp : '';
     const rankData = db.getUserRank(targetUser.id, interaction.guild.id) || { xp: 0, level: 0, rank: 1 };
 
     // 🌐 جلب رصيد الذهب والإحصائيات الحية مباشرة من Turso Cloud

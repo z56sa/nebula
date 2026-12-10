@@ -1422,6 +1422,171 @@ module.exports = function (app, client) {
         console.log('[DASH] 🔄 Dashboard caches cleared (coin activity / restore).');
     };
 
+    app.get('/dashboard/account', async (req, res) => {
+        try {
+            const user = req.session?.user || null;
+            if (!user) return res.redirect('/auth/discord');
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+
+            const userRow = db.prepare('SELECT SUM(coins) as coins, MAX(reputation) as rep, MAX(level) as level, MAX(xp) as xp, MAX(streak) as streak FROM users WHERE user_id = ?').get(user.id) || {};
+            const coins = Number(userRow.coins || 0);
+            const rep = Number(userRow.rep || 0);
+            const level = Number(userRow.level || 1);
+            const xp = Number(userRow.xp || 0);
+            const streak = Number(userRow.streak || 0);
+            const nextXp = level * 250;
+            const xpPct = Math.min(100, Math.round((xp / Math.max(1, nextXp)) * 100));
+
+            let currentWp = '';
+            try {
+                const wpRow = db.prepare('SELECT wallpaper_url FROM user_profiles WHERE user_id = ?').get(user.id);
+                if (wpRow?.wallpaper_url && wpRow.wallpaper_url !== 'default') currentWp = wpRow.wallpaper_url;
+            } catch {}
+
+            let txRows = [];
+            try {
+                txRows = db.prepare('SELECT amount, type, description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 15').all(user.id) || [];
+            } catch {}
+
+            const userAvatar = user.avatar
+                ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+                : 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+            const wallpapers = [
+                { name: 'جبال ليلية', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80' },
+                { name: 'سديم فضائي', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=80' },
+                { name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=80' },
+                { name: 'شفق قطبي', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80' },
+                { name: 'غابة ضبابية', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=80' },
+                { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80' }
+            ];
+
+            res.send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز الحساب | Nebula</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Cairo', sans-serif; background: #060c1d; color: #fff; }</style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-[#060c1d] text-white">
+    <aside class="w-full md:w-64 bg-[#081026] border-b md:border-b-0 md:border-l border-blue-500/20 p-5 flex flex-col justify-between shrink-0">
+        <div>
+            <div class="flex items-center gap-3 mb-8">
+                <img src="${userAvatar}" class="w-11 h-11 rounded-2xl ring-2 ring-indigo-500/40 object-cover">
+                <div>
+                    <div class="font-black text-sm text-white">${user.username}</div>
+                    <div class="text-xs text-indigo-300 font-mono">Lvl ${level} • 🪙 ${coins.toLocaleString()}</div>
+                </div>
+            </div>
+            <nav class="space-y-2 text-sm font-bold">
+                <a href="#overview" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">🏠 نظرة عامة</a>
+                <a href="#wallpapers" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🖼️ خلفيات البروفايل</a>
+                <a href="#transactions" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">💳 سجل العمليات</a>
+                <a href="/dashboard/manage" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-emerald-300 transition">⚙️ إدارة السيرفرات</a>
+            </nav>
+        </div>
+        <div class="pt-6 border-t border-white/10 mt-6 flex items-center justify-between text-xs">
+            <a href="${logoutHref(req)}" class="text-rose-400 hover:text-rose-300 font-bold">تسجيل الخروج</a>
+            <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="text-gray-400 hover:text-white">الدعم الفني</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10 space-y-8 overflow-y-auto">
+        <section id="overview" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-black">مرحباً ${user.username} 👋</h1>
+                <a href="/dashboard/manage" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold transition">العودة للسيرفرات ←</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-[#0d1630] border border-yellow-500/20 rounded-2xl p-5">
+                    <div class="text-xs text-gray-400 mb-1">رصيد الذهب</div>
+                    <div class="text-2xl font-black text-yellow-400 font-mono">🪙 ${coins.toLocaleString()}</div>
+                </div>
+                <div class="bg-[#0d1630] border border-indigo-500/20 rounded-2xl p-5">
+                    <div class="text-xs text-gray-400 mb-1">المستوى والخبرة</div>
+                    <div class="text-2xl font-black text-indigo-300">Lvl ${level} <span class="text-xs text-gray-400 font-mono">(${xp}/${nextXp} XP)</span></div>
+                    <div class="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden"><div class="h-full bg-indigo-500" style="width:${xpPct}%"></div></div>
+                </div>
+                <div class="bg-[#0d1630] border border-emerald-500/20 rounded-2xl p-5">
+                    <div class="text-xs text-gray-400 mb-1">نقاط السمعة</div>
+                    <div class="text-2xl font-black text-emerald-400">+${rep} REP</div>
+                </div>
+                <div class="bg-[#0d1630] border border-orange-500/20 rounded-2xl p-5">
+                    <div class="text-xs text-gray-400 mb-1">سلسلة الحضور</div>
+                    <div class="text-2xl font-black text-orange-400">🔥 ${streak} يوم</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="wallpapers" class="bg-[#0d1630] border border-blue-500/20 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-black">🖼️ خلفيات بطاقة البروفايل (/profile)</h2>
+                <span id="wpStatus" class="text-xs font-bold text-emerald-400"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${wallpapers.map(w => `
+                <button type="button" onclick="saveWallpaper('${w.url}', this)" class="wp-card group relative rounded-xl overflow-hidden border-2 ${currentWp === w.url ? 'border-white' : 'border-white/10 hover:border-indigo-400'} transition text-right">
+                    <img src="${w.url}" class="w-full h-28 object-cover group-hover:scale-105 transition duration-300">
+                    <div class="bg-black/70 px-3 py-2 text-xs font-bold">${w.name}</div>
+                </button>`).join('')}
+            </div>
+        </section>
+
+        <section id="transactions" class="bg-[#0d1630] border border-blue-500/20 rounded-2xl p-6 space-y-4">
+            <h2 class="text-lg font-black">💳 آخر العمليات المالية</h2>
+            ${txRows.length ? `
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-right">
+                    <thead class="text-xs text-gray-400 border-b border-white/10">
+                        <tr><th class="py-2">العملية</th><th class="py-2">المبلغ</th><th class="py-2">التاريخ</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        ${txRows.map(tx => `
+                        <tr>
+                            <td class="py-2.5 font-bold">${tx.description || tx.type || 'عملية'}</td>
+                            <td class="py-2.5 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString()}</td>
+                            <td class="py-2.5 text-xs text-gray-400">${tx.created_at || '-'}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>` : '<p class="text-sm text-gray-400">لا توجد عمليات مسجلة بعد.</p>'}
+        </section>
+    </main>
+
+    <script>
+    async function saveWallpaper(url, btn) {
+        const st = document.getElementById('wpStatus');
+        st.textContent = 'جاري الحفظ...';
+        try {
+            const res = await fetch('/api/user/wallpaper', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ wallpaper_url: url })
+            });
+            const data = await res.json();
+            if (data.success) {
+                document.querySelectorAll('.wp-card').forEach(el => el.classList.remove('border-white'));
+                btn.classList.add('border-white');
+                st.textContent = '✅ تم حفظ الخلفية بنجاح!';
+            } else {
+                st.textContent = '❌ فشل الحفظ';
+            }
+        } catch {
+            st.textContent = '❌ خطأ في الاتصال';
+        }
+    }
+    </script>
+</body>
+</html>`);
+        } catch (e) {
+            res.status(500).send('Error loading account center');
+        }
+    });
+
     app.get('/dashboard/manage', async (req, res) => {
 
 
@@ -2007,6 +2172,7 @@ module.exports = function (app, client) {
                         <span class="text-gray-700">|</span>
                         <a href="https://discord.gg/zduGPYv7pE" target="_blank" data-i18n="support_server" class="text-xs text-white hover:text-blue-100 transition">الدعم الفني</a>
                         <span class="text-gray-700">|</span>
+                        <a href="/dashboard/account" class="px-3 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5">👤 مركز الحساب</a>
                     </div>
                     <div class="flex items-center gap-3">
                         <img src="${botAvatarUrl}" class="w-8 h-8 rounded-xl object-cover ring-2 ring-blue-400/40 shadow-md shadow-blue-700/30">
@@ -14248,6 +14414,7 @@ ${embedScriptHtml}
                 db.prepare('CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, wallpaper_url TEXT)').run();
                 db.prepare('INSERT INTO user_profiles (user_id, wallpaper_url) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET wallpaper_url = excluded.wallpaper_url').run(user.id, url);
             } catch {}
+            try { if (typeof _dbMod.setWallpaper === 'function') _dbMod.setWallpaper(user.id, url); } catch {}
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
     });
