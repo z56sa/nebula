@@ -25,10 +25,11 @@ module.exports = {
         .addUserOption(o => o.setName('seller').setDescription('البائع').setRequired(true))
         .addIntegerOption(o => o.setName('amount').setDescription('المبلغ').setRequired(true).setMinValue(1))
         .addStringOption(o => o.setName('description').setDescription('وصف الصفقة أو الخدمة').setRequired(true))
-        .addStringOption(o => o.setName('currency').setDescription('نوع العملة (افتراضي: ذهب Nebula)').setRequired(false)
+        .addStringOption(o => o.setName('currency').setDescription('طريقة الدفع').setRequired(false)
           .addChoices(
             { name: '🪙 ذهب Nebula (حجز تلقائي)', value: 'nebula' },
-            { name: '💳 ProBot Credits / عملة خارجية (ضمان إداري)', value: 'external' }
+            { name: '💳 ProBot Credits (تحقق تلقائي)', value: 'probot' },
+            { name: '🏦 تحويل يدوي / بنكي (إيصال)', value: 'manual' }
           )
         )
     ),
@@ -54,12 +55,22 @@ module.exports = {
     }
 
     try { db.prepare('ALTER TABLE escrow_trades ADD COLUMN currency TEXT DEFAULT "nebula"').run(); } catch {}
+    try { db.prepare('ALTER TABLE escrow_trades ADD COLUMN channel_id TEXT').run(); } catch {}
+    try { db.prepare('ALTER TABLE escrow_trades ADD COLUMN tx_ref TEXT').run(); } catch {}
     const info = db.prepare(
       'INSERT INTO escrow_trades (guild_id, buyer_id, seller_id, amount, description, currency, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(interaction.guild.id, interaction.user.id, seller.id, amount, description, currency, 'held', new Date().toISOString());
 
     const tradeId = info.lastInsertRowid;
-    const currLabel = currency === 'nebula' ? '🪙 ذهب Nebula' : '💳 ProBot / عملة خارجية';
+    try { db.prepare('UPDATE escrow_trades SET channel_id = ? WHERE id = ?').run(interaction.channel.id, tradeId); } catch {}
+    const currLabel = currency === 'nebula' ? '🪙 ذهب Nebula' : (currency === 'probot' ? '💳 ProBot Credits' : '🏦 تحويل يدوي');
+    const taxedProbot = Math.ceil(amount / 0.95);
+    const statusText = currency === 'nebula'
+      ? '🔒 المبلغ محجوز لدى البوت'
+      : (currency === 'probot'
+        ? `⏳ بانتظار التحويل التلقائي:\n\`#credits ${seller.id} ${taxedProbot}\``
+        : '🧾 بانتظار إرفاق صورة إيصال التحويل وتأكيد الإدارة');
+
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
       .setTitle(`🤝 صفقة وساطة آمنة #${tradeId}`)
@@ -68,7 +79,7 @@ module.exports = {
         { name: '🛒 المشتري', value: `<@${interaction.user.id}>`, inline: true },
         { name: '🏷️ البائع', value: `<@${seller.id}>`, inline: true },
         { name: '💰 المبلغ', value: `**${amount}** (${currLabel})`, inline: true },
-        { name: '📌 الحالة', value: currency === 'nebula' ? '🔒 المبلغ محجوز لدى البوت' : '🛡️ بانتظار إتمام التبادل بإشراف الإدارة', inline: false }
+        { name: '📌 الحالة', value: statusText, inline: false }
       );
 
     const buttons = new ActionRowBuilder().addComponents(

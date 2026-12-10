@@ -173,7 +173,30 @@ function matchCustomAlias(trimmedContent, cmdConfigs, prefix, client, ctx) {
 module.exports = {
   name: 'messageCreate',
   async execute(message, client) {
-    if (!message.guild || message.author.bot) return;
+    if (!message.guild) return;
+
+    // التحقق التلقائي من تحويلات ProBot الرسمية (ID: 282859044593598464) لصفقات الوساطة
+    if (message.author.id === '282859044593598464') {
+      try {
+        const _dbMod = require('../../database');
+        const db = _dbMod.db || _dbMod;
+        const trades = db.prepare("SELECT * FROM escrow_trades WHERE guild_id = ? AND channel_id = ? AND currency = 'probot' AND status = 'held'").all(message.guild.id, message.channel.id);
+        for (const t of trades) {
+          const txt = message.content || '';
+          if (txt.includes(t.seller_id) && txt.includes(String(t.amount))) {
+            const dup = db.prepare('SELECT id FROM escrow_trades WHERE tx_ref = ?').get(message.id);
+            if (!dup) {
+              db.prepare("UPDATE escrow_trades SET status = 'paid', tx_ref = ? WHERE id = ?").run(message.id, t.id);
+              await message.channel.send({ content: `✅ **تم التحقق من تحويل ProBot تلقائياً** للصفقة #${t.id}!\n🛒 <@${t.buyer_id}> → 🏷️ <@${t.seller_id}> (**${t.amount}** كريدت)\n📌 الحالة الآن: **مدفوع** — يمكنكم تسليم الطلب.` }).catch(() => {});
+            }
+            break;
+          }
+        }
+      } catch {}
+      return;
+    }
+
+    if (message.author.bot) return;
 
     // السحب التلقائي عند المنشن داخل التذاكر (Auto-Add & Ping on Mention)
     try {
