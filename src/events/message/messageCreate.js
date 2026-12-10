@@ -179,29 +179,32 @@ module.exports = {
     try {
       if (
         message.channel?.name?.startsWith('ticket-') &&
-        message.mentions?.users?.size > 0 &&
+        (message.mentions?.users?.size > 0 || message.mentions?.roles?.size > 0) &&
         (message.member?.permissions?.has('ManageChannels') || message.member?.permissions?.has('Administrator'))
       ) {
         const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
-        for (const [, targetUser] of message.mentions.users) {
-          if (targetUser.bot || targetUser.id === message.author.id) continue;
-          const perms = message.channel.permissionsFor(targetUser.id);
+        const targets = [
+          ...Array.from(message.mentions.users.values()).filter(u => !u.bot && u.id !== message.author.id).map(u => ({ id: u.id, mention: `${u}` })),
+          ...Array.from(message.mentions.roles.values()).filter(r => r.id !== message.guild.id).map(r => ({ id: r.id, mention: `${r}` }))
+        ];
+        for (const t of targets) {
+          const perms = message.channel.permissionsFor(t.id);
           if (perms && perms.has('ViewChannel')) continue;
-          await message.channel.permissionOverwrites.edit(targetUser.id, {
+          await message.channel.permissionOverwrites.edit(t.id, {
             ViewChannel: true,
             SendMessages: true,
             AttachFiles: true
           }).catch(() => {});
           const addEmbed = new EmbedBuilder()
             .setColor('#8b5cf6')
-            .setDescription(`📥 تم سحب ${targetUser} إلى التذكرة بواسطة ${message.author}.`);
+            .setDescription(`📥 تم سحب ${t.mention} إلى التذكرة بواسطة ${message.author}.`);
           const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-              .setCustomId(`ticket_remove_mention_${targetUser.id}`)
+              .setCustomId(`ticket_remove_mention_${t.id}`)
               .setLabel('🗑️ إزالة من التذكرة')
               .setStyle(ButtonStyle.Danger)
           );
-          await message.channel.send({ content: `${targetUser}`, embeds: [addEmbed], components: [row] }).catch(() => {});
+          await message.channel.send({ content: t.mention, embeds: [addEmbed], components: [row] }).catch(() => {});
         }
       }
     } catch {}
