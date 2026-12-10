@@ -2171,6 +2171,28 @@ module.exports = function (app, client) {
                                 </div>
                             </div>
 
+                            <!-- تغيير خلفية البروفايل -->
+                            <div class="bg-[#0c0b14] border border-purple-500/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+                                <div class="flex items-center gap-2 flex-1">
+                                    <button type="button" onclick="saveProfileWallpaper()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">💾 حفظ الخلفية</button>
+                                    <input type="text" id="profileWallpaperInput" placeholder="رابط الصورة المباشر (https://...)" class="flex-1 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none" dir="ltr">
+                                </div>
+                                <span class="text-xs font-black text-white">🖼️ خلفية بطاقة البروفايل (/profile)</span>
+                                <script>
+                                    async function saveProfileWallpaper() {
+                                        const url = document.getElementById('profileWallpaperInput')?.value?.trim() || '';
+                                        const res = await fetch('/api/user/wallpaper', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ wallpaper_url: url })
+                                        });
+                                        const d = await res.json();
+                                        if (d.success) alert('✅ تم حفظ خلفية البروفايل بنجاح!');
+                                        else alert('❌ ' + (d.error || 'حدث خطأ'));
+                                    }
+                                </script>
+                            </div>
+
                             <!-- قسم الملف الشخصي وبطاقة الهوية (Profile Card & Identity Card - Novax Exact Style) -->
                             <div class="space-y-4 text-right">
                                 <h3 class="text-sm font-black text-white flex items-center justify-end gap-2"><span>الملف الشخصي</span><span>👤</span></h3>
@@ -14193,6 +14215,19 @@ ${embedScriptHtml}
             const _dbMod = require('../database');
             const db = _dbMod.db || _dbMod;
             db.prepare('DELETE FROM ticket_kb WHERE id = ? AND guild_id = ?').run(req.body.id, req.params.guildId);
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/user/wallpaper', express.json(), (req, res) => {
+        try {
+            const user = req.session?.user;
+            if (!user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            const url = String(req.body?.wallpaper_url || '').trim();
+            try { db.prepare('ALTER TABLE users ADD COLUMN wallpaper_url TEXT').run(); } catch {}
+            db.prepare('UPDATE users SET wallpaper_url = ? WHERE user_id = ?').run(url, user.id);
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
     });
