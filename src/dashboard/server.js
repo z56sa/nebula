@@ -2076,7 +2076,9 @@ module.exports = function (app, client) {
             const nextDailyMinutes = Math.floor((nextDailyIn % (1000 * 60 * 60)) / (1000 * 60));
 
             const xpNeeded = userLevel * 100;
-            const xpProgress = Math.min(100, Math.floor((userXp % 100) / 100 * 100));
+            const xpInto = xpNeeded ? (userXp % xpNeeded) : 0;
+            const xpRemaining = Math.max(0, xpNeeded - xpInto);
+            const xpProgress = xpNeeded ? Math.round((xpInto / xpNeeded) * 100) : 0;
 
             const serverRailHtml = guilds.map(g => `
                 <a href="/dashboard/${g.id}" title="${escHtml(g.name)}" class="group relative flex items-center justify-center">
@@ -2086,37 +2088,27 @@ module.exports = function (app, client) {
             `).join('');
 
             const userDashboardGuildsHtml = guilds.length > 0 ? guilds.map(g => `
-                <div class="bg-[#091124] border border-blue-500/20 hover:border-blue-500/40 p-4 rounded-2xl transition group shadow-lg space-y-3">
-                    <div class="flex items-center justify-between">
-                        <a href="/dashboard/${g.id}" class="px-5 py-2.5 bg-gradient-to-r from-[#a855f7] to-[#2563eb] hover:from-[#c084fc] hover:to-[#3b82f6] text-white font-black text-xs rounded-xl transition shadow-lg shadow-purple-500/30 flex items-center gap-1.5 hover:scale-105">
-                            <span>إدارة</span>
-                            <span>⚙️</span>
+                <div class="mk-card" style="padding:16px">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+                        <a href="/dashboard/${g.id}" style="display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:var(--text)">
+                            <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="mk-avatar" style="width:44px;height:44px" alt="${escHtml(g.name)}">
+                            <span style="min-width:0">
+                                <span style="display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(g.name)}</span>
+                                <span style="display:block;margin-top:2px;font-size:11.5px;color:var(--muted)">${g.owner ? '👑 مالك السيرفر' : '🛡️ مشرف'}</span>
+                            </span>
                         </a>
-                        <div class="flex items-center gap-3">
-                            <div class="text-right">
-                                <h4 class="font-bold text-white text-sm group-hover:text-blue-400 transition truncate max-w-[160px]">${escHtml(g.name)}</h4>
-                                <span class="text-[10px] text-gray-400 font-mono">${g.id}</span>
-                            </div>
-                            <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="w-12 h-12 rounded-2xl bg-[#040714] object-cover ring-2 ring-blue-500/20">
-                        </div>
+                        <a href="/dashboard/${g.id}" class="mk-btn mk-btn-ghost mk-btn-sm" style="white-space:nowrap">إدارة ⚙️</a>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-blue-500/10">
-                        <a href="/dashboard/${g.id}/levels" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">المستويات</span><span class="text-[11px]">📈</span></a>
-                        <a href="/dashboard/${g.id}/analytics" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">المتصدرون</span><span class="text-[11px]">🏅</span></a>
-                        <a href="/dashboard/${g.id}/autoresponder" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">الرد التلقائي</span><span class="text-[11px]">💬</span></a>
-                        <a href="/dashboard/${g.id}/logs" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">السجل</span><span class="text-[11px]">🗂️</span></a>
-                        <a href="/dashboard/${g.id}/autoroles" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">الرتب</span><span class="text-[11px]">🎭</span></a>
-                        <a href="/dashboard/${g.id}/embed" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#060c1d] border border-blue-500/15 hover:border-purple-500/40 hover:bg-purple-500/10 transition"><span class="text-[10px] font-bold text-gray-300">الإيمبدات</span><span class="text-[11px]">🧱</span></a>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+                        ${[['levels', 'المستويات', '📈'], ['analytics', 'المتصدرون', '🏅'], ['autoresponder', 'الرد التلقائي', '💬'], ['logs', 'السجل', '🗂️'], ['autoroles', 'الرتب', '🎭'], ['embed', 'الإيمبدات', '🧱']].map(([sec, label, icon]) => `<a href="/dashboard/${g.id}/${sec}" style="display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 8px;border-radius:10px;background:var(--raised);border:1px solid var(--line);color:var(--muted);text-decoration:none;font-size:10.5px;font-weight:600"><span>${label}</span><span>${icon}</span></a>`).join('')}
                     </div>
                 </div>
             `).join('') : `
-                <div class="col-span-full py-12 text-center space-y-3 bg-[#091124] rounded-2xl border border-dashed border-blue-500/20 p-6">
-                    <div class="text-4xl">🛡️</div>
-                    <h4 class="text-white font-bold text-sm">No manageable servers found</h4>
-                    <p class="text-gray-400 text-xs max-w-md mx-auto">To manage a server, you must be the owner or have Administrator / Manage Server permissions, and the bot must be invited.</p>
-                    <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold rounded-xl transition shadow-lg shadow-blue-600/40 mt-2">
-                        <span>➕ Add Bot to Server</span>
-                    </a>
+                <div class="mk-card" style="grid-column:1/-1;padding:40px 24px;text-align:center">
+                    <div style="font-size:32px">🛡️</div>
+                    <h4 style="margin-top:12px;font-weight:600;font-size:14px">لا توجد سيرفرات متاحة</h4>
+                    <p style="margin:8px auto 0;max-width:420px;font-size:12.5px;color:var(--muted);line-height:1.8">لإدارة سيرفر يجب أن تكون مالكه أو تملك صلاحية Administrator / Manage Server، ويجب أن يكون البوت مضافاً.</p>
+                    <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="mk-btn mk-btn-primary" style="margin-top:18px">➕ إضافة البوت إلى سيرفر</a>
                 </div>
             `;
 
@@ -2127,20 +2119,20 @@ module.exports = function (app, client) {
                 const rowBg = i === 0 ? 'bg-amber-500/5 hover:bg-amber-500/10' : i === 1 ? 'bg-slate-500/5 hover:bg-slate-500/10' : i === 2 ? 'bg-orange-700/5 hover:bg-orange-700/10' : 'hover:bg-white/[0.02]';
                 const rankColor = i === 0 ? 'text-amber-400' : i === 1 ? 'text-slate-300' : i === 2 ? 'text-orange-400' : 'text-gray-500';
                 const isMe = r.user_id === user.id;
-                return `<div class="leaderboard-row px-4 py-3 flex items-center justify-between transition-all ${rowBg} ${isMe ? 'ring-1 ring-inset ring-blue-400/30' : ''}">
-                    <div class="lb-rank flex items-center gap-1.5 min-w-[50px]">
-                        ${medal ? `<span class="text-xl">${medal}</span>` : `<span class="text-sm font-black font-mono ${rankColor} w-7 text-center">${i + 1}</span>`}
+                return `<div class="leaderboard-row ${isMe ? 'is-me' : ''}" ${isMe ? 'data-my-row="true"' : ''} style="padding:11px 16px;${i === 0 ? 'background:rgba(168,85,247,.05)' : i === 1 ? 'background:rgba(200,200,210,.035)' : i === 2 ? 'background:rgba(151,96,60,.05)' : ''}">
+                    <div class="lb-rank" style="display:flex;align-items:center;gap:6px;min-width:44px">
+                        ${medal ? `<span style="font-size:18px">${medal}</span>` : `<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--faint);width:26px;text-align:center">${i + 1}</span>`}
                     </div>
-                    <div class="lb-user flex items-center gap-3 flex-1 min-w-0">
-                        <img src="${uAvatar}" alt="${uName}" class="w-8 h-8 rounded-xl object-cover shrink-0 ${isMe ? 'ring-2 ring-blue-400' : ''}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
-                        <div class="min-w-0">
-                            <span class="text-xs text-white font-bold block truncate max-w-[150px]">${uName}${isMe ? ' 👤' : ''}</span>
-                            <span class="text-[10px] text-gray-500 font-mono block">Lv.${r.max_level || 1}</span>
+                    <div class="lb-user" style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+                        <img src="${uAvatar}" alt="${uName}" style="width:34px;height:34px;border-radius:11px;object-fit:cover;flex-shrink:0;${isMe ? 'box-shadow:0 0 0 2px var(--copper)' : 'box-shadow:0 0 0 1px var(--line-strong)'}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                        <div style="min-width:0">
+                            <span style="display:block;font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${uName}${isMe ? ' <span style="color:var(--copper)">· أنت</span>' : ''}</span>
+                            <span style="display:block;font-size:10.5px;color:var(--faint);font-family:'IBM Plex Mono',monospace">Lv.${r.max_level || 1}</span>
                         </div>
                     </div>
-                    <div class="lb-stat shrink-0 text-left">
-                        <span class="text-xs font-black font-mono text-blue-400">⚡ ${Number(r.total_xp || 0).toLocaleString()}</span>
-                        <span class="text-[10px] text-gray-600 block">XP</span>
+                    <div class="lb-stat" style="flex-shrink:0;text-align:end">
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--copper)">⚡ ${Number(r.total_xp || 0).toLocaleString()}</span>
+                        <span style="display:block;font-size:10px;color:var(--faint)">XP</span>
                     </div>
                 </div>`;
             }).join('') || `<p class="text-xs text-gray-500 text-center py-6">لا توجد بيانات بعد${_boardStorageNote()}</p>`;
@@ -2153,35 +2145,35 @@ module.exports = function (app, client) {
                 const rowBg = i === 0 ? 'bg-amber-500/5 hover:bg-amber-500/10' : i === 1 ? 'bg-slate-500/5 hover:bg-slate-500/10' : i === 2 ? 'bg-orange-700/5 hover:bg-orange-700/10' : 'hover:bg-white/[0.02]';
                 const rankColor = i === 0 ? 'text-amber-400' : i === 1 ? 'text-slate-300' : i === 2 ? 'text-orange-400' : 'text-gray-500';
                 const isMe = r.user_id === user.id;
-                return `<div class="leaderboard-row px-4 py-3 flex items-center justify-between transition-all ${rowBg} ${isMe ? 'ring-1 ring-inset ring-amber-500/30' : ''}" ${isMe ? 'data-my-row="true"' : ''}>
-                    <div class="lb-rank flex items-center gap-1.5 min-w-[50px]">
-                        ${medal ? `<span class="text-xl">${medal}</span>` : `<span class="text-sm font-black font-mono ${rankColor} w-7 text-center">${i + 1}</span>`}
+                return `<div class="leaderboard-row ${isMe ? 'is-me' : ''}" ${isMe ? 'data-my-row="true"' : ''} style="padding:11px 16px;${i === 0 ? 'background:rgba(168,85,247,.05)' : i === 1 ? 'background:rgba(200,200,210,.035)' : i === 2 ? 'background:rgba(151,96,60,.05)' : ''}">
+                    <div class="lb-rank" style="display:flex;align-items:center;gap:6px;min-width:44px">
+                        ${medal ? `<span style="font-size:18px">${medal}</span>` : `<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--faint);width:26px;text-align:center">${i + 1}</span>`}
                     </div>
-                    <div class="lb-user flex items-center gap-3 flex-1 min-w-0">
-                        <img src="${uAvatar}" alt="${uName}" class="w-8 h-8 rounded-xl object-cover shrink-0 ${isMe ? 'ring-2 ring-amber-500' : ''}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
-                        <div class="min-w-0">
-                            <span class="text-xs text-white font-bold block truncate max-w-[150px] ${isMe ? 'text-amber-300' : ''}">${uName}${isMe ? ' 👤' : ''}</span>
-                            <span class="text-[10px] text-gray-500 font-mono block">Lv.${r.max_level || 1}</span>
+                    <div class="lb-user" style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+                        <img src="${uAvatar}" alt="${uName}" style="width:34px;height:34px;border-radius:11px;object-fit:cover;flex-shrink:0;${isMe ? 'box-shadow:0 0 0 2px var(--copper)' : 'box-shadow:0 0 0 1px var(--line-strong)'}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                        <div style="min-width:0">
+                            <span style="display:block;font-size:13px;font-weight:500;color:${isMe ? 'var(--copper-hi)' : 'var(--text)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${uName}${isMe ? ' <span style="color:var(--copper)">· أنت</span>' : ''}</span>
+                            <span style="display:block;font-size:10.5px;color:var(--faint);font-family:'IBM Plex Mono',monospace">Lv.${r.max_level || 1}</span>
                         </div>
                     </div>
-                    <div class="lb-stat shrink-0 text-left">
-                        <span class="text-xs font-black font-mono text-amber-400 ${isMe ? 'my-coins-val' : ''}">🪙 ${Number(r.total_coins || 0).toLocaleString()}</span>
-                        <span class="text-[10px] text-gray-600 block">Gold</span>
+                    <div class="lb-stat" style="flex-shrink:0;text-align:end">
+                        <span class="my-coins-val" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--copper)">🪙 ${Number(r.total_coins || 0).toLocaleString()}</span>
+                        <span style="display:block;font-size:10px;color:var(--faint)">Gold</span>
                     </div>
                 </div>`;
             }).join('') || `<p class="text-xs text-gray-500 text-center py-6">لا توجد بيانات بعد${_boardStorageNote()}</p>`;
 
 
             const dailyActionBoxHtml = canClaimDaily ? `
-                <button type="button" onclick="window.claimDailyReward()" id="claimDailyBtn" class="px-10 py-3.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-sm rounded-2xl shadow-xl shadow-blue-800/60 hover:scale-105 transition-all cursor-pointer flex items-center gap-2 mx-auto">
-                    <span class="text-lg">🎁</span>
+                <button type="button" onclick="window.claimDailyReward()" id="claimDailyBtn" class="mk-btn mk-btn-primary" style="width:100%;height:48px;font-size:14px;margin:0 auto">
+                    <span style="font-size:18px">🎁</span>
                     <span>استلام الرصيد اليومي</span>
                 </button>
             ` : `
-                <div class="inline-flex items-center gap-2.5 text-xs font-black text-white bg-blue-800/50 border border-blue-500/20 px-6 py-3 rounded-2xl shadow-xl shadow-blue-800/40">
-                    <span class="text-sm">⏳</span>
+                <div style="display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:12.5px;color:var(--text);background:var(--raised);border:1px solid var(--line-strong);padding:12px 22px;border-radius:14px;width:100%">
+                    <span style="font-size:14px">⏳</span>
                     <span>متاح بعد: </span>
-                    <span id="liveDailyTimer" class="font-mono text-gray-300 tracking-wider text-sm font-black" data-target="${now + nextDailyIn}">${nextDailyHours}س ${nextDailyMinutes}د</span>
+                    <span id="liveDailyTimer" style="font-family:'IBM Plex Mono',monospace;color:var(--copper);letter-spacing:.04em;font-size:13px" data-target="${now + nextDailyIn}">${nextDailyHours}س ${nextDailyMinutes}د</span>
                 </div>
             `;
 
@@ -2189,106 +2181,32 @@ module.exports = function (app, client) {
 
             const _pageHtml = `
             <!DOCTYPE html>
-            <html lang="en" dir="ltr" class="dark">
+            <html lang="ar" dir="rtl" class="dark">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>Nebula Dashboard</title>
                 <!-- ✅ Tailwind - يُحمَّل بدون تجميد الصفحة -->
                 <link rel="stylesheet" href="/tw.css" onerror="this.remove()">
+                <link rel="stylesheet" href="/nebula-dash.css" onerror="this.remove()">
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                 
                 <style>
-                    :root {
-                        --bg-main: #05050a;
-                        --bg-sidebar: #090812;
-                        --bg-card: #0c0b14;
-                        --bg-card-hover: #131122;
-                        --border-color: rgba(147, 102, 255, 0.35);
-                        --border-glow: rgba(167, 139, 250, 0.6);
-                        --primary: #8b5cf6;
-                        --accent-primary: #8b5cf6;
-                        --accent-secondary: #4f46e5;
-                        --btn-gradient: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
-                        --glow-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
-                        --text-primary: #f8fafc;
-                        --text-secondary: #94a3b8;
-                        --border: rgba(147, 102, 255, 0.35);
-                    }
-                    /* Dark Obsidian with Purple Edge Glow */
-                    button.bg-gradient-to-r, button.bg-gradient-to-br, a.bg-gradient-to-r, a.bg-gradient-to-br,
-                    button[class*="from-purple-"], button[class*="from-blue-"], a[class*="from-purple-"], a[class*="from-blue-"] {
-                        background-image: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%) !important;
-                        color: #f8fafc !important;
-                        border-color: rgba(167, 139, 250, 0.6) !important;
-                        box-shadow: 0 0 16px rgba(139, 92, 246, 0.35) !important;
-                    }
-                    div.bg-gradient-to-r, div.bg-gradient-to-br {
-                        background-image: none !important;
-                        background-color: #0c0b14 !important;
-                    }
-                    [class*="border-blue-"], [class*="border-purple-"], [class*="border-indigo-"],
-                    [class*="border-emerald-"], [class*="border-green-"],
-                    [class*="border-white/"], [class*="border-slate-"], [class*="border-gray-"], .probot-card {
-                        border-color: rgba(147, 102, 255, 0.45) !important;
-                        box-shadow: 0 0 12px rgba(139, 92, 246, 0.12) !important;
-                    }
-                    [class*="bg-[#0b1530]"], [class*="bg-[#060c1d]"], [class*="bg-[#070d1d]"], [class*="bg-[#081026]"],
-                    [class*="bg-[#091124]"], [class*="bg-[#0d1733]"], [class*="bg-slate-9"], [class*="bg-blue-9"] {
-                        background-color: #0c0b14 !important;
-                    }
-                    [class*="bg-blue-500/"], [class*="bg-purple-500/"], [class*="bg-indigo-500/"] {
-                        background-color: rgba(139, 92, 246, 0.16) !important;
-                        color: #c4b5fd !important;
-                    }
-                    [class*="text-emerald-"], [class*="text-green-"] {
-                        color: #34d399 !important;
-                    }
-                    button[class*="bg-emerald-"], button[class*="bg-green-"] {
-                        background-color: #10b981 !important;
-                        color: #ffffff !important;
-                        border-color: rgba(52, 211, 153, 0.5) !important;
-                    }
-                    button[class*="bg-rose-"], button[class*="bg-red-"] {
-                        background-color: #ef4444 !important;
-                        color: #ffffff !important;
-                        border-color: rgba(248, 113, 113, 0.5) !important;
-                    }
-                    ::-webkit-scrollbar { width: 6px; height: 6px; }
-                    ::-webkit-scrollbar-track { background: #05050a !important; }
-                    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.45) !important; border-radius: 9999px; }
-                    ::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.75) !important; }
-                    body { background-color: var(--bg-main) !important; color: #ffffff !important; font-family: 'Cairo', sans-serif !important; transition: background-color 0.3s, color 0.3s; }
-                    body.light-mode { background-color: #f8f9fa !important; color: #1a1a1a !important; }
-                    body.light-mode .bg-\[\#060c1d\], body.light-mode .bg-\[\#0b1530\] { background-color: #ffffff !important; border-color: #e5e7eb !important; }
-                    body.light-mode .text-white { color: #1a1a1a !important; }
-                    body.light-mode .text-blue-200 { color: #4b5563 !important; }
-                    body.light-mode .text-blue-300 { color: #6b7280 !important; }
-                    ::-webkit-scrollbar { width: 6px; height: 6px; }
-                    ::-webkit-scrollbar-track { background: #060c1d; }
-                    ::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 10px; }
-                    @keyframes spin { to { transform: rotate(360deg); } }
-                    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(37, 99, 235, 0.2); border-radius: 50%; border-top-color: #3b82f6; animation: spin 0.8s linear infinite; }
-                    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-                    /* Direction and Layout fixes */
-                    [dir="rtl"] .text-right { text-align: right !important; }
-                    [dir="rtl"] .text-left { text-align: left !important; }
+                    /* Nebula × MLKC theme. Page-specific layout fixes only —
+                       the design system itself lives in /nebula-dash.css. */
                     .tab-content { width: 100%; }
-                    /* Nebula blended headings */ h1[class*="text-white"]:not([style]), h2[class*="text-white"]:not([style]) { background:linear-gradient(90deg,#c084fc,#60a5fa); -webkit-background-clip:text; background-clip:text; color:transparent !important; }
-                    /* Leaderboard row alignment fix */
-                    .leaderboard-row {
-                        direction: rtl !important;
-                    }
-                    .leaderboard-row .lb-rank {
-                        order: 1;
-                    }
-                    .leaderboard-row .lb-user {
-                        order: 2;
-                    }
-                    .leaderboard-row .lb-stat {
-                        order: 3;
-                    }
+                    .mk [dir="rtl"] .text-right { text-align: right !important; }
+                    .mk [dir="rtl"] .text-left { text-align: left !important; }
+                    .leaderboard-row { direction: rtl !important; }
+                    .leaderboard-row .lb-rank { order: 1; }
+                    .leaderboard-row .lb-user { order: 2; }
+                    .leaderboard-row .lb-stat { order: 3; }
+                    @keyframes spin { to { transform: rotate(360deg); } }
+                    .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(168,85,247,.25); border-radius:50%; border-top-color:var(--copper); animation:spin .8s linear infinite; }
+                    @keyframes slideUp { from { opacity:0; transform:translateY(20px);} to { opacity:1; transform:translateY(0);} }
+                    .mk-sidebar .hidden { display:none; }
+                    .mk-sidebar .rotate-180 { transform:rotate(180deg); }
                 </style>
             
     <script>
@@ -2309,6 +2227,15 @@ module.exports = function (app, client) {
         if (!el) return;
         el.classList.toggle('hidden');
         if (arrow) arrow.classList.toggle('rotate-180');
+    };
+
+    window.mkToggleSidebar = function() {
+        var sb = document.getElementById('mkSidebar');
+        var sc = document.getElementById('mkScrim');
+        if (!sb) return;
+        var open = sb.classList.toggle('open');
+        if (sc) sc.classList.toggle('show', open);
+        document.body.style.overflow = open ? 'hidden' : '';
     };
 
     window.filterWallpapers = function(cat, btn) {
@@ -2344,14 +2271,14 @@ module.exports = function (app, client) {
         }
 
         if (btn) {
-            const allNavBtns = document.querySelectorAll('.nav-btn');
-            allNavBtns.forEach(b => {
-                b.classList.remove('bg-gradient-to-r', 'from-[#c084fc]', 'to-[#2563eb]', 'text-white', 'font-black', 'shadow-md', 'shadow-[#c084fc]/20');
-                b.classList.add('text-gray-300', 'hover:text-white', 'hover:bg-white/5', 'font-medium');
-            });
-            btn.classList.add('bg-gradient-to-r', 'from-[#c084fc]', 'to-[#2563eb]', 'text-white', 'font-black', 'shadow-md', 'shadow-[#c084fc]/20');
-            btn.classList.remove('text-gray-300', 'hover:text-white', 'hover:bg-white/5', 'font-medium');
+            document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
         }
+        // Close the mobile sidebar after navigating.
+        var __sb = document.querySelector('.mk-sidebar');
+        var __sc = document.querySelector('.mk-scrim');
+        if (__sb) __sb.classList.remove('open');
+        if (__sc) __sc.classList.remove('show');
 
         // ✅ تحميل كسول للخلفيات عند فتح تاب الهوية لأول مرة فقط
         if ((tabId === 'tabProfile' || tabId === 'tabIdentity') && !_wallpapersLoaded) {
@@ -2423,9 +2350,9 @@ module.exports = function (app, client) {
                 if (box) {
                     var nextTarget = Date.now() + 24 * 60 * 60 * 1000;
                     var countdownLabel = _isEn() ? 'Next reward in:' : 'المكافأة التالية بعد:';
-                    box.innerHTML = '<div class="flex flex-col items-center gap-2">'
-                        + '<span class="text-xs text-white">' + countdownLabel + '</span>'
-                        + '<span id="liveDailyTimer" class="font-mono text-gray-300 tracking-wider text-sm font-black" data-target="' + nextTarget + '">24س 00د 00ث</span>'
+                    box.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">'
+                        + '<span style="font-size:12px;color:var(--muted)">' + countdownLabel + '</span>'
+                        + '<span id="liveDailyTimer" data-target="' + nextTarget + '" style="font-family:IBM Plex Mono,monospace;color:var(--copper);letter-spacing:.05em;font-size:14px">24س 00د 00ث</span>'
                         + '</div>';
                 }
             } else {
@@ -2456,7 +2383,7 @@ module.exports = function (app, client) {
             var box = document.getElementById('dailyActionBox');
             if (box) {
                 const claimBtnLabel = _t('استلام الرصيد اليومي');
-                box.innerHTML = '<button type="button" onclick="window.claimDailyReward()" id="claimDailyBtn" class="px-10 py-3.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-sm rounded-2xl shadow-xl shadow-blue-800/60 hover:scale-105 transition-all cursor-pointer flex items-center gap-2 mx-auto"><span class="text-lg">🎁</span><span>' + claimBtnLabel + '</span></button>';
+                box.innerHTML = '<button type="button" onclick="window.claimDailyReward()" id="claimDailyBtn" class="mk-btn mk-btn-primary" style="width:100%;height:48px;font-size:14px"><span style="font-size:18px">🎁</span><span>' + claimBtnLabel + '</span></button>';
             }
             return;
         }
@@ -2469,19 +2396,7 @@ module.exports = function (app, client) {
             timerEl.textContent = (h < 10 ? '0' + h : h) + 'س ' + (m < 10 ? '0' + m : m) + 'د ' + (sec < 10 ? '0' + sec : sec) + 'ث';
         }
     }, 1000);
-
-    // Live countdown for the overview daily-reward card
-    setInterval(function() {
-        var t = document.getElementById('overviewDailyTimer');
-        if (!t) return;
-        var target = parseInt(t.getAttribute('data-target'), 10);
-        if (!target) return;
-        var diff = target - Date.now();
-        if (diff <= 0) { t.textContent = _isEn() ? 'ready' : 'جاهز'; return; }
-        var h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-        t.textContent = (h < 10 ? '0' + h : h) + (_isEn() ? 'h ' : 'س ') + (m < 10 ? '0' + m : m) + (_isEn() ? 'm ' : 'د ') + (s < 10 ? '0' + s : s) + (_isEn() ? 's' : 'ث');
-    }, 1000);
-
+    
     window.buyItem = async function(type, name, price, btn) {
         const confirmMsg = _isEn()
             ? 'Are you sure you want to buy and activate "' + name + '" for ' + price.toLocaleString() + ' 🪙?'
@@ -2537,126 +2452,108 @@ module.exports = function (app, client) {
 
     <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
 </head>
-            <body data-nebula-manual-lang="true" class="min-h-screen flex flex-col bg-[#060c1d] text-white">
-                <header class="h-16 bg-[#081026]/95 backdrop-blur-md border-b border-blue-500/20 px-6 flex items-center justify-between sticky top-0 z-40">
-                    <div class="flex items-center gap-3">
-                        <button type="button" onclick="window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn px-2.5 py-1.5 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl transition flex items-center gap-1.5 cursor-pointer text-xs">
-                            <span class="text-sm">🌐</span>
-                            <span class="font-black text-xs uppercase tracking-wider">EN</span>
+            <body data-nebula-manual-lang="true" class="mk grain min-h-screen">
+                <header class="mk-topbar">
+                    <div class="mk-crumbs">
+                        <button type="button" id="mkMenuBtn" class="mk-iconbtn" onclick="window.mkToggleSidebar()" aria-label="القائمة">☰</button>
+                        <a href="/" class="hidden sm:inline" style="color:inherit;text-decoration:none">الرئيسية</a>
+                        <span class="sep hidden sm:inline">/</span>
+                        <a href="/dashboard/manage" class="hidden sm:inline" style="color:inherit;text-decoration:none">لوحة التحكم</a>
+                        <span class="sep hidden sm:inline">/</span>
+                        <span class="now">نظرة عامة</span>
+                    </div>
+                    <div class="mk-topbar-actions">
+                        <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn mk-btn mk-btn-ghost mk-btn-sm" title="تبديل اللغة">
+                            <span>🌐</span><span style="font-weight:600">EN</span>
                         </button>
-                        <span class="text-gray-700">|</span>
-                        <a href="${logoutHref(req)}" data-i18n="logout" class="text-xs text-rose-400 hover:text-rose-300 font-bold transition">تسجيل الخروج</a>
-                        <span class="text-gray-700">|</span>
-                        <a href="https://discord.gg/zduGPYv7pE" target="_blank" data-i18n="support_server" class="text-xs text-white hover:text-blue-100 transition">الدعم الفني</a>
-                        <span class="text-gray-700">|</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <img src="${botAvatarUrl}" class="w-8 h-8 rounded-xl object-cover ring-2 ring-blue-400/40 shadow-md shadow-blue-700/30">
-                        <span class="font-black text-sm text-white tracking-wide hidden sm:block">Nebula</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="text-right">
-                            <span class="text-xs font-bold text-white block">${user.username}</span>
-                            <span class="text-[10px] text-yellow-400 font-mono">🪙 ${userCoins.toLocaleString()} Gold</span>
+                        <a href="https://discord.gg/zduGPYv7pE" target="_blank" data-i18n="support_server" class="mk-btn mk-btn-ghost mk-btn-sm hidden sm:inline-flex">الدعم</a>
+                        <div style="display:flex;align-items:center;gap:9px;padding-inline-start:8px;border-inline-start:1px solid var(--line)">
+                            <div style="text-align:end;line-height:1.15" class="hidden sm:block">
+                                <span style="display:block;font-size:12.5px;font-weight:500">${escHtml(user.username)}</span>
+                                <span style="display:block;font-size:11px;color:var(--copper);font-family:'IBM Plex Mono',monospace">🪙 ${userCoins.toLocaleString()}</span>
+                            </div>
+                            <img src="${userAvatar}" class="mk-avatar" style="width:36px;height:36px;box-shadow:0 0 0 1px var(--line-strong)" alt="">
                         </div>
-                        <img src="${userAvatar}" class="w-9 h-9 rounded-xl object-cover ring-2 ring-yellow-500/40">
                     </div>
                 </header>
-
-                <div class="flex-1 flex overflow-hidden">
-                    
-                    <!-- Main Content (Left in RTL - Novax User Dashboard Style) -->
-                    <main class="flex-1 p-8 overflow-y-auto custom-scrollbar space-y-6">
+                <div class="mk-shell">
+                    <div class="mk-scrim" id="mkScrim" onclick="window.mkToggleSidebar()"></div>
+                    <main class="mk-main">
+                        <div class="mk-content">
                         
                         <!-- Tab 1: نظرة عامة والملف الشخصي (Novax Exact Style) -->
                         <div id="tabOverview" class="tab-content space-y-6">
                             
-                            <!-- Header Title -->
-                            <div class="flex items-center justify-end gap-2 text-white font-black text-lg">
-                                <span>نظرة عامة</span>
-                                <span class="text-blue-400">🎛️</span>
+                            <!-- ===== Hero + stats (MLKC home) ===== -->
+                            <div class="mk-home-top">
+                                <div class="mk-card mk-hero mk-spotlight">
+                                    <div class="waves"></div>
+                                    <div class="mk-hero-inner">
+                                        <div class="mk-ring">
+                                            <svg viewBox="0 0 120 120">
+                                                <circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="7"></circle>
+                                                <circle class="bar" cx="60" cy="60" r="50" fill="none" stroke-width="7"
+                                                    stroke-dasharray="314.16" stroke-dashoffset="${(314.16 * (1 - (xpProgress / 100))).toFixed(2)}"></circle>
+                                            </svg>
+                                            <div class="center"><span class="lbl">المستوى</span><span class="val">${userLevel}</span></div>
+                                        </div>
+                                        <div style="min-width:0">
+                                            <h1 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.25">مرحباً ${escHtml(user.username)}</h1>
+                                            <p style="margin-top:5px;font-size:13.5px;color:var(--muted)">متبقي ${xpRemaining.toLocaleString()} XP للمستوى ${userLevel + 1}</p>
+                                            <a href="/dashboard/account" style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--copper);text-decoration:none;font-weight:500">ملفي الشخصي <span style="font-size:12px">↗</span></a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mk-stats">
+                                    <a href="/dashboard/account" class="mk-stat wide">
+                                        <span class="top"><span class="ic">🪙</span>المحفظة</span>
+                                        <span style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
+                                            <span id="userCoinsDisplay" class="val accent user-coins-val" style="margin-top:0">${userCoins.toLocaleString()}</span>
+                                            <span class="sub">Nebula</span>
+                                        </span>
+                                    </a>
+                                    <a href="/dashboard/account" class="mk-stat">
+                                        <span class="top"><span class="ic">👍</span>السمعة</span>
+                                        <span class="val">${Number(userStars || 0).toLocaleString()}</span>
+                                    </a>
+                                    <a href="/dashboard/account" class="mk-stat">
+                                        <span class="top"><span class="ic">⚡</span>الترتيب</span>
+                                        <span class="val">#${userRankXp}</span>
+                                    </a>
+                                    <a href="/dashboard/account" class="mk-stat">
+                                        <span class="top"><span class="ic">✨</span>XP</span>
+                                        <span class="val">${Number(userXp || 0).toLocaleString()}</span>
+                                    </a>
+                                    <a href="/dashboard/account" class="mk-stat">
+                                        <span class="top"><span class="ic">💬</span>الدعوات</span>
+                                        <span class="val">${Number(userInvites || 0).toLocaleString()}</span>
+                                    </a>
+                                </div>
                             </div>
 
-                            <!-- Top Welcome + Stats Grid (Same Nebula Theme, Clean Layout) -->
-                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; width: 100%;">
-                                <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-6 flex items-center justify-between shadow-lg">
-                                    <div class="w-16 h-16 rounded-full border-4 border-indigo-500/40 bg-indigo-500/10 flex flex-col items-center justify-center shrink-0">
-                                        <span class="text-[10px] text-gray-400">المستوى</span>
-                                        <span class="text-xl font-black text-white">${userLevel}</span>
+                            <!-- ===== Server picker ===== -->
+                            <section class="mk-section">
+                                <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                                    <div>
+                                        <h2 class="mk-h2">اختر سيرفراً لإدارته</h2>
+                                        <p class="mk-lead">السيرفرات التي تملك فيها صلاحية الإدارة.</p>
                                     </div>
-                                    <div class="text-right space-y-1">
-                                        <h2 class="text-xl font-black text-white">مرحباً ${user.username} 👋</h2>
-                                        <p class="text-xs text-gray-400">تابع رصيدك وإنجازاتك وسيرفراتك من مكان واحد</p>
-                                        <a href="/dashboard/account" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-400 hover:text-indigo-300 pt-1">ملفي الشخصي ↗</a>
-                                    </div>
+                                    <a href="/dashboard/manage?refresh=1" class="mk-btn mk-btn-ghost mk-btn-sm">🔄 تحديث السيرفرات</a>
                                 </div>
-
-                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                                    <div style="grid-column: span 2;" class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-gray-400">المحفظة</span>
-                                            <span class="text-lg">🪙</span>
-                                        </div>
-                                        <h3 id="userCoinsDisplay" class="text-xl font-black text-amber-400 mt-2 text-right font-mono">${userCoins.toLocaleString()}</h3>
-                                    </div>
-                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-gray-400">السمعة</span>
-                                            <span class="text-lg">👍</span>
-                                        </div>
-                                        <h3 class="text-xl font-black text-white mt-2 text-right font-mono">${userStars}</h3>
-                                    </div>
-                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-gray-400">الترتيب</span>
-                                            <span class="text-lg">🏆</span>
-                                        </div>
-                                        <h3 class="text-xl font-black text-emerald-400 mt-2 text-right font-mono">#${userRankXp}</h3>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- خوادمك المتاحة للإدارة (Servers List) -->
-                            <div class="bg-[#080e1c] border border-blue-500/20 rounded-3xl p-6 shadow-xl space-y-4">
-                                <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs text-blue-400 font-bold bg-blue-800/40 px-2.5 py-1 rounded-lg">${guilds.length} Servers</span>
-                                        <a href="/dashboard/manage?refresh=1" class="text-xs font-bold px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-200 hover:bg-purple-500/30 transition">🔄 تحديث السيرفرات</a>
-                                    </div>
-                                    <h3 class="text-sm font-black text-white text-right flex items-center gap-2"><span>🛡️</span><span>Your Manageable Servers</span></h3>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="mk-grid">
                                     ${userDashboardGuildsHtml}
                                 </div>
-                            </div>
+                            </section>
 
-                            <!-- المكافأة اليومية (Daily Reward) -->
-                            <div class="bg-[#080e1c] border border-amber-500/20 rounded-3xl p-6 shadow-xl text-right">
-                                <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
-                                    <span class="text-xs text-gray-400">تُقرأ من Turso · كل 24 ساعة</span>
-                                    <h3 class="text-sm font-black text-white flex items-center gap-2"><span>المكافأة اليومية</span><span>🎁</span></h3>
-                                </div>
-                                <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                    <div class="text-right">
-                                        <span class="text-[11px] text-gray-400 block">رصيدك الحالي</span>
-                                        <span class="text-2xl font-black text-amber-400 font-mono">${userCoins.toLocaleString()} 🪙</span>
+                            <!-- ===== Recent activity (MLKC home) ===== -->
+                            <section class="mk-section">
+                                <div class="mk-card" style="padding:10px">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px 2px">
+                                        <h2 style="margin:0;font-size:15px;font-weight:500">آخر العمليات</h2>
+                                        <a href="/dashboard/account" style="font-size:12.5px;color:var(--muted);text-decoration:none">عرض الكل</a>
                                     </div>
-                                    <div class="flex items-center gap-2">
-                                        ${canClaimDaily
-                                            ? `<button type="button" onclick="claimDailyReward(); this.disabled=true; this.classList.add('opacity-60');" class="px-6 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#1b0f07] font-black text-xs rounded-xl shadow-lg shadow-amber-900/30 transition flex items-center gap-2 cursor-pointer"><span>استلام الآن</span><span>🎁</span></button>`
-                                            : `<div class="px-5 py-2.5 bg-[#0b1322] border border-blue-500/20 rounded-xl text-[11px] font-bold text-gray-300 flex items-center gap-2"><span>⏳</span><span>متاح بعد</span><span id="overviewDailyTimer" class="font-mono text-amber-300" data-target="${now + nextDailyIn}">${nextDailyHours}س ${nextDailyMinutes}د</span></div>`}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Recent Gold Transactions (Recent Gold Transactions - Novax Exact Style) -->
-                            <div class="bg-[#080e1c] border border-blue-500/20 rounded-3xl p-6 shadow-xl space-y-4 text-right">
-                                <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
-                                    <span class="text-xs text-white">Transaction & Rewards Log</span>
-                                    <h3 class="text-sm font-black text-white flex items-center gap-2"><span>Last 5 Gold Transactions</span><span>🪙</span></h3>
-                                </div>
-
-                                <div class="overflow-x-auto space-y-2">
+                                    <div class="mk-list">
                                     ${(() => {
                                         // ✅ سجل فعلي موحّد: صفوف المتجر (خصم) + سجل حركات العملات (دفع/خصم بأسماء المصادر)
                                         const SRC_LABELS = {
@@ -2691,52 +2588,39 @@ module.exports = function (app, client) {
                                             return txRows.map(t => {
                                                 const isCoin = t.kind === 'coin';
                                                 const d = new Date(t.created_at * 1000);
-                                                const dStr = d.toLocaleDateString('ar-SA');
+                                                const dStr = d.toLocaleDateString('ar-SA', { day: '2-digit', month: 'short' });
                                                 const srcMeta = isCoin ? (SRC_LABELS[String(t.label || '')] || ['🪙', 'عملات']) : null;
                                                 const title = isCoin ? srcMeta[1] : escHtml(String(t.label || ''));
-                                                const sub = isCoin ? 'Nebula Bot System' : 'Store Purchase';
                                                 const icon = isCoin ? srcMeta[0] : '🛒';
-                                                const amountText = isCoin ? (t.amount >= 0 ? `+${t.amount}` : `${t.amount}`) : `-${t.amount}`;
-                                                const amountCls = isCoin ? 'text-emerald-400' : 'text-amber-400';
-                                                const balanceView = isCoin
-                                                    ? `↗️ <span class="user-coins-val">${userCoins.toLocaleString()}</span>`
-                                                    : `🪙 ${userCoins.toLocaleString()}`;
-                                                return `<div class="bg-gradient-to-r from-emerald-950/30 via-[#151724] to-[#151724] border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between shadow-lg">
-                                                    <div class="flex items-center gap-2 text-emerald-400 font-bold font-mono text-sm">
-                                                        <span>${balanceView}</span>
-                                                        <span class="text-xs text-white font-normal">الرصيد</span>
-                                                    </div>
-                                                    <div class="${amountCls} font-mono font-bold text-sm">
-                                                        ${amountText}
-                                                        <span class="text-[10px] text-white block font-normal">المبلغ</span>
-                                                    </div>
-                                                    <div class="text-gray-300 text-xs text-center">
-                                                        <span>${dStr}</span>
-                                                        <span class="text-[10px] text-white block">تاريخ</span>
-                                                    </div>
-                                                    <div class="flex items-center gap-2.5 text-right">
-                                                        <div>
-                                                            <h5 class="text-xs font-bold text-white leading-tight">${title}</h5>
-                                                            <span class="text-[10px] text-white font-mono">${sub}</span>
-                                                        </div>
-                                                        <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm font-bold border border-blue-500/20">${icon}</div>
-                                                    </div>
+                                                const positive = isCoin ? (t.amount >= 0) : false;
+                                                const amountText = isCoin
+                                                    ? (t.amount >= 0 ? `+${Number(t.amount).toLocaleString()}` : `${Number(t.amount).toLocaleString()}`)
+                                                    : `-${Number(t.amount).toLocaleString()}`;
+                                                return `<div class="mk-activity">
+                                                    <span class="ai ${positive ? 'in' : 'out'}">${icon}</span>
+                                                    <span class="txt">
+                                                        <span class="t1" style="display:block">${title}</span>
+                                                        <span class="t2" style="display:block">${isCoin ? 'Nebula Bot' : 'شراء من المتجر'} · ${dStr}</span>
+                                                    </span>
+                                                    <span class="amt ${positive ? 'in' : 'out'}">${amountText}</span>
                                                 </div>`;
                                             }).join('');
                                         }
 
-                                        return `<div class="py-6 text-center text-gray-500 text-xs">لا توجد معاملات سابقة بعد</div>`;
+                                        return `<div style="padding:28px;text-align:center;color:var(--faint);font-size:12.5px">لا توجد عمليات بعد</div>`;
                                     })()}
+                                    </div>
                                 </div>
-                            </div>
+                            </section>
 
                             <!-- اختيار خلفية البروفايل من صور حقيقية جاهزة -->
-                            <div class="bg-[#0c0b14] border border-purple-500/35 rounded-2xl p-5 space-y-3 shadow-xl">
-                                <div class="flex items-center justify-between">
-                                    <span id="wpSaveStatus" class="text-xs font-bold text-purple-300">اختر خلفية لتطبيقها فوراً</span>
-                                    <span class="text-xs font-black text-white">🖼️ خلفيات بطاقة البروفايل (/profile)</span>
+                            <section class="mk-section">
+                            <div class="mk-card" style="padding:18px">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                                    <span id="wpSaveStatus" style="font-size:12.5px;font-weight:500;color:var(--copper)">اختر خلفية لتطبيقها فوراً</span>
+                                    <h2 class="mk-h2" style="font-size:14px">🖼️ خلفيات بطاقة البروفايل (/profile)</h2>
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3" style="margin-top:14px">
                                     ${[
                                         { name: 'سديم فضائي', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=960&q=80' },
                                         { name: 'جبال ليلية', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=960&q=80' },
@@ -2744,9 +2628,9 @@ module.exports = function (app, client) {
                                         { name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=960&q=80' },
                                         { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=960&q=80' },
                                         { name: 'غابة ضبابية', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=960&q=80' }
-                                    ].map(w => `<button type="button" onclick="selectProfileWallpaper('${w.url}', this)" class="wp-choice group relative rounded-xl overflow-hidden border border-purple-500/30 hover:border-purple-400 transition cursor-pointer">
+                                    ].map(w => `<button type="button" onclick="selectProfileWallpaper('${w.url}', this)" class="wp-choice group relative rounded-xl overflow-hidden border transition cursor-pointer" style="border-color:var(--line);background:var(--raised)">
                                         <img src="${w.url}" alt="${w.name}" class="w-full h-16 object-cover group-hover:scale-105 transition">
-                                        <div class="bg-[#05050a]/80 text-[10px] font-bold text-white py-1 text-center">${w.name}</div>
+                                        <div style="background:rgba(11,8,13,.82);font-size:10px;font-weight:600;color:var(--text);padding:5px 0;text-align:center">${w.name}</div>
                                     </button>`).join('')}
                                 </div>
                                 <script>
@@ -2767,21 +2651,21 @@ module.exports = function (app, client) {
                                     }
                                 </script>
                             </div>
+                            </section>
 
-                            <!-- قسم الملف الشخصي وبطاقة الهوية (Profile Card & Identity Card - Novax Exact Style) -->
-                            <div class="space-y-4 text-right">
-                                <h3 class="text-sm font-black text-white flex items-center justify-end gap-2"><span>الملف الشخصي</span><span>👤</span></h3>
-                                
+                            <!-- قسم الملف الشخصي وبطاقة الهوية (Profile Card & Identity Card) -->
+                            <section class="mk-section">
+                                <h2 class="mk-h2" style="margin:0 0 14px">👤 الملف الشخصي</h2>
                                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                    
+
                                     <!-- 1. الملف الشخصي (Main Profile Card) -->
-                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-3xl p-5 shadow-xl space-y-4">
-                                        <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
-                                            <h4 class="text-xs font-black text-white">الملف الشخصي</h4>
+                                    <div class="mk-card" style="padding:18px">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px">
+                                            <h4 style="font-size:13px;font-weight:600">الملف الشخصي</h4>
                                         </div>
 
-                                        <!-- The Graphic Discord Card (Purple Nebula Design) -->
-                                        <div class="relative rounded-2xl overflow-hidden bg-gradient-to-br from-blue-800 via-[#101a36] to-[#0a0f26] border border-blue-500/20 p-5 shadow-2xl space-y-4">
+                                        <!-- The Graphic Discord Card -->
+                                        <div class="relative rounded-2xl overflow-hidden p-5 space-y-4" style="background:linear-gradient(135deg, rgba(88,28,135,.55), rgba(20,16,23,.9) 55%, rgba(11,8,13,.95));border:1px solid var(--line-strong)">
                                             <!-- Top Header in Card -->
                                             <div class="flex items-center justify-between">
                                                 <span class="px-2.5 py-1 bg-blue-700/60 border border-blue-500/20 text-gray-300 text-[10px] font-bold rounded-lg">+${userStars} REP</span>
@@ -2833,13 +2717,13 @@ module.exports = function (app, client) {
                                     </div>
 
                                     <!-- 2. بطاقة الهوية (Identity / Voice & Invites Card) -->
-                                    <div class="bg-[#080e1c] border border-blue-500/20 rounded-3xl p-5 shadow-xl space-y-4">
-                                        <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
-                                            <h4 class="text-xs font-black text-white">بطاقة الهوية</h4>
+                                    <div class="mk-card" style="padding:18px">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px">
+                                            <h4 style="font-size:13px;font-weight:600">بطاقة الهوية</h4>
                                         </div>
 
                                         <!-- The Graphic Identity Card -->
-                                        <div class="relative rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-950 via-[#0c1430] to-[#060b16] border border-indigo-500/30 p-5 shadow-2xl space-y-4">
+                                        <div class="relative rounded-2xl overflow-hidden p-5 space-y-4" style="background:linear-gradient(135deg, rgba(76,29,149,.6), rgba(20,16,23,.92) 55%, rgba(11,8,13,.96));border:1px solid var(--line-strong)">
                                             <div class="flex items-center justify-between">
                                                 <div class="text-left text-xs font-bold text-indigo-300 bg-indigo-950/60 border border-indigo-800/40 px-3 py-1 rounded-xl">
                                                     <span>INVITES: ${userInvites}</span>
@@ -2876,32 +2760,33 @@ module.exports = function (app, client) {
                                     </div>
 
                                 </div>
-                            </div>
+                            </section>
 
                         </div>
 
 
                         <!-- Tab 5: أعلى نقاط XP -->
                         <div id="tabLeaderboard" class="tab-content hidden space-y-5">
-                            <!-- Hero Banner -->
-                            <div class="relative bg-[#091124] border border-blue-500/20 rounded-3xl p-6 overflow-hidden shadow-xl">
-                                <div class="relative flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-2xl">⚡</div>
+                            <!-- Hero -->
+                            <div class="mk-card mk-hero mk-spotlight" style="padding:24px">
+                                <div class="waves"></div>
+                                <div class="relative" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                                    <div style="display:flex;align-items:center;gap:14px">
+                                        <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);color:var(--copper)">⚡</div>
                                         <div>
-                                            <h2 class="text-base font-black text-white">لوحة الصدارة — XP</h2>
-                                            <p class="text-xs text-gray-400 mt-0.5">أعلى 20 عضو بنقاط الخبرة</p>
+                                            <h2 class="mk-h2">لوحة الصدارة — XP</h2>
+                                            <p class="mk-lead">أعلى 20 عضو بنقاط الخبرة</p>
                                         </div>
                                     </div>
-                                    <div class="text-right">
-                                        <span class="text-[10px] text-gray-500 block">ترتيبك</span>
-                                        <span class="text-2xl font-black text-white font-mono">#${userRankXp}</span>
+                                    <div style="text-align:end">
+                                        <span style="display:block;font-size:10.5px;color:var(--faint)">ترتيبك</span>
+                                        <span style="font-family:'IBM Plex Mono',monospace;font-size:24px;color:var(--copper)">#${userRankXp}</span>
                                     </div>
                                 </div>
                             </div>
                             <!-- List -->
-                            <div class="bg-[#091124] border border-blue-500/20 rounded-3xl overflow-hidden shadow-xl">
-                                <div id="xpLeaderboardList" class="space-y-0 max-h-[520px] overflow-y-auto divide-y divide-white/5">
+                            <div class="mk-card" style="overflow:hidden">
+                                <div id="xpLeaderboardList" class="mk-list max-h-[520px] overflow-y-auto">
                                     ${xpLeaderboardHtml}
                                 </div>
                             </div>
@@ -2909,25 +2794,26 @@ module.exports = function (app, client) {
 
                         <!-- Tab 5B: أغنى الأثرياء -->
                         <div id="tabCoinsLeaderboard" class="tab-content hidden space-y-5">
-                            <!-- Hero Banner -->
-                            <div class="relative bg-[#091124] border border-amber-500/20 rounded-3xl p-6 overflow-hidden shadow-xl">
-                                <div class="relative flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-2xl">🏆</div>
+                            <!-- Hero -->
+                            <div class="mk-card mk-hero mk-spotlight" style="padding:24px">
+                                <div class="waves"></div>
+                                <div class="relative" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                                    <div style="display:flex;align-items:center;gap:14px">
+                                        <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);color:var(--copper)">🏆</div>
                                         <div>
-                                            <h2 class="text-base font-black text-white">أغنى الأثرياء — الذهب</h2>
-                                            <p class="text-xs text-amber-300/70 mt-0.5">أعلى 20 عضو برصيد الذهب</p>
+                                            <h2 class="mk-h2">أغنى الأثرياء — الذهب</h2>
+                                            <p class="mk-lead">أعلى 20 عضو برصيد الذهب</p>
                                         </div>
                                     </div>
-                                    <div class="text-right">
-                                        <span class="text-[10px] text-gray-500 block">ترتيبك</span>
-                                        <span class="text-2xl font-black text-amber-300 font-mono">#${userRankCoins}</span>
+                                    <div style="text-align:end">
+                                        <span style="display:block;font-size:10.5px;color:var(--faint)">ترتيبك</span>
+                                        <span style="font-family:'IBM Plex Mono',monospace;font-size:24px;color:var(--copper)">#${userRankCoins}</span>
                                     </div>
                                 </div>
                             </div>
                             <!-- List -->
-                            <div class="bg-[#091124] border border-blue-500/20 rounded-3xl overflow-hidden shadow-xl">
-                                <div id="coinsLeaderboardList" class="space-y-0 max-h-[520px] overflow-y-auto divide-y divide-white/5">
+                            <div class="mk-card" style="overflow:hidden">
+                                <div id="coinsLeaderboardList" class="mk-list max-h-[520px] overflow-y-auto">
                                     ${coinsLeaderboardHtml}
                                 </div>
                             </div>
@@ -2936,174 +2822,111 @@ module.exports = function (app, client) {
                         <!-- Tab 6: الراتب اليومي -->
                         <div id="tabDaily" class="tab-content hidden space-y-5">
                             <!-- Hero Card -->
-                            <div class="relative bg-[#091124] border border-blue-500/20 rounded-3xl p-8 overflow-hidden shadow-xl text-center">
-                                <div class="relative space-y-5">
-                                    <!-- Icon -->
-                                    <div class="w-20 h-20 rounded-3xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-4xl mx-auto">🎁</div>
-                                    <!-- Title -->
+                            <div class="mk-card mk-hero mk-spotlight" style="padding:32px;text-align:center">
+                                <div class="waves"></div>
+                                <div class="relative" style="display:flex;flex-direction:column;align-items:center;gap:18px">
+                                    <div style="width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3)">🎁</div>
                                     <div>
-                                        <h2 class="text-xl font-black text-white">الراتب اليومي</h2>
-                                        <p class="text-gray-400 text-xs mt-1.5 leading-relaxed">استلم مكافأتك مجاناً كل 24 ساعة!</p>
+                                        <h2 class="mk-h2" style="font-size:20px">الراتب اليومي</h2>
+                                        <p class="mk-lead" style="margin-top:6px">استلم مكافأتك مجاناً كل 24 ساعة!</p>
                                     </div>
-                                    <!-- Stats Row -->
-                                    <div class="grid grid-cols-3 gap-3 text-center">
-                                        <div class="bg-black/30 rounded-2xl py-3 border border-blue-500/20">
-                                            <span class="text-amber-400 font-black font-mono text-base block">+500</span>
-                                            <span class="text-[10px] text-gray-500">الحد الأدنى 🪙</span>
+                                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:440px">
+                                        <div style="background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 6px">
+                                            <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--copper)">+500</span>
+                                            <span style="font-size:10px;color:var(--faint)">الحد الأدنى 🪙</span>
                                         </div>
-                                        <div class="bg-black/30 rounded-2xl py-3 border border-blue-500/20">
-                                            <span class="text-amber-300 font-black font-mono text-base block">+1000</span>
-                                            <span class="text-[10px] text-gray-500">الحد الأقصى 🪙</span>
+                                        <div style="background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 6px">
+                                            <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--copper-hi)">+1000</span>
+                                            <span style="font-size:10px;color:var(--faint)">الحد الأقصى 🪙</span>
                                         </div>
-                                        <div class="bg-black/30 rounded-2xl py-3 border border-blue-500/20">
-                                            <span class="text-white font-black text-base block">24س</span>
-                                            <span class="text-[10px] text-gray-500">كل يوم ⏰</span>
-                                        </div>
-                                    </div>
-                                    <!-- رصيدك الحالي -->
-                                    <div class="bg-[#091124] border border-blue-500/20 rounded-2xl px-5 py-3 flex items-center justify-between">
-                                        <span class="text-amber-400 font-black font-mono text-lg" id="userCoinsDisplay">${userCoins.toLocaleString()}</span>
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-xs text-white">رصيدك الحالي</span>
-                                            <span class="text-lg">🪙</span>
+                                        <div style="background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 6px">
+                                            <span style="display:block;font-size:16px;font-weight:600">24س</span>
+                                            <span style="font-size:10px;color:var(--faint)">كل يوم ⏰</span>
                                         </div>
                                     </div>
-                                    <!-- Action Button -->
-                                    <div id="dailyActionBox" class="space-y-3">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:440px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 18px">
+                                        <span style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--copper)" id="userCoinsDisplay">${userCoins.toLocaleString()}</span>
+                                        <span style="display:flex;align-items:center;gap:8px"><span style="font-size:12.5px">رصيدك الحالي</span><span style="font-size:18px">🪙</span></span>
+                                    </div>
+                                    <div id="dailyActionBox" style="width:100%;max-width:440px">
                                         ${dailyActionBoxHtml}
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Vote Card -->
-                            <div class="relative bg-[#091124] border border-blue-500/20 rounded-3xl p-6 overflow-hidden shadow-xl text-center">
-                                <div class="relative space-y-4">
-                                    <div class="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-2xl mx-auto">🗳️</div>
+                            <div class="mk-card mk-spotlight" style="padding:26px;text-align:center">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+                                    <div style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:var(--raised);border:1px solid var(--line-strong)">🗳️</div>
                                     <div>
-                                        <h3 class="text-base font-black text-white">صوّت للبوت على Top.gg</h3>
-                                        <p class="text-gray-400 text-xs mt-1.5 leading-relaxed">صوّتك يساعد البوت على الانتشار! يمكنك التصويت كل <span class="text-white font-bold">12 ساعة</span></p>
+                                        <h3 style="font-size:15px;font-weight:600">صوّت للبوت على Top.gg</h3>
+                                        <p class="mk-lead" style="margin-top:6px">صوّتك يساعد البوت على الانتشار! يمكنك التصويت كل <span style="color:var(--text);font-weight:600">12 ساعة</span></p>
                                     </div>
-                                    <a href="https://top.gg/ar/bot/${client?.user?.id || config.clientId}/vote" target="_blank"
-                                       class="inline-flex items-center gap-2 px-7 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl text-sm font-black transition-all">
-                                        🗳️ صوّت الآن
-                                    </a>
+                                    <a href="https://top.gg/ar/bot/${client?.user?.id || config.clientId}/vote" target="_blank" class="mk-btn mk-btn-primary">🗳️ صوّت الآن</a>
                                 </div>
                             </div>
                         </div>
 
+                        </div>
                     </main>
 
-                    <!-- Sidebar Right (Novax User Dashboard Menu with Exact Categories) -->
-                    <aside class="w-72 bg-[#060b16] border-l border-blue-500/20 flex flex-col shrink-0 h-full select-none">
-                        
-                        <!-- Top Server Management Switcher Card (Novax Style) -->
-                        <div class="p-3 relative">
-                            <button type="button" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');" class="w-full bg-[#0b1322] hover:bg-[#121e38] border border-blue-500/20 rounded-2xl p-3 flex items-center justify-end shadow-lg transition group cursor-pointer">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="font-bold text-white text-xs">Manage Server</span>
-                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">
-                                        🗂️
-                                    </div>
-                                </div>
+                    <aside class="mk-sidebar" id="mkSidebar">
+                        <div class="mk-brand">
+                            <img src="${botAvatarUrl}" alt="">
+                            <div>
+                                <span class="name">Nebula</span>
+                                <span class="sub">Dashboard</span>
+                            </div>
+                        </div>
+
+                        <div class="mk-switcher-wrap">
+                            <button type="button" class="mk-switcher" onclick="var d=document.getElementById('manageServerDropdown'); if(d) d.classList.toggle('hidden');">
+                                <span class="mk-avatar-fallback" style="width:36px;height:36px">🗂️</span>
+                                <span class="txt">
+                                    <span class="t1">${guilds.length ? 'اختر سيرفراً' : 'لا توجد سيرفرات'}</span>
+                                    <span class="t2">تبديل السيرفر</span>
+                                </span>
+                                <span class="chev">⌄</span>
                             </button>
-                            <div id="manageServerDropdown" class="hidden mt-2 bg-[#0c0b14] border border-purple-500/35 rounded-xl p-2 space-y-1 shadow-2xl">
-                                ${guilds.map(g => `<a href="/dashboard/${g.id}" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-white hover:bg-purple-500/20 transition"><span>⚙️</span><span class="truncate font-bold">${escHtml(g.name)}</span></a>`).join('')}
+                            <div id="manageServerDropdown" class="mk-dropdown hidden">
+                                ${guilds.map(g => `<a href="/dashboard/${g.id}" class="mk-dd-item"><img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="mk-avatar" style="width:28px;height:28px" alt=""><span class="nm">${escHtml(g.name)}</span><span class="trail">↗</span></a>`).join('') || `<div class="mk-dd-label">لا توجد سيرفرات متاحة</div>`}
+                                <div class="mk-dd-label">إضافة إلى سيرفر</div>
+                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="mk-dd-item muted"><span class="mk-avatar-fallback" style="width:28px;height:28px">＋</span><span class="nm">أضف البوت</span><span class="trail">↗</span></a>
                             </div>
                         </div>
 
-                        <!-- Categorized Scrollable Nav Menu -->
-                        <div class="flex-1 overflow-y-auto px-3 py-2 space-y-4 text-xs text-right custom-scrollbar">
-
-                            <!-- عام -->
-                            <div class="space-y-1">
-                                <button type="button" onclick="toggleNavGroup('user_grp_general')" class="w-full flex items-center justify-between text-white hover:text-gray-300 px-2 py-1 font-bold text-[11px] transition">
-                                    <svg id="arrow_user_grp_general" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    <span class="flex items-center gap-1.5"><span>عام</span></span>
-                                </button>
-                                <div id="user_grp_general" class="space-y-1">
-                                    <button onclick="switchTab('tabOverview', this)" class="nav-btn px-3 py-2 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black flex items-center justify-between shadow-md shadow-[#c084fc]/20 w-full transition">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                                        <span class="flex items-center gap-2"><span>نظرة عامة</span><span class="text-white">🎛️</span></span>
-                                    </button>
-                                    <a href="/dashboard/account" class="px-3 py-2 rounded-xl hover:bg-white/5 text-gray-300 hover:text-white font-bold flex items-center justify-end gap-2 w-full transition">
-                                        <span>بروفايلي</span><span>👤</span>
-                                    </a>
-                                    <a href="/dashboard/shop" class="px-3 py-2 rounded-xl hover:bg-white/5 text-gray-300 hover:text-white font-bold flex items-center justify-end gap-2 w-full transition">
-                                        <span>المتجر</span><span>🛒</span>
-                                    </a>
-                                </div>
+                        <nav class="mk-nav">
+                            <div class="mk-nav-group">
+                                <span class="title">الحساب</span>
+                                <button onclick="switchTab('tabOverview', this)" class="nav-btn mk-nav-link is-active"><span class="ic">▦</span><span class="lbl">نظرة عامة</span></button>
+                                <a href="/dashboard/account" class="mk-nav-link"><span class="ic">👤</span><span class="lbl">ملفي الشخصي</span></a>
+                                <a href="/dashboard/shop" class="mk-nav-link"><span class="ic">🛒</span><span class="lbl">المتجر</span></a>
+                                <button onclick="switchTab('tabDaily', this)" class="nav-btn mk-nav-link"><span class="ic">🎁</span><span class="lbl">الراتب اليومي</span></button>
                             </div>
-
-
-                            <!-- لوحة المتصدرين (Leaderboards) -->
-                            <div class="space-y-1">
-                                <button type="button" onclick="toggleNavGroup('user_grp_leaderboard')" class="w-full flex items-center justify-between text-white hover:text-gray-300 px-2 py-1 font-bold text-[11px] transition">
-                                    <svg id="arrow_user_grp_leaderboard" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    <span class="flex items-center gap-1.5"><span>لوحة المتصدرين</span></span>
-                                </button>
-                                <div id="user_grp_leaderboard" class="space-y-1">
-                                    <button onclick="switchTab('tabCoinsLeaderboard', this)" class="nav-btn px-3 py-2 rounded-xl text-gray-300 hover:text-gray-300 hover:bg-[#151724] font-medium flex items-center justify-between transition w-full">
-                                        <span></span>
-                                        <span class="flex items-center gap-2"><span>أغنى الأثرياء</span><span class="text-white">🪙</span></span>
-                                    </button>
-                                    <button onclick="switchTab('tabLeaderboard', this)" class="nav-btn px-3 py-2 rounded-xl text-gray-300 hover:text-gray-300 hover:bg-[#151724] font-medium flex items-center justify-between transition w-full">
-                                        <span></span>
-                                        <span class="flex items-center gap-2"><span class="text-white">🏆</span><span>Top Rep & XP</span></span>
-                                    </button>
-                                </div>
+                            <div class="mk-nav-group">
+                                <span class="title">المجتمع</span>
+                                <button onclick="switchTab('tabCoinsLeaderboard', this)" class="nav-btn mk-nav-link"><span class="ic">🪙</span><span class="lbl">أغنى الأثرياء</span></button>
+                                <button onclick="switchTab('tabLeaderboard', this)" class="nav-btn mk-nav-link"><span class="ic">🏆</span><span class="lbl">المتصدرون · XP</span></button>
+                                <a href="https://discord.gg/zduGPYv7pE" target="_blank" class="mk-nav-link"><span class="ic">💬</span><span class="lbl">سيرفر الدعم</span><span class="trail">↗</span></a>
                             </div>
-
-
-                            <!-- أخرى (Other) -->
-                            <div class="space-y-1">
-                                <button type="button" onclick="toggleNavGroup('user_grp_other')" class="w-full flex items-center justify-between text-white hover:text-gray-300 px-2 py-1 font-bold text-[11px] transition">
-                                    <svg id="arrow_user_grp_other" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    <span class="flex items-center gap-1.5"><span>أخرى</span></span>
-                                </button>
-                                <div id="user_grp_other" class="space-y-1">
-                                    <button onclick="switchTab('tabDaily', this)" class="nav-btn px-3 py-2 rounded-xl text-gray-300 hover:text-gray-300 hover:bg-[#151724] font-medium flex items-center justify-between transition w-full">
-                                        <span></span>
-                                        <span class="flex items-center gap-2"><span>الراتب اليومي</span><span class="text-white">🎁</span></span>
-                                    </button>
-                                    <a href="https://top.gg/ar/bot/${client?.user?.id || config.clientId}/vote" target="_blank" class="flex items-center justify-between px-3 py-2 rounded-xl text-blue-400 hover:text-white hover:bg-blue-800/20 font-medium transition w-full">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
-                                        <span class="flex items-center gap-2"><span>صوّت للبوت</span><span>🗳️</span></span>
-                                    </a>
-                                    <a href="${logoutHref(req)}" class="flex items-center justify-between px-3 py-2 rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-950/20 font-medium transition w-full">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                                        <span class="flex items-center gap-2"><span>تسجيل الخروج</span><span>🚪</span></span>
-                                    </a>
-                                </div>
+                            <div class="mk-nav-group">
+                                <span class="title">البوت</span>
+                                <a href="https://top.gg/ar/bot/${client?.user?.id || config.clientId}/vote" target="_blank" class="mk-nav-link"><span class="ic">🗳️</span><span class="lbl">صوّت للبوت</span><span class="trail">↗</span></a>
+                                <a href="/" class="mk-nav-link"><span class="ic">🌐</span><span class="lbl">الموقع الرئيسي</span></a>
                             </div>
+                        </nav>
 
+                        <div class="mk-userbar">
+                            <a href="/dashboard/account" class="who">
+                                <img src="${userAvatar}" class="mk-avatar" style="width:36px;height:36px" alt="">
+                                <span style="min-width:0">
+                                    <span class="nm">${escHtml(user.username)}</span>
+                                    <span class="hd">ID · ${escHtml(String(user.id||''))}</span>
+                                </span>
+                            </a>
+                            <a href="${logoutHref(req)}" class="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">⏻</a>
                         </div>
-
-                        <!-- User Profile Bottom Bar (Novax Exact Style) -->
-                        <div class="p-3 border-t border-blue-500/20">
-                            <div class="bg-gradient-to-r from-blue-500 to-indigo-700 rounded-2xl p-2.5 flex items-center justify-between shadow-lg shadow-blue-800/40">
-                                <div class="text-white/80 hover:text-gray-300 cursor-pointer px-1">
-                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z"/></svg>
-                                </div>
-                                <div class="flex items-center gap-2.5">
-                                    <div class="text-right">
-                                        <span class="text-xs font-black text-white block leading-tight truncate max-w-[110px]">${user.username}</span>
-                                    </div>
-                                    <img src="${userAvatar}" class="w-8 h-8 rounded-xl object-cover ring-2 ring-blue-300/20 shadow-md">
-                                </div>
-                            </div>
-                        </div>
-
                     </aside>
-
-                    <!-- Server Rail (Far Right Column - Novax Style) -->
-                    <div class="w-18 bg-[#040810] border-l border-blue-500/20 py-4 px-2 flex flex-col items-center gap-3 shrink-0 overflow-y-auto select-none">
-                        <!-- Home Icon Button -->
-                        <a href="/dashboard" title="الصفحة الرئيسية" class="w-12 h-12 rounded-2xl bg-blue-400/30 border border-blue-400/50 flex items-center justify-center text-white hover:text-gray-300 transition shadow-lg mb-1 group">
-                            <svg class="w-6 h-6 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        </a>
-                        <div class="w-8 h-[1px] bg-white/5"></div>
-                        ${serverRailHtml}
-                    </div>
 
                 </div>
 
@@ -3127,7 +2950,7 @@ module.exports = function (app, client) {
             res.status(500).send("Internal error: " + e.message);
         }
     });
-
+
     // ==========================================
     // 3.5 ⚖️ نظام الاستئناف العام (Public Unban Appeal)
     // ==========================================
