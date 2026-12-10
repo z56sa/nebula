@@ -428,7 +428,8 @@ const canvasUtil = {
     let bannerLoaded = false;
     if (wallpaperUrl) {
       try {
-        const res = await fetch(wallpaperUrl);
+        const res = await fetch(wallpaperUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = Buffer.from(await res.arrayBuffer());
         const bgImg = await loadImage(buf);
         ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
