@@ -14244,6 +14244,10 @@ ${embedScriptHtml}
             const url = String(req.body?.wallpaper_url || '').trim();
             try { db.prepare('ALTER TABLE users ADD COLUMN wallpaper_url TEXT').run(); } catch {}
             db.prepare('UPDATE users SET wallpaper_url = ? WHERE user_id = ?').run(url, user.id);
+            try {
+                db.prepare('CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, wallpaper_url TEXT)').run();
+                db.prepare('INSERT INTO user_profiles (user_id, wallpaper_url) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET wallpaper_url = excluded.wallpaper_url').run(user.id, url);
+            } catch {}
             res.json({ success: true });
         } catch (e) { res.status(500).json({ success: false, error: e.message }); }
     });
