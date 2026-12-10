@@ -1091,6 +1091,16 @@ module.exports = {
       }
 
       // 4.1 التعامل مع اختيار خيار من قائمة خيارات التذكرة (Dropdown Actions)
+      if (interaction.isButton() && interaction.customId.startsWith('ticket_remove_mention_')) {
+        if (!interaction.member.permissions.has('ManageChannels') && !interaction.member.permissions.has('Administrator')) {
+          return interaction.reply({ content: '❌ هذا الزر متاح للإدارة فقط.', ephemeral: true });
+        }
+        const targetId = interaction.customId.replace('ticket_remove_mention_', '');
+        await interaction.channel.permissionOverwrites.delete(targetId).catch(() => {});
+        await interaction.message.edit({ components: [] }).catch(() => {});
+        return interaction.reply({ content: `🗑️ تم سحب صلاحية <@${targetId}> من هذه التذكرة.`, ephemeral: true });
+      }
+
       if (interaction.isButton() && interaction.customId.startsWith('escrow_')) {
         await interaction.deferReply({ ephemeral: true });
         try {
@@ -1102,8 +1112,10 @@ module.exports = {
           const t = db.prepare('SELECT * FROM escrow_trades WHERE id = ?').get(tradeId);
           if (!t || t.status !== 'held') return interaction.editReply({ content: '⚠️ هذه الصفقة منتهية بالفعل.' });
 
+          const isAdmin = interaction.member.permissions.has('Administrator');
+
           if (action === 'confirm') {
-            if (interaction.user.id !== t.buyer_id) return interaction.editReply({ content: '❌ المشتري فقط يمكنه تأكيد الاستلام.' });
+            if (!isAdmin) return interaction.editReply({ content: '❌ تأكيد وإتمام الصفقة متاح للإدارة فقط لمنع الاحتيال.' });
             db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.seller_id);
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('completed', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
@@ -1111,8 +1123,7 @@ module.exports = {
           }
 
           if (action === 'cancel') {
-            const isAdmin = interaction.member.permissions.has('Administrator');
-            if (interaction.user.id !== t.seller_id && !isAdmin) return interaction.editReply({ content: '❌ البائع أو الأدمن فقط يمكنه إلغاء الصفقة.' });
+            if (!isAdmin) return interaction.editReply({ content: '❌ إلغاء الصفقة وإرجاع الذهب متاح للإدارة فقط لمنع التلاعب.' });
             db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.buyer_id);
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('cancelled', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
