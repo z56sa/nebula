@@ -402,7 +402,7 @@ const canvasUtil = {
     const rawWallpaper = userData.wallpaper_url || '';
     const wallpaperUrl = isSafeExternalUrl(rawWallpaper)
       ? rawWallpaper
-      : 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=960&q=80';
+      : '';
 
     // 1. قص الكرت بزوايا دائرية فاخرة (Card Outer Clip)
     const cardRadius = 26;
@@ -412,12 +412,26 @@ const canvasUtil = {
     ctx.clip();
 
     // 2. خلفية جسم الكرت السفلي الداكن الفخم
-    ctx.fillStyle = '#0d111d';
+    ctx.fillStyle = '#05050a';
     ctx.fillRect(0, 0, width, height);
 
-    // 3. رسم بانر الخلفية العلوي الكامل (Top Banner) بدون أي تشويش
-    try {
-      const bgImg = await loadImage(wallpaperUrl);
+    // 3. رسم بانر الخلفية العلوي الكامل (Top Banner) بتدرج سدمي داكن
+    let bannerLoaded = false;
+    if (wallpaperUrl) {
+      try {
+        const bgImg = await loadImage(wallpaperUrl);
+        ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
+        bannerLoaded = true;
+      } catch {}
+    }
+    if (!bannerLoaded) {
+      const bGrad = ctx.createLinearGradient(0, 0, width, bannerHeight);
+      bGrad.addColorStop(0, '#090812');
+      bGrad.addColorStop(0.5, '#2e1065');
+      bGrad.addColorStop(1, '#4f46e5');
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(0, 0, width, bannerHeight);
+    }
       ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
     } catch {
       const grad = ctx.createLinearGradient(0, 0, width, bannerHeight);
@@ -478,11 +492,11 @@ const canvasUtil = {
     } catch {}
     ctx.restore();
 
-    // إطار الأفاتار النيون المضيء
+    // إطار الأفاتار السدمي المضيء
     const avatarRing = ctx.createLinearGradient(avatarX, avatarY, avatarX + avatarRadius * 2, avatarY + avatarRadius * 2);
-    avatarRing.addColorStop(0, '#00f2fe');
-    avatarRing.addColorStop(0.5, '#5865F2');
-    avatarRing.addColorStop(1, '#ff007f');
+    avatarRing.addColorStop(0, '#c4b5fd');
+    avatarRing.addColorStop(0.5, '#8b5cf6');
+    avatarRing.addColorStop(1, '#4f46e5');
     ctx.strokeStyle = avatarRing;
     ctx.lineWidth = 3.5;
     ctx.beginPath();
