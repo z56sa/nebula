@@ -14076,6 +14076,35 @@ ${embedScriptHtml}
     // =============================================
     // Welcome Banner Remove API (إزالة صورة البانر + حذف الملف المحلي)
     // =============================================
+    app.get('/api/guild/:guildId/backup', requireGuildPermission, (req, res) => {
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            const { guildId } = req.params;
+            const settings = db.prepare('SELECT * FROM guild_settings WHERE guild_id = ?').get(guildId) || {};
+            const store = db.prepare('SELECT * FROM store_items WHERE guild_id = ?').all(guildId) || [];
+            res.setHeader('Content-Disposition', `attachment; filename="nebula-backup-${guildId}.json"`);
+            res.json({ guildId, exportedAt: new Date().toISOString(), settings, store });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/guild/:guildId/restore', requireGuildPermission, express.json({ limit: '2mb' }), (req, res) => {
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            const { guildId } = req.params;
+            const { settings } = req.body || {};
+            if (!settings || typeof settings !== 'object') return res.status(400).json({ success: false, error: 'Invalid backup' });
+            const allowed = Object.keys(settings).filter(k => k !== 'guild_id' && k !== 'id');
+            if (allowed.length) {
+                const sets = allowed.map(k => `${k} = ?`).join(', ');
+                const vals = allowed.map(k => settings[k]);
+                db.prepare(`UPDATE guild_settings SET ${sets} WHERE guild_id = ?`).run(...vals, guildId);
+            }
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
     app.post('/api/guild/:guildId/roleshop/add', requireGuildPermission, express.json(), (req, res) => {
         try {
             const _dbMod = require('../database');
