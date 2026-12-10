@@ -55,7 +55,7 @@ for (const folder of commandFolders) {
 
 const uniqueCommands = Array.from(
     new Map(commands.map(cmd => [cmd.name, cmd])).values()
-);
+).slice(0, 100);
 
 const rest = new REST({ version: '10' }).setToken(token);
 
@@ -69,8 +69,9 @@ const rest = new REST({ version: '10' }).setToken(token);
         );
 
         console.log(`Successfully reloaded ${data.length} application (/) commands.`);
-        process.exit(0);
     } catch (error) {
         console.error('❌ حدث خطأ أثناء رفع الأوامر:', error);
+    } finally {
+        process.exit(0);
     }
 })();

@@ -78,7 +78,7 @@ module.exports = async (client) => {
       // 2. ✅ التسجيل العالمي الرسمي الموحد (Global) — المصدر الوحيد للأوامر، بلا تكرار
       const uniqueSlashCommands = Array.from(
         new Map(slashCommandsArray.map(cmd => [cmd.name, cmd])).values()
-      );
+      ).slice(0, 100);
       const registered = await rest.put(
         Routes.applicationCommands(client.user.id),
         { body: uniqueSlashCommands }
