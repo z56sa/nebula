@@ -14149,6 +14149,28 @@ ${embedScriptHtml}
     // =============================================
     // Welcome Banner Remove API (إزالة صورة البانر + حذف الملف المحلي)
     // =============================================
+    app.post('/api/guild/:guildId/ticket-kb/add', requireGuildPermission, express.json(), (req, res) => {
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            const { guildId } = req.params;
+            const { keywords, question, answer } = req.body || {};
+            if (!keywords || !answer) return res.status(400).json({ success: false, error: 'أدخل الكلمات المفتاحية والإجابة' });
+            db.prepare('CREATE TABLE IF NOT EXISTS ticket_kb (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, keywords TEXT, question TEXT, answer TEXT)').run();
+            db.prepare('INSERT INTO ticket_kb (guild_id, keywords, question, answer) VALUES (?, ?, ?, ?)').run(guildId, keywords, question || keywords, answer);
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
+    app.post('/api/guild/:guildId/ticket-kb/remove', requireGuildPermission, express.json(), (req, res) => {
+        try {
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            db.prepare('DELETE FROM ticket_kb WHERE id = ? AND guild_id = ?').run(req.body.id, req.params.guildId);
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
     app.get('/api/guild/:guildId/backup', requireGuildPermission, (req, res) => {
         try {
             const _dbMod = require('../database');

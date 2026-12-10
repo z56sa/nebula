@@ -1091,6 +1091,62 @@ module.exports = {
       }
 
       // 4.1 التعامل مع اختيار خيار من قائمة خيارات التذكرة (Dropdown Actions)
+      if (interaction.isButton() && interaction.customId.startsWith('auction_bid_')) {
+        await interaction.deferReply({ ephemeral: true });
+        try {
+          const _dbMod = require('../../database');
+          const db = _dbMod.db || _dbMod;
+          const parts = interaction.customId.split('_');
+          const auctionId = Number(parts[2]);
+          const mult = Number(parts[3] || 1);
+          const a = db.prepare('SELECT * FROM auctions WHERE id = ?').get(auctionId);
+          if (!a || a.status !== 'active' || Date.now() > a.ends_at) {
+            return interaction.editReply({ content: '⏰ هذا المزاد منتهي.' });
+          }
+          if (a.highest_bidder === interaction.user.id) {
+            return interaction.editReply({ content: '👑 أنت بالفعل صاحب أعلى مزايدة حالياً!' });
+          }
+          const newBid = Number(a.current_bid) + Number(a.min_bid) * mult;
+          const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
+          const bal = Number(userRow?.coins || 0);
+          if (bal < newBid) {
+            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${newBid}** 🪙 ولديك **${bal}** 🪙.` });
+          }
+          // حجز المبلغ الجديد وإرجاع المبلغ للمزايد السابق
+          db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(newBid, interaction.user.id);
+          if (a.highest_bidder) {
+            db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
+          }
+          // تمديد 30 ثانية إذا بقي أقل من 30 ثانية (منع القنص)
+          let newEndsAt = a.ends_at;
+          if (a.ends_at - Date.now() < 30000) newEndsAt = Date.now() + 30000;
+          db.prepare('UPDATE auctions SET current_bid = ?, highest_bidder = ?, ends_at = ? WHERE id = ?').run(newBid, interaction.user.id, newEndsAt, auctionId);
+
+          const endsTs = Math.floor(newEndsAt / 1000);
+          const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
+            .setFields(
+              { name: '💰 السعر الحالي', value: `**${newBid}** 🪙`, inline: true },
+              { name: '📈 أقل زيادة', value: `**+${a.min_bid}** 🪙`, inline: true },
+              { name: '👑 أعلى مزايد', value: `<@${interaction.user.id}>`, inline: true },
+              { name: '⏳ ينتهي', value: `<t:${endsTs}:R>`, inline: false }
+            );
+          await interaction.message.edit({ embeds: [updatedEmbed] }).catch(() => {});
+          return interaction.editReply({ content: `✅ تمت مزايدتك بنجاح بمبلغ **${newBid}** 🪙!` });
+        } catch (err) {
+          return interaction.editReply({ content: `❌ خطأ: ${err.message}` });
+        }
+      }
+
+      if (interaction.isButton() && interaction.customId === 'kb_solved') {
+        await interaction.reply({ content: '✅ سعيدون بحل مشكلتك! سيتم إغلاق التذكرة خلال 5 ثوانٍ...' });
+        setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
+        return;
+      }
+
+      if (interaction.isButton() && interaction.customId === 'kb_staff') {
+        return interaction.reply({ content: '👨‍💻 تم إرسال تنبيه لفريق الدعم الفني، سيتواصل معك أحد المشرفين قريباً.' });
+      }
+
       if (interaction.isStringSelectMenu() && interaction.customId === 'roleshop_buy_select') {
         await interaction.deferReply({ ephemeral: true });
         try {
