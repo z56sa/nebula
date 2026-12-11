@@ -346,7 +346,7 @@ module.exports = function (app, client) {
             <div class="mt-6">
                 <p class="mb-1.5 px-3 text-[11px] text-white/30">المجتمع</p>
                 <ul class="grid gap-0.5">
-                    <li><a href="/dashboard/manage#leaderboard" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🏆</span><span class="flex-1">المتصدرين</span></a></li>
+                    <li><a href="/dashboard/leaderboard" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🏆</span><span class="flex-1">المتصدرين</span></a></li>
                 </ul>
             </div>
 
@@ -1796,6 +1796,105 @@ function filterHomeGuilds(v) {
         _lbCache.coins = null;
         console.log('[DASH] 🔄 Dashboard caches cleared (coin activity / restore).');
     };
+
+    app.get('/dashboard/leaderboard', async (req, res) => {
+        try {
+            const user = req.session?.user;
+            if (!user) return res.redirect('/auth/discord');
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+
+            const tab = ['coins', 'xp', 'rep'].includes(String(req.query.tab || '')) ? String(req.query.tab) : 'coins';
+            let rows = [];
+            try {
+                if (tab === 'xp') {
+                    rows = db.prepare('SELECT user_id, MAX(xp) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 50').all() || [];
+                } else if (tab === 'rep') {
+                    rows = db.prepare('SELECT user_id, MAX(reputation) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 50').all() || [];
+                } else {
+                    rows = db.prepare('SELECT user_id, SUM(coins) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 50').all() || [];
+                }
+            } catch {}
+
+            const enriched = await Promise.all(rows.map(async (r, idx) => {
+                let name = `User #${String(r.user_id).slice(-4)}`;
+                let avatar = 'https://cdn.discordapp.com/embed/avatars/0.png';
+                try {
+                    const u = client?.users?.cache?.get(String(r.user_id)) || await client?.users?.fetch?.(String(r.user_id)).catch(() => null);
+                    if (u) {
+                        name = u.globalName || u.username || name;
+                        avatar = u.displayAvatarURL({ size: 128 });
+                    }
+                } catch {}
+                return { rank: idx + 1, user_id: r.user_id, name, avatar, val: Number(r.val || 0), level: Number(r.level || 1) };
+            }));
+
+            const top1 = enriched[0];
+            const top2 = enriched[1];
+            const top3 = enriched[2];
+            const rest = enriched.slice(3);
+            const unit = tab === 'xp' ? 'XP' : (tab === 'rep' ? 'REP' : 'Gold');
+
+            res.send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتصدرون | Nebula</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Cairo', sans-serif; background: #05050a; color: #fff; }</style>
+</head>
+<body class="min-h-screen bg-[#05050a] text-white p-5 md:p-10">
+    <div class="max-w-5xl mx-auto space-y-8">
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-purple-500/20 pb-5">
+            <div class="flex items-center gap-3">
+                <a href="/dashboard" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold">← العودة</a>
+                <div>
+                    <h1 class="text-2xl font-black">🏆 المتصدرون</h1>
+                    <p class="text-xs text-gray-400">أفضل الأعضاء في السيرفرات</p>
+                </div>
+            </div>
+            <div class="inline-flex rounded-xl border border-purple-500/25 bg-[#080714] p-1 text-xs font-bold">
+                <a href="/dashboard/leaderboard?tab=coins" class="px-4 py-2 rounded-lg transition ${tab === 'coins' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'}">العملة</a>
+                <a href="/dashboard/leaderboard?tab=xp" class="px-4 py-2 rounded-lg transition ${tab === 'xp' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'}">XP</a>
+                <a href="/dashboard/leaderboard?tab=rep" class="px-4 py-2 rounded-lg transition ${tab === 'rep' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'}">السمعة</a>
+            </div>
+        </header>
+
+        ${enriched.length ? `
+        <div class="grid grid-cols-3 items-end gap-3 md:gap-5 pt-4">
+            <div class="flex flex-col items-center rounded-2xl border border-purple-500/20 bg-[#080714] px-3 py-6 text-center">
+                ${top2 ? `<img src="${top2.avatar}" class="w-14 h-14 rounded-full object-cover ring-2 ring-purple-400/50"><p class="mt-3 text-sm font-bold truncate max-w-full">${top2.name}</p><p class="mt-1 font-mono text-xs text-gray-300">${top2.val.toLocaleString()} ${unit}</p><span class="mt-3 rounded-full px-2.5 py-0.5 font-mono text-xs bg-white/10 text-gray-300">#2</span>` : '<span class="text-xs text-gray-500">#2</span>'}
+            </div>
+            <div class="flex flex-col items-center rounded-2xl border border-amber-400/40 bg-[#0d0b1a] px-3 py-8 text-center relative shadow-xl shadow-purple-900/20">
+                ${top1 ? `<span class="text-2xl -mt-4 mb-1">👑</span><img src="${top1.avatar}" class="w-20 h-20 rounded-full object-cover ring-2 ring-amber-400"><p class="mt-3 text-base font-black truncate max-w-full">${top1.name}</p><p class="mt-1 font-mono text-sm text-amber-400">${top1.val.toLocaleString()} ${unit}</p><span class="mt-3 rounded-full px-3 py-0.5 font-mono text-xs bg-amber-500/20 text-amber-300">#1</span>` : ''}
+            </div>
+            <div class="flex flex-col items-center rounded-2xl border border-purple-500/20 bg-[#080714] px-3 py-5 text-center">
+                ${top3 ? `<img src="${top3.avatar}" class="w-14 h-14 rounded-full object-cover ring-2 ring-purple-400/40"><p class="mt-3 text-sm font-bold truncate max-w-full">${top3.name}</p><p class="mt-1 font-mono text-xs text-gray-300">${top3.val.toLocaleString()} ${unit}</p><span class="mt-3 rounded-full px-2.5 py-0.5 font-mono text-xs bg-white/10 text-gray-300">#3</span>` : '<span class="text-xs text-gray-500">#3</span>'}
+            </div>
+        </div>
+
+        ${rest.length ? `
+        <div class="rounded-2xl border border-purple-500/20 bg-[#080714] divide-y divide-white/5 overflow-hidden">
+            ${rest.map(r => `
+            <div class="flex items-center justify-between px-4 py-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 text-xs font-mono text-gray-400">#${r.rank}</span>
+                    <img src="${r.avatar}" class="w-9 h-9 rounded-full object-cover">
+                    <span class="text-sm font-bold truncate">${r.name}</span>
+                </div>
+                <span class="font-mono text-sm font-bold text-purple-300">${r.val.toLocaleString()} ${unit}</span>
+            </div>`).join('')}
+        </div>` : ''}
+        ` : '<div class="rounded-2xl border border-purple-500/20 bg-[#080714] p-10 text-center text-sm text-gray-400">لا توجد بيانات متصدرين بعد.</div>'}
+    </div>
+</body>
+</html>`);
+        } catch (e) {
+            res.status(500).send('Error loading leaderboard');
+        }
+    });
 
     app.get('/dashboard/profile', (req, res) => res.redirect('/dashboard/account'));
     app.get('/dashboard/account', async (req, res) => {
