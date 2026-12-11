@@ -7751,6 +7751,25 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
 
+                        <!-- 2.5 Search + Progress Bar (MLKC Autoresponder Layout, Nebula Theme) -->
+                        <div class="flex flex-wrap items-center gap-4 bg-[#0b1322] border border-blue-500/20 p-4 rounded-2xl">
+                            <input type="text" id="arSearchInput" oninput="filterAutoresponders(this.value)" placeholder="🔍 بحث في الردود..." class="flex-1 min-w-[200px] h-10 rounded-xl border border-blue-500/20 bg-[#070d1d] px-3.5 text-xs text-white placeholder:text-gray-400 outline-none">
+                            <div class="flex items-center gap-3 text-xs">
+                                <div class="w-28 h-1.5 rounded-full bg-white/10 overflow-hidden" dir="ltr">
+                                    <div class="h-full bg-purple-500 rounded-full" style="width:${Math.min(100, Math.round(((autoRespondersList || []).length / 15) * 100))}%"></div>
+                                </div>
+                                <span class="text-gray-300 font-mono">${(autoRespondersList || []).length} من 15</span>
+                            </div>
+                        </div>
+                        <script>
+                        function filterAutoresponders(q) {
+                            q = (q || '').trim().toLowerCase();
+                            document.querySelectorAll('.ar-item-row').forEach(el => {
+                                el.style.display = (!q || el.textContent.toLowerCase().includes(q)) ? '' : 'none';
+                            });
+                        }
+                        </script>
+
                         <!-- 3. Main List / Empty State Card (Exact to Image 1) -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-8 rounded-2xl space-y-6 shadow-xl">
                             ${(autoRespondersList && autoRespondersList.length > 0) ? `
@@ -7760,7 +7779,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h5 class="text-xs font-black text-white">الردود التلقائية النشطة</h5>
                                     </div>
                                     ${autoRespondersList.map(r => `
-                                        <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
+                                        <div class="ar-item-row bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                             <button type="button" onclick="deleteAutoresponderItem(${r.id})" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
                                             <div class="text-right space-y-1">
                                                 <div class="flex items-center justify-end gap-2">
