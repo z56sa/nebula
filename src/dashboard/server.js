@@ -13882,6 +13882,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
 
 
+                        </div>
+
                         <!-- User Profile Bottom Bar -->
                         <div class="p-3 border-t" style="border-color:rgba(139,92,246,.18)">
                             <a href="/dashboard/account" class="rounded-2xl p-2.5 flex items-center justify-between shadow-lg" style="background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(79,70,229,.20));border:1px solid rgba(139,92,246,.35)">
