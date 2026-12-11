@@ -1797,6 +1797,7 @@ function filterHomeGuilds(v) {
         console.log('[DASH] 🔄 Dashboard caches cleared (coin activity / restore).');
     };
 
+    app.get('/dashboard/profile', (req, res) => res.redirect('/dashboard/account'));
     app.get('/dashboard/account', async (req, res) => {
         try {
             const user = req.session?.user || null;
