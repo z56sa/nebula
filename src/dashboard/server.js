@@ -370,7 +370,7 @@ module.exports = function (app, client) {
                     <img src="${userAvatar}" alt="" class="h-9 w-9 rounded-full object-cover ring-1 ring-white/15">
                     <span class="min-w-0">
                         <span class="block truncate text-[12px] font-bold text-white">${escHtml(user.username)}</span>
-                        <span class="block truncate text-[10px] text-white/35">@${escHtml(user.username)}</span>
+                        <span class="block truncate text-[10px] text-purple-300/70 font-mono">Nebula v3.1 · Live</span>
                     </span>
                 </a>
                 <a href="${logoutHref(req)}" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white/40 transition hover:bg-rose-500/10 hover:text-rose-400" title="تسجيل الخروج">⏻</a>
