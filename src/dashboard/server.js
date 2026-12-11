@@ -1505,193 +1505,288 @@ module.exports = function (app, client) {
                 { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80' }
             ];
 
-            res.send(`<!DOCTYPE html>
+                        res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مركز الحساب | Nebula</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Cairo', sans-serif; background: #060c1d; color: #fff; }</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز الحساب | Nebula</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    body { font-family: 'Cairo', sans-serif; color: #fff; background: radial-gradient(1100px 520px at 80% -10%, #17102e 0%, #05050c 55%); min-height: 100vh; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(139,92,246,.45); border-radius: 99px; }
+    .tab-panel { display: none; }
+    .tab-panel.show { display: block; }
+    .nav-tab.active { background: linear-gradient(135deg, rgba(124,58,237,.42), rgba(79,70,229,.22)); color: #fff; box-shadow: inset 0 0 0 1px rgba(139,92,246,.42), 0 0 18px rgba(139,92,246,.18); }
+    .nb-card { background: #0b0a18; border: 1px solid rgba(139,92,246,.22); }
+    .nb-chip { background: rgba(255,255,255,.045); border: 1px solid rgba(139,92,246,.2); }
+</style>
 </head>
-<body class="min-h-screen flex bg-[#090a0f] text-white">
-    <aside class="w-64 bg-[#0d0f17] border-l border-white/10 p-4 flex flex-col justify-between shrink-0 hidden md:flex">
-        <div class="space-y-6">
-            <a href="/dashboard/manage" class="flex items-center justify-between p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">👤</div>
-                    <div>
-                        <div class="text-xs font-black text-white">حسابي</div>
-                        <div class="text-[10px] text-gray-400">تبديل السيرفر</div>
+<body class="min-h-screen flex flex-col">
+
+<header class="h-16 border-b px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40" style="background:rgba(7,6,16,.94);border-color:rgba(139,92,246,.20);backdrop-filter:blur(14px)">
+    <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/dashboard/manage" class="flex items-center gap-2 shrink-0">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">🪐</span>
+            <span class="font-black text-sm text-white tracking-wide hidden xs:inline">NEBULA</span>
+        </a>
+        <span class="text-white/20 hidden sm:inline">/</span>
+        <a href="/dashboard/manage" class="text-[10.5px] text-purple-300 hover:text-white hidden sm:inline whitespace-nowrap">لوحة التحكم</a>
+        <span class="text-white/20 hidden sm:inline">/</span>
+        <span class="text-[11px] text-white/70 truncate">حسابي</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.32)">
+            <span class="text-[11px] font-mono font-bold" style="color:#f4c04f">🪙 ${coins.toLocaleString()}</span>
+        </span>
+        <a href="/dashboard/account" class="flex items-center gap-2 px-2 py-1 rounded-xl nb-chip">
+            <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
+            <span class="text-right hidden sm:block leading-tight">
+                <span class="block text-[11px] font-bold text-white truncate max-w-[100px]">${escHtml(user.username)}</span>
+                <span class="block text-[9.5px] text-purple-300/70">الحساب</span>
+            </span>
+        </a>
+        <a href="/dashboard/manage" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
+    </div>
+</header>
+
+<div class="flex-1 flex min-h-0">
+    <aside class="w-64 shrink-0 p-3 hidden md:flex flex-col justify-between select-none" style="background:#080714;border-left:1px solid rgba(139,92,246,.18)">
+        <div class="space-y-5">
+            <a href="/dashboard/manage" class="flex items-center justify-between p-3 rounded-xl transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="${userAvatar}" class="w-9 h-9 rounded-lg object-cover shrink-0" alt="">
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-white truncate">حسابي</div>
+                        <div class="text-[10px] text-purple-300/60">كل السيرفرات</div>
                     </div>
                 </div>
-                <span class="text-gray-400 text-xs">⇅</span>
+                <span class="text-purple-300/50 text-xs">⇅</span>
             </a>
             <div>
-                <div class="text-[11px] font-bold text-gray-500 px-3 mb-2">الحساب</div>
-                <nav class="space-y-1 text-sm font-bold">
-                    <a href="#overview" onclick="showTab('overview', this)" class="nav-tab flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/10 text-white">🏠 نظرة عامة</a>
-                    <a href="#shop" onclick="showTab('shop', this)" class="nav-tab flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition">🛒 المتجر والخلفيات</a>
-                    <a href="#transactions" onclick="showTab('transactions', this)" class="nav-tab flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition">💳 الرصيد والعمليات</a>
-                    <a href="/dashboard/manage" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition">⚙️ السيرفرات</a>
+                <div class="text-[10px] font-bold text-white/35 px-3 mb-2 tracking-widest">الحساب</div>
+                <nav class="space-y-1 text-[12.5px] font-bold">
+                    <button type="button" data-tab="overview" onclick="showTab('overview', this)" class="nav-tab active w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl transition"><span class="flex items-center gap-2.5"><span>👤</span> نظرة عامة</span><span class="text-[10px] text-purple-300/60">▦</span></button>
+                    <button type="button" data-tab="shop" onclick="showTab('shop', this)" class="nav-tab w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🛒</span> المتجر والخلفيات</span><span class="text-xs">▸</span></button>
+                    <button type="button" data-tab="transactions" onclick="showTab('transactions', this)" class="nav-tab w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>💳</span> الرصيد والعمليات</span><span class="text-xs">▸</span></button>
+                    <button type="button" data-tab="privacy" onclick="showTab('privacy', this)" class="nav-tab w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🛡️</span> الخصوصية</span><span class="text-xs">▸</span></button>
+                </nav>
+            </div>
+            <div>
+                <div class="text-[10px] font-bold text-white/35 px-3 mb-2 tracking-widest">التنقل</div>
+                <nav class="space-y-1 text-[12.5px] font-bold">
+                    <a href="/dashboard/manage" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>⚙️</span> السيرفرات</span><span class="text-xs">↗</span></a>
+                    <a href="/dashboard/account#shop" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🏪</span> متجر البوت</span><span class="text-xs">↗</span></a>
                 </nav>
             </div>
         </div>
-        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <img src="${userAvatar}" class="w-8 h-8 rounded-full object-cover">
-                <div>
-                    <div class="text-xs font-bold text-white">${user.username}</div>
-                    <div class="text-[10px] text-amber-400 font-mono">🪙 ${coins.toLocaleString()}</div>
+        <div class="pt-4 mt-4 flex items-center justify-between" style="border-top:1px solid rgba(139,92,246,.18)">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-bold text-white truncate">${escHtml(user.username)}</div>
+                    <div class="text-[9.5px] font-mono" style="color:#f4c04f">🪙 ${coins.toLocaleString()}</div>
                 </div>
             </div>
-            <a href="${logoutHref(req)}" class="text-gray-400 hover:text-rose-400 text-sm" title="تسجيل الخروج">🚪</a>
+            <a href="${logoutHref(req)}" class="text-white/40 hover:text-rose-400 text-sm" title="تسجيل الخروج">⏻</a>
         </div>
     </aside>
 
-    <main class="flex-1 p-6 md:p-10 space-y-8 overflow-y-auto">
-        <div class="flex items-center justify-between border-b border-white/10 pb-4">
-            <div class="text-xs text-gray-400">لوحة التحكم &gt; <span class="text-white font-bold">حسابي</span></div>
-            <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-amber-400">🪙 ${coins.toLocaleString()}</div>
+    <main class="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 overflow-y-auto w-full max-w-6xl mx-auto">
+        <!-- Tabs للموبايل -->
+        <div class="md:hidden flex items-center gap-1.5 mb-4 overflow-x-auto pb-1">
+            <button type="button" data-tab="overview" onclick="showTab('overview', this)" class="nav-tab active shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold">نظرة عامة</button>
+            <button type="button" data-tab="shop" onclick="showTab('shop', this)" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold text-white/60 nb-chip">المتجر</button>
+            <button type="button" data-tab="transactions" onclick="showTab('transactions', this)" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold text-white/60 nb-chip">العمليات</button>
+            <button type="button" data-tab="privacy" onclick="showTab('privacy', this)" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold text-white/60 nb-chip">الخصوصية</button>
         </div>
 
-        <section id="tab-overview" class="tab-panel space-y-6">
-            <h1 class="text-2xl font-black">ملفي الشخصي</h1>
-            <div class="bg-[#081026] border border-blue-500/20 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
-                <img src="${userAvatar}" class="w-24 h-24 rounded-full object-cover ring-4 ring-indigo-500/40 shrink-0">
+        <section id="tab-overview" class="tab-panel show space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-white">ملفي الشخصي</h1>
+                    <p class="text-[11px] text-white/45 mt-1">معلومات حسابك ومكافآتك داخل السيرفرات</p>
+                </div>
+                <span class="text-[10px] font-mono px-2.5 py-1 rounded-lg" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">PROFILE</span>
+            </div>
+
+            <div class="rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5" style="background:linear-gradient(120deg,rgba(76,29,149,.38),#0b0a18 62%);border:1px solid rgba(139,92,246,.30)">
+                <img src="${userAvatar}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0" style="box-shadow:0 0 0 2px rgba(167,139,250,.45),0 0 26px rgba(139,92,246,.35)" alt="">
                 <div class="flex-1 w-full space-y-3 text-center sm:text-right">
                     <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
                         <div>
-                            <h2 class="text-xl font-black text-white">${user.username}</h2>
-                            <span class="text-xs text-indigo-300 font-bold">المستوى ${level}</span>
+                            <h2 class="text-lg font-black text-white">${escHtml(user.username)}</h2>
+                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-lg text-[10.5px] font-bold" style="background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.4);color:#d8b4fe">المستوى ${level}</span>
                         </div>
-                        <div class="flex items-center gap-4 text-sm font-black">
-                            <span class="text-amber-400 font-mono">🪙 ${coins.toLocaleString()}</span>
-                            <span class="text-emerald-400">+${rep} REP</span>
+                        <div class="flex items-center gap-2 text-[12px] font-black">
+                            <span class="px-2.5 py-1 rounded-lg font-mono" style="background:rgba(244,192,79,.10);border:1px solid rgba(244,192,79,.32);color:#f4c04f">🪙 ${coins.toLocaleString()}</span>
+                            <span class="px-2.5 py-1 rounded-lg" style="background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.3);color:#6ee7b7">+${rep} REP</span>
                         </div>
                     </div>
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-[11px] text-gray-400 font-mono">
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-[10.5px] text-white/45 font-mono">
                             <span>XP: ${xp.toLocaleString()} / ${nextXp.toLocaleString()}</span>
                             <span>${xpPct}%</span>
                         </div>
-                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:${xpPct}%"></div></div>
+                        <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,.08)">
+                            <div class="h-full rounded-full" style="width:${xpPct}%;background:linear-gradient(90deg,#a855f7,#6366f1)"></div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-[#12141f] border border-white/10 rounded-2xl p-5">
-                    <div class="text-xs text-gray-400 mb-1">الرصيد</div>
-                    <div class="text-2xl font-black text-amber-400 font-mono">🪙 ${coins.toLocaleString()}</div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">الرصيد</span>
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(244,192,79,.12);border:1px solid rgba(244,192,79,.35)">🪙</span>
+                    </div>
+                    <div class="text-xl font-black font-mono" style="color:#ffd875">${coins.toLocaleString()}</div>
                 </div>
-                <div class="bg-[#12141f] border border-white/10 rounded-2xl p-5">
-                    <div class="text-xs text-gray-400 mb-1">المستوى والخبرة</div>
-                    <div class="text-2xl font-black text-white">Lvl ${level} <span class="text-xs text-gray-400 font-mono">(${xp}/${nextXp})</span></div>
-                    <div class="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden"><div class="h-full bg-amber-500" style="width:${xpPct}%"></div></div>
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">المستوى والخبرة</span>
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35)">📈</span>
+                    </div>
+                    <div class="text-xl font-black text-white">Lv ${level} <span class="text-[10px] text-white/40 font-mono">(${xp}/${nextXp})</span></div>
+                    <div class="w-full h-1.5 rounded-full mt-2 overflow-hidden" style="background:rgba(255,255,255,.08)"><div class="h-full rounded-full" style="width:${xpPct}%;background:linear-gradient(90deg,#a855f7,#6366f1)"></div></div>
                 </div>
-                <div class="bg-[#12141f] border border-white/10 rounded-2xl p-5">
-                    <div class="text-xs text-gray-400 mb-1">السمعة</div>
-                    <div class="text-2xl font-black text-emerald-400">+${rep} REP</div>
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">السمعة</span>
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3)">⭐</span>
+                    </div>
+                    <div class="text-xl font-black text-emerald-300">+${rep} <span class="text-[10px] text-white/40">REP</span></div>
                 </div>
-                <div class="bg-[#12141f] border border-white/10 rounded-2xl p-5">
-                    <div class="text-xs text-gray-400 mb-1">سلسلة الحضور</div>
-                    <div class="text-2xl font-black text-orange-400">🔥 ${streak} يوم</div>
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">سلسلة الحضور</span>
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.32)">🔥</span>
+                    </div>
+                    <div class="text-xl font-black text-orange-300">${streak} <span class="text-[10px] text-white/40">يوم</span></div>
                 </div>
+            </div>
+
+            <div class="nb-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-[13px] font-black text-white">خلفيتك الحالية</h3>
+                    <p class="text-[10.5px] text-white/45 mt-0.5">تظهر في بطاقة البروفايل داخل السيرفرات</p>
+                </div>
+                <button type="button" onclick="showTab('shop', document.querySelector('.nav-tab[data-tab=shop]'))" class="px-4 py-2 rounded-xl text-[11px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">تغيير الخلفية</button>
             </div>
         </section>
 
-        <section id="tab-shop" class="tab-panel space-y-5">
+        <section id="tab-shop" class="tab-panel space-y-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-xl font-black flex items-center gap-2">🛒 المتجر والخلفيات</h2>
-                    <p class="text-xs text-gray-400 mt-1">اختر خلفية بطاقة البروفايل (/profile) مجاناً</p>
+                    <h2 class="text-xl font-black flex items-center gap-2 text-white">🛒 المتجر والخلفيات</h2>
+                    <p class="text-[11px] text-white/45 mt-1">اختر خلفية بطاقة البروفايل (/profile) مجاناً</p>
                 </div>
-                <span id="wpStatus" class="text-xs font-bold text-emerald-400"></span>
+                <span id="wpStatus" class="text-[11px] font-bold text-emerald-300"></span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 ${wallpapers.map(w => `
-                <div class="wp-card bg-[#12141f] border ${currentWp === w.url ? 'border-amber-500' : 'border-white/10'} rounded-2xl overflow-hidden transition">
-                    <img src="${w.url}" class="w-full h-36 object-cover">
-                    <div class="p-4 flex items-center justify-between">
+                <div class="wp-card rounded-2xl overflow-hidden transition" style="background:#0b0a18;border:1px solid ${currentWp === w.url ? 'rgba(167,139,250,.75)' : 'rgba(139,92,246,.2)'};${currentWp === w.url ? 'box-shadow:0 0 22px rgba(139,92,246,.25)' : ''}">
+                    <img src="${w.url}" class="w-full h-36 object-cover" alt="">
+                    <div class="p-4 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-sm font-bold text-white">${w.name}</div>
-                            <div class="text-xs text-amber-400 font-bold mt-0.5">مجاني</div>
+                            <div class="text-[12.5px] font-bold text-white">${w.name}</div>
+                            <div class="text-[10.5px] font-bold mt-0.5" style="color:#f4c04f">مجاني</div>
                         </div>
-                        <button type="button" onclick="saveWallpaper('${w.url}', this)" class="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-amber-500 hover:text-black text-xs font-bold transition">${currentWp === w.url ? 'مفعّل' : 'تفعيل'}</button>
+                        <button type="button" onclick="saveWallpaper('${w.url}', this)" class="px-4 py-1.5 rounded-xl text-[11px] font-bold transition" style="background:${currentWp === w.url ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : 'rgba(255,255,255,.07)'};border:1px solid rgba(139,92,246,.25);color:#fff">${currentWp === w.url ? 'مفعّل' : 'تفعيل'}</button>
                     </div>
                 </div>`).join('')}
             </div>
         </section>
 
         <section id="tab-transactions" class="tab-panel space-y-4">
-            <h2 class="text-xl font-black">💳 الرصيد والعمليات</h2>
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-black text-white">💳 الرصيد والعمليات</h2>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">${coins.toLocaleString()} 🪙</span>
+            </div>
             ${txRows.length ? `
-            <div class="bg-[#12141f] border border-white/10 rounded-2xl overflow-hidden">
-                <table class="w-full text-sm text-right">
-                    <thead class="text-xs text-gray-400 border-b border-white/10 bg-white/5">
-                        <tr><th class="p-3">العملية</th><th class="p-3">المبلغ</th><th class="p-3">التاريخ</th></tr>
+            <div class="nb-card rounded-2xl overflow-hidden">
+                <table class="w-full text-[12px] text-right">
+                    <thead class="text-[10.5px] text-white/40 border-b" style="border-color:rgba(139,92,246,.2);background:rgba(255,255,255,.03)">
+                        <tr><th class="p-3 font-bold">العملية</th><th class="p-3 font-bold">المبلغ</th><th class="p-3 font-bold">التاريخ</th></tr>
                     </thead>
-                    <tbody class="divide-y divide-white/5">
+                    <tbody>
                         ${txRows.map(tx => `
-                        <tr>
+                        <tr class="border-t" style="border-color:rgba(255,255,255,.05)">
                             <td class="p-3 font-bold">${escHtml(tx.description || _txLabel(tx.type))}</td>
-                            <td class="p-3 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString()}</td>
-                            <td class="p-3 text-xs text-gray-400">${_txWhen(tx.created_at)}</td>
+                            <td class="p-3 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString()}</td>
+                            <td class="p-3 text-[10.5px] text-white/40">${_txWhen(tx.created_at)}</td>
                         </tr>`).join('')}
                     </tbody>
                 </table>
-            </div>` : '<div class="bg-[#081026] border border-blue-500/20 rounded-2xl p-8 text-center text-sm text-gray-400">لا توجد عمليات مسجلة بعد.</div>'}
+            </div>` : '<div class="nb-card rounded-2xl p-8 text-center text-[12px] text-white/40">لا توجد عمليات مسجلة بعد.</div>'}
         </section>
 
         <section id="tab-privacy" class="tab-panel space-y-4">
-            <h2 class="text-xl font-black">🛡️ الخصوصية</h2>
-            <div class="bg-[#081026] border border-blue-500/20 rounded-2xl divide-y divide-white/5">
+            <h2 class="text-xl font-black text-white">🛡️ الخصوصية</h2>
+            <div class="nb-card rounded-2xl divide-y" style="border-color:rgba(139,92,246,.2)">
                 <label class="flex items-center justify-between p-4 cursor-pointer">
-                    <span class="text-sm font-bold text-gray-200">إخفاء من متصدري العملة</span>
-                    <input type="checkbox" class="w-5 h-5 accent-indigo-500 rounded">
+                    <span class="text-[12px] font-bold text-gray-200">إخفاء من متصدري العملة</span>
+                    <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
                 </label>
                 <label class="flex items-center justify-between p-4 cursor-pointer">
-                    <span class="text-sm font-bold text-gray-200">إخفاء من متصدري الخبرة</span>
-                    <input type="checkbox" class="w-5 h-5 accent-indigo-500 rounded">
+                    <span class="text-[12px] font-bold text-gray-200">إخفاء من متصدري الخبرة</span>
+                    <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
                 </label>
                 <label class="flex items-center justify-between p-4 cursor-pointer">
-                    <span class="text-sm font-bold text-gray-200">إخفاء رصيدي عن الآخرين</span>
-                    <input type="checkbox" class="w-5 h-5 accent-indigo-500 rounded">
+                    <span class="text-[12px] font-bold text-gray-200">إخفاء رصيدي عن الآخرين</span>
+                    <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
                 </label>
             </div>
         </section>
     </main>
+</div>
 
-    <script>
-    function showTab(name, el) {
-        document.querySelectorAll('.nav-tab').forEach(n => { n.classList.remove('bg-white/10', 'text-white'); n.classList.add('text-gray-400'); });
-        if (el) { el.classList.add('bg-white/10', 'text-white'); el.classList.remove('text-gray-400'); }
-    }
-    async function saveWallpaper(url, btn) {
-        const st = document.getElementById('wpStatus');
-        st.textContent = 'جاري الحفظ...';
-        try {
-            const res = await fetch('/api/user/wallpaper', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ wallpaper_url: url })
-            });
-            const data = await res.json();
-            if (data.success) {
-                document.querySelectorAll('.wp-card').forEach(el => el.classList.remove('border-amber-500'));
-                btn.closest('.wp-card').classList.add('border-amber-500');
-                st.textContent = '✅ تم حفظ الخلفية بنجاح!';
-            } else {
-                st.textContent = '❌ فشل الحفظ';
-            }
-        } catch {
-            st.textContent = '❌ خطأ في الاتصال';
+<script>
+function showTab(name, el) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('show'));
+    const panel = document.getElementById('tab-' + name);
+    if (panel) panel.classList.add('show');
+    document.querySelectorAll('.nav-tab').forEach(n => {
+        n.classList.remove('active');
+        if (n.dataset.tab !== name) n.classList.add('text-white/60');
+    });
+    document.querySelectorAll('.nav-tab[data-tab="' + name + '"]').forEach(n => { n.classList.add('active'); n.classList.remove('text-white/60'); });
+    if (el) el.classList.add('active');
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', function () {
+    const h = (location.hash || '').replace('#', '');
+    if (h && document.getElementById('tab-' + h)) showTab(h, document.querySelector('.nav-tab[data-tab="' + h + '"]'));
+});
+async function saveWallpaper(url, btn) {
+    const st = document.getElementById('wpStatus');
+    if (st) st.textContent = 'جاري الحفظ...';
+    try {
+        const res = await fetch('/api/user/wallpaper', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ wallpaper_url: url })
+        });
+        const data = await res.json();
+        if (data.success) {
+            document.querySelectorAll('.wp-card').forEach(el => { el.style.borderColor = 'rgba(139,92,246,.2)'; el.style.boxShadow = 'none'; });
+            const card = btn.closest('.wp-card');
+            if (card) { card.style.borderColor = 'rgba(167,139,250,.75)'; card.style.boxShadow = '0 0 22px rgba(139,92,246,.25)'; }
+            if (st) st.textContent = '✅ تم حفظ الخلفية بنجاح!';
+        } else if (st) {
+            st.textContent = '❌ فشل الحفظ';
         }
+    } catch {
+        if (st) st.textContent = '❌ خطأ في الاتصال';
     }
-    </script>
+}
+</script>
 </body>
 </html>`);
+
         } catch (e) {
             res.status(500).send('Error loading account center');
         }
@@ -1937,15 +2032,16 @@ module.exports = function (app, client) {
             if (req.query.refresh === '1') {
                 _pageCache.delete(user.id);
             }
+
+            // ✅ الواجهة الموحّدة: الانتقال مباشرةً إلى نظرة عامة أول سيرفر (نفس تصميم لوحة السيرفر)
+            {
+                const _mGuilds = (req.session?.guilds || []).filter(g => !client?.guilds?.cache || client.guilds.cache.has(g.id));
+                if (_mGuilds.length) return res.redirect(`/dashboard/${_mGuilds[0].id}`);
+            }
+
             const cached = _pageCache.get(user.id);
             if (cached && (Date.now() - cached.ts) < _PAGE_TTL) {
                 return res.send(cached.html);
-            }
-
-            // ✅ الواجهة الموحّدة: الانتقال مباشرةً إلى نظرة عامة أول سيرفر (نفس تصميم لوحة السيرفر)
-            if (!req.query.manage) {
-                const _mGuilds = (req.session?.guilds || []).filter(g => !client?.guilds?.cache || client.guilds.cache.has(g.id));
-                if (_mGuilds.length) return res.redirect(`/dashboard/${_mGuilds[0].id}`);
             }
 
             // عرض فقط السيرفرات التي يمتلك فيها المستخدم صلاحية إدارة والموجود فيها البوت
@@ -3433,37 +3529,37 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
 
             const sectionTitles = {
                 'overview': 'نظرة عامة على السيرفر · Server Overview',
-                'analytics': 'Analytics & Stats 📊',
-                'stats': 'Analytics & Stats 📊',
-                'appearance': 'Bot Appearance & Customization 🎨',
-                'settings': 'General Server Settings ⚙️',
-                'general': 'All Commands & Services ⌨️',
-                'commands': 'Comprehensive Commands Center ⌨️',
-                'moderation': 'Moderation & Members Management 🔨',
-                'automod': 'AutoMod Rules & Chat Filters 🤖',
-                'welcome': 'Welcome & Leave Messages 👋',
-                'autoresponder': 'Auto Responder on Words 💬',
-                'tickets': 'Ticket & Support System 🎫',
-                'protection': 'Comprehensive Shield & Anti-Nuke 🛡️',
-                'whitelist': 'Security / Whitelist ⚪',
-                'protection-logs': 'Security / Logs 📋',
-                'antiraid': 'Anti-Raid & Fake Accounts 🚨',
-                'staff-activity': 'Staff & Moderator Activity Tracking 👮',
-                'tempvoice': 'Temp Voice Channels 🕒',
-                'boost': 'Server Boost Notifications 💎',
-                'colors': 'نظام رتب الألوان 🎨',
-                'logs': 'Comprehensive Server Logs 📜',
-                'levels': 'Levels & XP System 🏆',
-                'autoroles': 'Auto Roles on Join 🎖️',
-                'giveaways': 'Giveaways System 🎁',
-                'games': 'نظام الألعاب والتحديات التنافسية 🎮',
-                'suggestions': 'Suggestions & Feedback System 💡',
-                'invites': 'Advanced Invite Tracker 🔗',
-                'broadcast': 'Broadcast System 📢',
-                'embed': 'Advanced Embed Builder 📄',
-                'applications': 'Staff Applications System 📝',
-                'help': 'Full Commands List 📚',
-                'staff_system': 'نظام الإدارة والترقيات التلقائية 👮',
+                'analytics': 'الإحصائيات والتحليلات · Analytics',
+                'stats': 'الإحصائيات والتحليلات · Stats',
+                'appearance': 'مظهر البوت · Appearance',
+                'settings': 'إعدادات السيرفر · Settings',
+                'general': 'الأوامر والخدمات · Commands',
+                'commands': 'مركز الأوامر · Commands Center',
+                'moderation': 'الإشراف وإدارة الأعضاء · Moderation',
+                'automod': 'الحماية التلقائية · AutoMod',
+                'welcome': 'الترحيب والمغادرة · Welcome',
+                'autoresponder': 'الرد التلقائي · Auto Responder',
+                'tickets': 'نظام التذاكر · Tickets',
+                'protection': 'الحماية و Anti-Nuke · Protection',
+                'whitelist': 'القائمة البيضاء · Whitelist',
+                'protection-logs': 'سجلات الحماية · Security Logs',
+                'antiraid': 'الحماية من الغارات · Anti-Raid',
+                'staff-activity': 'نشاط الإدارة · Staff Activity',
+                'tempvoice': 'الرومات الصوتية المؤقتة · Temp Voice',
+                'boost': 'إشعارات البوست · Boosts',
+                'colors': 'رتب الألوان · Colors',
+                'logs': 'سجل السيرفر · Server Logs',
+                'levels': 'المستويات & XP · Levels',
+                'autoroles': 'الرتب التلقائية · Auto Roles',
+                'giveaways': 'الألعاب والتحديات · Giveaways',
+                'games': 'الألعاب والتحديات · Games',
+                'suggestions': 'الاقتراحات والشكاوى · Suggestions',
+                'invites': 'Invite Tracker',
+                'broadcast': 'الإذاعة العامة · Broadcast',
+                'embed': 'الإيمبدات · Embed Builder',
+                'applications': 'طلبات الإدارة · Applications',
+                'help': 'قائمة الأوامر · Commands',
+                'staff_system': 'نظام الإدارة · Staff System',
             };
 
             let title = sectionTitles[section] || 'لوحة الإعدادات ⚙️';
@@ -13616,20 +13712,20 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     
                     <!-- Main Content Form Area -->
                     <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-7 overflow-y-auto ${section === 'embed' ? 'max-w-7xl' : 'max-w-6xl'} mx-auto w-full">
-                        <div class="${section === 'logs' ? '' : 'probot-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl mb-8'}">
-                            <div class="relative overflow-hidden rounded-2xl mb-6${section === 'logs' ? ' hidden' : ''}" style="background:linear-gradient(120deg,rgba(76,29,149,.45),rgba(11,10,24,.96) 60%);border:1px solid rgba(139,92,246,.30)">
-                                <div class="absolute inset-0" style="background:radial-gradient(420px circle at 15% 0%,rgba(168,85,247,.18),transparent 60%)"></div>
-                                <div class="relative p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                <div class="flex items-center gap-3 order-2 sm:order-1">
+                        <div class="${section === 'logs' ? '' : 'mb-6'}">
+                            <div class="relative overflow-hidden rounded-2xl mb-4${section === 'logs' ? ' hidden' : ''}" style="background:linear-gradient(105deg,rgba(76,29,149,.30),#0b0a18 55%);border:1px solid rgba(139,92,246,.28)">
+                                <div class="absolute inset-y-0 right-0 w-1" style="background:linear-gradient(180deg,#a855f7,#4f46e5)"></div>
+                                <div class="relative px-4 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 order-2 sm:order-1">
                                     <label class="toggle"><input id="masterToggle" name="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" data-modkey="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" type="checkbox" onchange="toggleModule('${guildId}', (function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})(), this.checked, this)" ${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};var _k=_m[section]||(section+'_enabled');var _v=settings[_k];if(_k==='general_enabled'){return (String(_v)==='0'||String(_v)==='false')?'':'checked';}if(_v===undefined||_v===null||_v==='')return '';var _s=String(_v).toLowerCase();if(_s==='0'||_s==='false')return '';return _v!==0?'checked':'';})()}><span class="slider"></span></label>
-                                    <button type="button" id="topSaveBtn" onclick="try{if(window.saveWhitelistExplicit){window.saveWhitelistExplicit();}else if(window.saveCommandsExplicit){window.saveCommandsExplicit();}else{var _sf=document.getElementById('settingsForm');if(window.submitSettingsForm&&_sf){window.submitSettingsForm(_sf);}else if(_sf){_sf.requestSubmit?_sf.requestSubmit():_sf.submit();}else{alert('⚠️ لم يتم العثور على النموذج');}}}catch(err){alert('❌ خطأ الحفظ: '+(err&&err.message||err));}" class="px-5 py-2 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 cursor-pointer" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">
+                                    <button type="button" id="topSaveBtn" onclick="try{if(window.saveWhitelistExplicit){window.saveWhitelistExplicit();}else if(window.saveCommandsExplicit){window.saveCommandsExplicit();}else{var _sf=document.getElementById('settingsForm');if(window.submitSettingsForm&&_sf){window.submitSettingsForm(_sf);}else if(_sf){_sf.requestSubmit?_sf.requestSubmit():_sf.submit();}else{alert('⚠️ لم يتم العثور على النموذج');}}}catch(err){alert('❌ خطأ الحفظ: '+(err&&err.message||err));}" class="px-4 py-2 text-white text-[11px] font-bold rounded-xl transition flex items-center gap-2 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">
                                         <span>💾</span>
                                         <span>حفظ التغييرات</span>
                                     </button>
                                 </div>
-                                <div class="text-right order-1 sm:order-2 w-full sm:w-auto">
-                                    <h2 class="text-xl sm:text-2xl font-black text-white">${title}</h2>
-                                    <p class="text-white/60 text-[11.5px] mt-1">يتم تطبيق كل التعديلات وحفظها مباشرةً في سيرفر الديسكورد لحظياً بدون إعادة تشغيل.</p>
+                                <div class="text-right order-1 sm:order-2 min-w-0">
+                                    <h2 class="text-base sm:text-lg font-black text-white truncate">${title}</h2>
+                                    <p class="text-white/45 text-[10.5px] mt-0.5">يتم حفظ التعديلات وتطبيقها على سيرفر الديسكورد فوراً.</p>
                                 </div>
                                 </div>
                             </div>
@@ -13651,49 +13747,37 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     <aside id="serverSidebarNav" class="sidebar-closed w-72 flex flex-col shrink-0 h-full select-none" style="background:#080714;border-left:1px solid rgba(139,92,246,.18)">
                         
                         <!-- Server Card Top -->
-                        <div class="p-3">
-                            <a href="/dashboard/manage?manage=1" class="block rounded-2xl p-3 shadow-lg transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="p-3 relative">
+                            <button type="button" onclick="var d=document.getElementById('guildSwitchDropdown'); if(d) d.classList.toggle('hidden');" class="w-full text-start rounded-2xl p-3 shadow-lg transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="flex items-center gap-2 min-w-0">
                                         <img src="${guildIcon}" class="w-10 h-10 rounded-xl object-cover shrink-0" style="box-shadow:0 0 0 1px rgba(167,139,250,.45)">
-                                        <div class="text-right min-w-0">
-                                            <h3 class="font-bold text-white text-xs truncate max-w-[130px]">${escHtml(guild.name)}</h3>
+                                        <span class="text-right min-w-0 block">
+                                            <span class="block font-bold text-white text-xs truncate max-w-[130px]">${escHtml(guild.name)}</span>
                                             <span class="block text-[9.5px] text-white/45 font-mono">${guildId}</span>
                                             <span class="block text-[9.5px] text-white/45">الأعضاء: ${botGuild?.memberCount || 0} · القنوات: ${botGuild?.channels?.cache?.size || 0}</span>
-                                        </div>
-                                    </div>
-                                    <div class="flex flex-col items-center gap-1 shrink-0">
-                                        <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden w-7 h-7 rounded-lg bg-white/5 text-gray-400 hover:text-white flex items-center justify-center text-xs font-bold transition cursor-pointer" title="إغلاق">✕</button>
+                                        </span>
+                                    </span>
+                                    <span class="flex flex-col items-center gap-1 shrink-0">
+                                        <span onclick="event.stopPropagation();toggleMobileSidebar()" class="lg:hidden w-7 h-7 rounded-lg bg-white/5 text-gray-400 hover:text-white flex items-center justify-center text-xs font-bold transition cursor-pointer" title="إغلاق">✕</span>
                                         <span class="text-white/30 text-xs">⇅</span>
-                                    </div>
-                                </div>
-                            </a>
+                                    </span>
+                                </span>
+                            </button>
+                            <div id="guildSwitchDropdown" class="hidden absolute top-full z-50 mt-1 rounded-xl overflow-hidden" style="left:0.75rem;right:0.75rem;background:#0b0a18;border:1px solid rgba(139,92,246,.3);box-shadow:0 18px 40px rgba(0,0,0,.6)">
+                                ${(guilds || []).map(g => `<a href="/dashboard/${g.id}" class="flex items-center gap-2 px-3 py-2 hover:bg-purple-500/10 transition ${g.id === guildId ? 'bg-purple-500/10' : ''}">
+                                    <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="w-6 h-6 rounded-md object-cover" alt="">
+                                    <span class="text-[11px] font-bold text-white truncate flex-1">${escHtml(g.name)}</span>
+                                    ${g.id === guildId ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}
+                                </a>`).join('') || '<div class="px-3 py-2 text-[11px] text-white/40">لا توجد سيرفرات أخرى</div>'}
+                                <a href="/dashboard/manage" class="flex items-center gap-2 px-3 py-2 border-t border-white/5 hover:bg-purple-500/10 transition">
+                                    <span class="text-[11px] text-purple-300 font-bold">➕ إضافة البوت لسيرفر</span>
+                                </a>
+                            </div>
                         </div>
 
                         <!-- Categorized Scrollable Nav Menu -->
                         <div class="flex-1 overflow-y-auto px-3 py-2 space-y-4 text-xs text-right custom-scrollbar">
-
-                            <!-- الأخيرة -->
-                            <div class="space-y-1">
-                                <button type="button" onclick="toggleNavGroup('grp_sub_recent')" class="w-full flex items-center justify-between text-white hover:text-gray-300 px-2 py-1 font-bold text-[11px] transition">
-                                    <svg id="arrow_grp_sub_recent" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    <span class="flex items-center gap-1.5"><span>الأخيرة</span><span>🕒</span></span>
-                                </button>
-                                <div id="grp_sub_recent" class="space-y-1">
-                                    <a href="/dashboard/${guildId}/welcome" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'welcome' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
-                                        ${navBadge('welcome_enabled')}
-                                        <span class="flex items-center gap-2"><span>الترحيب & المغادرة</span><span class="${section === 'welcome' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">👋</span></span>
-                                    </a>
-                                    <a href="/dashboard/${guildId}/autoresponder" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'autoresponder' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
-                                        ${navBadge('autoresponder_enabled')}
-                                        <span class="flex items-center gap-2"><span>الرد التلقائي</span><span class="${section === 'autoresponder' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">💬</span></span>
-                                    </a>
-                                    <a href="/dashboard/${guildId}/tickets" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'tickets' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
-                                        ${navBadge('tickets_enabled')}
-                                        <span class="flex items-center gap-2"><span>نظام التذاكر</span><span class="${section === 'tickets' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">🎫</span></span>
-                                    </a>
-                                </div>
-                            </div>
 
                             <!-- عام -->
                             <div class="space-y-1">
