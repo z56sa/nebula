@@ -417,10 +417,10 @@ module.exports = function (app, client) {
                                 </div>
                             </div>
                             <div class="min-w-0">
-                                <h1 class="truncate text-xl font-black tracking-tight text-white sm:text-2xl">أهلاً، ${escHtml(user.username)} 👋</h1>
-                                <p class="mt-1.5 text-[12.5px] leading-6 text-white/50">اختر سيرفراً لإدارة الأنظمة ومتابعة الإحصاءات، أو أضف البوت إلى سيرفر جديد.</p>
-                                <a href="/dashboard/account" class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-purple-300 transition hover:text-white">
-                                    <span>حسابي</span><span>←</span>
+                                <h1 class="truncate text-xl font-black tracking-tight text-white sm:text-2xl">مرحباً بك مجدداً 👋 ${escHtml(user.username)}</h1>
+                                <p class="mt-1.5 text-[12.5px] leading-6 text-[#A99BBF]">إدارة سيرفرك بكل سهولة مع لوحة تحكم Nebula المتطورة</p>
+                                <a href="#servers" class="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold text-white transition hover:opacity-90" style="background:linear-gradient(135deg,#8B35FF,#B65CFF);box-shadow:0 6px 20px -4px rgba(139,53,255,.55)">
+                                    <span>إدارة سيرفرك</span><span>‹</span>
                                 </a>
                             </div>
                         </div>
