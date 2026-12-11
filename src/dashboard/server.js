@@ -215,9 +215,255 @@ module.exports = function (app, client) {
     };
 
     // 1. الصفحة الرئيسية وشاشة البداية (ProBot Black & Purple Landing Page)
-    app.get(['/', '/dashboard'], (req, res) => {
+        app.get('/', (req, res) => {
         return res.sendFile(require('path').join(__dirname, 'public', 'index.html'));
     });
+
+    // 🏠 لوحة التحكم الرئيسية — اختيار السيرفر (تصميم Nebula)
+    app.get('/dashboard', async (req, res) => {
+        try {
+            const user = req.session?.user;
+            if (!user) return res.redirect('/auth/discord');
+
+            let guilds = (req.session?.guilds || []).slice();
+            const _resolved = guilds.map(g => {
+                const cg = client?.guilds?.cache?.get(String(g.id));
+                const iconHash = cg ? cg.icon : g.icon;
+                return {
+                    id: String(g.id),
+                    name: cg?.name || g.name || 'سيرفر',
+                    icon: iconHash ? `https://cdn.discordapp.com/icons/${g.id}/${iconHash}.png?size=128` : 'https://cdn.discordapp.com/embed/avatars/0.png',
+                    members: Number(cg?.memberCount || 0),
+                    channels: Number(cg?.channels?.cache?.size || 0),
+                    online: !!cg
+                };
+            }).sort((a, b) => (Number(b.online) - Number(a.online)) || (b.members - a.members));
+
+            // إحصاءات المستخدم لكل سيرفر (محلي + Turso)
+            const _stats = {};
+            try {
+                const rows = rawDb.prepare('SELECT guild_id, COALESCE(SUM(coins),0) coins, MAX(level) level FROM users WHERE user_id = ? GROUP BY guild_id').all(user.id) || [];
+                for (const r of rows) _stats[String(r.guild_id)] = { coins: Number(r.coins || 0), level: Number(r.level || 1) };
+            } catch (e) {}
+            try {
+                const _ts = require('../database/tursoSync');
+                if (_ts && _ts.enabled && _ts.client) {
+                    const t = await _ts.client.execute({
+                        sql: 'SELECT guild_id, COALESCE(SUM(coins),0) coins, MAX(level) level FROM users WHERE user_id = ? GROUP BY guild_id',
+                        args: [String(user.id)]
+                    });
+                    for (const r of (t.rows || [])) {
+                        _stats[String(r.guild_id)] = { coins: Number(r.coins || 0), level: Number(r.level || 1) };
+                    }
+                }
+            } catch (e) {}
+
+            const _myCoins = Object.values(_stats).reduce((a, s) => a + Number(s.coins || 0), 0);
+            const _totalMembers = _resolved.reduce((a, g) => a + g.members, 0);
+            const _onlineCount = _resolved.filter(g => g.online).length;
+            const _inviteUrl = `https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands`;
+            const userAvatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128` : 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+            res.send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | Nebula</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    * { font-family: 'Cairo', sans-serif; }
+    body { color:#fff; background:
+        radial-gradient(1200px 620px at 82% -12%, #1b1140 0%, transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, #16103a 0%, transparent 60%),
+        #050409; min-height:100vh; }
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-thumb { background:rgba(139,92,246,.45); border-radius:99px; }
+    .gh-card { position:relative; background:linear-gradient(180deg,#0e0c1d,#0a0915); border:1px solid rgba(139,92,246,.22); border-radius:20px; overflow:hidden; transition:border-color .25s, transform .25s, box-shadow .25s; animation:ghIn .45s both; }
+    .gh-card:hover { border-color:rgba(167,139,250,.5); transform:translateY(-3px); box-shadow:0 26px 50px -24px rgba(139,92,246,.7); }
+    .gh-card:before { content:''; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,#a855f7,#6366f1,#22d3ee); opacity:.75; }
+    .gh-hero { position:relative; overflow:hidden; border-radius:26px; border:1px solid rgba(139,92,246,.3);
+        background:radial-gradient(700px 300px at 88% -50%, rgba(168,85,247,.55), transparent 60%),
+                   radial-gradient(500px 260px at 0% 130%, rgba(34,211,238,.18), transparent 60%),
+                   linear-gradient(130deg,#171033 0%,#0a0817 60%,#070610 100%); }
+    .gh-orb { position:absolute; border-radius:50%; filter:blur(70px); opacity:.5; pointer-events:none; }
+    .gh-orb.a { width:280px; height:280px; background:radial-gradient(circle,#a855f7,transparent 65%); top:-140px; left:-60px; }
+    .gh-orb.b { width:220px; height:220px; background:radial-gradient(circle,#22d3ee,transparent 70%); bottom:-120px; right:10%; opacity:.28; }
+    .gh-grid { background-image:radial-gradient(rgba(255,255,255,.13) 1px, transparent 1px); background-size:24px 24px; opacity:.15; -webkit-mask-image:linear-gradient(180deg,#000,transparent 90%); mask-image:linear-gradient(180deg,#000,transparent 90%); }
+    @keyframes ghIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    .gh-chip { background:rgba(255,255,255,.045); border:1px solid rgba(139,92,246,.2); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="h-16 sticky top-0 z-40 px-3 sm:px-6 flex items-center justify-between gap-3" style="background:rgba(7,6,16,.9);border-bottom:1px solid rgba(139,92,246,.18);backdrop-filter:blur(14px)">
+    <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/" class="flex items-center gap-2 shrink-0">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base" style="background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 0 20px rgba(139,92,246,.5)">🪐</span>
+            <span class="font-black text-sm tracking-wide text-white hidden sm:block">NEBULA</span>
+        </a>
+        <span class="text-white/20">/</span>
+        <span class="text-[11px] text-purple-200 font-bold">لوحة التحكم</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3)">
+            <span class="text-[11px] font-mono font-bold" style="color:#f4c04f">🪙 ${_myCoins.toLocaleString('en-US')}</span>
+        </span>
+        <a href="/dashboard/account" class="flex items-center gap-2 px-2 py-1 rounded-xl gh-chip">
+            <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
+            <span class="text-right hidden sm:block leading-tight">
+                <span class="block text-[11px] font-bold text-white truncate max-w-[110px]">${escHtml(user.username)}</span>
+                <span class="block text-[9.5px] text-purple-300/60">حسابي</span>
+            </span>
+        </a>
+        <a href="${logoutHref(req)}" class="w-9 h-9 rounded-xl flex items-center justify-center text-white/45 hover:text-rose-400 transition gh-chip" title="تسجيل الخروج">⏻</a>
+    </div>
+</header>
+
+<main class="max-w-6xl mx-auto w-full px-3 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ═══ HERO ═══ -->
+    <section class="gh-hero">
+        <div class="gh-orb a"></div><div class="gh-orb b"></div>
+        <div class="absolute inset-0 gh-grid"></div>
+        <div class="relative p-6 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full mb-3" style="background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.34)">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-300 animate-pulse"></span>
+                <span class="text-[9.5px] font-black tracking-widest text-purple-200">NEBULA DASHBOARD</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">أهلاً، <span style="background:linear-gradient(90deg,#e9d5ff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent">${escHtml(user.username)}</span> 👋</h1>
+            <p class="text-[11.5px] sm:text-xs text-white/50 mt-1.5">اختر سيرفر من القائمة للدخول إلى لوحة التحكم وإدارة كل شيء من مكان واحد.</p>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-6 max-w-xl">
+                <div class="rounded-2xl px-3 py-2.5" style="background:rgba(8,7,20,.55);border:1px solid rgba(139,92,246,.22);backdrop-filter:blur(6px)">
+                    <div class="text-[9px] text-white/40 mb-0.5">سيرفراتك</div>
+                    <div class="text-lg font-black font-mono text-white">${_resolved.length}</div>
+                </div>
+                <div class="rounded-2xl px-3 py-2.5" style="background:rgba(8,7,20,.55);border:1px solid rgba(139,92,246,.22);backdrop-filter:blur(6px)">
+                    <div class="text-[9px] text-white/40 mb-0.5">إجمالي الأعضاء</div>
+                    <div class="text-lg font-black font-mono text-white">${_totalMembers.toLocaleString('en-US')}</div>
+                </div>
+                <div class="rounded-2xl px-3 py-2.5" style="background:rgba(8,7,20,.55);border:1px solid rgba(139,92,246,.22);backdrop-filter:blur(6px)">
+                    <div class="text-[9px] text-white/40 mb-0.5">رصيدك</div>
+                    <div class="text-lg font-black font-mono" style="color:#ffd875">${_myCoins.toLocaleString('en-US')}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ GUILDS ═══ -->
+    <section>
+        <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm" style="background:rgba(139,92,246,.13);border:1px solid rgba(139,92,246,.34)">🗂️</span>
+                <div>
+                    <h2 class="text-[14px] font-black text-white">سيرفراتك</h2>
+                    <p class="text-[10px] text-white/40">${_onlineCount} من ${_resolved.length} متصل بالبوت الآن</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 px-3 h-9 rounded-xl gh-chip">
+                    <input id="gSearch" type="text" placeholder="ابحث باسم السيرفر..." oninput="filterGuilds(this.value)" class="bg-transparent text-[11px] text-white outline-none w-36 sm:w-52 placeholder:text-white/30">
+                    <span class="text-white/30 text-[11px]">🔍</span>
+                </div>
+                <a href="${_inviteUrl}" target="_blank" class="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-xl text-[11px] font-black whitespace-nowrap" style="background:linear-gradient(135deg,#a855f7,#4f46e5);color:#fff;box-shadow:0 8px 22px -10px rgba(168,85,247,.9)">＋ إضافة سيرفر</a>
+            </div>
+        </div>
+
+        ${_resolved.length ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" id="guildGrid">
+            ${_resolved.map((g, i) => {
+                const st = _stats[g.id] || { coins: 0, level: 1 };
+                return `<a href="/dashboard/${g.id}" data-guild-card data-name="${escHtml(g.name)}" class="gh-card block p-4" style="animation-delay:${Math.min(i, 8) * 45}ms">
+                    <div class="flex items-start gap-3">
+                        <div class="relative shrink-0">
+                            <div class="absolute inset-0 rounded-2xl blur-lg opacity-40" style="background:linear-gradient(135deg,#a855f7,#4f46e5)"></div>
+                            <img src="${g.icon}" class="relative w-14 h-14 rounded-2xl object-cover" style="border:1px solid rgba(196,181,253,.35)" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" alt="">
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-[12.5px] font-black text-white truncate">${escHtml(g.name)}</h3>
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${g.online ? 'bg-emerald-400' : 'bg-rose-400'}" style="box-shadow:0 0 8px ${g.online ? 'rgba(52,211,153,.9)' : 'rgba(251,113,133,.8)'}"></span>
+                            </div>
+                            <p class="text-[9.5px] font-mono text-white/35 truncate mt-0.5">${g.id}</p>
+                            <div class="flex items-center gap-1 mt-1.5">
+                                <span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold ${g.online ? 'text-emerald-300' : 'text-rose-300'}" style="background:${g.online ? 'rgba(52,211,153,.1)' : 'rgba(251,113,133,.1)'}">${g.online ? 'البوت متصل' : 'البوت غير موجود'}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold text-purple-200" style="background:rgba(139,92,246,.12)">Lv ${st.level}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 mt-3.5">
+                        <div class="rounded-lg px-2 py-1.5 text-center" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)">
+                            <div class="text-[8.5px] text-white/35 mb-0.5">الأعضاء</div>
+                            <div class="text-[11px] font-mono font-bold text-white">${g.members.toLocaleString('en-US')}</div>
+                        </div>
+                        <div class="rounded-lg px-2 py-1.5 text-center" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)">
+                            <div class="text-[8.5px] text-white/35 mb-0.5">القنوات</div>
+                            <div class="text-[11px] font-mono font-bold text-white">${g.channels.toLocaleString('en-US')}</div>
+                        </div>
+                        <div class="rounded-lg px-2 py-1.5 text-center" style="background:rgba(244,192,79,.05);border:1px solid rgba(244,192,79,.14)">
+                            <div class="text-[8.5px] text-amber-200/50 mb-0.5">رصيدك</div>
+                            <div class="text-[11px] font-mono font-bold" style="color:#ffd875">${st.coins.toLocaleString('en-US')}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-3 pt-2.5" style="border-top:1px solid rgba(255,255,255,.05)">
+                        <span class="text-[10px] text-white/35">إدارة السيرفر</span>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-purple-300 group-hover:text-white transition">فتح اللوحة <span>←</span></span>
+                    </div>
+                </a>`;
+            }).join('')}
+
+            <a href="${_inviteUrl}" target="_blank" data-guild-card data-name="zzz" class="block rounded-2xl p-5 flex flex-col items-center justify-center text-center min-h-[180px] transition hover:bg-purple-500/5" style="border:1px dashed rgba(139,92,246,.4);animation:ghIn .45s both">
+                <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-lg mb-2" style="background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.35)">＋</span>
+                <span class="text-[12px] font-black text-white">أضف البوت لسيرفر جديد</span>
+                <span class="text-[9.5px] text-white/35 mt-1">صلاحيات كاملة · تثبيت بثوانٍ</span>
+            </a>
+        </div>
+        <p id="gEmpty" class="hidden text-center text-[11px] text-white/35 py-8">لا يوجد سيرفر مطابق للبحث.</p>
+        ` : `
+        <div class="rounded-3xl p-10 text-center" style="background:linear-gradient(180deg,#0e0c1d,#0a0915);border:1px dashed rgba(139,92,246,.35)">
+            <div class="text-3xl mb-2">🛰️</div>
+            <h3 class="text-sm font-black text-white">لا توجد سيرفرات مُدارة</h3>
+            <p class="text-[11px] text-white/40 mt-1">أضف البوت إلى سيرفر تملك فيه صلاحية الإدارة، وسيظهر هنا تلقائياً.</p>
+            <a href="${_inviteUrl}" target="_blank" class="inline-flex items-center gap-1.5 mt-4 h-9 px-4 rounded-xl text-[11px] font-black" style="background:linear-gradient(135deg,#a855f7,#4f46e5);color:#fff">＋ إضافة البوت</a>
+        </div>
+        `}
+    </section>
+
+    <footer class="flex items-center justify-between gap-3 flex-wrap pt-2 pb-4 text-[10px] text-white/30">
+        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> جميع الأنظمة تعمل</span>
+        <span>Nebula Dashboard · تصميم Nebula</span>
+    </footer>
+</main>
+
+<script>
+function filterGuilds(v) {
+    v = (v || '').trim().toLowerCase();
+    var cards = document.querySelectorAll('[data-guild-card]');
+    var shown = 0;
+    cards.forEach(function (c) {
+        var name = (c.getAttribute('data-name') || '').toLowerCase();
+        var isAdd = name === 'zzz';
+        var ok = !isAdd && (!v || name.indexOf(v) !== -1);
+        if (isAdd) ok = !v;
+        c.style.display = ok ? '' : 'none';
+        if (ok && !isAdd) shown++;
+    });
+    var empty = document.getElementById('gEmpty');
+    if (empty) empty.classList.toggle('hidden', !(v && shown === 0));
+}
+</script>
+</body>
+</html>`);
+        } catch (e) {
+            console.error('[DASHBOARD HOME]', e);
+            res.status(500).send('تعذر تحميل لوحة التحكم');
+        }
+    });
+
     app.get('/protection', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'protection.html')));
     app.get('/tickets', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'tickets.html')));
     app.get('/custom-commands', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'custom-commands.html')));
@@ -520,7 +766,7 @@ module.exports = function (app, client) {
             }
 
             // Redirect directly to dashboard
-            res.redirect('/dashboard/manage');
+            res.redirect('/dashboard');
         } catch (err) {
             console.error('[OAUTH ERROR] OAuth callback error:', err);
             res.status(500).send('حدث خطأ أثناء تسجيل الدخول: ' + escHtml(String((err && err.message) || err)));
@@ -1528,18 +1774,18 @@ module.exports = function (app, client) {
 
 <header class="h-16 border-b px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40" style="background:rgba(7,6,16,.94);border-color:rgba(139,92,246,.20);backdrop-filter:blur(14px)">
     <div class="flex items-center gap-2.5 min-w-0">
-        <a href="/dashboard/manage" class="flex items-center gap-2 shrink-0">
+        <a href="/dashboard" class="flex items-center gap-2 shrink-0">
             <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">🪐</span>
-            <span class="font-black text-sm text-white tracking-wide hidden xs:inline">NEBULA</span>
+            <span class="font-black text-sm text-white tracking-wide hidden sm:inline">NEBULA</span>
         </a>
         <span class="text-white/20 hidden sm:inline">/</span>
-        <a href="/dashboard/manage" class="text-[10.5px] text-purple-300 hover:text-white hidden sm:inline whitespace-nowrap">لوحة التحكم</a>
+        <a href="/dashboard" class="text-[10.5px] text-purple-300 hover:text-white hidden sm:inline whitespace-nowrap">لوحة التحكم</a>
         <span class="text-white/20 hidden sm:inline">/</span>
         <span class="text-[11px] text-white/70 truncate">حسابي</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
         <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.32)">
-            <span class="text-[11px] font-mono font-bold" style="color:#f4c04f">🪙 ${coins.toLocaleString()}</span>
+            <span class="text-[11px] font-mono font-bold" style="color:#f4c04f">🪙 ${coins.toLocaleString('en-US')}</span>
         </span>
         <a href="/dashboard/account" class="flex items-center gap-2 px-2 py-1 rounded-xl nb-chip">
             <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
@@ -1548,14 +1794,14 @@ module.exports = function (app, client) {
                 <span class="block text-[9.5px] text-purple-300/70">الحساب</span>
             </span>
         </a>
-        <a href="/dashboard/manage" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
+        <a href="/dashboard" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
     </div>
 </header>
 
 <div class="flex-1 flex min-h-0">
     <aside class="w-64 shrink-0 p-3 hidden md:flex flex-col justify-between select-none" style="background:#080714;border-left:1px solid rgba(139,92,246,.18)">
         <div class="space-y-5">
-            <a href="/dashboard/manage" class="flex items-center justify-between p-3 rounded-xl transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
+            <a href="/dashboard" class="flex items-center justify-between p-3 rounded-xl transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <img src="${userAvatar}" class="w-9 h-9 rounded-lg object-cover shrink-0" alt="">
                     <div class="min-w-0">
@@ -1577,7 +1823,7 @@ module.exports = function (app, client) {
             <div>
                 <div class="text-[10px] font-bold text-white/35 px-3 mb-2 tracking-widest">التنقل</div>
                 <nav class="space-y-1 text-[12.5px] font-bold">
-                    <a href="/dashboard/manage" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>⚙️</span> السيرفرات</span><span class="text-xs">↗</span></a>
+                    <a href="/dashboard" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>⚙️</span> السيرفرات</span><span class="text-xs">↗</span></a>
                     <a href="/dashboard/account#shop" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🏪</span> متجر البوت</span><span class="text-xs">↗</span></a>
                 </nav>
             </div>
@@ -1587,7 +1833,7 @@ module.exports = function (app, client) {
                 <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
                 <div class="min-w-0">
                     <div class="text-[11px] font-bold text-white truncate">${escHtml(user.username)}</div>
-                    <div class="text-[9.5px] font-mono" style="color:#f4c04f">🪙 ${coins.toLocaleString()}</div>
+                    <div class="text-[9.5px] font-mono" style="color:#f4c04f">🪙 ${coins.toLocaleString('en-US')}</div>
                 </div>
             </div>
             <a href="${logoutHref(req)}" class="text-white/40 hover:text-rose-400 text-sm" title="تسجيل الخروج">⏻</a>
@@ -1621,13 +1867,13 @@ module.exports = function (app, client) {
                             <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-lg text-[10.5px] font-bold" style="background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.4);color:#d8b4fe">المستوى ${level}</span>
                         </div>
                         <div class="flex items-center gap-2 text-[12px] font-black">
-                            <span class="px-2.5 py-1 rounded-lg font-mono" style="background:rgba(244,192,79,.10);border:1px solid rgba(244,192,79,.32);color:#f4c04f">🪙 ${coins.toLocaleString()}</span>
+                            <span class="px-2.5 py-1 rounded-lg font-mono" style="background:rgba(244,192,79,.10);border:1px solid rgba(244,192,79,.32);color:#f4c04f">🪙 ${coins.toLocaleString('en-US')}</span>
                             <span class="px-2.5 py-1 rounded-lg" style="background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.3);color:#6ee7b7">+${rep} REP</span>
                         </div>
                     </div>
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-[10.5px] text-white/45 font-mono">
-                            <span>XP: ${xp.toLocaleString()} / ${nextXp.toLocaleString()}</span>
+                            <span>XP: ${xp.toLocaleString('en-US')} / ${nextXp.toLocaleString('en-US')}</span>
                             <span>${xpPct}%</span>
                         </div>
                         <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,.08)">
@@ -1643,7 +1889,7 @@ module.exports = function (app, client) {
                         <span class="text-[9.5px] text-white/40 font-mono tracking-wider">الرصيد</span>
                         <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(244,192,79,.12);border:1px solid rgba(244,192,79,.35)">🪙</span>
                     </div>
-                    <div class="text-xl font-black font-mono" style="color:#ffd875">${coins.toLocaleString()}</div>
+                    <div class="text-xl font-black font-mono" style="color:#ffd875">${coins.toLocaleString('en-US')}</div>
                 </div>
                 <div class="nb-card rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-1.5">
@@ -1704,7 +1950,7 @@ module.exports = function (app, client) {
         <section id="tab-transactions" class="tab-panel space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-xl font-black text-white">💳 الرصيد والعمليات</h2>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">${coins.toLocaleString()} 🪙</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">${coins.toLocaleString('en-US')} 🪙</span>
             </div>
             ${txRows.length ? `
             <div class="nb-card rounded-2xl overflow-hidden">
@@ -1716,7 +1962,7 @@ module.exports = function (app, client) {
                         ${txRows.map(tx => `
                         <tr class="border-t" style="border-color:rgba(255,255,255,.05)">
                             <td class="p-3 font-bold">${escHtml(tx.description || _txLabel(tx.type))}</td>
-                            <td class="p-3 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString()}</td>
+                            <td class="p-3 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString('en-US')}</td>
                             <td class="p-3 text-[10.5px] text-white/40">${_txWhen(tx.created_at)}</td>
                         </tr>`).join('')}
                     </tbody>
@@ -1846,7 +2092,7 @@ async function saveWallpaper(url, btn) {
                 </div>
             </div>
             <nav class="space-y-1.5 text-sm font-bold">
-                <a href="/dashboard/manage" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏠 نظرة عامة</a>
+                <a href="/dashboard" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏠 نظرة عامة</a>
                 <a href="/dashboard/account" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">👤 بروفايلي</a>
                 <a href="/dashboard/shop" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">🛒 المتجر</a>
                 <a href="/dashboard/manage#leaderboard" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏆 المتصدرين</a>
@@ -1855,7 +2101,7 @@ async function saveWallpaper(url, btn) {
         </div>
         <div class="pt-5 border-t border-blue-500/20 mt-6 flex items-center justify-between text-xs">
             <a href="${logoutHref(req)}" class="text-rose-400 hover:text-rose-300 font-bold">تسجيل خروج</a>
-            <a href="/dashboard/manage" class="text-gray-400 hover:text-white">السيرفرات</a>
+            <a href="/dashboard" class="text-gray-400 hover:text-white">السيرفرات</a>
         </div>
     </aside>
 
@@ -2033,10 +2279,10 @@ async function saveWallpaper(url, btn) {
                 _pageCache.delete(user.id);
             }
 
-            // ✅ الواجهة الموحّدة: الانتقال مباشرةً إلى نظرة عامة أول سيرفر (نفس تصميم لوحة السيرفر)
+            // ✅ الواجهة الموحّدة: الانتقال إلى الصفحة الرئيسية للوحة (اختيار السيرفر)
             {
                 const _mGuilds = (req.session?.guilds || []).filter(g => !client?.guilds?.cache || client.guilds.cache.has(g.id));
-                if (_mGuilds.length) return res.redirect(`/dashboard/${_mGuilds[0].id}`);
+                if (_mGuilds.length) return res.redirect('/dashboard');
             }
 
             const cached = _pageCache.get(user.id);
@@ -3279,7 +3525,7 @@ function vReq() {
             const guildId = req.params.guildId;
             let botGuild = client?.guilds?.cache?.get(guildId) || await client?.guilds?.fetch(guildId).catch(() => null);
             if (!botGuild) {
-                return res.status(404).send('<div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><h2>Bot not in this server</h2><a href="/dashboard/manage" style="color:#93c5fd;margin-top:10px;">Back to Dashboard</a></div>');
+                return res.status(404).send('<div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><h2>Bot not in this server</h2><a href="/dashboard" style="color:#93c5fd;margin-top:10px;">Back to Dashboard</a></div>');
             }
             let userCanManage = botGuild.ownerId === user.id;
             try {
@@ -3290,7 +3536,7 @@ function vReq() {
                 }
             } catch (e) {}
             if (!userCanManage) {
-                return res.status(403).send('<div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;"><h2>🔒 غير مصرح</h2><p style="color:#94a3b8;">مراجعة الاستئنافات متاحة لمالك السيرفر أو المشرفين فقط.</p><a href="/dashboard/manage" style="color:#93c5fd;">Back to Dashboard</a></div>');
+                return res.status(403).send('<div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;"><h2>🔒 غير مصرح</h2><p style="color:#94a3b8;">مراجعة الاستئنافات متاحة لمالك السيرفر أو المشرفين فقط.</p><a href="/dashboard" style="color:#93c5fd;">Back to Dashboard</a></div>');
             }
             let appeals = [];
             try { appeals = database.getGuildAppeals ? (database.getGuildAppeals(guildId, 'all') || []) : []; } catch (e) {}
@@ -3350,7 +3596,7 @@ body { background: #070d1d; color: #e2e8f0; font-family: 'Segoe UI', Tahoma, san
 <body>
 <div class="wrap">
 <h1 style="font-size:20px;color:#c7d2fe;margin-bottom:6px;">⚖️ مراجعة طلبات فك الحظر — ${escHtml(botGuild.name)}</h1>
-<p style="color:#94a3b8;font-size:13px;margin-bottom:18px;">إجمالي الطلبات: ${appeals.length} · المعلقة: ${_pendingCount} · <a href="/dashboard/manage" style="color:#93c5fd;">← الرجوع</a></p>
+<p style="color:#94a3b8;font-size:13px;margin-bottom:18px;">إجمالي الطلبات: ${appeals.length} · المعلقة: ${_pendingCount} · <a href="/dashboard" style="color:#93c5fd;">← الرجوع</a></p>
 ${_banner}
 ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا توجد استئنافات بعد.</p>'}
 </div>
@@ -3390,7 +3636,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 return res.status(404).send(`
                     <div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
                         <h2>Bot not in this server</h2>
-                        <a href="/dashboard/manage" style="color:#93c5fd;margin-top:10px;">Back to Dashboard</a>
+                        <a href="/dashboard" style="color:#93c5fd;margin-top:10px;">Back to Dashboard</a>
                     </div>
                 `);
             }
@@ -3419,7 +3665,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                     <div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
                         <h2>You don't have admin permissions in this server</h2>
                         <p style="color:#888;">You must be the server owner or have Manage Server / Administrator permissions</p>
-                        <a href="/dashboard/manage" style="color:#93c5fd;margin-top:10px;">Back to Manageable Servers</a>
+                        <a href="/dashboard" style="color:#93c5fd;margin-top:10px;">Back to Manageable Servers</a>
                     </div>
                 `);
             }
@@ -3741,174 +3987,314 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 { sec: 'tickets', label: 'التذاكر', desc: 'نظام دعم متكامل', icon: '🎫', on: _sysOn('ticket_enabled', !!settings.ticket_enabled) },
                 { sec: 'giveaways', label: 'قيف أواي', desc: 'سحوبات وجوائز', icon: '🎁', on: _sysOn('giveaways_enabled') }
             ];
-            formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
 
-                        <!-- بطاقة السيرفر -->
-                        <div class="relative rounded-3xl overflow-hidden border shadow-2xl" style="border-color:rgba(139,92,246,.28);background:#0a0916;">
-                            <div class="absolute inset-0" style="background:url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1600&q=80') center/cover;opacity:.30"></div>
-                            <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(10,9,22,.35), rgba(10,9,22,.94) 62%)"></div>
-                            <div class="relative p-5 sm:p-6 flex items-center justify-between gap-4 flex-wrap">
-                                <div class="flex items-center gap-4 min-w-0">
-                                    <img src="${guildIcon}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0" style="border:2px solid rgba(167,139,250,.65);box-shadow:0 0 24px rgba(139,92,246,.45)" alt="">
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <h2 class="text-xl sm:text-2xl font-black text-white truncate">${escHtml(guild.name || 'Nebula')}</h2>
-                                        </div>
-                                        <p class="text-[11px] text-purple-200/60 font-mono mt-0.5">ID: ${guildId}</p>
-                                        <p class="text-[11.5px] text-white/70 mt-1.5">${(botGuild?.memberCount || 0).toLocaleString()} عضو · ${(botGuild?.channels?.cache?.size || 0)} قناة</p>
-                                        <div class="flex items-center gap-2 mt-2">
-                                            ${_ovAvatars.map(a => `<img src="${a}" class="w-6 h-6 rounded-full object-cover ring-1 ring-white/15" onerror="this.style.display='none'">`).join('')}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="text-left space-y-1.5">
-                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style="background:rgba(16,185,129,.10);border:1px solid rgba(52,211,153,.3)">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        <span class="text-[11px] font-bold text-emerald-300">البوت متصل ويعمل</span>
-                                    </div>
-                                    <p class="text-[10.5px] text-white/60 flex items-center gap-1.5 justify-end"><span class="text-purple-300">◷</span> زمن الاستجابة: <b class="text-emerald-300 font-mono">${Number(client?.ws?.ping || 0)} ms</b></p>
-                                    <p class="text-[10.5px] text-white/60 flex items-center gap-1.5 justify-end"><span class="text-purple-300">◈</span> وقت التشغيل: <b class="text-emerald-300 font-mono">${Math.floor((client?.uptime || 0) / 3600000)} ساعة</b></p>
-                                </div>
-                            </div>
-                        </div>
+            const _ovTop = Math.max(1, ...guildLeaderboardUsers.map(u => Number(u.total_xp || 0)));
+            const _sysOnCount = _sysList.filter(s => s.on).length;
+            const _gRoles = botGuild?.roles?.cache?.size || 0;
+            const _gCreatedStr = botGuild?.createdAt ? new Date(botGuild.createdAt).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+            const _gBoostTier = Number(botGuild?.premiumTier || 0);
+            const _gBoostLabel = _gBoostTier === 1 ? 'المستوى 1' : _gBoostTier === 2 ? 'المستوى 2' : _gBoostTier === 3 ? 'المستوى 3' : 'لا يوجد';
+                        formFieldsHtml = `
+<div class="ov3 text-right" dir="rtl">
+<style>
+    .ov3 { --vio:#a855f7; --vio2:#6366f1; }
+    .ov3-card { position:relative; background:linear-gradient(180deg,#0e0c1d 0%,#0a0915 100%); border:1px solid rgba(139,92,246,.22); border-radius:20px; overflow:hidden; transition:border-color .25s, box-shadow .25s, transform .25s; }
+    .ov3-card:hover { border-color:rgba(167,139,250,.45); box-shadow:0 22px 46px -22px rgba(139,92,246,.65); transform:translateY(-2px); }
+    .ov3-hero { position:relative; border-radius:24px; overflow:hidden; border:1px solid rgba(139,92,246,.32);
+        background:
+            radial-gradient(760px 320px at 88% -40%, rgba(168,85,247,.50), transparent 62%),
+            radial-gradient(620px 300px at 2% 130%, rgba(59,130,246,.32), transparent 62%),
+            linear-gradient(132deg,#171033 0%,#0b0918 58%,#08070f 100%); }
+    .ov3-hero:before { content:''; position:absolute; inset:0; pointer-events:none;
+        background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px); background-size:26px 26px; opacity:.18;
+        -webkit-mask-image:linear-gradient(180deg,#000 0%, transparent 85%); mask-image:linear-gradient(180deg,#000 0%, transparent 85%); }
+    .ov3-hero:after { content:''; position:absolute; width:340px; height:340px; border-radius:50%; filter:blur(70px); opacity:.45;
+        background:radial-gradient(circle,#a855f7,transparent 65%); top:-160px; left:-80px; pointer-events:none; }
+    .ov3-num { font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+    .ov3-ico { width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+    .ov3-lb-row { transition:background .2s, border-color .2s; }
+    .ov3-lb-row:hover { background:rgba(139,92,246,.07); border-color:rgba(167,139,250,.35) !important; }
+    .ov3-sys { transition:border-color .2s, background .2s, transform .2s; }
+    .ov3-sys:hover { border-color:rgba(167,139,250,.5) !important; background:rgba(139,92,246,.09) !important; transform:translateY(-1px); }
+    .ov3-sys:hover .ov3-sys-go { opacity:1; transform:translateX(0); }
+    .ov3-sys-go { opacity:0; transform:translateX(4px); transition:.2s; }
+    .ov3-short { transition:background .2s, border-color .2s; }
+    .ov3-short:hover { background:rgba(139,92,246,.08); border-color:rgba(167,139,250,.45); }
+    .ov3-ring { background:conic-gradient(#a855f7 0 var(--p), rgba(255,255,255,.07) var(--p) 100%); }
+    .ov3-ring:after { content:''; position:absolute; inset:9px; border-radius:50%; background:#0b0a16; }
+    .ov3-glow-text { background:linear-gradient(90deg,#e9d5ff,#a5b4fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+</style>
 
-                        <!-- إحصائيات السيرفر -->
-                        <div>
-                            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
-                                <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background:#0b0a18;border:1px solid rgba(139,92,246,.22)">
-                                    ${['24h', '7d', '30d'].map(p => `<a href="/dashboard/${guildId}?period=${p}" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${p === _ovPeriod ? 'text-white' : 'text-white/60 hover:text-white'}" style="${p === _ovPeriod ? 'background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 14px rgba(139,92,246,.4)' : ''}">${p === '24h' ? '24 ساعة' : p === '7d' ? '7 أيام' : '30 يوماً'}</a>`).join('')}
-                                </div>
-                                <h3 class="text-sm font-black text-white flex items-center gap-2"><span>إحصائيات السيرفر</span><span class="text-purple-400">▤</span></h3>
-                            </div>
-                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div class="relative overflow-hidden rounded-2xl p-4 text-right" style="background:#0b0a18;border:1px solid rgba(96,165,250,.22)">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.3);color:#93c5fd">🔁</div>
-                                        <span class="text-[9px] text-white/45 font-mono tracking-wider">العمليات (TX)</span>
-                                    </div>
-                                    <div class="text-2xl font-black text-white">${_ov.txCount.toLocaleString()}</div>
-                                    <svg class="w-full h-6 mt-1" viewBox="0 0 120 24" fill="none"><path d="M0 18 L15 14 L30 16 L45 9 L60 12 L75 7 L90 10 L105 5 L120 7" stroke="#60a5fa" stroke-width="1.8"/></svg>
-                                </div>
-                                <div class="relative overflow-hidden rounded-2xl p-4 text-right" style="background:linear-gradient(150deg,rgba(126,88,12,.30),#0b0a18 62%);border:1px solid rgba(244,192,79,.45)">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:rgba(244,192,79,.15);border:1px solid rgba(244,192,79,.4);color:#f4c04f">🪙</div>
-                                        <span class="text-[9px] text-white/45 font-mono tracking-wider">إجمالي العملات (Turso)</span>
-                                    </div>
-                                    <div class="text-2xl font-black" style="color:#ffd875">${_ov.coins.toLocaleString()}</div>
-                                    <div class="flex items-end justify-between mt-1">
-                                        <svg class="w-20 h-6" viewBox="0 0 100 24" fill="none"><path d="M0 20 L14 17 L28 18 L42 12 L56 14 L70 8 L84 10 L100 4" stroke="#f4c04f" stroke-width="1.8"/></svg>
-                                        <span class="text-[10px] text-amber-200/80">🔥 ${Number(_ov.inflow || 0).toLocaleString()}</span>
-                                    </div>
-                                </div>
-                                <div class="relative overflow-hidden rounded-2xl p-4 text-right" style="background:#0b0a18;border:1px solid rgba(52,211,153,.22)">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34d399">📈</div>
-                                        <span class="text-[9px] text-white/45 font-mono tracking-wider">أعضاء نشطون</span>
-                                    </div>
-                                    <div class="text-2xl font-black text-white">${_ov.active.toLocaleString()}</div>
-                                    <div class="h-1.5 rounded-full mt-2 overflow-hidden" style="background:rgba(255,255,255,.07)">
-                                        <div class="h-full rounded-full" style="width:${Math.min(100, Number(botGuild?.memberCount ? (_ov.active / botGuild.memberCount) * 100 : 0)).toFixed(2)}%;background:linear-gradient(90deg,#34d399,#22d3ee)"></div>
-                                    </div>
-                                    <span class="block text-[9.5px] text-emerald-300/80 mt-1 font-mono">${botGuild?.memberCount ? ((_ov.active / botGuild.memberCount) * 100).toFixed(2) : '0.00'}%</span>
-                                </div>
-                                <div class="relative overflow-hidden rounded-2xl p-4 text-right" style="background:#0b0a18;border:1px solid rgba(139,92,246,.22)">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#c4b5fd">👥</div>
-                                        <span class="text-[9px] text-white/45 font-mono tracking-wider">الأعضاء</span>
-                                    </div>
-                                    <div class="text-2xl font-black text-white">${(botGuild?.memberCount || 0).toLocaleString()}</div>
-                                    <div class="flex items-center gap-1 mt-1.5">
-                                        ${_ovAvatars.map(a => `<img src="${a}" class="w-5 h-5 rounded-full object-cover ring-1 ring-black/40" onerror="this.style.display='none'">`).join('')}
-                                        ${_ovAvatars.length === 0 ? '<span class="text-[10px] text-white/40">—</span>' : ''}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<!-- ═══════════ HERO ═══════════ -->
+<section class="ov3-hero mb-5">
+    <div class="relative p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-3 flex-wrap mb-5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full" style="background:rgba(16,185,129,.10);border:1px solid rgba(52,211,153,.32);backdrop-filter:blur(6px)">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span class="text-[11px] font-bold text-emerald-300">البوت متصل ويعمل</span>
+                <span class="text-[10px] font-mono text-emerald-200/50">·</span>
+                <span class="text-[10.5px] font-mono text-emerald-200/70">${Number(client?.ws?.ping || 0)}ms</span>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-xl" style="background:rgba(8,7,20,.55);border:1px solid rgba(139,92,246,.25);backdrop-filter:blur(8px)">
+                ${['24h', '7d', '30d'].map(p => `<a href="/dashboard/${guildId}?period=${p}" class="px-3 py-1.5 rounded-lg text-[10.5px] font-bold transition" style="${p === _ovPeriod ? 'background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 6px 18px -6px rgba(139,92,246,.9)' : 'color:rgba(255,255,255,.55)'}">${p === '24h' ? '24 ساعة' : p === '7d' ? '7 أيام' : '30 يوماً'}</a>`).join('')}
+            </div>
+        </div>
 
-                        <!-- أفضل 5 + اختصارات -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                            <div class="rounded-3xl p-5 text-right" style="background:#0b0a18;border:1px solid rgba(139,92,246,.22)">
-                                <div class="flex items-center justify-between mb-3">
-                                    <a href="/dashboard/${guildId}/analytics" class="text-[11px] text-purple-300 hover:text-white font-bold transition">عرض الكل ←</a>
-                                    <h4 class="font-black text-white text-sm flex items-center gap-2"><span>أفضل 5 في السيرفر</span><span>🏆</span></h4>
-                                </div>
-                                <div class="space-y-2">
-                                    ${guildLeaderboardUsers.slice(0, 5).map((u, i) => {
-                                        const _n = escHtml(u.display_name || u.username || `عضو #${String(u.user_id).slice(-4)}`);
-                                        const _av = u.avatar_url || (u.avatar ? `https://cdn.discordapp.com/avatars/${u.user_id}/${u.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png');
-                                        const _medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `<span class="text-[10px] font-mono text-white/40">#${i + 1}</span>`;
-                                        const _maxXp = Math.max(1, ...guildLeaderboardUsers.slice(0, 5).map(x => Number(x.total_xp || 0)));
-                                        const _pct = Math.min(100, Math.round((Number(u.total_xp || 0) / _maxXp) * 100));
-                                        return `<div class="rounded-xl p-2.5 transition" style="background:${i === 0 ? 'linear-gradient(90deg,rgba(244,192,79,.12),rgba(11,10,24,.6))' : '#080714'};border:1px solid ${i === 0 ? 'rgba(244,192,79,.45)' : 'rgba(139,92,246,.16)'}">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <div class="flex items-center gap-2 min-w-0">
-                                                    <span class="w-5 text-center shrink-0">${_medal}</span>
-                                                    <img src="${_av}" class="w-8 h-8 rounded-lg object-cover shrink-0" style="box-shadow:0 0 0 1px rgba(167,139,250,.35)" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
-                                                    <div class="min-w-0">
-                                                        <span class="block text-[11.5px] text-white font-bold truncate max-w-[150px]">${_n}</span>
-                                                        <span class="block text-[9.5px] text-white/45 font-mono">Lv.${u.level || u.max_level || 1}</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-left shrink-0">
-                                                    <span class="text-[11px] font-mono ${i === 0 ? 'text-amber-300' : 'text-purple-300'} block">⚡ ${Number(u.total_xp || 0).toLocaleString()} XP</span>
-                                                </div>
-                                            </div>
-                                            <div class="h-1 rounded-full mt-2 overflow-hidden" style="background:rgba(255,255,255,.06)">
-                                                <div class="h-full rounded-full" style="width:${_pct}%;background:${i === 0 ? 'linear-gradient(90deg,#f4c04f,#f59e0b)' : 'linear-gradient(90deg,#a855f7,#3b82f6)'}"></div>
-                                            </div>
-                                        </div>`;
-                                    }).join('')}
-                                    ${guildLeaderboardUsers.length === 0 ? '<p class="text-xs text-white/40 text-center py-4">لا توجد بيانات نشاط حتى الآن</p>' : ''}
-                                </div>
-                            </div>
-
-                            <div class="rounded-3xl p-5 text-right" style="background:#0b0a18;border:1px solid rgba(139,92,246,.22)">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[10px] text-white/40 font-mono">SHORTCUTS</span>
-                                    <h4 class="font-black text-white text-sm flex items-center gap-2"><span>اختصارات سريعة</span><span>⚡</span></h4>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    ${[
-                                        ['general', 'الأوامر', '⌨️'],
-                                        ['settings', 'الإعدادات العامة', '⚙️'],
-                                        ['levels', 'المستويات', '📈'],
-                                        ['logs', 'سجل السيرفر', '🗂️']
-                                    ].map(([sec, label, icon]) => `<a href="/dashboard/${guildId}/${sec}" class="flex items-center justify-between p-3 rounded-xl transition group" style="background:#080714;border:1px solid rgba(139,92,246,.18)">
-                                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);color:#c4b5fd">${icon}</span>
-                                        <span class="text-[11.5px] font-bold text-white group-hover:text-purple-200">${label}</span>
-                                    </a>`).join('')}
-                                </div>
-                                <div class="mt-3 rounded-xl p-3 flex items-center justify-between" style="background:rgba(139,92,246,.06);border:1px dashed rgba(139,92,246,.3)">
-                                    <a href="/dashboard" class="text-[10.5px] text-purple-300 font-bold hover:text-white">كل السيرفرات ←</a>
-                                    <span class="text-[10.5px] text-white/60">تبديل السيرفر من القائمة الجانبية</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- الأنظمة النشطة -->
-                        <div class="rounded-3xl p-5 text-right" style="background:#0b0a18;border:1px solid rgba(139,92,246,.22)">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-[10px] text-white/40 font-mono">SYSTEMS</span>
-                                <h4 class="font-black text-white text-sm flex items-center gap-2"><span>الأنظمة النشطة</span><span>🧩</span></h4>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                                ${_sysList.map(s => `<a href="/dashboard/${guildId}/${s.sec}" class="group flex items-center justify-between gap-3 p-3 rounded-xl transition" style="background:${s.on ? 'linear-gradient(90deg,rgba(139,92,246,.10),#080714)' : '#080714'};border:1px solid ${s.on ? 'rgba(139,92,246,.4)' : 'rgba(255,255,255,.06)'}">
-                                    <span class="flex items-center gap-2 min-w-0">
-                                        <span class="text-[13px]">${s.icon}</span>
-                                        <span class="min-w-0">
-                                            <span class="block text-[11.5px] font-bold text-white truncate">${s.label}</span>
-                                            <span class="block text-[9.5px] text-white/40 truncate">${s.desc}</span>
-                                        </span>
-                                    </span>
-                                    <span class="w-8 h-4 rounded-full relative shrink-0" style="background:${s.on ? 'linear-gradient(90deg,#a855f7,#6366f1)' : 'rgba(255,255,255,.10)'}">
-                                        <span class="absolute top-0.5 w-3 h-3 rounded-full bg-white" style="right:${s.on ? '2px' : '18px'}"></span>
-                                    </span>
-                                </a>`).join('')}
-                            </div>
-                        </div>
-
+        <div class="flex items-center justify-between gap-5 flex-wrap">
+            <div class="flex items-center gap-4 min-w-0">
+                <div class="relative shrink-0">
+                    <div class="absolute inset-0 rounded-[22px] blur-xl opacity-60" style="background:linear-gradient(135deg,#a855f7,#4f46e5)"></div>
+                    <img src="${guildIcon}" class="relative w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-[22px] object-cover" style="border:2px solid rgba(196,181,253,.55)" alt="">
+                    <span class="absolute -bottom-1.5 -left-1.5 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black" style="background:linear-gradient(135deg,#10b981,#059669);border:2px solid #0b0918;box-shadow:0 0 12px rgba(16,185,129,.6)">✓</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-black text-white truncate max-w-[46vw]">${escHtml(guild.name || 'Nebula')}</h1>
+                        <span class="px-2 py-0.5 rounded-md text-[9px] font-black tracking-wider" style="background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.4);color:#e9d5ff">NEBULA</span>
                     </div>
+                    <button type="button" onclick="try{navigator.clipboard.writeText('${guildId}');this.lastElementChild.textContent='✓';var b=this;setTimeout(function(){b.lastElementChild.textContent='⧉';},1200);}catch(e){}" class="mt-1 inline-flex items-center gap-1.5 text-[10.5px] font-mono text-white/45 hover:text-purple-200 transition" title="نسخ آيدي السيرفر">
+                        <span>${guildId}</span><span class="text-[10px]">⧉</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 flex-wrap mt-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10.5px] font-bold text-white/75" style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)">👥 ${(botGuild?.memberCount || 0).toLocaleString('en-US')} عضو</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10.5px] font-bold text-white/75" style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)"># ${(botGuild?.channels?.cache?.size || 0)} قناة</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10.5px] font-bold text-white/75" style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)">🎖 ${_gRoles} رتبة</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10.5px] font-bold text-white/75" style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)">📅 ${_gCreatedStr}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl" style="background:rgba(8,7,20,.5);border:1px solid rgba(139,92,246,.22);backdrop-filter:blur(6px)">
+                    ${_ovAvatars.length ? _ovAvatars.map((a, i) => `<img src="${a}" class="w-7 h-7 rounded-full object-cover" style="border:2px solid #0d0b1c;margin-inline-start:${i ? '-10px' : '0'}" onerror="this.style.display='none'" alt="">`).join('') : '<span class="text-[10px] text-white/40">لا أعضاء</span>'}
+                    <span class="text-[10px] text-white/45 font-bold">${_ov.active} نشط الآن</span>
+                </div>
+                <a href="https://discord.com/channels/${guildId}" target="_blank" class="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-xl text-[11px] font-bold transition text-white/80 hover:text-white" style="background:rgba(255,255,255,.06);border:1px solid rgba(139,92,246,.25)">
+                    <span>💬</span><span>فتح ديسكورد</span>
+                </a>
+                <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="h-9 px-4 inline-flex items-center gap-1.5 rounded-xl text-[11px] font-black transition hover:brightness-110" style="background:linear-gradient(135deg,#a855f7,#4f46e5);color:#fff;box-shadow:0 8px 22px -8px rgba(168,85,247,.9)">
+                    <span>＋</span><span>دعوة أعضاء</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-4 flex items-center justify-between gap-3 flex-wrap" style="border-top:1px solid rgba(255,255,255,.07)">
+            <p class="text-[10.5px] text-white/40">آخر تحديث مباشر من Discord و Turso — كل الأرقام حقيقية.</p>
+            <div class="flex items-center gap-3 text-[10.5px] text-white/50">
+                <span class="inline-flex items-center gap-1"><span class="text-purple-300">◷</span> التشغيل <b class="font-mono text-white/75">${Math.floor((client?.uptime || 0) / 3600000)}س</b></span>
+                <span class="w-px h-3" style="background:rgba(255,255,255,.12)"></span>
+                <span class="inline-flex items-center gap-1"><span class="text-purple-300">◈</span> البوست <b class="font-mono text-white/75">${_gBoostLabel}</b></span>
+                <span class="w-px h-3" style="background:rgba(255,255,255,.12)"></span>
+                <span class="inline-flex items-center gap-1"><span class="text-purple-300">◎</span> ${_ovPeriod === '24h' ? 'آخر 24 ساعة' : _ovPeriod === '30d' ? 'آخر 30 يوماً' : 'آخر ٧ أيام'}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ KPI CARDS ═══════════ -->
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
+
+    <div class="ov3-card p-4">
+        <div class="absolute inset-x-0 top-0 h-px" style="background:linear-gradient(90deg,transparent,rgba(244,192,79,.85),transparent)"></div>
+        <div class="flex items-start justify-between mb-2">
+            <div class="ov3-ico" style="background:rgba(244,192,79,.13);border:1px solid rgba(244,192,79,.38)">🪙</div>
+            <span class="text-[9px] font-mono tracking-widest text-white/30">COINS</span>
+        </div>
+        <div class="ov3-num text-3xl font-black" style="color:#ffd875">${_ov.coins.toLocaleString('en-US')}</div>
+        <div class="flex items-center justify-between mt-1.5 gap-2">
+            <span class="text-[10px] text-white/40">إجمالي العملات</span>
+            <span class="text-[10px] font-mono text-emerald-300/90">+${Number(_ov.inflow || 0).toLocaleString('en-US')}</span>
+        </div>
+    </div>
+
+    <div class="ov3-card p-4">
+        <div class="absolute inset-x-0 top-0 h-px" style="background:linear-gradient(90deg,transparent,rgba(52,211,153,.85),transparent)"></div>
+        <div class="flex items-start justify-between mb-2">
+            <div class="ov3-ico" style="background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.35)">⚡</div>
+            <span class="text-[9px] font-mono tracking-widest text-white/30">ACTIVE</span>
+        </div>
+        <div class="ov3-num text-3xl font-black text-white">${_ov.active.toLocaleString('en-US')}</div>
+        <div class="flex items-center justify-between mt-1.5 gap-2">
+            <span class="text-[10px] text-white/40">أعضاء نشطون</span>
+            <span class="text-[10px] font-mono text-emerald-300/90">${botGuild?.memberCount ? ((_ov.active / botGuild.memberCount) * 100).toFixed(2) : '0.00'}%</span>
+        </div>
+        <div class="h-1.5 rounded-full mt-2 overflow-hidden" style="background:rgba(255,255,255,.07)">
+            <div class="h-full rounded-full" style="width:${Math.min(100, botGuild?.memberCount ? (_ov.active / botGuild.memberCount) * 100 : 0).toFixed(1)}%;background:linear-gradient(90deg,#34d399,#22d3ee)"></div>
+        </div>
+    </div>
+
+    <div class="ov3-card p-4">
+        <div class="absolute inset-x-0 top-0 h-px" style="background:linear-gradient(90deg,transparent,rgba(168,85,247,.85),transparent)"></div>
+        <div class="flex items-start justify-between mb-2">
+            <div class="ov3-ico" style="background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.4)">🔁</div>
+            <span class="text-[9px] font-mono tracking-widest text-white/30">TX</span>
+        </div>
+        <div class="ov3-num text-3xl font-black text-white">${_ov.txCount.toLocaleString('en-US')}</div>
+        <div class="flex items-center justify-between mt-1.5 gap-2">
+            <span class="text-[10px] text-white/40">العمليات المسجلة</span>
+            <span class="text-[10px] font-mono text-purple-300/90">${_ovPeriod === '24h' ? '24س' : _ovPeriod === '30d' ? '30ي' : '7أيام'}</span>
+        </div>
+    </div>
+
+    <div class="ov3-card p-4">
+        <div class="absolute inset-x-0 top-0 h-px" style="background:linear-gradient(90deg,transparent,rgba(96,165,250,.85),transparent)"></div>
+        <div class="flex items-start justify-between mb-2">
+            <div class="ov3-ico" style="background:rgba(96,165,250,.13);border:1px solid rgba(96,165,250,.35)">👥</div>
+            <span class="text-[9px] font-mono tracking-widest text-white/30">MEMBERS</span>
+        </div>
+        <div class="ov3-num text-3xl font-black text-white">${(botGuild?.memberCount || 0).toLocaleString('en-US')}</div>
+        <div class="flex items-center gap-1 mt-1.5">
+            ${_ovAvatars.map(a => `<img src="${a}" class="w-5 h-5 rounded-full object-cover" style="border:1px solid #0b0a16;margin-inline-start:-6px" onerror="this.style.display='none'" alt="">`).join('')}
+            <span class="text-[10px] text-white/40 ms-1">${_gRoles} رتبة · ${(botGuild?.channels?.cache?.size || 0)} قناة</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ LEADERBOARD + SERVER INFO ═══════════ -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+
+    <div class="lg:col-span-2 ov3-card p-5">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <span class="ov3-ico" style="background:rgba(244,192,79,.12);border:1px solid rgba(244,192,79,.32)">🏆</span>
+                <div>
+                    <h3 class="text-[13.5px] font-black text-white">أفضل 5 في السيرفر</h3>
+                    <p class="text-[10px] text-white/40">ترتيب الأعضاء حسب نقاط XP</p>
+                </div>
+            </div>
+            <a href="/dashboard/${guildId}/analytics" class="text-[10.5px] font-bold text-purple-300 hover:text-white transition">عرض الكل ←</a>
+        </div>
+
+        <div class="space-y-1.5">
+            ${guildLeaderboardUsers.slice(0, 5).map((u, i) => {
+                const _n = escHtml(u.display_name || u.username || `عضو #${String(u.user_id).slice(-4)}`);
+                const _av = u.avatar_url || (u.avatar ? `https://cdn.discordapp.com/avatars/${u.user_id}/${u.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png');
+                const _pct = Math.min(100, Math.round((Number(u.total_xp || 0) / _ovTop) * 100));
+                const _medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `<span class="text-[10px] font-mono text-white/35">${i + 1}</span>`;
+                const _top = i === 0;
+                return `<div class="ov3-lb-row rounded-xl px-2.5 py-2" style="background:${_top ? 'linear-gradient(90deg,rgba(244,192,79,.10),rgba(10,9,21,.35))' : 'rgba(255,255,255,.018)'};border:1px solid ${_top ? 'rgba(244,192,79,.35)' : 'rgba(255,255,255,.055)'}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 text-center shrink-0 text-[13px]">${_medal}</span>
+                        <img src="${_av}" class="w-9 h-9 rounded-xl object-cover shrink-0" style="box-shadow:0 0 0 1px rgba(167,139,250,.3)" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" alt="">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11.5px] font-bold text-white truncate max-w-[42vw] sm:max-w-[260px]">${_n}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[8.5px] font-mono font-bold shrink-0" style="background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:#d8b4fe">LV ${u.level || u.max_level || 1}</span>
+                            </div>
+                            <div class="h-1 rounded-full mt-1.5 overflow-hidden" style="background:rgba(255,255,255,.06)">
+                                <div class="h-full rounded-full" style="width:${_pct}%;background:${_top ? 'linear-gradient(90deg,#f4c04f,#f59e0b)' : 'linear-gradient(90deg,#a855f7,#6366f1)'}"></div>
+                            </div>
+                        </div>
+                        <div class="text-left shrink-0">
+                            <div class="text-[11px] font-mono font-bold ${_top ? 'text-amber-300' : 'text-purple-200'}">${Number(u.total_xp || 0).toLocaleString('en-US')}</div>
+                            <div class="text-[8.5px] text-white/30 text-left">XP</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('')}
+            ${guildLeaderboardUsers.length === 0 ? '<div class="text-center py-8"><div class="text-2xl mb-1">🌙</div><p class="text-[11px] text-white/35">لا توجد بيانات نشاط بعد — أول رسالة تُسجَّل تظهر هنا.</p></div>' : ''}
+        </div>
+    </div>
+
+    <div class="ov3-card p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <span class="ov3-ico" style="background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.35)">🛰️</span>
+                <div>
+                    <h3 class="text-[13.5px] font-black text-white">نبض السيرفر</h3>
+                    <p class="text-[10px] text-white/40">نظرة سريعة على الحالة</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center py-2">
+            <div class="relative w-[122px] h-[122px] rounded-full ov3-ring" style="--p:${Math.min(100, botGuild?.memberCount ? (_ov.active / botGuild.memberCount) * 100 : 0).toFixed(1)}%;box-shadow:0 0 34px -6px rgba(168,85,247,.45)">
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10">
+                    <span class="ov3-num text-lg font-black text-white">${botGuild?.memberCount ? ((_ov.active / botGuild.memberCount) * 100).toFixed(1) : '0.0'}%</span>
+                    <span class="text-[8.5px] text-white/40">نسبة النشاط</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-2 pt-2">
+            ${[
+                ['القنوات', (botGuild?.channels?.cache?.size || 0).toLocaleString('en-US'), '📺'],
+                ['الرتب', _gRoles.toLocaleString('en-US'), '🎖'],
+                ['مستوى البوست', _gBoostLabel, '🚀'],
+                ['تاريخ الإنشاء', _gCreatedStr, '📅']
+            ].map(([k, v, ic]) => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)">
+                <span class="text-[10.5px] text-white/45 flex items-center gap-1.5"><span>${ic}</span>${k}</span>
+                <b class="text-[10.5px] font-mono text-white/80">${v}</b>
+            </div>`).join('')}
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ SYSTEMS + SHORTCUTS ═══════════ -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+    <div class="lg:col-span-2 ov3-card p-5">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <span class="ov3-ico" style="background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.36)">🧩</span>
+                <div>
+                    <h3 class="text-[13.5px] font-black text-white">الأنظمة النشطة</h3>
+                    <p class="text-[10px] text-white/40">حالة الميزات في السيرفر</p>
+                </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold" style="background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.28);color:#6ee7b7">${_sysOnCount} / ${_sysList.length} مفعّل</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${_sysList.map(s => `<a href="/dashboard/${guildId}/${s.sec}" class="ov3-sys group flex items-center gap-2.5 p-2.5 rounded-xl" style="background:${s.on ? 'rgba(139,92,246,.075)' : 'rgba(255,255,255,.018)'};border:1px solid ${s.on ? 'rgba(139,92,246,.3)' : 'rgba(255,255,255,.055)'}">
+                <span class="ov3-ico" style="width:32px;height:32px;border-radius:10px;font-size:13px;background:${s.on ? 'rgba(139,92,246,.16)' : 'rgba(255,255,255,.04)'};border:1px solid ${s.on ? 'rgba(168,85,247,.35)' : 'rgba(255,255,255,.06)'}">${s.icon}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-[11.5px] font-bold text-white truncate">${s.label}</span>
+                    <span class="block text-[9.5px] text-white/35 truncate">${s.desc}</span>
+                </span>
+                <span class="ov3-sys-go text-[10px] text-purple-300 shrink-0">‹</span>
+                <span class="w-8 h-4 rounded-full relative shrink-0" style="background:${s.on ? 'linear-gradient(90deg,#a855f7,#6366f1)' : 'rgba(255,255,255,.1)'};box-shadow:${s.on ? '0 0 12px rgba(168,85,247,.5)' : 'none'}">
+                    <span class="absolute top-0.5 w-3 h-3 rounded-full bg-white transition-all" style="right:${s.on ? '2px' : '18px'}"></span>
+                </span>
+            </a>`).join('')}
+        </div>
+    </div>
+
+    <div class="ov3-card p-5">
+        <div class="flex items-center gap-2 mb-4">
+            <span class="ov3-ico" style="background:rgba(251,146,60,.13);border:1px solid rgba(251,146,60,.32)">⚡</span>
+            <div>
+                <h3 class="text-[13.5px] font-black text-white">اختصارات سريعة</h3>
+                <p class="text-[10px] text-white/40">انتقل مباشرةً</p>
+            </div>
+        </div>
+        <div class="space-y-2">
+            ${[
+                ['general', 'الأوامر', 'كل الأوامر والخدمات', '⌨️', '#a855f7'],
+                ['settings', 'الإعدادات', 'ضبط السيرفر الأساسي', '⚙️', '#6366f1'],
+                ['levels', 'المستويات', 'XP ولوحة المتصدرين', '📈', '#22d3ee'],
+                ['logs', 'سجل السيرفر', 'الأحداث والعمليات', '🗂️', '#f4c04f'],
+                ['whitelist', 'القائمة البيضاء', 'أمان وصلاحيات', '🛡️', '#34d399']
+            ].map(([sec, t, d, ic, c]) => `<a href="/dashboard/${guildId}/${sec}" class="ov3-short flex items-center gap-2.5 p-2.5 rounded-xl" style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)">
+                <span class="ov3-ico" style="width:32px;height:32px;border-radius:10px;font-size:13px;background:color-mix(in srgb, ${c} 16%, transparent);border:1px solid color-mix(in srgb, ${c} 38%, transparent)">${ic}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-[11.5px] font-bold text-white">${t}</span>
+                    <span class="block text-[9.5px] text-white/35 truncate">${d}</span>
+                </span>
+                <span class="text-[11px] text-white/25">←</span>
+            </a>`).join('')}
+        </div>
+        <a href="/dashboard" class="mt-3 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[10.5px] font-bold text-purple-200 hover:text-white transition" style="background:rgba(139,92,246,.07);border:1px dashed rgba(139,92,246,.32)">
+            <span>⌂</span><span>تبديل السيرفر</span>
+        </a>
+    </div>
+</div>
+</div>
 `;
+;
 } else if (section === 'general' || section === 'commands') {
               formFieldsHtml = `<div id="cmdsMgmtRoot" data-nebula-manual-lang="true" class="space-y-6 text-right" dir="rtl" style="margin-top:0">
 
@@ -13686,10 +14072,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         </button>
                         <a href="/" class="flex items-center gap-2 shrink-0">
                             <img src="${botAvatarUrl}" class="w-8 h-8 rounded-xl object-cover" style="box-shadow:0 0 0 1px rgba(167,139,250,.45),0 0 18px rgba(139,92,246,.35)" alt="">
-                            <span class="font-black text-sm text-white tracking-wide hidden xs:inline">Nebula</span>
+                            <span class="font-black text-sm text-white tracking-wide hidden sm:inline">Nebula</span>
                         </a>
                         <span class="text-white/20 hidden sm:inline">/</span>
-                        <a href="/dashboard/manage?manage=1" class="text-[10.5px] text-purple-300 hover:text-white hidden sm:inline whitespace-nowrap">لوحة التحكم</a>
+                        <a href="/dashboard" class="text-[10.5px] text-purple-300 hover:text-white hidden sm:inline whitespace-nowrap">لوحة التحكم</a>
                         <span class="text-white/20 hidden sm:inline">/</span>
                         <span class="text-[11px] text-white/70 truncate max-w-[120px] sm:max-w-[180px]">${escHtml(guild.name)}</span>
                     </div>
@@ -13718,7 +14104,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
                             <span>🌐</span><span>EN / AR</span>
                         </button>
-                        <a href="/dashboard/manage?manage=1" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
+                        <a href="/dashboard" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
                     </div>
                 </header>
 
@@ -13728,9 +14114,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <div class="flex-1 flex overflow-hidden relative w-full min-w-0 max-w-full">
                     
                     <!-- Main Content Form Area -->
-                    <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-7 overflow-y-auto ${section === 'embed' ? 'max-w-7xl' : 'max-w-6xl'} mx-auto w-full">
-                        <div class="${section === 'logs' ? '' : 'mb-6'}">
-                            <div class="relative overflow-hidden rounded-2xl mb-4${section === 'logs' ? ' hidden' : ''}" style="background:linear-gradient(105deg,rgba(76,29,149,.30),#0b0a18 55%);border:1px solid rgba(139,92,246,.28)">
+                    <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-7 overflow-y-auto ${(section === 'embed' || section === 'overview') ? 'max-w-7xl' : 'max-w-6xl'} mx-auto w-full">
+                        <div class="${(section === 'logs' || section === 'overview') ? '' : 'mb-6'}">
+                            <div class="relative overflow-hidden rounded-2xl mb-4${(section === 'logs' || section === 'overview') ? ' hidden' : ''}" style="background:linear-gradient(105deg,rgba(76,29,149,.30),#0b0a18 55%);border:1px solid rgba(139,92,246,.28)">
                                 <div class="absolute inset-y-0 right-0 w-1" style="background:linear-gradient(180deg,#a855f7,#4f46e5)"></div>
                                 <div class="relative px-4 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5 order-2 sm:order-1">
@@ -13787,7 +14173,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="text-[11px] font-bold text-white truncate flex-1">${escHtml(g.name)}</span>
                                     ${g.id === guildId ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}
                                 </a>`).join('') || '<div class="px-3 py-2 text-[11px] text-white/40">لا توجد سيرفرات أخرى</div>'}
-                                <a href="/dashboard/manage" class="flex items-center gap-2 px-3 py-2 border-t border-white/5 hover:bg-purple-500/10 transition">
+                                <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="flex items-center gap-2 px-3 py-2 border-t border-white/5 hover:bg-purple-500/10 transition">
                                     <span class="text-[11px] text-purple-300 font-bold">➕ إضافة البوت لسيرفر</span>
                                 </a>
                             </div>
