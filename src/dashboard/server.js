@@ -13657,6 +13657,23 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     max-width: 100vw !important;
                 }
                 </style>
+                <style>
+                html, body {
+                    background: radial-gradient(1200px 600px at 85% -10%, rgba(124, 58, 237, 0.18), transparent 60%),
+                                radial-gradient(900px 500px at 10% 100%, rgba(37, 99, 235, 0.14), transparent 55%),
+                                #05050c !important;
+                }
+                aside, header { backdrop-filter: blur(18px) saturate(140%) !important; }
+                .rounded-2xl, .rounded-3xl { transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important; }
+                .rounded-2xl:hover, .rounded-3xl:hover { border-color: rgba(139, 92, 246, 0.38) !important; box-shadow: 0 10px 30px -10px rgba(124, 58, 237, 0.22) !important; }
+                input, select, textarea { transition: border-color 0.2s ease, box-shadow 0.2s ease !important; }
+                input:focus, select:focus, textarea:focus { border-color: rgba(167, 139, 250, 0.7) !important; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18) !important; outline: none !important; }
+                button:not(:disabled):hover { transform: translateY(-1px); }
+                ::-webkit-scrollbar { width: 6px; height: 6px; }
+                ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+                ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 9999px; }
+                ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.6); }
+                </style>
                 <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
                 <script src="/js/settings-save.js?v=${global._nebulaBootTime || '1'}"></script>
                 <script>window.DOT_GROUPS = ${JSON.stringify(DOT_GROUPS)};</script>
