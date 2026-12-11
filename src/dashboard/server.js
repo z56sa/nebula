@@ -334,11 +334,19 @@ module.exports = function (app, client) {
             <div>
                 <p class="mb-1.5 px-3 text-[11px] text-white/30">الحساب</p>
                 <ul class="grid gap-0.5">
-                    <li><a href="/dashboard" class="relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm ovh-nav-active"><span class="relative text-[15px]">🏠</span><span class="relative flex-1">الرئيسية</span></a></li>
-                    <li><a href="/dashboard/account" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">👤</span><span class="flex-1">حسابي</span></a></li>
-                    <li><a href="/dashboard/account#shop" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🛍️</span><span class="flex-1">المتجر</span></a></li>
-                    <li><a href="/dashboard/account#transactions" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🧾</span><span class="flex-1">المعاملات</span></a></li>
-                    <li><a href="/dashboard/account#privacy" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🛡️</span><span class="flex-1">الخصوصية</span></a></li>
+                    <li><a href="/dashboard" class="relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm ovh-nav-active"><span class="relative text-[15px]">🏠</span><span class="relative flex-1">نظرة عامة</span></a></li>
+                    <li><a href="/dashboard/account" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">👤</span><span class="flex-1">ملفي الشخصي</span></a></li>
+                    <li><a href="/dashboard/account#transactions" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">💳</span><span class="flex-1">الرصيد والعمليات</span></a></li>
+                    <li><a href="/dashboard/shop" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🛒</span><span class="flex-1">المتجر</span></a></li>
+                    <li><a href="/dashboard/manage#daily" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🎁</span><span class="flex-1">المكافأة اليومية</span></a></li>
+                    <li><a href="/dashboard/account#tab-privacy" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🛡️</span><span class="flex-1">الخصوصية</span></a></li>
+                </ul>
+            </div>
+
+            <div class="mt-6">
+                <p class="mb-1.5 px-3 text-[11px] text-white/30">المجتمع</p>
+                <ul class="grid gap-0.5">
+                    <li><a href="/dashboard/manage#leaderboard" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🏆</span><span class="flex-1">المتصدرين</span></a></li>
                 </ul>
             </div>
 
