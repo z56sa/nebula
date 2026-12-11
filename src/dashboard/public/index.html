@@ -405,44 +405,78 @@
     </div>
 
     <!-- Main Hero Section -->
-    <main class="max-w-4xl mx-auto px-6 py-20 text-center flex-1 flex flex-col items-center justify-center">
-        
-        <!-- Feature Badge -->
-        <div class="nebula-badge px-5 py-1.5 rounded-full text-xs font-black mb-8 tracking-wide shadow-sm flex items-center gap-2">
-            <span>✨</span>
-            <span class="lang-ar">جديد: نظام التذاكر والتحكم المتطور</span>
-            <span class="lang-en">New: Advanced Ticket System & Controls</span>
-        </div>
+    <main class="max-w-6xl mx-auto px-6 py-14 flex-1 flex flex-col items-center justify-center">
+        <!-- Hero 2-Column Layout (mlk.cash structure, Nebula theme) -->
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
+            <div class="lg:col-span-7 text-center lg:text-right flex flex-col items-center lg:items-start">
+                <!-- Feature Badge -->
+                <div class="nebula-badge px-5 py-1.5 rounded-full text-xs font-black mb-6 tracking-wide shadow-sm flex items-center gap-2">
+                    <span>✨</span>
+                    <span class="lang-ar">جديد: نظام التذاكر والتحكم المتطور</span>
+                    <span class="lang-en">New: Advanced Ticket System & Controls</span>
+                </div>
 
-        <!-- Main Heading -->
-        <h1 class="text-4xl sm:text-6xl md:text-7xl font-black text-white leading-tight mb-8 tracking-tight">
-            <span class="lang-ar">اصنع خادم ديسكورد</span>
-            <span class="lang-en">Build a Professional</span><br>
-            <span class="lang-ar bg-gradient-to-r from-purple-400 via-blue-400 to-blue-300 bg-clip-text text-transparent">احترافي!</span>
-            <span class="lang-en bg-gradient-to-r from-purple-400 via-blue-400 to-blue-300 bg-clip-text text-transparent">Discord Server!</span>
-        </h1>
+                <!-- Main Heading -->
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-white leading-tight mb-6 tracking-tight">
+                    <span class="lang-ar">اصنع خادم ديسكورد</span>
+                    <span class="lang-en">Build a Professional</span><br>
+                    <span class="lang-ar bg-gradient-to-r from-purple-400 via-blue-400 to-blue-300 bg-clip-text text-transparent">احترافي!</span>
+                    <span class="lang-en bg-gradient-to-r from-purple-400 via-blue-400 to-blue-300 bg-clip-text text-transparent">Discord Server!</span>
+                </h1>
 
-        <!-- Subtitle Description -->
-        <p class="text-white text-sm md:text-base leading-relaxed max-w-2xl mb-12 font-semibold">
-            <span class="lang-ar">بوت متعدد الأغراض قابل للتخصيص جداً حيث يوفر لك تخصيص صورة كرسالة ترحيبية وسجلات متعمقة وأوامر اجتماعية وإشراف وأكثر ...</span>
-            <span class="lang-en">A highly customizable multipurpose bot offering custom welcome images, deep server logs, social commands, moderation, and much more...</span>
-        </p>
+                <!-- Subtitle Description -->
+                <p class="text-gray-300 text-sm md:text-base leading-relaxed max-w-xl mb-8 font-semibold">
+                    <span class="lang-ar">بوت متعدد الأغراض قابل للتخصيص جداً حيث يوفر لك تخصيص صورة كرسالة ترحيبية وسجلات متعمقة وأوامر اجتماعية وإشراف وأكثر ...</span>
+                    <span class="lang-en">A highly customizable multipurpose bot offering custom welcome images, deep server logs, social commands, moderation, and much more...</span>
+                </p>
 
-        <!-- Two Action Buttons -->
-        <div class="flex flex-wrap items-center justify-center gap-4 w-full max-w-md mb-12">
-            <!-- Add Bot -->
-            <a id="heroAddBotBtn" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&permissions=8&scope=bot%20applications.commands" target="_blank" class="flex-1 min-w-[180px] py-4 nebula-btn-primary font-black rounded-2xl text-sm text-center shadow-xl flex items-center justify-center gap-2">
-                <span>➕</span>
-                <span class="lang-ar">إضافة البوت في Discord</span>
-                <span class="lang-en">Add to Discord</span>
-            </a>
+                <!-- Two Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 w-full max-w-md">
+                    <a id="heroAddBotBtn" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&permissions=8&scope=bot%20applications.commands" target="_blank" class="flex-1 min-w-[180px] py-4 nebula-btn-primary font-black rounded-2xl text-sm text-center shadow-xl flex items-center justify-center gap-2">
+                        <span>➕</span>
+                        <span class="lang-ar">إضافة البوت في Discord</span>
+                        <span class="lang-en">Add to Discord</span>
+                    </a>
+                    <a href="/dashboard/manage" class="flex-1 min-w-[150px] py-4 nebula-btn-secondary font-black rounded-2xl text-sm text-center flex items-center justify-center gap-2">
+                        <span>⚙️</span>
+                        <span class="lang-ar">لوحة التحكم</span>
+                        <span class="lang-en">Dashboard</span>
+                    </a>
+                </div>
+            </div>
 
-            <!-- Dashboard -->
-            <a href="/dashboard/manage" class="flex-1 min-w-[150px] py-4 nebula-btn-secondary font-black rounded-2xl text-sm text-center flex items-center justify-center gap-2">
-                <span>⚙️</span>
-                <span class="lang-ar">لوحة التحكم</span>
-                <span class="lang-en">Dashboard</span>
-            </a>
+            <!-- Visual Profile Preview Card (Nebula Theme) -->
+            <div class="lg:col-span-5 w-full">
+                <div class="bg-[#0b1526]/90 backdrop-blur-xl border border-purple-500/30 rounded-3xl p-6 shadow-2xl shadow-purple-900/20 text-right space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center text-2xl font-black text-white shadow-lg">N</div>
+                            <div>
+                                <div class="font-black text-lg text-white">Nebula Bot</div>
+                                <div class="text-xs text-purple-300 font-bold">Level 10 • #1 Server</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">Online</span>
+                    </div>
+                    <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-purple-500 to-blue-500 w-3/4 rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                        <div class="bg-white/5 rounded-xl p-2.5">
+                            <div class="text-xs text-gray-400">الحماية</div>
+                            <div class="text-sm font-black text-purple-300 mt-0.5">100%</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-2.5">
+                            <div class="text-xs text-gray-400">الاقتصاد</div>
+                            <div class="text-sm font-black text-amber-400 mt-0.5">Gold</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-2.5">
+                            <div class="text-xs text-gray-400">التذاكر</div>
+                            <div class="text-sm font-black text-blue-300 mt-0.5">Pro</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Live Stats Strip -->
