@@ -2069,6 +2069,27 @@ function filterHomeGuilds(v) {
                 <h2 class="text-xl font-black text-white">💳 الرصيد والعمليات</h2>
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">${coins.toLocaleString('en-US')} 🪙</span>
             </div>
+            <div class="nb-card rounded-2xl p-5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-white/50">محفظة Nebula</div>
+                    <div class="text-3xl font-black text-amber-400 font-mono mt-1">${coins.toLocaleString('en-US')} <span class="text-sm text-white/60">Gold</span></div>
+                </div>
+                <div class="text-4xl">🪙</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="text-xs text-white/45">الوارد</div>
+                    <div class="text-xl font-black text-emerald-400 font-mono mt-1">+${txRows.filter(t => Number(t.amount) > 0).reduce((s, t) => s + Number(t.amount), 0).toLocaleString('en-US')}</div>
+                </div>
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="text-xs text-white/45">الصادر</div>
+                    <div class="text-xl font-black text-rose-400 font-mono mt-1">${txRows.filter(t => Number(t.amount) < 0).reduce((s, t) => s + Number(t.amount), 0).toLocaleString('en-US')}</div>
+                </div>
+                <div class="nb-card rounded-2xl p-4">
+                    <div class="text-xs text-white/45">إجمالي العمليات</div>
+                    <div class="text-xl font-black text-white font-mono mt-1">${txRows.length}</div>
+                </div>
+            </div>
             ${txRows.length ? `
             <div class="nb-card rounded-2xl overflow-hidden">
                 <table class="w-full text-[12px] text-right">
@@ -2102,6 +2123,13 @@ function filterHomeGuilds(v) {
                     <span class="text-[12px] font-bold text-gray-200">إخفاء رصيدي عن الآخرين</span>
                     <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
                 </label>
+            </div>
+            <div class="nb-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-bold text-white">تسجيل الخروج من جميع الأجهزة</div>
+                    <div class="text-xs text-white/45 mt-0.5">إنهاء جلستك النشطة على الموقع</div>
+                </div>
+                <a href="${logoutHref(req)}" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition">تسجيل الخروج</a>
             </div>
         </section>
     </main>
