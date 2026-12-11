@@ -426,20 +426,50 @@ module.exports = function (app, client) {
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2 rounded-2xl border border-white/[.07] bg-[#0b0916] p-5">
-                            <span class="flex items-center gap-2 text-sm text-white/45"><span>🗂️</span> سيرفراتك</span>
-                            <span class="ovh-num mt-2 block font-mono text-xl text-white">${_resolved.length}</span>
-                            <span class="mt-0.5 block text-[10.5px] text-white/35">${_onlineCount} متصل · ${_offlineCount} غير متصل</span>
+                    <div class="rounded-2xl border border-purple-500/25 bg-[#120D20] p-5 flex flex-col justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="relative shrink-0">
+                                <img src="${userAvatar}" alt="" class="w-14 h-14 rounded-full object-cover ring-2 ring-[#8B35FF]">
+                                <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#00E58A] ring-2 ring-[#120D20]"></span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-black text-sm text-white truncate">${escHtml(user.username)}</div>
+                                <div class="text-xs text-[#FFC52E] font-mono mt-1">🪙 ${Number(_myCoins || 0).toLocaleString('en-US')} Gold</div>
+                            </div>
                         </div>
-                        <div class="rounded-2xl border border-white/[.07] bg-[#0b0916] p-5">
-                            <span class="flex items-center gap-2 text-sm text-white/45"><span>👥</span> إجمالي الأعضاء</span>
-                            <span class="ovh-num mt-2 block font-mono text-xl text-white">${Number(_totalMembers || 0).toLocaleString('en-US')}</span>
+                        <a href="/dashboard/account" class="w-full py-2 rounded-xl border border-purple-500/30 bg-[#19112B] hover:bg-purple-500/20 text-center text-xs font-bold text-white transition">👤 حسابي</a>
+                    </div>
+                </section>
+
+                <!-- 4-Column Statistics Cards -->
+                <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-2xl border border-amber-500/20 bg-[#120D20] p-5 flex items-center justify-between">
+                        <div>
+                            <div class="text-2xl font-black text-white font-mono">${Number(_myCoins || 0).toLocaleString('en-US')}</div>
+                            <div class="text-xs text-[#A99BBF] mt-1">رصيدك من الذهب</div>
                         </div>
-                        <div class="rounded-2xl border border-white/[.07] bg-[#0b0916] p-5">
-                            <span class="flex items-center gap-2 text-sm text-white/45"><span>🪙</span> رصيدك</span>
-                            <span class="ovh-num mt-2 block font-mono text-xl" style="color:#ffd875">${Number(_myCoins || 0).toLocaleString('en-US')}</span>
+                        <span class="text-3xl">🪙</span>
+                    </div>
+                    <div class="rounded-2xl border border-purple-500/20 bg-[#120D20] p-5 flex items-center justify-between">
+                        <div>
+                            <div class="text-2xl font-black text-white font-mono">${Number(_totalMembers || 0).toLocaleString('en-US')}</div>
+                            <div class="text-xs text-[#A99BBF] mt-1">إجمالي الأعضاء</div>
                         </div>
+                        <span class="text-3xl">👥</span>
+                    </div>
+                    <div class="rounded-2xl border border-blue-500/20 bg-[#120D20] p-5 flex items-center justify-between">
+                        <div>
+                            <div class="text-2xl font-black text-white font-mono">${_onlineCount} / ${_resolved.length}</div>
+                            <div class="text-xs text-[#A99BBF] mt-1">السيرفرات المتصلة</div>
+                        </div>
+                        <span class="text-3xl">🖥️</span>
+                    </div>
+                    <div class="rounded-2xl border border-emerald-500/20 bg-[#120D20] p-5 flex items-center justify-between">
+                        <div>
+                            <div class="text-2xl font-black text-[#00E58A] font-mono">${client?.ws?.ping > 0 ? client.ws.ping + 'ms' : 'Online'}</div>
+                            <div class="text-xs text-[#A99BBF] mt-1">زمن الاستجابة</div>
+                        </div>
+                        <span class="text-3xl">🚀</span>
                     </div>
                 </section>
 
