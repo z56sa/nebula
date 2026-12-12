@@ -588,18 +588,6 @@ const canvasUtil = {
     const tx = 283;
     const rightEdge = W - 56;
 
-    const mb = userData.badges || {};
-    const badgeList = [
-      { type: 'crown',   on: Boolean(mb.owner   ?? (member.guild?.ownerId === member.id)) },
-      { type: 'shield',  on: Boolean(mb.admin   ?? (member.permissions?.has('Administrator') || member.permissions?.has('ManageGuild'))) },
-      { type: 'bolt',    on: Boolean(mb.booster ?? Boolean(member.premiumSince)) },
-      { type: 'star',    on: Boolean(mb.active  ?? ((rankData.level || 1) >= 5 || (userData.streak || 0) >= 3)) },
-      { type: 'diamond', on: Boolean(mb.vip     ?? ((userData.coins || 0) >= 10000 || (rankData.level || 1) >= 15)) }
-    ].filter(b => b.on);
-    badgeList.forEach((b, i) => {
-      drawEmblemBadge(ctx, rightEdge - 16 - i * 40, 72, 15, b.type, true);
-    });
-
     const shopBadges = (Array.isArray(userData.shopBadges) ? userData.shopBadges : [])
       .map(v => String(v || ''))
       .filter(id => /^[a-z0-9_-]+$/.test(id))
@@ -612,7 +600,7 @@ const canvasUtil = {
         _shopBadgeImgCache.set(bid, img);
       }
       if (!img) continue;
-      const bx = rightEdge - 16 - (badgeList.length + i) * 40;
+      const bx = rightEdge - 16 - i * 40;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, bx - 17, 72 - 17, 34, 34);
@@ -620,7 +608,7 @@ const canvasUtil = {
     }
 
     const displayName = member.displayName || member.user.globalName || member.user.username;
-    const nameMaxW = Math.max(60, rightEdge - tx - badgeList.length * 40 - shopBadges.length * 40 - 10);
+    const nameMaxW = Math.max(60, rightEdge - tx - shopBadges.length * 40 - 10);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffffff';

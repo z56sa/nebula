@@ -902,12 +902,25 @@ module.exports = function (app, client) {
                         <div class="bp-line"><span>الرصيد</span><b><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span> Gold</b></div>
                     </div>
                     <div class="bp-slots" id="spaBpSlots">
-                        <div class="bp-slot empty"><span>+</span></div>
-                        <div class="bp-slot empty"><span>+</span></div>
-                        <div class="bp-slot empty"><span>+</span></div>
+                        <button type="button" class="bp-slot empty" data-slot-open aria-label="إضافة شارة"><span>+</span></button>
+                        <button type="button" class="bp-slot empty" data-slot-open aria-label="إضافة شارة"><span>+</span></button>
+                        <button type="button" class="bp-slot empty" data-slot-open aria-label="إضافة شارة"><span>+</span></button>
                     </div>
                     <p class="bp-hint">الشارات المفعّلة تظهر في بطاقة بروفايلك بأمر /profile</p>
                 </aside>
+                </div>
+
+                <div class="spa-modal" id="spaBadgePicker" hidden role="dialog" aria-modal="true" aria-labelledby="spaBadgePickerTitle">
+                    <div class="spa-modal-card bp-picker-card">
+                        <button type="button" class="x-btn spa-modal-x" id="spaBadgePickerClose" aria-label="إغلاق"><svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5"/></svg></button>
+                        <h3 id="spaBadgePickerTitle">اختر شارة للتفعيل</h3>
+                        <label class="search bp-picker-search">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-search"></use></svg>
+                            <input id="spaBadgePickerSearch" type="search" placeholder="ابحث في شاراتي..." autocomplete="off">
+                        </label>
+                        <div class="bp-picker-grid" id="spaBadgePickerGrid"></div>
+                        <p class="bp-picker-empty hidden" id="spaBadgePickerEmpty">ما عندك شارات ثانية، اشترِ من القائمة</p>
+                    </div>
                 </div>
 
                 <div class="spa-modal" id="spaShopModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaShopModalTitle">
@@ -1521,9 +1534,9 @@ function _spaRenderBadgePreview() {
         for (var i = 0; i < 3; i++) {
             var bid = equipped[i];
             if (bid && byId[bid]) {
-                html += '<div class="bp-slot filled"><img src="' + _spaEsc(byId[bid].image) + '" alt="' + _spaEsc(byId[bid].name) + '"><button type="button" class="bp-slot-x" data-unequip-badge="' + _spaEsc(bid) + '" aria-label="إلغاء تفعيل الشارة">×</button></div>';
+                html += '<div class="bp-slot filled"><img src="' + _spaEsc(byId[bid].image) + '" alt="' + _spaEsc(byId[bid].name) + '"><button type="button" class="x-btn bp-slot-x" data-unequip-badge="' + _spaEsc(bid) + '" aria-label="إزالة الشارة"><svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5"/></svg></button></div>';
             } else {
-                html += '<div class="bp-slot empty"><span>+</span></div>';
+                html += '<button type="button" class="bp-slot empty" data-slot-open aria-label="إضافة شارة"><span>+</span></button>';
             }
         }
         slots.innerHTML = html;
@@ -1577,6 +1590,7 @@ function _spaEquipBadge(id, btn) {
         .then(function (res) {
             if (res.ok && res.data && res.data.success) {
                 _spaShopAlert(res.data.message || 'تم تفعيل الشارة', true);
+                _spaCloseBadgePicker();
                 _spaLoadBadges(true);
             } else {
                 _spaShopAlert((res.data && res.data.error) || 'فشل التفعيل', false);
@@ -1632,6 +1646,33 @@ function _spaSwitchShopTab(tab) {
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
 }
 
+function _spaOpenBadgePicker() {
+    _spaRenderBadgePicker((document.getElementById('spaBadgePickerSearch') || {}).value || '');
+    var m = document.getElementById('spaBadgePicker');
+    if (m) m.hidden = false;
+}
+
+function _spaCloseBadgePicker() {
+    var m = document.getElementById('spaBadgePicker');
+    if (m && !m.hidden) m.hidden = true;
+}
+
+function _spaRenderBadgePicker(q) {
+    var grid = document.getElementById('spaBadgePickerGrid');
+    if (!grid) return;
+    var query = String(q || '').trim().toLowerCase();
+    var avail = _spaBadgesAll.filter(function (b) {
+        if (!b.owned || b.equipped) return false;
+        if (query && String(b.name || '').toLowerCase().indexOf(query) < 0) return false;
+        return true;
+    });
+    grid.innerHTML = avail.map(function (b) {
+        return '<button type="button" class="bp-pick" data-pick-badge="' + _spaEsc(b.id) + '"><span class="badge-disc"><img class="badge-thumb" src="' + _spaEsc(b.image) + '" alt="" loading="lazy"></span><span>' + _spaEsc(b.name) + '</span></button>';
+    }).join('');
+    var empty = document.getElementById('spaBadgePickerEmpty');
+    if (empty) empty.classList.toggle('hidden', avail.length > 0);
+}
+
 function _spaInitShop() {
     var grid = document.getElementById('spaShopGrid');
     if (grid) {
@@ -1662,10 +1703,24 @@ function _spaInitShop() {
     var previewPanel = document.getElementById('spaBadgePreview');
     if (previewPanel) {
         previewPanel.addEventListener('click', function (ev) {
+            var open = ev.target.closest ? ev.target.closest('[data-slot-open]') : null;
+            if (open) { _spaOpenBadgePicker(); return; }
             var x = ev.target.closest ? ev.target.closest('[data-unequip-badge]') : null;
             if (x) _spaUnequipBadge(x.getAttribute('data-unequip-badge'), x);
         });
     }
+    var pickerClose = document.getElementById('spaBadgePickerClose');
+    if (pickerClose) pickerClose.addEventListener('click', _spaCloseBadgePicker);
+    var pickerModal = document.getElementById('spaBadgePicker');
+    if (pickerModal) pickerModal.addEventListener('click', function (ev) { if (ev.target === pickerModal) _spaCloseBadgePicker(); });
+    var pickerGrid = document.getElementById('spaBadgePickerGrid');
+    if (pickerGrid) pickerGrid.addEventListener('click', function (ev) {
+        var pick = ev.target.closest ? ev.target.closest('[data-pick-badge]') : null;
+        if (pick) _spaEquipBadge(pick.getAttribute('data-pick-badge'), pick);
+    });
+    var pickerSearch = document.getElementById('spaBadgePickerSearch');
+    if (pickerSearch) pickerSearch.addEventListener('input', function () { _spaRenderBadgePicker(pickerSearch.value); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') _spaCloseBadgePicker(); });
     document.querySelectorAll('[data-shop-tab]').forEach(function (tabBtn) {
         tabBtn.addEventListener('click', function () { _spaSwitchShopTab(tabBtn.getAttribute('data-shop-tab')); });
     });
