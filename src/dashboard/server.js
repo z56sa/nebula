@@ -825,6 +825,8 @@ module.exports = function (app, client) {
 
                 <div class="spa-alert hidden" id="spaShopAlert" role="status"></div>
 
+                <div class="shop-layout no-preview" id="spaShopLayout">
+                <div class="shop-main">
                 <div class="panel spa-loading hidden" id="spaShopLoading">
                     <span class="spa-spin" aria-hidden="true"></span>
                     <span>جارٍ تحميل المتجر...</span>
@@ -845,19 +847,61 @@ module.exports = function (app, client) {
                     </article>`).join('')}
                 </div>
 
-                <div class="shop-grid" id="spaBadgesGrid" hidden aria-label="شارات المتجر">
+                <div class="badge-filters" id="spaBadgesTools" hidden>
+                    <div class="badge-chips" role="group" aria-label="فلترة الشارات حسب السعر">
+                        <button type="button" class="badge-chip active" data-tier="all">الكل</button>
+                        <button type="button" class="badge-chip" data-tier="bronze">برونزي</button>
+                        <button type="button" class="badge-chip" data-tier="silver">فضي</button>
+                        <button type="button" class="badge-chip" data-tier="purple">بنفسجي</button>
+                        <button type="button" class="badge-chip" data-tier="gold">ذهبي</button>
+                    </div>
+                    <label class="search badge-search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-search"></use></svg>
+                        <input id="spaBadgeSearch" type="search" placeholder="ابحث باسم الشارة..." autocomplete="off">
+                    </label>
+                    <select class="badge-sort" id="spaBadgeSort" aria-label="ترتيب الشارات حسب السعر">
+                        <option value="default">الترتيب الافتراضي</option>
+                        <option value="asc">السعر: من الأقل</option>
+                        <option value="desc">السعر: من الأعلى</option>
+                    </select>
+                </div>
+
+                <div class="badge-grid" id="spaBadgesGrid" hidden aria-label="شارات المتجر">
                     ${SHOP_BADGES.map(item => `
-                    <article class="shop-card">
-                        <div class="badge-stage"><img src="${escHtml(item.image)}" alt="${escHtml(item.name)}" loading="lazy"></div>
-                        <div class="shop-body">
+                    <article class="badge-card">
+                        <img class="badge-thumb" src="${escHtml(item.image)}" alt="${escHtml(item.name)}" loading="lazy">
+                        <div class="badge-info">
                             <h3>${escHtml(item.name)}</h3>
-                            <p>${escHtml(item.desc)}</p>
-                            <div class="shop-foot">
-                                <span class="shop-price">${item.price === 0 ? 'مجاني' : `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>${Number(item.price).toLocaleString('en-US')}`}</span>
-                                <button type="button" class="btn btn-primary btn-sm" data-buy-badge-id="${escHtml(item.id)}" data-buy-badge-name="${escHtml(item.name)}" data-buy-badge-price="${item.price}">شراء</button>
-                            </div>
+                            <span class="shop-price">${item.price === 0 ? 'مجاني' : `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>${Number(item.price).toLocaleString('en-US')}`}</span>
                         </div>
+                        <button type="button" class="btn btn-primary btn-sm" data-buy-badge-id="${escHtml(item.id)}" data-buy-badge-name="${escHtml(item.name)}" data-buy-badge-price="${item.price}">شراء</button>
                     </article>`).join('')}
+                                </div>
+
+                <div class="panel spa-empty hidden" id="spaBadgesEmpty">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-search"></use></svg>
+                    <b>لا توجد شارات مطابقة</b>
+                    <p>جرّب تغيير الفلتر أو البحث بكلمة أخرى.</p>
+                </div>
+                </div>
+
+                <aside class="panel badge-preview" id="spaBadgePreview" hidden aria-label="معاينة البروفايل">
+                    <div class="bp-head"><b>معاينة البروفايل</b><span class="count-pill" id="spaBpCount">0/3</span></div>
+                    <div class="bp-card"${_currentWp ? ` style="background-image:linear-gradient(rgba(7,3,11,.72),rgba(7,3,11,.72)),url('${escHtml(_currentWp)}');background-size:cover;background-position:center"` : ''}>
+                        <div class="bp-top">
+                            <img class="av" src="${userAvatar}" alt="" width="40" height="40">
+                            <div class="bp-who"><b>${escHtml(user.username)}</b><small>Lv ${_accLevel}</small></div>
+                            <div class="bp-badges" id="spaBpBadges"></div>
+                        </div>
+                        <div class="bp-line"><span>الرصيد</span><b><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span> Gold</b></div>
+                    </div>
+                    <div class="bp-slots" id="spaBpSlots">
+                        <div class="bp-slot empty"><span>+</span></div>
+                        <div class="bp-slot empty"><span>+</span></div>
+                        <div class="bp-slot empty"><span>+</span></div>
+                    </div>
+                    <p class="bp-hint">الشارات المفعّلة تظهر في بطاقة بروفايلك بأمر /profile</p>
+                </aside>
                 </div>
 
                 <div class="spa-modal" id="spaShopModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaShopModalTitle">
@@ -1368,6 +1412,20 @@ function _spaUnequipBg(btn) {
 
 var _spaBadgesLoaded = false;
 
+var _spaBadgesLoaded = false;
+var _spaBadgesAll = [];
+var _spaEquippedOrder = [];
+var _spaBadgeTier = 'all';
+
+function _spaBadgeTierOf(price) {
+    var p = Number(price || 0);
+    if (p >= 500 && p <= 1000) return 'bronze';
+    if (p >= 1200 && p <= 2500) return 'silver';
+    if (p >= 3000 && p <= 5000) return 'purple';
+    if (p >= 6000 && p <= 15000) return 'gold';
+    return 'other';
+}
+
 function _spaRenderShopBadges(list) {
     var grid = document.getElementById('spaBadgesGrid');
     if (!grid) return;
@@ -1375,16 +1433,91 @@ function _spaRenderShopBadges(list) {
     list.forEach(function (item) {
         var foot;
         if (item.equipped) {
-            foot = '<span class="owned-badge equipped">مفعّلة</span><button type="button" class="btn btn-soft btn-sm" data-unequip-badge="' + _spaEsc(item.id) + '">إلغاء التفعيل</button>';
+            foot = '<button type="button" class="btn btn-soft btn-sm" data-unequip-badge="' + _spaEsc(item.id) + '">إلغاء</button>';
         } else if (item.owned) {
-            foot = '<span class="owned-badge">مملوكة</span><button type="button" class="btn btn-primary btn-sm" data-equip-badge="' + _spaEsc(item.id) + '">تفعيل</button>';
+            foot = '<button type="button" class="btn btn-primary btn-sm" data-equip-badge="' + _spaEsc(item.id) + '">تفعيل</button>';
         } else {
-            var price = Number(item.price || 0) === 0 ? 'مجاني' : '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>' + Number(item.price).toLocaleString('en-US');
-            foot = '<span class="shop-price">' + price + '</span><button type="button" class="btn btn-primary btn-sm" data-buy-badge-id="' + _spaEsc(item.id) + '" data-buy-badge-name="' + _spaEsc(item.name) + '" data-buy-badge-price="' + Number(item.price || 0) + '">شراء</button>';
+            foot = '<button type="button" class="btn btn-primary btn-sm" data-buy-badge-id="' + _spaEsc(item.id) + '" data-buy-badge-name="' + _spaEsc(item.name) + '" data-buy-badge-price="' + Number(item.price || 0) + '">شراء</button>';
         }
-        html += '<article class="shop-card' + (item.equipped ? ' is-equipped' : '') + '"><div class="badge-stage"><img src="' + _spaEsc(item.image) + '" alt="' + _spaEsc(item.name) + '" loading="lazy"></div><div class="shop-body"><h3>' + _spaEsc(item.name) + '</h3><p>' + _spaEsc(item.desc || '') + '</p><div class="shop-foot">' + foot + '</div></div></article>';
+        var priceHtml = item.equipped
+            ? '<span class="owned-badge equipped">مفعّلة</span>'
+            : (item.owned
+                ? '<span class="owned-badge">مملوكة</span>'
+                : '<span class="shop-price">' + (Number(item.price || 0) === 0 ? 'مجاني' : '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>' + Number(item.price).toLocaleString('en-US')) + '</span>');
+        html += '<article class="badge-card' + (item.equipped ? ' is-equipped' : '') + '"><img class="badge-thumb" src="' + _spaEsc(item.image) + '" alt="' + _spaEsc(item.name) + '" loading="lazy"><div class="badge-info"><h3>' + _spaEsc(item.name) + '</h3>' + priceHtml + '</div>' + foot + '</article>';
     });
     grid.innerHTML = html;
+}
+
+function _spaRenderBadgePreview() {
+    var byId = {};
+    _spaBadgesAll.forEach(function (b) { byId[b.id] = b; });
+    var equipped = (_spaEquippedOrder && _spaEquippedOrder.length
+        ? _spaEquippedOrder.filter(function (id) { return byId[id] && byId[id].equipped; })
+        : _spaBadgesAll.filter(function (b) { return b.equipped; }).map(function (b) { return b.id; })
+    ).slice(0, 3);
+
+    var slots = document.getElementById('spaBpSlots');
+    if (slots) {
+        var html = '';
+        for (var i = 0; i < 3; i++) {
+            var bid = equipped[i];
+            if (bid && byId[bid]) {
+                html += '<div class="bp-slot filled"><img src="' + _spaEsc(byId[bid].image) + '" alt="' + _spaEsc(byId[bid].name) + '"><button type="button" class="bp-slot-x" data-unequip-badge="' + _spaEsc(bid) + '" aria-label="إلغاء تفعيل الشارة">×</button></div>';
+            } else {
+                html += '<div class="bp-slot empty"><span>+</span></div>';
+            }
+        }
+        slots.innerHTML = html;
+    }
+    var row = document.getElementById('spaBpBadges');
+    if (row) {
+        row.innerHTML = equipped.map(function (id) {
+            var it = byId[id];
+            return it ? '<img src="' + _spaEsc(it.image) + '" alt="" loading="lazy">' : '';
+        }).join('');
+    }
+    var cnt = document.getElementById('spaBpCount');
+    if (cnt) cnt.textContent = equipped.length + '/3';
+}
+
+function _spaBadgesFromDom() {
+    var out = [];
+    document.querySelectorAll('#spaBadgesGrid [data-buy-badge-id]').forEach(function (b) {
+        var card = b.closest('.badge-card');
+        var img = card ? card.querySelector('img') : null;
+        out.push({
+            id: b.getAttribute('data-buy-badge-id'),
+            name: b.getAttribute('data-buy-badge-name') || '',
+            price: Number(b.getAttribute('data-buy-badge-price') || 0),
+            image: img ? (img.getAttribute('src') || '') : '',
+            owned: false,
+            equipped: false
+        });
+    });
+    return out;
+}
+
+function _spaApplyBadgeFilters() {
+    if (!_spaBadgesAll.length) {
+        var _domBadges = _spaBadgesFromDom();
+        if (_domBadges.length) _spaBadgesAll = _domBadges;
+    }
+    var qEl = document.getElementById('spaBadgeSearch');
+    var q = qEl ? qEl.value.trim().toLowerCase() : '';
+    var sortEl = document.getElementById('spaBadgeSort');
+    var sort = sortEl ? sortEl.value : 'default';
+    var list = _spaBadgesAll.filter(function (b) {
+        if (_spaBadgeTier !== 'all' && _spaBadgeTierOf(b.price) !== _spaBadgeTier) return false;
+        if (q && String(b.name || '').toLowerCase().indexOf(q) < 0) return false;
+        return true;
+    });
+    if (sort === 'asc') list = list.slice().sort(function (a, b) { return Number(a.price || 0) - Number(b.price || 0); });
+    if (sort === 'desc') list = list.slice().sort(function (a, b) { return Number(b.price || 0) - Number(a.price || 0); });
+    _spaRenderShopBadges(list);
+    var empty = document.getElementById('spaBadgesEmpty');
+    if (empty) empty.classList.toggle('hidden', list.length > 0);
+    _spaRenderBadgePreview();
 }
 
 function _spaLoadBadges(keepGrid) {
@@ -1398,8 +1531,10 @@ function _spaLoadBadges(keepGrid) {
         .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
         .then(function (d) {
             if (d && d.success && Array.isArray(d.badges)) {
-                _spaRenderShopBadges(d.badges);
+                _spaBadgesAll = d.badges;
+                _spaEquippedOrder = Array.isArray(d.equippedIds) ? d.equippedIds : [];
                 if (typeof d.balance === 'number') _spaSetCoins(d.balance);
+                _spaApplyBadgeFilters();
                 return true;
             }
             throw new Error('bad');
@@ -1467,8 +1602,14 @@ function _spaSwitchShopTab(tab) {
     });
     var bgGrid = document.getElementById('spaShopGrid');
     var badgeGrid = document.getElementById('spaBadgesGrid');
+    var tools = document.getElementById('spaBadgesTools');
+    var preview = document.getElementById('spaBadgePreview');
+    var layout = document.getElementById('spaShopLayout');
     if (bgGrid) bgGrid.hidden = isBadges;
     if (badgeGrid) badgeGrid.hidden = !isBadges;
+    if (tools) tools.hidden = !isBadges;
+    if (preview) preview.hidden = !isBadges;
+    if (layout) layout.classList.toggle('no-preview', !isBadges);
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
 }
 
@@ -1499,9 +1640,27 @@ function _spaInitShop() {
             _spaOpenBuy({ id: b.getAttribute('data-buy-badge-id'), name: b.getAttribute('data-buy-badge-name'), price: Number(b.getAttribute('data-buy-badge-price') || 0) }, 'badge');
         });
     }
+    var previewPanel = document.getElementById('spaBadgePreview');
+    if (previewPanel) {
+        previewPanel.addEventListener('click', function (ev) {
+            var x = ev.target.closest ? ev.target.closest('[data-unequip-badge]') : null;
+            if (x) _spaUnequipBadge(x.getAttribute('data-unequip-badge'), x);
+        });
+    }
     document.querySelectorAll('[data-shop-tab]').forEach(function (tabBtn) {
         tabBtn.addEventListener('click', function () { _spaSwitchShopTab(tabBtn.getAttribute('data-shop-tab')); });
     });
+    document.querySelectorAll('[data-tier]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            _spaBadgeTier = chip.getAttribute('data-tier');
+            document.querySelectorAll('[data-tier]').forEach(function (c) { c.classList.toggle('active', c === chip); });
+            _spaApplyBadgeFilters();
+        });
+    });
+    var searchEl = document.getElementById('spaBadgeSearch');
+    if (searchEl) searchEl.addEventListener('input', function () { _spaApplyBadgeFilters(); });
+    var sortEl = document.getElementById('spaBadgeSort');
+    if (sortEl) sortEl.addEventListener('change', function () { _spaApplyBadgeFilters(); });
     var cancel = document.getElementById('spaShopCancelBtn');
     if (cancel) cancel.addEventListener('click', _spaCloseBuy);
     var confirmBtn = document.getElementById('spaShopConfirmBtn');
@@ -3069,16 +3228,21 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         { id: 'wp_pixel_planet', name: 'خلفية كوكب الشهب', desc: 'كوكب بنفسجي وشهب عابرة', price: 1500, image: '/backgrounds/bg-030.jpg', wallpaper: '/backgrounds/bg-030.jpg' },
         { id: 'wp_moon_cat', name: 'خلفية قط القمر', desc: 'قط على هلال بين النجوم', price: 1500, image: '/backgrounds/bg-031.jpg', wallpaper: '/backgrounds/bg-031.jpg' }
     ];
-    const SHOP_BADGES = [
-        { id: 'flame', name: 'شارة اللهب', desc: 'لهب مشتعل لا ينطفئ', price: 1500, image: '/badges/flame.png' },
-        { id: 'heart', name: 'شارة القلب', desc: 'قلب نابض بالحب', price: 1500, image: '/badges/heart.png' },
-        { id: 'moon', name: 'شارة الهلال', desc: 'هلال هادئ في ليل طويل', price: 2000, image: '/badges/moon.png' },
-        { id: 'clover', name: 'شارة الحظ', desc: 'برسيمة الحظ الرباعية', price: 2000, image: '/badges/clover.png' },
-        { id: 'eye', name: 'شارة العين', desc: 'عين ترى ما لا يراه غيرك', price: 3000, image: '/badges/eye.png' },
-        { id: 'sword', name: 'شارة السيف', desc: 'سيف المحارب الشجاع', price: 3500, image: '/badges/sword.png' },
-        { id: 'gem', name: 'شارة الجوهرة', desc: 'جوهرة نادرة تلمع', price: 4000, image: '/badges/gem.png' },
-        { id: 'crown', name: 'شارة التاج', desc: 'تاج الملوك', price: 6000, image: '/badges/crown.png' }
-    ];
+    const SHOP_BADGES = (() => {
+        try {
+            const _raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'public', 'badges', 'badges.json'), 'utf8'));
+            return _raw.map(b => ({
+                id: String(b.id),
+                name: String(b.name || b.id).replace(/^شارة\s*/, '').trim(),
+                desc: '',
+                price: Number(b.price) || 0,
+                image: '/badges/' + String(b.id) + '.png'
+            }));
+        } catch (e) {
+            console.error('[SHOP] badges.json load failed:', e.message);
+            return [];
+        }
+    })();
 
     const _shopLocks = new Set();
 
@@ -3275,7 +3439,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             owned: owned.has(item.id),
             equipped: equippedIds.has(item.id)
         }));
-        return res.json({ success: true, badges, balance });
+        return res.json({ success: true, badges, equippedIds: database.getEquippedBadgeIds(user.id), balance });
     });
 
     app.post('/api/shop/badges/:id/buy', express.json(), async (req, res) => {

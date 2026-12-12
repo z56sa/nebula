@@ -1,0 +1,402 @@
+[
+ {
+  "id": "cat",
+  "name": "شارة القط",
+  "price": 500
+ },
+ {
+  "id": "dog",
+  "name": "شارة الكلب",
+  "price": 500
+ },
+ {
+  "id": "fish",
+  "name": "شارة السمكة",
+  "price": 500
+ },
+ {
+  "id": "bird",
+  "name": "شارة العصفور",
+  "price": 500
+ },
+ {
+  "id": "rabbit",
+  "name": "شارة الأرنب",
+  "price": 500
+ },
+ {
+  "id": "turtle",
+  "name": "شارة السلحفاة",
+  "price": 500
+ },
+ {
+  "id": "paw",
+  "name": "شارة المخلب",
+  "price": 750
+ },
+ {
+  "id": "butterfly",
+  "name": "شارة الفراشة",
+  "price": 750
+ },
+ {
+  "id": "bee",
+  "name": "شارة النحلة",
+  "price": 750
+ },
+ {
+  "id": "penguin",
+  "name": "شارة البطريق",
+  "price": 750
+ },
+ {
+  "id": "owl",
+  "name": "شارة البومة",
+  "price": 750
+ },
+ {
+  "id": "duck",
+  "name": "شارة البطة",
+  "price": 750
+ },
+ {
+  "id": "coffee",
+  "name": "شارة القهوة",
+  "price": 1000
+ },
+ {
+  "id": "pizza",
+  "name": "شارة البيتزا",
+  "price": 1000
+ },
+ {
+  "id": "burger",
+  "name": "شارة البرجر",
+  "price": 1000
+ },
+ {
+  "id": "icecream",
+  "name": "شارة الآيسكريم",
+  "price": 1000
+ },
+ {
+  "id": "apple",
+  "name": "شارة التفاحة",
+  "price": 1000
+ },
+ {
+  "id": "cake",
+  "name": "شارة الكيكة",
+  "price": 1000
+ },
+ {
+  "id": "sun",
+  "name": "شارة الشمس",
+  "price": 1200
+ },
+ {
+  "id": "star",
+  "name": "شارة النجمة",
+  "price": 1200
+ },
+ {
+  "id": "bolt",
+  "name": "شارة البرق",
+  "price": 1200
+ },
+ {
+  "id": "snowflake",
+  "name": "شارة الثلج",
+  "price": 1200
+ },
+ {
+  "id": "drop",
+  "name": "شارة القطرة",
+  "price": 1200
+ },
+ {
+  "id": "leaf",
+  "name": "شارة الورقة",
+  "price": 1200
+ },
+ {
+  "id": "tree",
+  "name": "شارة الشجرة",
+  "price": 1800
+ },
+ {
+  "id": "flower",
+  "name": "شارة الزهرة",
+  "price": 1800
+ },
+ {
+  "id": "mountain",
+  "name": "شارة الجبل",
+  "price": 1800
+ },
+ {
+  "id": "wave",
+  "name": "شارة الموجة",
+  "price": 1800
+ },
+ {
+  "id": "cloud",
+  "name": "شارة الغيمة",
+  "price": 1800
+ },
+ {
+  "id": "mushroom",
+  "name": "شارة الفطر",
+  "price": 1800
+ },
+ {
+  "id": "music",
+  "name": "شارة الموسيقى",
+  "price": 2500
+ },
+ {
+  "id": "headphones",
+  "name": "شارة السماعة",
+  "price": 2500
+ },
+ {
+  "id": "camera",
+  "name": "شارة الكاميرا",
+  "price": 2500
+ },
+ {
+  "id": "book",
+  "name": "شارة الكتاب",
+  "price": 2500
+ },
+ {
+  "id": "brush",
+  "name": "شارة الفرشاة",
+  "price": 2500
+ },
+ {
+  "id": "anchor",
+  "name": "شارة المرساة",
+  "price": 2500
+ },
+ {
+  "id": "gamepad",
+  "name": "شارة يد التحكم",
+  "price": 3000
+ },
+ {
+  "id": "dice",
+  "name": "شارة النرد",
+  "price": 3000
+ },
+ {
+  "id": "chess",
+  "name": "شارة الفارس",
+  "price": 3000
+ },
+ {
+  "id": "cards",
+  "name": "شارة الورق",
+  "price": 3000
+ },
+ {
+  "id": "target",
+  "name": "شارة الهدف",
+  "price": 3000
+ },
+ {
+  "id": "rocket",
+  "name": "شارة الصاروخ",
+  "price": 3000
+ },
+ {
+  "id": "ufo",
+  "name": "شارة الطبق الطائر",
+  "price": 4000
+ },
+ {
+  "id": "planet",
+  "name": "شارة الكوكب",
+  "price": 4000
+ },
+ {
+  "id": "alien",
+  "name": "شارة الفضائي",
+  "price": 4000
+ },
+ {
+  "id": "robot",
+  "name": "شارة الروبوت",
+  "price": 4000
+ },
+ {
+  "id": "ghost",
+  "name": "شارة الشبح",
+  "price": 4000
+ },
+ {
+  "id": "skull",
+  "name": "شارة الجمجمة",
+  "price": 4000
+ },
+ {
+  "id": "ninja",
+  "name": "شارة النينجا",
+  "price": 5000
+ },
+ {
+  "id": "pirate",
+  "name": "شارة القرصان",
+  "price": 5000
+ },
+ {
+  "id": "wizard",
+  "name": "شارة الساحر",
+  "price": 5000
+ },
+ {
+  "id": "shield",
+  "name": "شارة الدرع",
+  "price": 5000
+ },
+ {
+  "id": "axe",
+  "name": "شارة الفأس",
+  "price": 5000
+ },
+ {
+  "id": "bow",
+  "name": "شارة القوس",
+  "price": 5000
+ },
+ {
+  "id": "trophy",
+  "name": "شارة الكأس",
+  "price": 7500
+ },
+ {
+  "id": "medal",
+  "name": "شارة الوسام",
+  "price": 7500
+ },
+ {
+  "id": "diamond",
+  "name": "شارة الماسة",
+  "price": 7500
+ },
+ {
+  "id": "unicorn",
+  "name": "شارة وحيد القرن",
+  "price": 7500
+ },
+ {
+  "id": "castle",
+  "name": "شارة القلعة",
+  "price": 7500
+ },
+ {
+  "id": "infinity",
+  "name": "شارة اللانهاية",
+  "price": 7500
+ },
+ {
+  "id": "fire_heart",
+  "name": "شارة القلب الخارق",
+  "price": 10000
+ },
+ {
+  "id": "compass",
+  "name": "شارة البوصلة",
+  "price": 10000
+ },
+ {
+  "id": "key",
+  "name": "شارة المفتاح",
+  "price": 10000
+ },
+ {
+  "id": "hourglass",
+  "name": "شارة الساعة الرملية",
+  "price": 10000
+ },
+ {
+  "id": "bomb",
+  "name": "شارة القنبلة",
+  "price": 10000
+ },
+ {
+  "id": "flask",
+  "name": "شارة الإكسير",
+  "price": 10000
+ },
+ {
+  "id": "feather",
+  "name": "شارة الريشة",
+  "price": 15000
+ },
+ {
+  "id": "scroll",
+  "name": "شارة المخطوطة",
+  "price": 15000
+ },
+ {
+  "id": "bell",
+  "name": "شارة الجرس",
+  "price": 15000
+ },
+ {
+  "id": "gift",
+  "name": "شارة الهدية",
+  "price": 15000
+ },
+ {
+  "id": "balloon",
+  "name": "شارة البالون",
+  "price": 15000
+ },
+ {
+  "id": "moneybag",
+  "name": "شارة كيس الذهب",
+  "price": 15000
+ },
+ {
+  "id": "flame",
+  "name": "شارة اللهب",
+  "price": 1500
+ },
+ {
+  "id": "heart",
+  "name": "شارة القلب",
+  "price": 1500
+ },
+ {
+  "id": "moon",
+  "name": "شارة الهلال",
+  "price": 2000
+ },
+ {
+  "id": "clover",
+  "name": "شارة الحظ",
+  "price": 2000
+ },
+ {
+  "id": "eye",
+  "name": "شارة العين",
+  "price": 3000
+ },
+ {
+  "id": "sword",
+  "name": "شارة السيف",
+  "price": 3500
+ },
+ {
+  "id": "gem",
+  "name": "شارة الجوهرة",
+  "price": 4000
+ },
+ {
+  "id": "crown",
+  "name": "شارة التاج",
+  "price": 6000
+ }
+]
