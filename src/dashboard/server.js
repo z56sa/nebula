@@ -441,13 +441,7 @@ module.exports = function (app, client) {
         </nav>
 
         <div class="side-foot">
-            <a class="mini" href="#profile">
-                <img src="${userAvatar}" alt="" width="32" height="32">
-                <span class="who">
-                    <b>${escHtml(user.username)}</b>
-                    <small>Nebula v3.2</small>
-                </span>
-            </a>
+            <span class="side-version">Nebula v3.2</span>
             <a class="icon-btn" href="${logoutHref(req)}" aria-label="تسجيل الخروج" title="تسجيل الخروج">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-logout"></use></svg>
             </a>
@@ -493,8 +487,8 @@ module.exports = function (app, client) {
                             <a class="btn btn-primary" href="#servers">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-server"></use></svg><span>إدارة سيرفرك</span>
                             </a>
-                            <a class="btn btn-soft" href="#profile">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg><span>ملفي الشخصي</span>
+                            <a class="btn btn-soft" href="#daily">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>المكافأة اليومية</span>
                             </a>
                         </div>
                     </div>
