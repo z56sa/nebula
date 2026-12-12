@@ -183,6 +183,15 @@ class TursoSync {
         );
       `);
 
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS user_backgrounds (
+          user_id TEXT NOT NULL,
+          background_id TEXT NOT NULL,
+          purchased_at INTEGER DEFAULT 0,
+          PRIMARY KEY (user_id, background_id)
+        );
+      `);
+
       // 🪙 1.5b سجل حركات العملات الموحّد + جداول المتجر — تنشأ بTurso بعدّه حتى النسخة الجديدة تعمل بطبق
       await this.client.execute(`
         CREATE TABLE IF NOT EXISTS coin_transactions (
@@ -686,6 +695,8 @@ class TursoSync {
       // 🔒 إعدادات الخصوصية: استعادة من Turso + دفع المحلي (حتى لا تضيع عند إعادة تشغيل Render)
       try { await this.restoreTable(localDb, 'user_privacy', 'user_id'); } catch (e) {}
       try { await this.backupTable(localDb, 'user_privacy', 'user_id'); } catch (e) {}
+      try { await this.restoreTable(localDb, 'user_backgrounds', ['user_id', 'background_id']); } catch (e) {}
+      try { await this.backupTable(localDb, 'user_backgrounds', ['user_id', 'background_id']); } catch (e) {}
 
       // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
       try {
@@ -989,6 +1000,29 @@ class TursoSync {
             }
           });
           privTx(privRes.rows);
+        }
+      } catch (e) {}
+
+      // أيضا سحب user_backgrounds (ملكية الخلفيات)
+      try {
+        const bgRes = await this.client.execute('SELECT user_id, background_id, purchased_at FROM user_backgrounds');
+        if (bgRes?.rows?.length > 0) {
+          const bgStmt = localDb.prepare(`
+            INSERT INTO user_backgrounds (user_id, background_id, purchased_at)
+            VALUES (@user_id, @background_id, @purchased_at)
+            ON CONFLICT(user_id, background_id) DO UPDATE SET
+              purchased_at = MIN(user_backgrounds.purchased_at, excluded.purchased_at);
+          `);
+          const bgTx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              bgStmt.run({
+                user_id: String(r.user_id),
+                background_id: String(r.background_id),
+                purchased_at: Number(r.purchased_at || 0)
+              });
+            }
+          });
+          bgTx(bgRes.rows);
         }
       } catch (e) {}
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };

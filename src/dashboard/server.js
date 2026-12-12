@@ -1186,11 +1186,66 @@ function _spaInitDaily() {
 }
 
 /* ───────── المتجر ───────── */
+function _spaEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
 function _spaShopAlert(msg, ok) {
     var el = document.getElementById('spaShopAlert');
     if (!el) return;
     el.textContent = msg;
     el.className = 'spa-alert' + (ok ? ' ok' : ' err');
+}
+
+function _spaRenderShopBg(list) {
+    var grid = document.getElementById('spaShopGrid');
+    if (!grid) return;
+    var html = '';
+    list.forEach(function (item) {
+        var foot;
+        if (item.equipped) {
+            foot = '<span class="owned-badge equipped">مفعّلة</span><button type="button" class="btn btn-soft btn-sm" data-unequip="1">إزالة التفعيل</button>';
+        } else if (item.owned) {
+            foot = '<span class="owned-badge">مملوكة</span><button type="button" class="btn btn-primary btn-sm" data-equip-id="' + _spaEsc(item.id) + '">تفعيل</button>';
+        } else {
+            var price = Number(item.price || 0) === 0
+                ? 'مجاني'
+                : '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>' + Number(item.price).toLocaleString('en-US');
+            foot = '<span class="shop-price">' + price + '</span><button type="button" class="btn btn-primary btn-sm" data-buy-id="' + _spaEsc(item.id) + '" data-buy-name="' + _spaEsc(item.name) + '" data-buy-price="' + Number(item.price || 0) + '">شراء</button>';
+        }
+        html += '<article class="shop-card' + (item.equipped ? ' is-equipped' : '') + '">'
+            + '<img src="' + _spaEsc(item.image) + '" alt="' + _spaEsc(item.name) + '" loading="lazy">'
+            + '<div class="shop-body"><h3>' + _spaEsc(item.name) + '</h3><p>' + _spaEsc(item.desc || '') + '</p>'
+            + '<div class="shop-foot">' + foot + '</div></div></article>';
+    });
+    grid.innerHTML = html;
+}
+
+function _spaLoadBackgrounds(keepGrid) {
+    var loading = document.getElementById('spaShopLoading');
+    var grid = document.getElementById('spaShopGrid');
+    if (!keepGrid) {
+        if (loading) loading.classList.remove('hidden');
+        if (grid) grid.hidden = true;
+    }
+    return fetch('/api/shop/backgrounds', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+        .then(function (d) {
+            if (d && d.success && Array.isArray(d.backgrounds)) {
+                _spaRenderShopBg(d.backgrounds);
+                if (typeof d.balance === 'number') _spaSetCoins(d.balance);
+                return true;
+            }
+            throw new Error('bad');
+        })
+        .catch(function () { return false; })
+        .then(function (ok) {
+            if (loading) loading.classList.add('hidden');
+            if (grid) grid.hidden = false;
+            return ok;
+        });
 }
 
 function _spaOpenBuy(item) {
@@ -1216,19 +1271,20 @@ function _spaConfirmBuy() {
     _spaBuying = true;
     var btn = document.getElementById('spaShopConfirmBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التنفيذ...'; }
-    fetch('/api/shop/buy', {
+    fetch('/api/shop/backgrounds/' + encodeURIComponent(_spaPendingItem.id) + '/buy', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
-        body: JSON.stringify({ itemId: _spaPendingItem.id, csrfToken: SPA_CSRF })
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
     })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+        .then(function (res) {
             _spaCloseBuy();
-            if (data && data.success) {
-                _spaShopAlert(data.message || 'تم الشراء والتفعيل بنجاح', true);
-                if (typeof data.newBalance === 'number') _spaSetCoins(data.newBalance);
+            if (res.ok && res.data && res.data.success) {
+                _spaShopAlert(res.data.message || 'تم الشراء بنجاح', true);
+                if (typeof res.data.newBalance === 'number') _spaSetCoins(res.data.newBalance);
+                _spaLoadBackgrounds(true);
             } else {
-                _spaShopAlert((data && data.error) || 'فشل الشراء', false);
+                _spaShopAlert((res.data && res.data.error) || 'فشل الشراء', false);
             }
         })
         .catch(function () {
@@ -1241,15 +1297,62 @@ function _spaConfirmBuy() {
         });
 }
 
-function _spaInitShop() {
-    var loading = document.getElementById('spaShopLoading');
-    var grid = document.getElementById('spaShopGrid');
-    if (loading) loading.classList.remove('hidden');
-    if (grid) grid.hidden = true;
+function _spaEquipBg(id, btn) {
+    if (btn) btn.disabled = true;
+    fetch('/api/shop/backgrounds/' + encodeURIComponent(id) + '/equip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+        .then(function (res) {
+            if (res.ok && res.data && res.data.success) {
+                _spaShopAlert(res.data.message || 'تم تفعيل الخلفية', true);
+                _spaLoadBackgrounds(true);
+            } else {
+                _spaShopAlert((res.data && res.data.error) || 'فشل التفعيل', false);
+                if (btn) btn.disabled = false;
+            }
+        })
+        .catch(function () {
+            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
+            if (btn) btn.disabled = false;
+        });
+}
 
+function _spaUnequipBg(btn) {
+    if (btn) btn.disabled = true;
+    fetch('/api/shop/backgrounds/unequip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+        .then(function (res) {
+            if (res.ok && res.data && res.data.success) {
+                _spaShopAlert(res.data.message || 'تمت إزالة التفعيل', true);
+                _spaLoadBackgrounds(true);
+            } else {
+                _spaShopAlert((res.data && res.data.error) || 'فشل إزالة التفعيل', false);
+                if (btn) btn.disabled = false;
+            }
+        })
+        .catch(function () {
+            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
+            if (btn) btn.disabled = false;
+        });
+}
+
+function _spaInitShop() {
+    var grid = document.getElementById('spaShopGrid');
     if (grid) {
         grid.addEventListener('click', function (ev) {
-            var b = ev.target.closest ? ev.target.closest('[data-buy-id]') : null;
+            var t = ev.target;
+            var unequip = t.closest ? t.closest('[data-unequip]') : null;
+            if (unequip) { _spaUnequipBg(unequip); return; }
+            var equip = t.closest ? t.closest('[data-equip-id]') : null;
+            if (equip) { _spaEquipBg(equip.getAttribute('data-equip-id'), equip); return; }
+            var b = t.closest ? t.closest('[data-buy-id]') : null;
             if (!b) return;
             _spaOpenBuy({ id: b.getAttribute('data-buy-id'), name: b.getAttribute('data-buy-name'), price: Number(b.getAttribute('data-buy-price') || 0) });
         });
@@ -1261,12 +1364,8 @@ function _spaInitShop() {
     var modal = document.getElementById('spaShopModal');
     if (modal) modal.addEventListener('click', function (ev) { if (ev.target === modal) _spaCloseBuy(); });
 
-    _spaRefreshMe(false).then(function () {
-        if (loading) loading.classList.add('hidden');
-        if (grid) grid.hidden = false;
-    });
+    _spaLoadBackgrounds(false);
 }
-
 window.addEventListener('hashchange', _spaRoute);
 _spaRoute();
 
@@ -2798,7 +2897,22 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         { id: 'wp_city', name: 'خلفية مدينة ليلية', desc: 'أضواء المدينة لبطاقة /profile', price: 750, image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=80' },
         { id: 'wp_aurora', name: 'خلفية شفق قطبي', desc: 'أضواء الشفق القطبي لبطاقة /profile', price: 1000, image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80' },
         { id: 'wp_forest', name: 'خلفية غابة ضبابية', desc: 'طبيعة هادئة لبطاقة /profile', price: 600, image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=80' },
-        { id: 'wp_ocean', name: 'خلفية محيط هادئ', desc: 'أمواج المحيط لبطاقة /profile', price: 600, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80' }
+        { id: 'wp_ocean', name: 'خلفية محيط هادئ', desc: 'أمواج المحيط لبطاقة /profile', price: 600, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80' },
+        { id: 'wp_waterfall', name: 'خلفية شلال الغابة', desc: 'مياه متدفقة وسط الغابة الخضراء', price: 0, image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1600&q=80&fm=jpg' },
+        { id: 'wp_mountain_lake', name: 'خلفية بحيرة جبلية', desc: 'انعكاس القمم على مياه هادئة', price: 1000, image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80&fm=jpg' },
+        { id: 'wp_desert', name: 'خلفية كثبان الصحراء', desc: 'رمال ذهبية تحت سماء صافية', price: 800, image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80&fm=jpg' },
+        { id: 'wp_desert_stars', name: 'خلفية صحراء النجوم', desc: 'ليل الصحراء تحت سماء مرصعة', price: 950, image: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1600&q=80&fm=jpg' },
+        { id: 'wp_forest_beams', name: 'خلفية أشعة الغابة', desc: 'ضوء الشمس يتسلل بين الأشجار', price: 550, image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&q=80&fm=jpg' },
+        { id: 'wp_lake_dock', name: 'خلفية رصيف البحيرة', desc: 'غروب هادئ على ضفاف البحيرة', price: 650, image: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1600&q=80&fm=jpg' },
+        { id: 'wp_galaxy', name: 'خلفية مجرة درب التبانة', desc: 'قلب السماء الليلية المضيء', price: 1200, image: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1600&q=80&fm=jpg' },
+        { id: 'wp_starry', name: 'خلفية سماء مرصعة بالنجوم', desc: 'ليلة صافية تحت آلاف النجوم', price: 900, image: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=1600&q=80&fm=jpg' },
+        { id: 'wp_aurora2', name: 'خلفية شفق قطبي مضيء', desc: 'أضواء الشمال الراقصة في السماء', price: 1100, image: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?w=1600&q=80&fm=jpg' },
+        { id: 'wp_wave', name: 'خلفية موجة المحيط', desc: 'قوة البحر في لقطة واحدة', price: 700, image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1600&q=80&fm=jpg' },
+        { id: 'wp_beach', name: 'خلفية شاطئ الغروب', desc: 'نخيل ورمال دافئة عند الغروب', price: 600, image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1600&q=80&fm=jpg' },
+        { id: 'wp_city_night', name: 'خلفية أضواء المدينة', desc: 'ناطحات سحاب تنبض بالحياة ليلاً', price: 850, image: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1600&q=80&fm=jpg' },
+        { id: 'wp_sakura', name: 'خلفية أزهار الكرز', desc: 'ربيع وردي ناعم كالحلم', price: 650, image: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1600&q=80&fm=jpg' },
+        { id: 'wp_mtn_sunset', name: 'خلفية قمم الغروب', desc: 'جبال تغتسل بضوء ذهبي', price: 750, image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80&fm=jpg' },
+        { id: 'wp_moon', name: 'خلفية قمر السماء الصافية', desc: 'بدر يضيء ليلاً هادئاً', price: 1000, image: 'https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=1600&q=80&fm=jpg' }
     ];
     const _shopLocks = new Set();
 
@@ -2857,6 +2971,107 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         } finally {
             _shopLocks.delete(user.id);
         }
+    });
+
+    // 🖼️ خلفيات المتجر: ملكية + تفعيل (تُقرأ كخلفية نشطة في أمر profile)
+    const _setActiveWallpaper = (userId, wallpaperUrl) => {
+        const uid = String(userId);
+        let rows = [];
+        try { rows = rawDb.prepare('SELECT * FROM users WHERE user_id = ?').all(uid); } catch (e) {}
+        try { rawDb.prepare('UPDATE users SET wallpaper = ? WHERE user_id = ?').run(wallpaperUrl, uid); } catch (e) {}
+        try {
+            const ts = require('../database/tursoSync');
+            rows.forEach(r => ts.queueUserSync({ ...r, wallpaper: wallpaperUrl }));
+        } catch (e) {}
+        try { rawDb.prepare('INSERT INTO user_profiles (user_id, wallpaper_url) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET wallpaper_url = excluded.wallpaper_url').run(uid, wallpaperUrl); } catch (e) {}
+    };
+
+    app.get('/api/shop/backgrounds', apiLimiter, async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        let balance = 0;
+        try {
+            const r = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
+            balance = Number(r?.total || 0);
+        } catch (e) {}
+        try {
+            if (typeof database.getTursoUser === 'function') {
+                const tu = await database.getTursoUser(user.id);
+                if (tu && tu.coins !== null && tu.coins !== undefined && Number(tu.coins) > balance) balance = Number(tu.coins);
+            }
+        } catch (e) {}
+        const owned = database.getOwnedBackgroundIds(user.id);
+        let activeWp = 'default';
+        try { activeWp = database.getWallpaper(user.id) || 'default'; } catch (e) {}
+        const backgrounds = _SHOP_CATALOG.map(item => ({
+            id: item.id,
+            name: item.name,
+            desc: item.desc,
+            price: item.price,
+            image: item.image,
+            owned: owned.has(item.id),
+            equipped: activeWp === item.wallpaper
+        }));
+        const active = backgrounds.find(b => b.equipped) || null;
+        return res.json({ success: true, backgrounds, activeBackgroundId: active ? active.id : null, balance });
+    });
+
+    app.post('/api/shop/backgrounds/:id/buy', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const item = _SHOP_CATALOG.find(i => i.id === String(req.params.id || ''));
+        if (!item) return res.status(404).json({ success: false, error: 'الخلفية غير موجودة' });
+        if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
+        _shopLocks.add(user.id);
+        try {
+            const result = rawDb.transaction(() => {
+                const ownedRow = rawDb.prepare('SELECT 1 FROM user_backgrounds WHERE user_id = ? AND background_id = ?').get(String(user.id), item.id);
+                if (ownedRow) return { ok: false, status: 409, error: 'أنت تملك هذه الخلفية بالفعل' };
+                const row = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
+                const balance = Number(row?.total || 0);
+                if (balance < item.price) return { ok: false, status: 400, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
+                let updatedRow = null;
+                if (item.price > 0) {
+                    const guildRow = rawDb.prepare('SELECT guild_id, coins FROM users WHERE user_id = ? AND coins > 0 ORDER BY coins DESC LIMIT 1').get(user.id);
+                    if (!guildRow) return { ok: false, status: 400, error: 'رصيدك لا يكفي' };
+                    rawDb.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, guildRow.guild_id);
+                    updatedRow = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, guildRow.guild_id);
+                    try { rawDb.prepare('INSERT INTO coin_transactions (user_id, guild_id, amount, type, description) VALUES (?, ?, ?, ?, ?)').run(user.id, guildRow.guild_id, -item.price, 'shop_buy', 'شراء خلفية: ' + item.name); } catch (e) {}
+                }
+                const purchasedAt = Date.now();
+                rawDb.prepare('INSERT INTO user_backgrounds (user_id, background_id, purchased_at) VALUES (?, ?, ?)').run(String(user.id), item.id, purchasedAt);
+                return { ok: true, newBalance: balance - item.price, purchasedAt, updatedRow };
+            })();
+            if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
+            try {
+                const ts = require('../database/tursoSync');
+                ts.queueTableRowSync('user_backgrounds', ['user_id', 'background_id'], { user_id: String(user.id), background_id: item.id, purchased_at: result.purchasedAt });
+                if (result.updatedRow) ts.queueUserSync(result.updatedRow);
+            } catch (e) {}
+            return res.json({ success: true, message: 'تم شراء خلفية "' + item.name + '" بنجاح', backgroundId: item.id, newBalance: result.newBalance });
+        } catch (e) {
+            console.error('[SHOP BG BUY]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
+        } finally {
+            _shopLocks.delete(user.id);
+        }
+    });
+
+    app.post('/api/shop/backgrounds/:id/equip', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const item = _SHOP_CATALOG.find(i => i.id === String(req.params.id || ''));
+        if (!item) return res.status(404).json({ success: false, error: 'الخلفية غير موجودة' });
+        if (!database.hasBackground(user.id, item.id)) return res.status(400).json({ success: false, error: 'يجب شراء الخلفية أولاً' });
+        _setActiveWallpaper(user.id, item.wallpaper);
+        return res.json({ success: true, equippedId: item.id, message: 'تم تفعيل خلفية "' + item.name + '"' });
+    });
+
+    app.post('/api/shop/backgrounds/unequip', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        _setActiveWallpaper(user.id, 'default');
+        return res.json({ success: true, equippedId: null, message: 'تمت إزالة التفعيل والرجوع للخلفية الافتراضية' });
     });
 
     // 🔒 إعدادات الخصوصية (SPA) — قراءة وحفظ مفاتيح التشغيل/الإيقاف للمستخدم الحالي

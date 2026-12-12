@@ -424,7 +424,7 @@ const canvasUtil = {
     ctx.fillStyle = '#05050a';
     ctx.fillRect(0, 0, width, height);
 
-    // 3. رسم بانر الخلفية العلوي الكامل (Top Banner) بتدرج سدمي داكن
+    // 3. الخلفية المفعّلة تغطي البطاقة كاملة (cover) مع تعتيم خفيف حتى يبقى النص مقروءاً
     let bannerLoaded = false;
     if (wallpaperUrl) {
       try {
@@ -435,7 +435,12 @@ const canvasUtil = {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = Buffer.from(await res.arrayBuffer());
         const bgImg = await loadImage(buf);
-        ctx.drawImage(bgImg, 0, 0, width, bannerHeight);
+        const bgScale = Math.max(width / bgImg.width, height / bgImg.height);
+        const bgW = bgImg.width * bgScale;
+        const bgH = bgImg.height * bgScale;
+        ctx.drawImage(bgImg, (width - bgW) / 2, (height - bgH) / 2, bgW, bgH);
+        ctx.fillStyle = 'rgba(5, 5, 12, 0.66)';
+        ctx.fillRect(0, 0, width, height);
         bannerLoaded = true;
       } catch (e) {
         console.error('[PROFILE-CARD] Wallpaper load failed:', wallpaperUrl, e.message);

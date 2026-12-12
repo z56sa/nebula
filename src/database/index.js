@@ -1137,6 +1137,32 @@ function getHiddenUserIds(kind) {
   } catch (e) { return new Set(); }
 }
 
+// جدول ملكية خلفيات المتجر لكل مستخدم (يُزامَن مع Turso)
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_backgrounds (
+      user_id TEXT NOT NULL,
+      background_id TEXT NOT NULL,
+      purchased_at INTEGER DEFAULT 0,
+      PRIMARY KEY (user_id, background_id)
+    );
+  `);
+} catch(e) {}
+
+function getOwnedBackgroundIds(userId) {
+  if (!userId) return new Set();
+  try {
+    return new Set(db.prepare('SELECT background_id FROM user_backgrounds WHERE user_id = ?').all(String(userId)).map(r => String(r.background_id)));
+  } catch (e) { return new Set(); }
+}
+
+function hasBackground(userId, backgroundId) {
+  if (!userId || !backgroundId) return false;
+  try {
+    return !!db.prepare('SELECT 1 FROM user_backgrounds WHERE user_id = ? AND background_id = ?').get(String(userId), String(backgroundId));
+  } catch (e) { return false; }
+}
+
 function trackUserProfile(data) {
   if (!data || !data.userId) return;
   const userId = String(data.userId);
@@ -3039,6 +3065,8 @@ module.exports = {
   isHiddenFrom,
   getHiddenUserIds,
   PRIVACY_KEYS,
+  getOwnedBackgroundIds,
+  hasBackground,
   addWarning,
   getWarnings,
   clearWarnings,
