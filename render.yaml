@@ -31,9 +31,9 @@ services:
       - key: TURSO_AUTH_TOKEN
         sync: false
       - key: DASHBOARD_SYNC_URL
-        value: https://nebula-mqwb.onrender.com
+        value: https://nebula-q06l.onrender.com
       - key: DASHBOARD_URL
-        value: https://nebula-mqwb.onrender.com
+        value: https://nebula-q06l.onrender.com
 
   - type: web
     name: nebula-dashboard

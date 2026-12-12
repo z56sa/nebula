@@ -208,7 +208,7 @@ module.exports = function (app, client) {
         const forwardedProto = req ? (req.headers['x-forwarded-proto'] || req.protocol || 'https') : 'https';
         const host = req ? (req.headers['x-forwarded-host'] || req.get('host')) : null;
         const hostUrl = host ? `${forwardedProto}://${host}` : null;
-        let baseUrl = hostUrl || process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-mqwb.onrender.com';
+        let baseUrl = hostUrl || process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-q06l.onrender.com';
         baseUrl = baseUrl.replace(/\/+$/, '');
         const redirectUri = `${baseUrl}/auth/discord/callback`;
         return { clientId, clientSecret, redirectUri };
