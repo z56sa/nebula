@@ -613,7 +613,10 @@ const canvasUtil = {
       }
       if (!img) continue;
       const bx = rightEdge - 16 - (badgeList.length + i) * 40;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, bx - 17, 72 - 17, 34, 34);
+      ctx.restore();
     }
 
     const displayName = member.displayName || member.user.globalName || member.user.username;

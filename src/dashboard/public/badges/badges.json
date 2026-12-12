@@ -1,402 +1,1370 @@
 [
  {
-  "id": "cat",
-  "name": "شارة القط",
-  "price": 500
- },
- {
-  "id": "dog",
-  "name": "شارة الكلب",
-  "price": 500
+  "id": "snail",
+  "name": "Snail",
+  "price": 500,
+  "category": "animals"
  },
  {
   "id": "fish",
-  "name": "شارة السمكة",
-  "price": 500
+  "name": "Fish",
+  "price": 500,
+  "category": "animals"
  },
  {
-  "id": "bird",
-  "name": "شارة العصفور",
-  "price": 500
- },
- {
-  "id": "rabbit",
-  "name": "شارة الأرنب",
-  "price": 500
- },
- {
-  "id": "turtle",
-  "name": "شارة السلحفاة",
-  "price": 500
- },
- {
-  "id": "paw",
-  "name": "شارة المخلب",
-  "price": 750
- },
- {
-  "id": "butterfly",
-  "name": "شارة الفراشة",
-  "price": 750
+  "id": "chick",
+  "name": "Chick",
+  "price": 500,
+  "category": "animals"
  },
  {
   "id": "bee",
-  "name": "شارة النحلة",
-  "price": 750
+  "name": "Bee",
+  "price": 500,
+  "category": "animals"
  },
  {
-  "id": "penguin",
-  "name": "شارة البطريق",
-  "price": 750
+  "id": "whale",
+  "name": "Whale",
+  "price": 750,
+  "category": "animals"
  },
  {
-  "id": "owl",
-  "name": "شارة البومة",
-  "price": 750
+  "id": "crab",
+  "name": "Crab",
+  "price": 750,
+  "category": "animals"
+ },
+ {
+  "id": "bat",
+  "name": "Bat",
+  "price": 750,
+  "category": "animals"
+ },
+ {
+  "id": "mouse",
+  "name": "Mouse",
+  "price": 1000,
+  "category": "animals"
+ },
+ {
+  "id": "ladybug",
+  "name": "Ladybug",
+  "price": 1000,
+  "category": "animals"
+ },
+ {
+  "id": "pig",
+  "name": "Pig",
+  "price": 1000,
+  "category": "animals"
+ },
+ {
+  "id": "butterfly",
+  "name": "Butterfly",
+  "price": 1200,
+  "category": "animals"
+ },
+ {
+  "id": "sheep",
+  "name": "Sheep",
+  "price": 1200,
+  "category": "animals"
+ },
+ {
+  "id": "bunny",
+  "name": "Bunny",
+  "price": 1200,
+  "category": "animals"
+ },
+ {
+  "id": "parrot",
+  "name": "Parrot",
+  "price": 1500,
+  "category": "animals"
  },
  {
   "id": "duck",
-  "name": "شارة البطة",
-  "price": 750
+  "name": "Duck",
+  "price": 1500,
+  "category": "animals"
  },
  {
-  "id": "coffee",
-  "name": "شارة القهوة",
-  "price": 1000
+  "id": "monkey",
+  "name": "Monkey",
+  "price": 1500,
+  "category": "animals"
  },
  {
-  "id": "pizza",
-  "name": "شارة البيتزا",
-  "price": 1000
+  "id": "frog",
+  "name": "Frog",
+  "price": 2000,
+  "category": "animals"
  },
  {
-  "id": "burger",
-  "name": "شارة البرجر",
-  "price": 1000
+  "id": "fox",
+  "name": "Fox",
+  "price": 2000,
+  "category": "animals"
  },
  {
-  "id": "icecream",
-  "name": "شارة الآيسكريم",
-  "price": 1000
+  "id": "hamster",
+  "name": "Hamster",
+  "price": 2000,
+  "category": "animals"
  },
  {
-  "id": "apple",
-  "name": "شارة التفاحة",
-  "price": 1000
+  "id": "cat",
+  "name": "Cat",
+  "price": 3000,
+  "category": "animals"
  },
  {
-  "id": "cake",
-  "name": "شارة الكيكة",
-  "price": 1000
+  "id": "penguin",
+  "name": "Penguin",
+  "price": 3000,
+  "category": "animals"
  },
  {
-  "id": "sun",
-  "name": "شارة الشمس",
-  "price": 1200
+  "id": "puppy",
+  "name": "Puppy",
+  "price": 3000,
+  "category": "animals"
  },
  {
-  "id": "star",
-  "name": "شارة النجمة",
-  "price": 1200
+  "id": "panda",
+  "name": "Panda",
+  "price": 3000,
+  "category": "animals"
  },
  {
-  "id": "bolt",
-  "name": "شارة البرق",
-  "price": 1200
+  "id": "raccoon",
+  "name": "Raccoon",
+  "price": 3500,
+  "category": "animals"
  },
  {
-  "id": "snowflake",
-  "name": "شارة الثلج",
-  "price": 1200
+  "id": "owl",
+  "name": "Owl",
+  "price": 3500,
+  "category": "animals"
  },
  {
-  "id": "drop",
-  "name": "شارة القطرة",
-  "price": 1200
+  "id": "elephant",
+  "name": "Elephant",
+  "price": 3500,
+  "category": "animals"
  },
  {
-  "id": "leaf",
-  "name": "شارة الورقة",
-  "price": 1200
+  "id": "koala",
+  "name": "Koala",
+  "price": 5000,
+  "category": "animals"
  },
  {
-  "id": "tree",
-  "name": "شارة الشجرة",
-  "price": 1800
+  "id": "shark",
+  "name": "Shark",
+  "price": 5000,
+  "category": "animals"
  },
  {
-  "id": "flower",
-  "name": "شارة الزهرة",
-  "price": 1800
+  "id": "turtle",
+  "name": "Turtle",
+  "price": 5000,
+  "category": "animals"
  },
  {
-  "id": "mountain",
-  "name": "شارة الجبل",
-  "price": 1800
+  "id": "bear",
+  "name": "Bear",
+  "price": 8000,
+  "category": "animals"
  },
  {
-  "id": "wave",
-  "name": "شارة الموجة",
-  "price": 1800
+  "id": "octopus",
+  "name": "Octopus",
+  "price": 8000,
+  "category": "animals"
  },
  {
-  "id": "cloud",
-  "name": "شارة الغيمة",
-  "price": 1800
+  "id": "wolf",
+  "name": "Wolf",
+  "price": 8000,
+  "category": "animals"
  },
  {
-  "id": "mushroom",
-  "name": "شارة الفطر",
-  "price": 1800
+  "id": "tiger",
+  "name": "Tiger",
+  "price": 15000,
+  "category": "animals"
  },
  {
-  "id": "music",
-  "name": "شارة الموسيقى",
-  "price": 2500
- },
- {
-  "id": "headphones",
-  "name": "شارة السماعة",
-  "price": 2500
- },
- {
-  "id": "camera",
-  "name": "شارة الكاميرا",
-  "price": 2500
- },
- {
-  "id": "book",
-  "name": "شارة الكتاب",
-  "price": 2500
- },
- {
-  "id": "brush",
-  "name": "شارة الفرشاة",
-  "price": 2500
- },
- {
-  "id": "anchor",
-  "name": "شارة المرساة",
-  "price": 2500
- },
- {
-  "id": "gamepad",
-  "name": "شارة يد التحكم",
-  "price": 3000
- },
- {
-  "id": "dice",
-  "name": "شارة النرد",
-  "price": 3000
- },
- {
-  "id": "chess",
-  "name": "شارة الفارس",
-  "price": 3000
- },
- {
-  "id": "cards",
-  "name": "شارة الورق",
-  "price": 3000
- },
- {
-  "id": "target",
-  "name": "شارة الهدف",
-  "price": 3000
- },
- {
-  "id": "rocket",
-  "name": "شارة الصاروخ",
-  "price": 3000
- },
- {
-  "id": "ufo",
-  "name": "شارة الطبق الطائر",
-  "price": 4000
- },
- {
-  "id": "planet",
-  "name": "شارة الكوكب",
-  "price": 4000
- },
- {
-  "id": "alien",
-  "name": "شارة الفضائي",
-  "price": 4000
- },
- {
-  "id": "robot",
-  "name": "شارة الروبوت",
-  "price": 4000
- },
- {
-  "id": "ghost",
-  "name": "شارة الشبح",
-  "price": 4000
- },
- {
-  "id": "skull",
-  "name": "شارة الجمجمة",
-  "price": 4000
- },
- {
-  "id": "ninja",
-  "name": "شارة النينجا",
-  "price": 5000
- },
- {
-  "id": "pirate",
-  "name": "شارة القرصان",
-  "price": 5000
- },
- {
-  "id": "wizard",
-  "name": "شارة الساحر",
-  "price": 5000
- },
- {
-  "id": "shield",
-  "name": "شارة الدرع",
-  "price": 5000
- },
- {
-  "id": "axe",
-  "name": "شارة الفأس",
-  "price": 5000
- },
- {
-  "id": "bow",
-  "name": "شارة القوس",
-  "price": 5000
- },
- {
-  "id": "trophy",
-  "name": "شارة الكأس",
-  "price": 7500
- },
- {
-  "id": "medal",
-  "name": "شارة الوسام",
-  "price": 7500
- },
- {
-  "id": "diamond",
-  "name": "شارة الماسة",
-  "price": 7500
+  "id": "dragon",
+  "name": "Dragon",
+  "price": 15000,
+  "category": "animals"
  },
  {
   "id": "unicorn",
-  "name": "شارة وحيد القرن",
-  "price": 7500
+  "name": "Unicorn",
+  "price": 15000,
+  "category": "animals"
  },
  {
-  "id": "castle",
-  "name": "شارة القلعة",
-  "price": 7500
+  "id": "eagle",
+  "name": "Eagle",
+  "price": 20000,
+  "category": "animals"
  },
  {
-  "id": "infinity",
-  "name": "شارة اللانهاية",
-  "price": 7500
+  "id": "phoenix",
+  "name": "Phoenix",
+  "price": 20000,
+  "category": "animals"
  },
  {
-  "id": "fire_heart",
-  "name": "شارة القلب الخارق",
-  "price": 10000
+  "id": "lion",
+  "name": "Lion",
+  "price": 20000,
+  "category": "animals"
  },
  {
-  "id": "compass",
-  "name": "شارة البوصلة",
-  "price": 10000
+  "id": "apple",
+  "name": "Apple",
+  "price": 500,
+  "category": "food"
  },
  {
-  "id": "key",
-  "name": "شارة المفتاح",
-  "price": 10000
+  "id": "lemon",
+  "name": "Lemon",
+  "price": 500,
+  "category": "food"
  },
  {
-  "id": "hourglass",
-  "name": "شارة الساعة الرملية",
-  "price": 10000
+  "id": "egg",
+  "name": "Egg",
+  "price": 500,
+  "category": "food"
+ },
+ {
+  "id": "banana",
+  "name": "Banana",
+  "price": 500,
+  "category": "food"
+ },
+ {
+  "id": "pear",
+  "name": "Pear",
+  "price": 750,
+  "category": "food"
+ },
+ {
+  "id": "cheese",
+  "name": "Cheese",
+  "price": 750,
+  "category": "food"
+ },
+ {
+  "id": "bread",
+  "name": "Bread",
+  "price": 750,
+  "category": "food"
+ },
+ {
+  "id": "chocolate",
+  "name": "Chocolate",
+  "price": 1000,
+  "category": "food"
+ },
+ {
+  "id": "corn",
+  "name": "Corn",
+  "price": 1000,
+  "category": "food"
+ },
+ {
+  "id": "carrot",
+  "name": "Carrot",
+  "price": 1000,
+  "category": "food"
+ },
+ {
+  "id": "lollipop",
+  "name": "Lollipop",
+  "price": 1200,
+  "category": "food"
+ },
+ {
+  "id": "candy",
+  "name": "Candy",
+  "price": 1200,
+  "category": "food"
+ },
+ {
+  "id": "grapes",
+  "name": "Grapes",
+  "price": 1200,
+  "category": "food"
+ },
+ {
+  "id": "watermelon",
+  "name": "Watermelon",
+  "price": 1500,
+  "category": "food"
+ },
+ {
+  "id": "strawberry",
+  "name": "Strawberry",
+  "price": 1500,
+  "category": "food"
+ },
+ {
+  "id": "pretzel",
+  "name": "Pretzel",
+  "price": 1500,
+  "category": "food"
+ },
+ {
+  "id": "cherry",
+  "name": "Cherry",
+  "price": 2000,
+  "category": "food"
+ },
+ {
+  "id": "fries",
+  "name": "Fries",
+  "price": 2000,
+  "category": "food"
+ },
+ {
+  "id": "cookie",
+  "name": "Cookie",
+  "price": 2000,
+  "category": "food"
+ },
+ {
+  "id": "coffee",
+  "name": "Coffee",
+  "price": 3000,
+  "category": "food"
+ },
+ {
+  "id": "avocado",
+  "name": "Avocado",
+  "price": 3000,
+  "category": "food"
+ },
+ {
+  "id": "hot_dog",
+  "name": "Hot Dog",
+  "price": 3000,
+  "category": "food"
+ },
+ {
+  "id": "donut",
+  "name": "Donut",
+  "price": 3000,
+  "category": "food"
+ },
+ {
+  "id": "pizza",
+  "name": "Pizza",
+  "price": 3500,
+  "category": "food"
+ },
+ {
+  "id": "croissant",
+  "name": "Croissant",
+  "price": 3500,
+  "category": "food"
+ },
+ {
+  "id": "popcorn",
+  "name": "Popcorn",
+  "price": 3500,
+  "category": "food"
+ },
+ {
+  "id": "burger",
+  "name": "Burger",
+  "price": 5000,
+  "category": "food"
+ },
+ {
+  "id": "ice_cream",
+  "name": "Ice Cream",
+  "price": 5000,
+  "category": "food"
+ },
+ {
+  "id": "cupcake",
+  "name": "Cupcake",
+  "price": 5000,
+  "category": "food"
+ },
+ {
+  "id": "pancakes",
+  "name": "Pancakes",
+  "price": 8000,
+  "category": "food"
+ },
+ {
+  "id": "taco",
+  "name": "Taco",
+  "price": 8000,
+  "category": "food"
+ },
+ {
+  "id": "boba",
+  "name": "Boba",
+  "price": 8000,
+  "category": "food"
+ },
+ {
+  "id": "ramen",
+  "name": "Ramen",
+  "price": 15000,
+  "category": "food"
+ },
+ {
+  "id": "milkshake",
+  "name": "Milkshake",
+  "price": 15000,
+  "category": "food"
+ },
+ {
+  "id": "sushi",
+  "name": "Sushi",
+  "price": 15000,
+  "category": "food"
+ },
+ {
+  "id": "cake",
+  "name": "Cake",
+  "price": 20000,
+  "category": "food"
+ },
+ {
+  "id": "honey_pot",
+  "name": "Honey Pot",
+  "price": 20000,
+  "category": "food"
+ },
+ {
+  "id": "mango",
+  "name": "Mango",
+  "price": 20000,
+  "category": "food"
  },
  {
   "id": "bomb",
-  "name": "شارة القنبلة",
-  "price": 10000
+  "name": "Bomb",
+  "price": 500,
+  "category": "games"
  },
  {
-  "id": "flask",
-  "name": "شارة الإكسير",
-  "price": 10000
+  "id": "star",
+  "name": "Star",
+  "price": 500,
+  "category": "games"
  },
  {
-  "id": "feather",
-  "name": "شارة الريشة",
-  "price": 15000
+  "id": "ufo",
+  "name": "UFO",
+  "price": 500,
+  "category": "games"
  },
  {
-  "id": "scroll",
-  "name": "شارة المخطوطة",
-  "price": 15000
+  "id": "flag",
+  "name": "Flag",
+  "price": 500,
+  "category": "games"
  },
  {
-  "id": "bell",
-  "name": "شارة الجرس",
-  "price": 15000
+  "id": "rocket",
+  "name": "Rocket",
+  "price": 750,
+  "category": "games"
  },
  {
-  "id": "gift",
-  "name": "شارة الهدية",
-  "price": 15000
+  "id": "hourglass",
+  "name": "Hourglass",
+  "price": 750,
+  "category": "games"
  },
  {
-  "id": "balloon",
-  "name": "شارة البالون",
-  "price": 15000
+  "id": "floppy_disk",
+  "name": "Floppy Disk",
+  "price": 750,
+  "category": "games"
  },
  {
-  "id": "moneybag",
-  "name": "شارة كيس الذهب",
-  "price": 15000
+  "id": "crosshair",
+  "name": "Crosshair",
+  "price": 1000,
+  "category": "games"
  },
  {
-  "id": "flame",
-  "name": "شارة اللهب",
-  "price": 1500
+  "id": "magnet",
+  "name": "Magnet",
+  "price": 1000,
+  "category": "games"
  },
  {
-  "id": "heart",
-  "name": "شارة القلب",
-  "price": 1500
+  "id": "bandage",
+  "name": "Bandage",
+  "price": 1000,
+  "category": "games"
  },
  {
-  "id": "moon",
-  "name": "شارة الهلال",
-  "price": 2000
+  "id": "pickaxe",
+  "name": "Pickaxe",
+  "price": 1200,
+  "category": "games"
  },
  {
-  "id": "clover",
-  "name": "شارة الحظ",
-  "price": 2000
+  "id": "lightning",
+  "name": "Lightning",
+  "price": 1200,
+  "category": "games"
  },
  {
-  "id": "eye",
-  "name": "شارة العين",
-  "price": 3000
+  "id": "battery",
+  "name": "Battery",
+  "price": 1200,
+  "category": "games"
+ },
+ {
+  "id": "phone",
+  "name": "Phone",
+  "price": 1500,
+  "category": "games"
+ },
+ {
+  "id": "puzzle_piece",
+  "name": "Puzzle Piece",
+  "price": 1500,
+  "category": "games"
+ },
+ {
+  "id": "gamepad",
+  "name": "Gamepad",
+  "price": 1500,
+  "category": "games"
+ },
+ {
+  "id": "dice",
+  "name": "Dice",
+  "price": 2000,
+  "category": "games"
+ },
+ {
+  "id": "keyboard",
+  "name": "Keyboard",
+  "price": 2000,
+  "category": "games"
+ },
+ {
+  "id": "joystick",
+  "name": "Joystick",
+  "price": 2000,
+  "category": "games"
+ },
+ {
+  "id": "pixel_heart",
+  "name": "Pixel Heart",
+  "price": 3000,
+  "category": "games"
+ },
+ {
+  "id": "cards",
+  "name": "Cards",
+  "price": 3000,
+  "category": "games"
+ },
+ {
+  "id": "cartridge",
+  "name": "Cartridge",
+  "price": 3000,
+  "category": "games"
+ },
+ {
+  "id": "soccer_ball",
+  "name": "Soccer Ball",
+  "price": 3000,
+  "category": "games"
+ },
+ {
+  "id": "headset",
+  "name": "Headset",
+  "price": 3500,
+  "category": "games"
+ },
+ {
+  "id": "bowling",
+  "name": "Bowling",
+  "price": 3500,
+  "category": "games"
+ },
+ {
+  "id": "arcade",
+  "name": "Arcade",
+  "price": 3500,
+  "category": "games"
+ },
+ {
+  "id": "basketball",
+  "name": "Basketball",
+  "price": 5000,
+  "category": "games"
+ },
+ {
+  "id": "chess_pawn",
+  "name": "Chess Pawn",
+  "price": 5000,
+  "category": "games"
+ },
+ {
+  "id": "tennis",
+  "name": "Tennis",
+  "price": 5000,
+  "category": "games"
+ },
+ {
+  "id": "bow_arrow",
+  "name": "Bow Arrow",
+  "price": 8000,
+  "category": "games"
+ },
+ {
+  "id": "yoyo",
+  "name": "Yoyo",
+  "price": 8000,
+  "category": "games"
  },
  {
   "id": "sword",
-  "name": "شارة السيف",
-  "price": 3500
+  "name": "Sword",
+  "price": 8000,
+  "category": "games"
+ },
+ {
+  "id": "puzzle_box",
+  "name": "Puzzle Box",
+  "price": 15000,
+  "category": "games"
+ },
+ {
+  "id": "shield",
+  "name": "Shield",
+  "price": 15000,
+  "category": "games"
+ },
+ {
+  "id": "potion",
+  "name": "Potion",
+  "price": 15000,
+  "category": "games"
+ },
+ {
+  "id": "trophy",
+  "name": "Trophy",
+  "price": 20000,
+  "category": "games"
+ },
+ {
+  "id": "dragon_egg",
+  "name": "Dragon Egg",
+  "price": 20000,
+  "category": "games"
+ },
+ {
+  "id": "helmet",
+  "name": "Helmet",
+  "price": 20000,
+  "category": "games"
+ },
+ {
+  "id": "tree",
+  "name": "Tree",
+  "price": 500,
+  "category": "nature"
+ },
+ {
+  "id": "pine_tree",
+  "name": "Pine Tree",
+  "price": 500,
+  "category": "nature"
+ },
+ {
+  "id": "leaf",
+  "name": "Leaf",
+  "price": 500,
+  "category": "nature"
+ },
+ {
+  "id": "daisy",
+  "name": "Daisy",
+  "price": 500,
+  "category": "nature"
+ },
+ {
+  "id": "snowman",
+  "name": "Snowman",
+  "price": 750,
+  "category": "nature"
+ },
+ {
+  "id": "tulip",
+  "name": "Tulip",
+  "price": 750,
+  "category": "nature"
+ },
+ {
+  "id": "cloud",
+  "name": "Cloud",
+  "price": 750,
+  "category": "nature"
+ },
+ {
+  "id": "raindrop",
+  "name": "Raindrop",
+  "price": 1000,
+  "category": "nature"
+ },
+ {
+  "id": "feather",
+  "name": "Feather",
+  "price": 1000,
+  "category": "nature"
+ },
+ {
+  "id": "bamboo",
+  "name": "Bamboo",
+  "price": 1000,
+  "category": "nature"
+ },
+ {
+  "id": "acorn",
+  "name": "Acorn",
+  "price": 1200,
+  "category": "nature"
+ },
+ {
+  "id": "seashell",
+  "name": "Seashell",
+  "price": 1200,
+  "category": "nature"
+ },
+ {
+  "id": "mountain",
+  "name": "Mountain",
+  "price": 1200,
+  "category": "nature"
+ },
+ {
+  "id": "campfire",
+  "name": "Campfire",
+  "price": 1500,
+  "category": "nature"
+ },
+ {
+  "id": "sprout",
+  "name": "Sprout",
+  "price": 1500,
+  "category": "nature"
+ },
+ {
+  "id": "storm_cloud",
+  "name": "Storm Cloud",
+  "price": 1500,
+  "category": "nature"
+ },
+ {
+  "id": "clover",
+  "name": "Clover",
+  "price": 2000,
+  "category": "nature"
+ },
+ {
+  "id": "wave",
+  "name": "Wave",
+  "price": 2000,
+  "category": "nature"
+ },
+ {
+  "id": "cactus",
+  "name": "Cactus",
+  "price": 2000,
+  "category": "nature"
+ },
+ {
+  "id": "flame",
+  "name": "Flame",
+  "price": 3000,
+  "category": "nature"
+ },
+ {
+  "id": "maple_leaf",
+  "name": "Maple Leaf",
+  "price": 3000,
+  "category": "nature"
+ },
+ {
+  "id": "volcano",
+  "name": "Volcano",
+  "price": 3000,
+  "category": "nature"
+ },
+ {
+  "id": "mushroom",
+  "name": "Mushroom",
+  "price": 3000,
+  "category": "nature"
+ },
+ {
+  "id": "sun",
+  "name": "Sun",
+  "price": 3500,
+  "category": "nature"
+ },
+ {
+  "id": "sunflower",
+  "name": "Sunflower",
+  "price": 3500,
+  "category": "nature"
+ },
+ {
+  "id": "tornado",
+  "name": "Tornado",
+  "price": 3500,
+  "category": "nature"
+ },
+ {
+  "id": "sakura",
+  "name": "Sakura",
+  "price": 5000,
+  "category": "nature"
+ },
+ {
+  "id": "moon",
+  "name": "Moon",
+  "price": 5000,
+  "category": "nature"
+ },
+ {
+  "id": "rose",
+  "name": "Rose",
+  "price": 5000,
+  "category": "nature"
+ },
+ {
+  "id": "earth",
+  "name": "Earth",
+  "price": 8000,
+  "category": "nature"
+ },
+ {
+  "id": "snowflake",
+  "name": "Snowflake",
+  "price": 8000,
+  "category": "nature"
+ },
+ {
+  "id": "comet",
+  "name": "Comet",
+  "price": 8000,
+  "category": "nature"
+ },
+ {
+  "id": "palm_tree",
+  "name": "Palm Tree",
+  "price": 15000,
+  "category": "nature"
+ },
+ {
+  "id": "eclipse",
+  "name": "Eclipse",
+  "price": 15000,
+  "category": "nature"
+ },
+ {
+  "id": "rainbow",
+  "name": "Rainbow",
+  "price": 15000,
+  "category": "nature"
+ },
+ {
+  "id": "planet",
+  "name": "Planet",
+  "price": 20000,
+  "category": "nature"
+ },
+ {
+  "id": "lotus",
+  "name": "Lotus",
+  "price": 20000,
+  "category": "nature"
+ },
+ {
+  "id": "galaxy",
+  "name": "Galaxy",
+  "price": 20000,
+  "category": "nature"
+ },
+ {
+  "id": "grin",
+  "name": "Grin",
+  "price": 500,
+  "category": "faces"
+ },
+ {
+  "id": "crying",
+  "name": "Crying",
+  "price": 500,
+  "category": "faces"
+ },
+ {
+  "id": "shocked",
+  "name": "Shocked",
+  "price": 500,
+  "category": "faces"
+ },
+ {
+  "id": "sad",
+  "name": "Sad",
+  "price": 500,
+  "category": "faces"
+ },
+ {
+  "id": "cowboy",
+  "name": "Cowboy",
+  "price": 750,
+  "category": "faces"
+ },
+ {
+  "id": "dizzy",
+  "name": "Dizzy",
+  "price": 750,
+  "category": "faces"
+ },
+ {
+  "id": "tongue",
+  "name": "Tongue",
+  "price": 750,
+  "category": "faces"
+ },
+ {
+  "id": "kiss",
+  "name": "Kiss",
+  "price": 1000,
+  "category": "faces"
+ },
+ {
+  "id": "sick",
+  "name": "Sick",
+  "price": 1000,
+  "category": "faces"
+ },
+ {
+  "id": "money_face",
+  "name": "Money Face",
+  "price": 1000,
+  "category": "faces"
+ },
+ {
+  "id": "nerd",
+  "name": "Nerd",
+  "price": 1200,
+  "category": "faces"
+ },
+ {
+  "id": "ogre",
+  "name": "Ogre",
+  "price": 1200,
+  "category": "faces"
+ },
+ {
+  "id": "melting",
+  "name": "Melting",
+  "price": 1200,
+  "category": "faces"
+ },
+ {
+  "id": "cold_face",
+  "name": "Cold Face",
+  "price": 1500,
+  "category": "faces"
+ },
+ {
+  "id": "cool_face",
+  "name": "Cool Face",
+  "price": 1500,
+  "category": "faces"
+ },
+ {
+  "id": "skull",
+  "name": "Skull",
+  "price": 1500,
+  "category": "faces"
+ },
+ {
+  "id": "wink",
+  "name": "Wink",
+  "price": 2000,
+  "category": "faces"
+ },
+ {
+  "id": "pirate",
+  "name": "Pirate",
+  "price": 2000,
+  "category": "faces"
+ },
+ {
+  "id": "heart_eyes",
+  "name": "Heart Eyes",
+  "price": 2000,
+  "category": "faces"
+ },
+ {
+  "id": "alien",
+  "name": "Alien",
+  "price": 3000,
+  "category": "faces"
+ },
+ {
+  "id": "laughing",
+  "name": "Laughing",
+  "price": 3000,
+  "category": "faces"
+ },
+ {
+  "id": "mummy",
+  "name": "Mummy",
+  "price": 3000,
+  "category": "faces"
+ },
+ {
+  "id": "ghost",
+  "name": "Ghost",
+  "price": 3000,
+  "category": "faces"
+ },
+ {
+  "id": "robot",
+  "name": "Robot",
+  "price": 3500,
+  "category": "faces"
+ },
+ {
+  "id": "sleepy",
+  "name": "Sleepy",
+  "price": 3500,
+  "category": "faces"
+ },
+ {
+  "id": "clown",
+  "name": "Clown",
+  "price": 3500,
+  "category": "faces"
+ },
+ {
+  "id": "pumpkin",
+  "name": "Pumpkin",
+  "price": 5000,
+  "category": "faces"
+ },
+ {
+  "id": "ninja",
+  "name": "Ninja",
+  "price": 5000,
+  "category": "faces"
+ },
+ {
+  "id": "angry",
+  "name": "Angry",
+  "price": 5000,
+  "category": "faces"
+ },
+ {
+  "id": "astronaut",
+  "name": "Astronaut",
+  "price": 8000,
+  "category": "faces"
+ },
+ {
+  "id": "zombie",
+  "name": "Zombie",
+  "price": 8000,
+  "category": "faces"
+ },
+ {
+  "id": "vampire",
+  "name": "Vampire",
+  "price": 8000,
+  "category": "faces"
+ },
+ {
+  "id": "star_eyes",
+  "name": "Star Eyes",
+  "price": 15000,
+  "category": "faces"
+ },
+ {
+  "id": "wizard",
+  "name": "Wizard",
+  "price": 15000,
+  "category": "faces"
+ },
+ {
+  "id": "angel",
+  "name": "Angel",
+  "price": 15000,
+  "category": "faces"
+ },
+ {
+  "id": "devil",
+  "name": "Devil",
+  "price": 20000,
+  "category": "faces"
+ },
+ {
+  "id": "party_face",
+  "name": "Party Face",
+  "price": 20000,
+  "category": "faces"
+ },
+ {
+  "id": "eye",
+  "name": "Eye",
+  "price": 20000,
+  "category": "faces"
+ },
+ {
+  "id": "emerald",
+  "name": "Emerald",
+  "price": 500,
+  "category": "treasure"
+ },
+ {
+  "id": "ruby",
+  "name": "Ruby",
+  "price": 500,
+  "category": "treasure"
+ },
+ {
+  "id": "sapphire",
+  "name": "Sapphire",
+  "price": 500,
+  "category": "treasure"
+ },
+ {
+  "id": "spyglass",
+  "name": "Spyglass",
+  "price": 500,
+  "category": "treasure"
+ },
+ {
+  "id": "topaz",
+  "name": "Topaz",
+  "price": 750,
+  "category": "treasure"
+ },
+ {
+  "id": "king",
+  "name": "King",
+  "price": 750,
+  "category": "treasure"
+ },
+ {
+  "id": "gold_coin",
+  "name": "Gold Coin",
+  "price": 750,
+  "category": "treasure"
+ },
+ {
+  "id": "compass",
+  "name": "Compass",
+  "price": 1000,
+  "category": "treasure"
+ },
+ {
+  "id": "anchor",
+  "name": "Anchor",
+  "price": 1000,
+  "category": "treasure"
+ },
+ {
+  "id": "padlock",
+  "name": "Padlock",
+  "price": 1000,
+  "category": "treasure"
+ },
+ {
+  "id": "horseshoe",
+  "name": "Horseshoe",
+  "price": 1200,
+  "category": "treasure"
+ },
+ {
+  "id": "lantern",
+  "name": "Lantern",
+  "price": 1200,
+  "category": "treasure"
+ },
+ {
+  "id": "bell",
+  "name": "Bell",
+  "price": 1200,
+  "category": "treasure"
+ },
+ {
+  "id": "scroll",
+  "name": "Scroll",
+  "price": 1500,
+  "category": "treasure"
+ },
+ {
+  "id": "banknote",
+  "name": "Banknote",
+  "price": 1500,
+  "category": "treasure"
+ },
+ {
+  "id": "coins",
+  "name": "Coins",
+  "price": 1500,
+  "category": "treasure"
+ },
+ {
+  "id": "medal",
+  "name": "Medal",
+  "price": 2000,
+  "category": "treasure"
+ },
+ {
+  "id": "pearl",
+  "name": "Pearl",
+  "price": 2000,
+  "category": "treasure"
+ },
+ {
+  "id": "treasure_map",
+  "name": "Treasure Map",
+  "price": 2000,
+  "category": "treasure"
+ },
+ {
+  "id": "golden_key",
+  "name": "Golden Key",
+  "price": 3000,
+  "category": "treasure"
+ },
+ {
+  "id": "gold_bars",
+  "name": "Gold Bars",
+  "price": 3000,
+  "category": "treasure"
+ },
+ {
+  "id": "necklace",
+  "name": "Necklace",
+  "price": 3000,
+  "category": "treasure"
+ },
+ {
+  "id": "piggy_bank",
+  "name": "Piggy Bank",
+  "price": 3000,
+  "category": "treasure"
+ },
+ {
+  "id": "ring",
+  "name": "Ring",
+  "price": 3500,
+  "category": "treasure"
+ },
+ {
+  "id": "magic_lamp",
+  "name": "Magic Lamp",
+  "price": 3500,
+  "category": "treasure"
+ },
+ {
+  "id": "amulet",
+  "name": "Amulet",
+  "price": 3500,
+  "category": "treasure"
+ },
+ {
+  "id": "gift_box",
+  "name": "Gift Box",
+  "price": 5000,
+  "category": "treasure"
+ },
+ {
+  "id": "money_bag",
+  "name": "Money Bag",
+  "price": 5000,
+  "category": "treasure"
+ },
+ {
+  "id": "chalice",
+  "name": "Chalice",
+  "price": 5000,
+  "category": "treasure"
+ },
+ {
+  "id": "tiara",
+  "name": "Tiara",
+  "price": 8000,
+  "category": "treasure"
+ },
+ {
+  "id": "golden_egg",
+  "name": "Golden Egg",
+  "price": 8000,
+  "category": "treasure"
+ },
+ {
+  "id": "crystal_ball",
+  "name": "Crystal Ball",
+  "price": 8000,
+  "category": "treasure"
+ },
+ {
+  "id": "treasure_chest",
+  "name": "Treasure Chest",
+  "price": 15000,
+  "category": "treasure"
+ },
+ {
+  "id": "scepter",
+  "name": "Scepter",
+  "price": 15000,
+  "category": "treasure"
+ },
+ {
+  "id": "trident",
+  "name": "Trident",
+  "price": 15000,
+  "category": "treasure"
  },
  {
   "id": "gem",
-  "name": "شارة الجوهرة",
-  "price": 4000
+  "name": "Gem",
+  "price": 20000,
+  "category": "treasure"
+ },
+ {
+  "id": "heart",
+  "name": "Heart",
+  "price": 20000,
+  "category": "treasure"
  },
  {
   "id": "crown",
-  "name": "شارة التاج",
-  "price": 6000
+  "name": "Crown",
+  "price": 20000,
+  "category": "treasure"
  }
 ]

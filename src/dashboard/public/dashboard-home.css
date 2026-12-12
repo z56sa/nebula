@@ -1174,6 +1174,23 @@ h1, h2, h3, p { margin: 0; }
     white-space: nowrap;
 }
 
+/* badges v2: grouped sections + transparent images in dark discs */
+.badge-disc {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 35%, #221344 0%, #0d0619 72%);
+    border: 1px solid var(--line-soft);
+}
+.badge-thumb { width: 34px; height: 34px; image-rendering: pixelated; filter: none; }
+.chip-count { opacity: .75; font-size: 10px; font-variant-numeric: tabular-nums; }
+.badge-section { display: flex; flex-direction: column; gap: 10px; }
+.badge-section-head { display: flex; align-items: center; gap: 8px; }
+.badge-section-head h3 { font-size: 14px; font-weight: 900; }
+
 /* shop layout + badges tab */
 .shop-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .shop-layout.no-preview { grid-template-columns: minmax(0, 1fr); }
