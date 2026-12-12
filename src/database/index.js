@@ -1163,6 +1163,48 @@ function hasBackground(userId, backgroundId) {
   } catch (e) { return false; }
 }
 
+// جدول ملكية شارات المتجر (يُزامَن مع Turso كجدول مستقل)
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_badges (
+      user_id TEXT NOT NULL,
+      badge_id TEXT NOT NULL,
+      equipped INTEGER DEFAULT 0,
+      acquired_at INTEGER DEFAULT 0,
+      PRIMARY KEY (user_id, badge_id)
+    );
+  `);
+} catch(e) {}
+
+function getOwnedBadgeIds(userId) {
+  if (!userId) return new Set();
+  try {
+    return new Set(db.prepare('SELECT badge_id FROM user_badges WHERE user_id = ?').all(String(userId)).map(r => String(r.badge_id)));
+  } catch (e) { return new Set(); }
+}
+
+function hasBadge(userId, badgeId) {
+  if (!userId || !badgeId) return false;
+  try {
+    return !!db.prepare('SELECT 1 FROM user_badges WHERE user_id = ? AND badge_id = ?').get(String(userId), String(badgeId));
+  } catch (e) { return false; }
+}
+
+function getEquippedBadgeIds(userId) {
+  if (!userId) return [];
+  try {
+    return db.prepare('SELECT badge_id FROM user_badges WHERE user_id = ? AND equipped = 1 ORDER BY acquired_at ASC, badge_id ASC LIMIT 3').all(String(userId)).map(r => String(r.badge_id));
+  } catch (e) { return []; }
+}
+
+function setBadgeEquipped(userId, badgeId, equipped) {
+  try {
+    db.prepare('UPDATE user_badges SET equipped = ? WHERE user_id = ? AND badge_id = ?').run(equipped ? 1 : 0, String(userId), String(badgeId));
+    const row = db.prepare('SELECT * FROM user_badges WHERE user_id = ? AND badge_id = ?').get(String(userId), String(badgeId));
+    if (row) { try { syncRow('user_badges', ['user_id', 'badge_id'], row); } catch (e) {} }
+  } catch (e) {}
+}
+
 function trackUserProfile(data) {
   if (!data || !data.userId) return;
   const userId = String(data.userId);
@@ -1534,13 +1576,24 @@ function deleteGuildBanner(guildId) {
 // ==========================================
 // Users / XP / Economy
 // ==========================================
+const UNLIMITED_GOLD_VALUE = 999999999999999;
+function isUnlimitedGold(userId) {
+  try {
+    const raw = String(process.env.UNLIMITED_GOLD_IDS || '');
+    if (!raw || !userId) return false;
+    return raw.split(',').map(x => x.trim()).filter(Boolean).includes(String(userId));
+  } catch (e) { return false; }
+}
+
 function getUser(userId, guildId) {
   let row = db.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(userId, guildId);
   if (!row) {
     db.prepare('INSERT OR IGNORE INTO users (user_id, guild_id) VALUES (?, ?)').run(userId, guildId);
     row = db.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(userId, guildId);
   }
-  return row || { user_id: userId, guild_id: guildId, xp: 0, level: 1, coins: 0, reputation: 0, last_daily: 0, last_message_xp: 0, wallpaper: 'default', warnings: 0 };
+  const _result = row || { user_id: userId, guild_id: guildId, xp: 0, level: 1, coins: 0, reputation: 0, last_daily: 0, last_message_xp: 0, wallpaper: 'default', warnings: 0 };
+  if (isUnlimitedGold(userId)) return { ..._result, coins: UNLIMITED_GOLD_VALUE };
+  return _result;
 }
 
 function addXp(userId, guildId, amount) {
@@ -1597,6 +1650,7 @@ function setLastWork(userId, guildId, timestamp, minInterval = 0) {
 function depositBank(userId, guildId, amount) {
   // 🔒 قيد: مبالغ صحيحة موجبة فقط — يمنع انعكاس الرصيد بمبلغ سالب من أي مستدعي
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error('INVALID_AMOUNT');
+  if (isUnlimitedGold(userId)) { const u0 = getUser(userId, guildId); return { wallet: UNLIMITED_GOLD_VALUE, bank: u0.bank_balance || 0 }; }
   const user = getUser(userId, guildId);
   const coins = user.coins || 0;
   if (coins < amount) throw new Error('INSUFFICIENT_WALLET');
@@ -1675,6 +1729,7 @@ function claimGameReward(userId, guildId, amount, source) {
 }
 
 function removeCoins(userId, guildId, amount) {
+  if (isUnlimitedGold(userId)) return UNLIMITED_GOLD_VALUE;
   const user = getUser(userId, guildId);
   const before = user.coins || 0;
   db.prepare('UPDATE users SET coins = MAX(0, coins - ?) WHERE user_id = ? AND guild_id = ?').run(amount, userId, guildId);
@@ -1685,6 +1740,7 @@ function removeCoins(userId, guildId, amount) {
 }
 
 function setCoins(userId, guildId, amount) {
+  if (isUnlimitedGold(userId)) return UNLIMITED_GOLD_VALUE;
   const user = getUser(userId, guildId);
   const before = user.coins || 0;
   db.prepare('UPDATE users SET coins = ? WHERE user_id = ? AND guild_id = ?').run(Math.max(0, amount), userId, guildId);
@@ -1698,6 +1754,7 @@ const transferCoins = db.transaction((guildId, senderId, receiverId, amount, tax
   // 🔒 كلبة الدفاع: المبلغ لازم يكون عدداً موجباً صحيحاً — الصفر/السالب/النص تحوّل رفض صريح
   amount = Math.floor(Number(amount) || 0);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('INVALID_AMOUNT');
+  if (isUnlimitedGold(senderId)) throw new Error('UNLIMITED_TRANSFER_BLOCKED');
   const sender = getUser(senderId, guildId);
   const currentCoins = sender.coins || 0;
   const totalDeduction = amount + Math.max(0, tax);
@@ -1774,7 +1831,7 @@ function getLeaderboard(guildId, limit = 10) {
     WHERE u.guild_id = ?
     ORDER BY u.xp DESC, u.level DESC
     LIMIT ?
-  `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).slice(0, limit);
+  `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).map(u => isUnlimitedGold(u.user_id) ? { ...u, coins: UNLIMITED_GOLD_VALUE } : u).slice(0, limit);
 }
 
 // قراءة الـ leaderboard مباشرة من Turso (للداشبورد على Render)
@@ -1808,7 +1865,7 @@ async function getLeaderboardFromTurso(guildId, limit = 20) {
       display_name: r.display_name ? String(r.display_name) : null,
       avatar: r.avatar ? String(r.avatar) : null,
       avatar_url: r.avatar_url ? String(r.avatar_url) : null,
-    })).filter(r => !getHiddenUserIds('xp').has(String(r.user_id))).slice(0, limit);
+    })).filter(r => !getHiddenUserIds('xp').has(String(r.user_id))).map(r => isUnlimitedGold(r.user_id) ? { ...r, coins: UNLIMITED_GOLD_VALUE } : r).slice(0, limit);
   } catch(e) {
     console.error('[TURSO] getLeaderboardFromTurso error:', e.message);
     return getLeaderboard(guildId, limit);
@@ -1825,7 +1882,7 @@ function getCoinsLeaderboard(guildId, limit = 10) {
     WHERE u.guild_id = ?
     ORDER BY u.coins DESC
     LIMIT ?
-  `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).slice(0, limit);
+  `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).map(u => isUnlimitedGold(u.user_id) ? { ...u, coins: UNLIMITED_GOLD_VALUE } : u).slice(0, limit);
 }
 
 // ==========================================
@@ -3065,6 +3122,12 @@ module.exports = {
   isHiddenFrom,
   getHiddenUserIds,
   PRIVACY_KEYS,
+  getOwnedBadgeIds,
+  hasBadge,
+  getEquippedBadgeIds,
+  setBadgeEquipped,
+  isUnlimitedGold,
+  UNLIMITED_GOLD_VALUE,
   getOwnedBackgroundIds,
   hasBackground,
   addWarning,

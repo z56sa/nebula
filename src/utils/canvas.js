@@ -23,6 +23,7 @@ try {
 } catch (e) {}
 
 const numFmt = new Intl.NumberFormat('en-US');
+const _shopBadgeImgCache = new Map();
 
 // رسم شارة فيكتور دائرية احترافية ذات إطار نيون
 function drawEmblemBadge(ctx, x, y, size, type, active = true) {
@@ -599,8 +600,24 @@ const canvasUtil = {
       drawEmblemBadge(ctx, rightEdge - 16 - i * 40, 72, 15, b.type, true);
     });
 
+    const shopBadges = (Array.isArray(userData.shopBadges) ? userData.shopBadges : [])
+      .map(v => String(v || ''))
+      .filter(id => /^[a-z0-9_-]+$/.test(id))
+      .slice(0, 3);
+    for (let i = 0; i < shopBadges.length; i++) {
+      const bid = shopBadges[i];
+      let img = _shopBadgeImgCache.get(bid);
+      if (img === undefined) {
+        try { img = await loadImage(fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'badges', bid + '.png'))); } catch { img = null; }
+        _shopBadgeImgCache.set(bid, img);
+      }
+      if (!img) continue;
+      const bx = rightEdge - 16 - (badgeList.length + i) * 40;
+      ctx.drawImage(img, bx - 17, 72 - 17, 34, 34);
+    }
+
     const displayName = member.displayName || member.user.globalName || member.user.username;
-    const nameMaxW = rightEdge - tx - badgeList.length * 40 - 10;
+    const nameMaxW = Math.max(60, rightEdge - tx - badgeList.length * 40 - shopBadges.length * 40 - 10);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffffff';

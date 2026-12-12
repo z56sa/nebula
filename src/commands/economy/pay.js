@@ -59,6 +59,9 @@ module.exports = {
 
       await interaction.reply({ embeds: [embed] });
     } catch (err) {
+      if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
+        return interaction.reply({ content: '❌ لا يمكن تحويل الذهب من حساب ذهبه لانهائي!', flags: 64 });
+      }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);
         return interaction.reply({
@@ -114,6 +117,9 @@ module.exports = {
 
       await message.reply({ embeds: [embed] });
     } catch (err) {
+      if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
+        return message.reply({ content: '❌ لا يمكن تحويل الذهب من حساب ذهبه لانهائي!' });
+      }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);
         return message.reply({

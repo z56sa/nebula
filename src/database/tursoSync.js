@@ -192,6 +192,16 @@ class TursoSync {
         );
       `);
 
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS user_badges (
+          user_id TEXT NOT NULL,
+          badge_id TEXT NOT NULL,
+          equipped INTEGER DEFAULT 0,
+          acquired_at INTEGER DEFAULT 0,
+          PRIMARY KEY (user_id, badge_id)
+        );
+      `);
+
       // 🪙 1.5b سجل حركات العملات الموحّد + جداول المتجر — تنشأ بTurso بعدّه حتى النسخة الجديدة تعمل بطبق
       await this.client.execute(`
         CREATE TABLE IF NOT EXISTS coin_transactions (
@@ -697,6 +707,8 @@ class TursoSync {
       try { await this.backupTable(localDb, 'user_privacy', 'user_id'); } catch (e) {}
       try { await this.restoreTable(localDb, 'user_backgrounds', ['user_id', 'background_id']); } catch (e) {}
       try { await this.backupTable(localDb, 'user_backgrounds', ['user_id', 'background_id']); } catch (e) {}
+      try { await this.restoreTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
+      try { await this.backupTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
 
       // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
       try {
@@ -1023,6 +1035,31 @@ class TursoSync {
             }
           });
           bgTx(bgRes.rows);
+        }
+      } catch (e) {}
+
+      // أيضا سحب user_badges (ملكية الشارات وحالة التفعيل)
+      try {
+        const bdRes = await this.client.execute('SELECT user_id, badge_id, equipped, acquired_at FROM user_badges');
+        if (bdRes?.rows?.length > 0) {
+          const bdStmt = localDb.prepare(`
+            INSERT INTO user_badges (user_id, badge_id, equipped, acquired_at)
+            VALUES (@user_id, @badge_id, @equipped, @acquired_at)
+            ON CONFLICT(user_id, badge_id) DO UPDATE SET
+              equipped = excluded.equipped,
+              acquired_at = MIN(user_badges.acquired_at, excluded.acquired_at);
+          `);
+          const bdTx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              bdStmt.run({
+                user_id: String(r.user_id),
+                badge_id: String(r.badge_id),
+                equipped: Number(r.equipped || 0),
+                acquired_at: Number(r.acquired_at || 0)
+              });
+            }
+          });
+          bdTx(bdRes.rows);
         }
       } catch (e) {}
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };

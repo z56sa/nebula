@@ -258,7 +258,7 @@ module.exports = function (app, client) {
                 }
             } catch (e) {}
 
-            const _myCoins = Object.values(_stats).reduce((a, s) => a + Number(s.coins || 0), 0);
+            let _myCoins = Object.values(_stats).reduce((a, s) => a + Number(s.coins || 0), 0);
             const _totalMembers = _resolved.reduce((a, g) => a + g.members, 0);
             const _onlineCount = _resolved.filter(g => g.online).length;
             const _offlineCount = Math.max(0, _resolved.length - _onlineCount);
@@ -336,6 +336,7 @@ module.exports = function (app, client) {
             if (!req.session.csrfToken) req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
             const _csrfTok = req.session.csrfToken;
             const _priv = (() => { try { return database.getUserPrivacy(user.id); } catch (e) { return null; } })() || { hide_all: false, hide_from_coins_lb: false, hide_from_xp_lb: false, hide_from_rep_lb: false, hide_balance: false };
+            if (database.isUnlimitedGold(user.id)) { _myCoins = 999999999999999; _accCoins = 999999999999999; }
 
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -817,6 +818,11 @@ module.exports = function (app, client) {
                     <span class="count-pill gold-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span>&nbsp;Gold</span>
                 </div>
 
+                <div class="shop-tabs" role="tablist" aria-label="أقسام المتجر">
+                    <button type="button" class="shop-tab active" id="spaShopTabBg" data-shop-tab="bg" role="tab" aria-selected="true">الخلفيات</button>
+                    <button type="button" class="shop-tab" id="spaShopTabBadges" data-shop-tab="badges" role="tab" aria-selected="false">الشارات</button>
+                </div>
+
                 <div class="spa-alert hidden" id="spaShopAlert" role="status"></div>
 
                 <div class="panel spa-loading hidden" id="spaShopLoading">
@@ -834,6 +840,21 @@ module.exports = function (app, client) {
                             <div class="shop-foot">
                                 <span class="shop-price">${item.price === 0 ? 'مجاني' : `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>${Number(item.price).toLocaleString('en-US')}`}</span>
                                 <button type="button" class="btn btn-primary btn-sm" data-buy-id="${escHtml(item.id)}" data-buy-name="${escHtml(item.name)}" data-buy-price="${item.price}">شراء</button>
+                            </div>
+                        </div>
+                    </article>`).join('')}
+                </div>
+
+                <div class="shop-grid" id="spaBadgesGrid" hidden aria-label="شارات المتجر">
+                    ${SHOP_BADGES.map(item => `
+                    <article class="shop-card">
+                        <div class="badge-stage"><img src="${escHtml(item.image)}" alt="${escHtml(item.name)}" loading="lazy"></div>
+                        <div class="shop-body">
+                            <h3>${escHtml(item.name)}</h3>
+                            <p>${escHtml(item.desc)}</p>
+                            <div class="shop-foot">
+                                <span class="shop-price">${item.price === 0 ? 'مجاني' : `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>${Number(item.price).toLocaleString('en-US')}`}</span>
+                                <button type="button" class="btn btn-primary btn-sm" data-buy-badge-id="${escHtml(item.id)}" data-buy-badge-name="${escHtml(item.name)}" data-buy-badge-price="${item.price}">شراء</button>
                             </div>
                         </div>
                     </article>`).join('')}
@@ -1248,8 +1269,9 @@ function _spaLoadBackgrounds(keepGrid) {
         });
 }
 
-function _spaOpenBuy(item) {
+function _spaOpenBuy(item, kind) {
     _spaPendingItem = item;
+    _spaPendingItem.kind = kind || 'bg';
     var t = document.getElementById('spaShopModalText');
     if (t) {
         t.textContent = item.price === 0
@@ -1268,10 +1290,11 @@ function _spaCloseBuy() {
 
 function _spaConfirmBuy() {
     if (!_spaPendingItem || _spaBuying) return;
+    var _kind = _spaPendingItem.kind || 'bg';
     _spaBuying = true;
     var btn = document.getElementById('spaShopConfirmBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التنفيذ...'; }
-    fetch('/api/shop/backgrounds/' + encodeURIComponent(_spaPendingItem.id) + '/buy', {
+    fetch((_kind === 'badge' ? '/api/shop/badges/' : '/api/shop/backgrounds/') + encodeURIComponent(_spaPendingItem.id) + '/buy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}'
@@ -1282,7 +1305,7 @@ function _spaConfirmBuy() {
             if (res.ok && res.data && res.data.success) {
                 _spaShopAlert(res.data.message || 'تم الشراء بنجاح', true);
                 if (typeof res.data.newBalance === 'number') _spaSetCoins(res.data.newBalance);
-                _spaLoadBackgrounds(true);
+                if (_kind === 'badge') _spaLoadBadges(true); else _spaLoadBackgrounds(true);
             } else {
                 _spaShopAlert((res.data && res.data.error) || 'فشل الشراء', false);
             }
@@ -1343,6 +1366,112 @@ function _spaUnequipBg(btn) {
         });
 }
 
+var _spaBadgesLoaded = false;
+
+function _spaRenderShopBadges(list) {
+    var grid = document.getElementById('spaBadgesGrid');
+    if (!grid) return;
+    var html = '';
+    list.forEach(function (item) {
+        var foot;
+        if (item.equipped) {
+            foot = '<span class="owned-badge equipped">مفعّلة</span><button type="button" class="btn btn-soft btn-sm" data-unequip-badge="' + _spaEsc(item.id) + '">إلغاء التفعيل</button>';
+        } else if (item.owned) {
+            foot = '<span class="owned-badge">مملوكة</span><button type="button" class="btn btn-primary btn-sm" data-equip-badge="' + _spaEsc(item.id) + '">تفعيل</button>';
+        } else {
+            var price = Number(item.price || 0) === 0 ? 'مجاني' : '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>' + Number(item.price).toLocaleString('en-US');
+            foot = '<span class="shop-price">' + price + '</span><button type="button" class="btn btn-primary btn-sm" data-buy-badge-id="' + _spaEsc(item.id) + '" data-buy-badge-name="' + _spaEsc(item.name) + '" data-buy-badge-price="' + Number(item.price || 0) + '">شراء</button>';
+        }
+        html += '<article class="shop-card' + (item.equipped ? ' is-equipped' : '') + '"><div class="badge-stage"><img src="' + _spaEsc(item.image) + '" alt="' + _spaEsc(item.name) + '" loading="lazy"></div><div class="shop-body"><h3>' + _spaEsc(item.name) + '</h3><p>' + _spaEsc(item.desc || '') + '</p><div class="shop-foot">' + foot + '</div></div></article>';
+    });
+    grid.innerHTML = html;
+}
+
+function _spaLoadBadges(keepGrid) {
+    var loading = document.getElementById('spaShopLoading');
+    var grid = document.getElementById('spaBadgesGrid');
+    if (!keepGrid) {
+        if (loading) loading.classList.remove('hidden');
+        if (grid) grid.hidden = true;
+    }
+    return fetch('/api/shop/badges', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+        .then(function (d) {
+            if (d && d.success && Array.isArray(d.badges)) {
+                _spaRenderShopBadges(d.badges);
+                if (typeof d.balance === 'number') _spaSetCoins(d.balance);
+                return true;
+            }
+            throw new Error('bad');
+        })
+        .catch(function () { return false; })
+        .then(function (ok) {
+            if (loading) loading.classList.add('hidden');
+            if (grid) grid.hidden = false;
+            return ok;
+        });
+}
+
+function _spaEquipBadge(id, btn) {
+    if (btn) btn.disabled = true;
+    fetch('/api/shop/badges/' + encodeURIComponent(id) + '/equip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+        .then(function (res) {
+            if (res.ok && res.data && res.data.success) {
+                _spaShopAlert(res.data.message || 'تم تفعيل الشارة', true);
+                _spaLoadBadges(true);
+            } else {
+                _spaShopAlert((res.data && res.data.error) || 'فشل التفعيل', false);
+                if (btn) btn.disabled = false;
+            }
+        })
+        .catch(function () {
+            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
+            if (btn) btn.disabled = false;
+        });
+}
+
+function _spaUnequipBadge(id, btn) {
+    if (btn) btn.disabled = true;
+    fetch('/api/shop/badges/' + encodeURIComponent(id) + '/unequip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+        .then(function (res) {
+            if (res.ok && res.data && res.data.success) {
+                _spaShopAlert(res.data.message || 'تم إلغاء التفعيل', true);
+                _spaLoadBadges(true);
+            } else {
+                _spaShopAlert((res.data && res.data.error) || 'فشل إلغاء التفعيل', false);
+                if (btn) btn.disabled = false;
+            }
+        })
+        .catch(function () {
+            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
+            if (btn) btn.disabled = false;
+        });
+}
+
+function _spaSwitchShopTab(tab) {
+    var isBadges = tab === 'badges';
+    document.querySelectorAll('[data-shop-tab]').forEach(function (b) {
+        var on = b.getAttribute('data-shop-tab') === tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var bgGrid = document.getElementById('spaShopGrid');
+    var badgeGrid = document.getElementById('spaBadgesGrid');
+    if (bgGrid) bgGrid.hidden = isBadges;
+    if (badgeGrid) badgeGrid.hidden = !isBadges;
+    if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
+}
+
 function _spaInitShop() {
     var grid = document.getElementById('spaShopGrid');
     if (grid) {
@@ -1357,6 +1486,22 @@ function _spaInitShop() {
             _spaOpenBuy({ id: b.getAttribute('data-buy-id'), name: b.getAttribute('data-buy-name'), price: Number(b.getAttribute('data-buy-price') || 0) });
         });
     }
+    var bgrid = document.getElementById('spaBadgesGrid');
+    if (bgrid) {
+        bgrid.addEventListener('click', function (ev) {
+            var t = ev.target;
+            var unequip = t.closest ? t.closest('[data-unequip-badge]') : null;
+            if (unequip) { _spaUnequipBadge(unequip.getAttribute('data-unequip-badge'), unequip); return; }
+            var equip = t.closest ? t.closest('[data-equip-badge]') : null;
+            if (equip) { _spaEquipBadge(equip.getAttribute('data-equip-badge'), equip); return; }
+            var b = t.closest ? t.closest('[data-buy-badge-id]') : null;
+            if (!b) return;
+            _spaOpenBuy({ id: b.getAttribute('data-buy-badge-id'), name: b.getAttribute('data-buy-badge-name'), price: Number(b.getAttribute('data-buy-badge-price') || 0) }, 'badge');
+        });
+    }
+    document.querySelectorAll('[data-shop-tab]').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () { _spaSwitchShopTab(tabBtn.getAttribute('data-shop-tab')); });
+    });
     var cancel = document.getElementById('spaShopCancelBtn');
     if (cancel) cancel.addEventListener('click', _spaCloseBuy);
     var confirmBtn = document.getElementById('spaShopConfirmBtn');
@@ -2007,7 +2152,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const coinsRank = lb.coinsLeaderboard.findIndex(r => r.user_id === user.id);
 
             res.json({
-                coins: userRow?.coins || 0,
+                coins: database.isUnlimitedGold(user.id) ? 999999999999999 : (userRow?.coins || 0),
                 level: userRow?.level || 1,
                 xp: userRow?.xp || 0,
                 rep: userRow?.rep || 0,
@@ -2924,6 +3069,17 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         { id: 'wp_pixel_planet', name: 'خلفية كوكب الشهب', desc: 'كوكب بنفسجي وشهب عابرة', price: 1500, image: '/backgrounds/bg-030.jpg', wallpaper: '/backgrounds/bg-030.jpg' },
         { id: 'wp_moon_cat', name: 'خلفية قط القمر', desc: 'قط على هلال بين النجوم', price: 1500, image: '/backgrounds/bg-031.jpg', wallpaper: '/backgrounds/bg-031.jpg' }
     ];
+    const SHOP_BADGES = [
+        { id: 'flame', name: 'شارة اللهب', desc: 'لهب مشتعل لا ينطفئ', price: 1500, image: '/badges/flame.png' },
+        { id: 'heart', name: 'شارة القلب', desc: 'قلب نابض بالحب', price: 1500, image: '/badges/heart.png' },
+        { id: 'moon', name: 'شارة الهلال', desc: 'هلال هادئ في ليل طويل', price: 2000, image: '/badges/moon.png' },
+        { id: 'clover', name: 'شارة الحظ', desc: 'برسيمة الحظ الرباعية', price: 2000, image: '/badges/clover.png' },
+        { id: 'eye', name: 'شارة العين', desc: 'عين ترى ما لا يراه غيرك', price: 3000, image: '/badges/eye.png' },
+        { id: 'sword', name: 'شارة السيف', desc: 'سيف المحارب الشجاع', price: 3500, image: '/badges/sword.png' },
+        { id: 'gem', name: 'شارة الجوهرة', desc: 'جوهرة نادرة تلمع', price: 4000, image: '/badges/gem.png' },
+        { id: 'crown', name: 'شارة التاج', desc: 'تاج الملوك', price: 6000, image: '/badges/crown.png' }
+    ];
+
     const _shopLocks = new Set();
 
     app.get('/dashboard/shop', async (req, res) => {
@@ -2955,11 +3111,12 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const result = db.transaction(() => {
                 const row = db.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
                 const balance = Number(row?.total || 0);
-                if (balance < item.price) {
+                const _unlimited = database.isUnlimitedGold(user.id);
+                if (!_unlimited && balance < item.price) {
                     return { ok: false, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
                 }
 
-                if (item.price > 0) {
+                if (!_unlimited && item.price > 0) {
                     const userGuildRow = db.prepare('SELECT guild_id, coins FROM users WHERE user_id = ? AND coins > 0 ORDER BY coins DESC LIMIT 1').get(user.id);
                     if (!userGuildRow) return { ok: false, error: 'رصيدك لا يكفي' };
                     db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, userGuildRow.guild_id);
@@ -2970,7 +3127,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 
                 db.prepare('CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, wallpaper_url TEXT)').run();
                 db.prepare('INSERT INTO user_profiles (user_id, wallpaper_url) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET wallpaper_url = excluded.wallpaper_url').run(user.id, item.wallpaper);
-                return { ok: true, newBalance: balance - item.price };
+                return { ok: true, newBalance: _unlimited ? 999999999999999 : balance - item.price };
             })();
 
             if (!result.ok) return res.status(400).json({ success: false, error: result.error });
@@ -3010,6 +3167,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 if (tu && tu.coins !== null && tu.coins !== undefined && Number(tu.coins) > balance) balance = Number(tu.coins);
             }
         } catch (e) {}
+        if (database.isUnlimitedGold(user.id)) balance = 999999999999999;
         const owned = database.getOwnedBackgroundIds(user.id);
         let activeWp = 'default';
         try { activeWp = database.getWallpaper(user.id) || 'default'; } catch (e) {}
@@ -3037,6 +3195,11 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const result = rawDb.transaction(() => {
                 const ownedRow = rawDb.prepare('SELECT 1 FROM user_backgrounds WHERE user_id = ? AND background_id = ?').get(String(user.id), item.id);
                 if (ownedRow) return { ok: false, status: 409, error: 'أنت تملك هذه الخلفية بالفعل' };
+                if (database.isUnlimitedGold(user.id)) {
+                    const purchasedAtU = Date.now();
+                    rawDb.prepare('INSERT INTO user_backgrounds (user_id, background_id, purchased_at) VALUES (?, ?, ?)').run(String(user.id), item.id, purchasedAtU);
+                    return { ok: true, newBalance: 999999999999999, purchasedAt: purchasedAtU, updatedRow: null };
+                }
                 const row = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
                 const balance = Number(row?.total || 0);
                 if (balance < item.price) return { ok: false, status: 400, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
@@ -3083,6 +3246,102 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
         _setActiveWallpaper(user.id, 'default');
         return res.json({ success: true, equippedId: null, message: 'تمت إزالة التفعيل والرجوع للخلفية الافتراضية' });
+    });
+
+    // 🏅 شارات المتجر: ملكية + تفعيل (حد أقصى 3 مفعّلة)
+    app.get('/api/shop/badges', apiLimiter, async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        let balance = 0;
+        try {
+            const r = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
+            balance = Number(r?.total || 0);
+        } catch (e) {}
+        try {
+            if (typeof database.getTursoUser === 'function') {
+                const tu = await database.getTursoUser(user.id);
+                if (tu && tu.coins !== null && tu.coins !== undefined && Number(tu.coins) > balance) balance = Number(tu.coins);
+            }
+        } catch (e) {}
+        if (database.isUnlimitedGold(user.id)) balance = 999999999999999;
+        const owned = database.getOwnedBadgeIds(user.id);
+        const equippedIds = new Set(database.getEquippedBadgeIds(user.id));
+        const badges = SHOP_BADGES.map(item => ({
+            id: item.id,
+            name: item.name,
+            desc: item.desc,
+            price: item.price,
+            image: item.image,
+            owned: owned.has(item.id),
+            equipped: equippedIds.has(item.id)
+        }));
+        return res.json({ success: true, badges, balance });
+    });
+
+    app.post('/api/shop/badges/:id/buy', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const item = SHOP_BADGES.find(i => i.id === String(req.params.id || ''));
+        if (!item) return res.status(404).json({ success: false, error: 'الشارة غير موجودة' });
+        if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
+        _shopLocks.add(user.id);
+        try {
+            const unlimited = database.isUnlimitedGold(user.id);
+            const result = rawDb.transaction(() => {
+                const ownedRow = rawDb.prepare('SELECT 1 FROM user_badges WHERE user_id = ? AND badge_id = ?').get(String(user.id), item.id);
+                if (ownedRow) return { ok: false, status: 409, error: 'أنت تملك هذه الشارة بالفعل' };
+                const row = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
+                const balance = unlimited ? 999999999999999 : Number(row?.total || 0);
+                if (!unlimited && balance < item.price) return { ok: false, status: 400, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
+                let updatedRow = null;
+                if (!unlimited && item.price > 0) {
+                    const guildRow = rawDb.prepare('SELECT guild_id, coins FROM users WHERE user_id = ? AND coins > 0 ORDER BY coins DESC LIMIT 1').get(user.id);
+                    if (!guildRow) return { ok: false, status: 400, error: 'رصيدك لا يكفي' };
+                    rawDb.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, guildRow.guild_id);
+                    updatedRow = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, guildRow.guild_id);
+                    try { rawDb.prepare('INSERT INTO coin_transactions (user_id, guild_id, amount, type, description) VALUES (?, ?, ?, ?, ?)').run(user.id, guildRow.guild_id, -item.price, 'shop_buy', 'شراء شارة: ' + item.name); } catch (e) {}
+                }
+                const acquiredAt = Date.now();
+                rawDb.prepare('INSERT INTO user_badges (user_id, badge_id, equipped, acquired_at) VALUES (?, ?, 0, ?)').run(String(user.id), item.id, acquiredAt);
+                return { ok: true, newBalance: unlimited ? 999999999999999 : balance - item.price, acquiredAt, updatedRow };
+            })();
+            if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
+            try {
+                const ts = require('../database/tursoSync');
+                ts.queueTableRowSync('user_badges', ['user_id', 'badge_id'], { user_id: String(user.id), badge_id: item.id, equipped: 0, acquired_at: result.acquiredAt });
+                if (result.updatedRow) ts.queueUserSync(result.updatedRow);
+            } catch (e) {}
+            return res.json({ success: true, message: 'تم شراء شارة "' + item.name + '" بنجاح', badgeId: item.id, newBalance: result.newBalance });
+        } catch (e) {
+            console.error('[SHOP BADGE BUY]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
+        } finally {
+            _shopLocks.delete(user.id);
+        }
+    });
+
+    app.post('/api/shop/badges/:id/equip', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const item = SHOP_BADGES.find(i => i.id === String(req.params.id || ''));
+        if (!item) return res.status(404).json({ success: false, error: 'الشارة غير موجودة' });
+        if (!database.hasBadge(user.id, item.id)) return res.status(400).json({ success: false, error: 'يجب شراء الشارة أولاً' });
+        const equippedNow = database.getEquippedBadgeIds(user.id);
+        if (!equippedNow.includes(item.id) && equippedNow.length >= 3) {
+            return res.status(400).json({ success: false, error: 'الحد الأقصى 3 شارات مفعّلة — ألغِ تفعيل شارة أولاً' });
+        }
+        database.setBadgeEquipped(user.id, item.id, true);
+        return res.json({ success: true, equippedId: item.id, message: 'تم تفعيل شارة "' + item.name + '"' });
+    });
+
+    app.post('/api/shop/badges/:id/unequip', express.json(), async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const item = SHOP_BADGES.find(i => i.id === String(req.params.id || ''));
+        if (!item) return res.status(404).json({ success: false, error: 'الشارة غير موجودة' });
+        if (!database.hasBadge(user.id, item.id)) return res.status(400).json({ success: false, error: 'الشارة غير مملوكة' });
+        database.setBadgeEquipped(user.id, item.id, false);
+        return res.json({ success: true, message: 'تم إلغاء تفعيل شارة "' + item.name + '"' });
     });
 
     // 🔒 إعدادات الخصوصية (SPA) — قراءة وحفظ مفاتيح التشغيل/الإيقاف للمستخدم الحالي

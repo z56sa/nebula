@@ -1195,3 +1195,36 @@ h1, h2, h3, p { margin: 0; }
     box-shadow: 0 0 26px -12px rgba(8, 218, 107, .55);
 }
 
+/* shop tabs + badge stage */
+.shop-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.shop-tab {
+    padding: 9px 18px;
+    border-radius: 11px;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, .03);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    transition: color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.shop-tab:hover { color: #fff; border-color: rgba(152, 49, 249, .4); }
+.shop-tab.active {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(135deg, #8b35ff 0%, #721cf4 55%, #5a12d6 100%);
+    box-shadow: 0 12px 26px -14px rgba(114, 28, 244, .95);
+}
+.badge-stage {
+    height: 150px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(300px 180px at 50% 0%, rgba(152, 49, 249, .16), transparent 70%), #0a0519;
+    border-bottom: 1px solid var(--line-soft);
+}
+.badge-stage img {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .5));
+}
+

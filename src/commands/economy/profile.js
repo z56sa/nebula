@@ -96,6 +96,8 @@ module.exports = {
       userData.badges.vip = (rankData.level || 1) >= 15;
     }
 
+    try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });
 
@@ -184,6 +186,8 @@ module.exports = {
       userData.hideBalance = true;
       userData.badges.vip = (rankData.level || 1) >= 15;
     }
+
+    try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });
