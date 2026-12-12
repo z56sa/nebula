@@ -276,6 +276,66 @@ module.exports = function (app, client) {
                 : 'أقل من ساعة';
             const _nowLabel = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+            // ── SPA sections data (نفس استعلامات /dashboard/account و manage#daily) ──
+            const _accDbMod = require('../database');
+            let _accCoins = Number(_myCoins || 0), _accRep = 0, _accLevel = 1, _accXp = 0, _accStreak = 0, _accLastDaily = 0;
+            try {
+                const _ar = rawDb.prepare('SELECT SUM(coins) as coins, MAX(reputation) as rep, MAX(level) as level, MAX(xp) as xp, MAX(streak) as streak, MAX(last_daily) as last_daily FROM users WHERE user_id = ?').get(user.id) || {};
+                _accCoins = Number(_ar.coins || 0); _accRep = Number(_ar.rep || 0); _accLevel = Number(_ar.level || 1); _accXp = Number(_ar.xp || 0); _accStreak = Number(_ar.streak || 0); _accLastDaily = Number(_ar.last_daily || 0);
+            } catch (e) {}
+            try {
+                if (typeof _accDbMod.getTursoUser === 'function') {
+                    const _tu = await _accDbMod.getTursoUser(user.id);
+                    if (_tu) {
+                        if (_tu.coins !== null && _tu.coins !== undefined && Number(_tu.coins) > _accCoins) _accCoins = Number(_tu.coins);
+                        if (_tu.reputation !== null && _tu.reputation !== undefined && Number(_tu.reputation) > _accRep) _accRep = Number(_tu.reputation);
+                        if (_tu.level !== null && _tu.level !== undefined && Number(_tu.level) > _accLevel) _accLevel = Number(_tu.level);
+                        if (_tu.xp !== null && _tu.xp !== undefined && Number(_tu.xp) > _accXp) _accXp = Number(_tu.xp);
+                        if (_tu.streak !== null && _tu.streak !== undefined && Number(_tu.streak) > _accStreak) _accStreak = Number(_tu.streak);
+                        if (_tu.last_daily && Number(_tu.last_daily) > _accLastDaily) _accLastDaily = Number(_tu.last_daily);
+                    }
+                }
+            } catch (e) {}
+            const _accNextXp = _accLevel * 250;
+            const _accXpPct = Math.min(100, Math.round((_accXp / Math.max(1, _accNextXp)) * 100));
+            let _currentWp = '';
+            try {
+                const _wr = rawDb.prepare('SELECT wallpaper_url FROM user_profiles WHERE user_id = ?').get(user.id);
+                if (_wr?.wallpaper_url && _wr.wallpaper_url !== 'default') _currentWp = _wr.wallpaper_url;
+            } catch (e) {}
+            let _txRows = [];
+            try {
+                _txRows = rawDb.prepare('SELECT amount, source as type, note as description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 15').all(user.id) || [];
+            } catch (e) {}
+            const _txInVal = _txRows.filter(t => Number(t.amount) > 0).reduce((s, t) => s + Number(t.amount), 0);
+            const _txOutVal = _txRows.filter(t => Number(t.amount) < 0).reduce((s, t) => s + Number(t.amount), 0);
+            const _spaTxLabel = (t) => {
+                const s = String(t || '');
+                const map = {
+                    daily: 'المكافأة اليومية', game: 'جائزة لعبة', 'game:gartic': 'لعبة: Gartic', 'game:fast': 'لعبة: Fast',
+                    'transfer:in': 'تحويل وارد', 'transfer:out': 'تحويل صادر',
+                    'admin:add': 'إضافة إدارية', 'admin:remove': 'خصم إداري', 'admin:set': 'ضبط إداري',
+                    shop_buy: 'شراء من المتجر', 'mute': 'كتم', 'warn': 'تحذير'
+                };
+                return map[s] || s || 'عملية';
+            };
+            const _spaTxWhen = (v) => {
+                const n = Number(v || 0);
+                if (!n) return '-';
+                const d = new Date(n > 1e12 ? n : n * 1000);
+                try { return d.toLocaleString('ar', { dateStyle: 'short', timeStyle: 'short' }); }
+                catch { return d.toISOString().slice(0, 16).replace('T', ' '); }
+            };
+            const _nowMs = Date.now();
+            const _canDaily = (_nowMs - _accLastDaily) >= 24 * 60 * 60 * 1000;
+            const _nextDailyInMs = Math.max(0, 24 * 60 * 60 * 1000 - (_nowMs - _accLastDaily));
+            const _dailyTargetMs = _nowMs + _nextDailyInMs;
+            const _nextDailyH = Math.floor(_nextDailyInMs / 3600000);
+            const _nextDailyM = Math.floor((_nextDailyInMs % 3600000) / 60000);
+            const _dailyAmtVal = _accStreak >= 30 ? 1000 : _accStreak >= 7 ? 750 : _accStreak >= 3 ? 600 : 500;
+            if (!req.session.csrfToken) req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
+            const _csrfTok = req.session.csrfToken;
+
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -332,7 +392,7 @@ module.exports = function (app, client) {
             </button>
         </div>
 
-        <a class="side-user" href="/dashboard/account">
+        <a class="side-user" href="#profile">
             <img src="${userAvatar}" alt="" width="38" height="38">
             <span class="who">
                 <b>${escHtml(user.username)}</b>
@@ -343,22 +403,22 @@ module.exports = function (app, client) {
 
         <nav class="side-nav" aria-label="روابط لوحة التحكم">
             <p class="side-label">الحساب</p>
-            <a class="side-link active" href="/dashboard" aria-current="page">
+            <a class="side-link active" href="#home" data-spa-link="home" aria-current="page">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-home"></use></svg><span>الرئيسية</span>
             </a>
-            <a class="side-link" href="/dashboard/account">
+            <a class="side-link" href="#profile" data-spa-link="profile">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg><span>ملفي الشخصي</span>
             </a>
-            <a class="side-link" href="/dashboard/account#transactions">
+            <a class="side-link" href="#transactions" data-spa-link="transactions">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg><span>الرصيد والعمليات</span>
             </a>
-            <a class="side-link" href="/dashboard/shop">
+            <a class="side-link" href="#shop" data-spa-link="shop">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg><span>المتجر</span>
             </a>
-            <a class="side-link" href="/dashboard/manage#daily">
+            <a class="side-link" href="#daily" data-spa-link="daily">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>المكافأة اليومية</span>
             </a>
-            <a class="side-link" href="/dashboard/account#privacy">
+            <a class="side-link" href="#privacy" data-spa-link="privacy">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-lock"></use></svg><span>الخصوصية</span>
             </a>
 
@@ -378,7 +438,7 @@ module.exports = function (app, client) {
         </nav>
 
         <div class="side-foot">
-            <a class="mini" href="/dashboard/account">
+            <a class="mini" href="#profile">
                 <img src="${userAvatar}" alt="" width="32" height="32">
                 <span class="who">
                     <b>${escHtml(user.username)}</b>
@@ -402,7 +462,7 @@ module.exports = function (app, client) {
             <div class="crumbs">
                 <span class="crumb-root">لوحة التحكم</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-chevron"></use></svg>
-                <b>الرئيسية</b>
+                <b id="spaCrumb">الرئيسية</b>
             </div>
             <div class="top-actions">
                 <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
@@ -413,6 +473,7 @@ module.exports = function (app, client) {
         </header>
 
         <main class="dash-main">
+        <div class="spa-section" data-spa-section="home">
 
             <!-- welcome + profile -->
             <section class="welcome-row" aria-label="ترحيب">
@@ -429,7 +490,7 @@ module.exports = function (app, client) {
                             <a class="btn btn-primary" href="#servers">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-server"></use></svg><span>إدارة سيرفرك</span>
                             </a>
-                            <a class="btn btn-soft" href="/dashboard/account">
+                            <a class="btn btn-soft" href="#profile">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg><span>ملفي الشخصي</span>
                             </a>
                         </div>
@@ -447,11 +508,11 @@ module.exports = function (app, client) {
                     <div class="gold-line">
                         <span class="amount">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>
-                            ${Number(_myCoins || 0).toLocaleString('en-US')}
+                            <span class="js-coins-val">${Number(_myCoins || 0).toLocaleString('en-US')}</span>
                         </span>
                         <small>Gold</small>
                     </div>
-                    <a class="btn btn-soft btn-block" href="/dashboard/account">
+                    <a class="btn btn-soft btn-block" href="#profile">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg><span>فتح الحساب</span>
                     </a>
                 </div>
@@ -462,7 +523,7 @@ module.exports = function (app, client) {
                 <div class="stat-card">
                     <span class="stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg></span>
                     <div>
-                        <div class="stat-value">${Number(_myCoins || 0).toLocaleString('en-US')}</div>
+                        <div class="stat-value js-coins-val">${Number(_myCoins || 0).toLocaleString('en-US')}</div>
                         <div class="stat-label">رصيد Gold</div>
                     </div>
                 </div>
@@ -590,17 +651,17 @@ module.exports = function (app, client) {
                         </div>
                     </div>
                     <div class="shortcuts">
-                        <a class="short-tile" href="/dashboard/account">
+                        <a class="short-tile" href="#profile">
                             <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg></span>
                             <b>ملفي الشخصي</b>
                             <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
                         </a>
-                        <a class="short-tile" href="/dashboard/account#transactions">
+                        <a class="short-tile" href="#transactions">
                             <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg></span>
                             <b>الرصيد والعمليات</b>
                             <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
                         </a>
-                        <a class="short-tile" href="/dashboard/shop">
+                        <a class="short-tile" href="#shop">
                             <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg></span>
                             <b>المتجر</b>
                             <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
@@ -619,7 +680,7 @@ module.exports = function (app, client) {
                         <h2>المكافأة اليومية</h2>
                         <p>احصل على Gold إضافي كل يوم. افتح لوحة المكافآت لاستلام مكافأة اليوم ومتابعة سلسلتك.</p>
                     </div>
-                    <a class="btn btn-gold btn-block" href="/dashboard/manage#daily">
+                    <a class="btn btn-gold btn-block" href="#daily">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>اذهب للمكافأة</span>
                     </a>
                 </div>
@@ -629,6 +690,250 @@ module.exports = function (app, client) {
                 <span><span class="dot ${_botReady ? '' : 'off'}"></span>${_botReady ? 'جميع الأنظمة تعمل' : 'البوت غير متصل'}</span>
                 <span>Nebula Dashboard · ${_resolved.length} ${_resolved.length === 1 ? 'سيرفر' : 'سيرفرات'}</span>
             </footer>
+        </div>
+
+            <!-- ═══ SPA: PROFILE ═══ -->
+            <section class="spa-section" data-spa-section="profile" hidden aria-label="ملفي الشخصي">
+                <div class="spa-head">
+                    <div>
+                        <h2>ملفي الشخصي</h2>
+                        <p>معلومات حسابك ورتبتك ورصيدك.</p>
+                    </div>
+                    <span class="spa-loading-note hidden" id="spaProfileLoading"><span class="spa-spin" aria-hidden="true"></span>جارٍ التحديث</span>
+                </div>
+
+                <div class="panel prof-panel">
+                    <div class="prof-head">
+                        <img src="${userAvatar}" alt="" width="56" height="56">
+                        <div class="who">
+                            <b>${escHtml(user.username)}</b>
+                            <small>معرّف الحساب · ${escHtml(String(user.id))}</small>
+                        </div>
+                        <span class="prof-lv" id="spaProfileLevelChip">Lv ${_accLevel}</span>
+                    </div>
+                    <div class="xp-line">
+                        <span>الخبرة</span>
+                        <b id="spaProfileXp">${Number(_accXp).toLocaleString('en-US')} / ${Number(_accNextXp).toLocaleString('en-US')}</b>
+                    </div>
+                    <div class="xp-bar" aria-hidden="true"><span id="spaProfileXpBar" style="width:${_accXpPct}%"></span></div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg></span>
+                        <div>
+                            <div class="stat-value js-coins-val" id="spaProfileCoins">${Number(_accCoins || 0).toLocaleString('en-US')}</div>
+                            <div class="stat-label">رصيد Gold</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-bolt"></use></svg></span>
+                        <div>
+                            <div class="stat-value" id="spaProfileLevel">Lv ${_accLevel}</div>
+                            <div class="stat-label">المستوى</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-sparkle"></use></svg></span>
+                        <div>
+                            <div class="stat-value" id="spaProfileRep">+${Number(_accRep || 0).toLocaleString('en-US')}</div>
+                            <div class="stat-label">السمعة</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg></span>
+                        <div>
+                            <div class="stat-value"><span id="spaProfileStreak">${_accStreak}</span> <small class="stat-unit">يوم</small></div>
+                            <div class="stat-label">سلسلة الحضور</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
+                        <b>خلفية بطاقة البروفايل الحالية</b>
+                        <small>${_currentWp ? 'تظهر في بطاقة البروفايل داخل السيرفرات' : 'لم تختر خلفية بعد — اختر واحدة من المتجر'}</small>
+                    </div>
+                    ${_currentWp ? `<img class="wp-thumb" src="${escHtml(_currentWp)}" alt="" loading="lazy">` : ''}
+                    <a class="btn btn-soft btn-sm" href="#shop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg><span>تغيير الخلفية</span></a>
+                </div>
+            </section>
+
+            <!-- ═══ SPA: TRANSACTIONS ═══ -->
+            <section class="spa-section" data-spa-section="transactions" hidden aria-label="الرصيد والعمليات">
+                <div class="spa-head">
+                    <div>
+                        <h2>الرصيد والعمليات</h2>
+                        <p>سجل حركة Gold في حسابك.</p>
+                    </div>
+                </div>
+
+                <div class="spa-mini-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
+                        <div>
+                            <div class="stat-value tx-pos">+${Number(_txInVal).toLocaleString('en-US')}</div>
+                            <div class="stat-label">الوارد</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg></span>
+                        <div>
+                            <div class="stat-value tx-neg">${Number(_txOutVal).toLocaleString('en-US')}</div>
+                            <div class="stat-label">الصادر</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg></span>
+                        <div>
+                            <div class="stat-value">${_txRows.length}</div>
+                            <div class="stat-label">إجمالي العمليات</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${_txRows.length ? `
+                <div class="panel tx-panel">
+                    <div class="tx-wrap">
+                        <table class="tx-table">
+                            <thead><tr><th>العملية</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+                            <tbody>
+                                ${_txRows.map(tx => `<tr><td>${escHtml(tx.description || _spaTxLabel(tx.type))}</td><td class="num ${Number(tx.amount) >= 0 ? 'tx-pos' : 'tx-neg'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString('en-US')}</td><td class="tx-date">${_spaTxWhen(tx.created_at)}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>` : `
+                <div class="panel spa-empty">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg>
+                    <b>لا توجد عمليات مسجلة بعد</b>
+                    <p>ستظهر هنا المكافآت اليومية والتحويلات والمشتريات من المتجر.</p>
+                </div>`}
+            </section>
+
+            <!-- ═══ SPA: SHOP ═══ -->
+            <section class="spa-section" data-spa-section="shop" hidden aria-label="المتجر">
+                <div class="spa-head">
+                    <div>
+                        <h2>المتجر</h2>
+                        <p>اشترِ خلفيات بطاقة البروفايل باستخدام رصيد Gold.</p>
+                    </div>
+                    <span class="count-pill gold-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span>&nbsp;Gold</span>
+                </div>
+
+                <div class="spa-alert hidden" id="spaShopAlert" role="status"></div>
+
+                <div class="panel spa-loading hidden" id="spaShopLoading">
+                    <span class="spa-spin" aria-hidden="true"></span>
+                    <span>جارٍ تحميل المتجر...</span>
+                </div>
+
+                <div class="shop-grid" id="spaShopGrid">
+                    ${_SHOP_CATALOG.map(item => `
+                    <article class="shop-card">
+                        <img src="${escHtml(item.image)}" alt="${escHtml(item.name)}" loading="lazy">
+                        <div class="shop-body">
+                            <h3>${escHtml(item.name)}</h3>
+                            <p>${escHtml(item.desc)}</p>
+                            <div class="shop-foot">
+                                <span class="shop-price">${item.price === 0 ? 'مجاني' : `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>${Number(item.price).toLocaleString('en-US')}`}</span>
+                                <button type="button" class="btn btn-primary btn-sm" data-buy-id="${escHtml(item.id)}" data-buy-name="${escHtml(item.name)}" data-buy-price="${item.price}">شراء</button>
+                            </div>
+                        </div>
+                    </article>`).join('')}
+                </div>
+
+                <div class="spa-modal" id="spaShopModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaShopModalTitle">
+                    <div class="spa-modal-card">
+                        <h3 id="spaShopModalTitle">تأكيد الشراء</h3>
+                        <p id="spaShopModalText"></p>
+                        <div class="spa-modal-actions">
+                            <button type="button" class="btn btn-soft" id="spaShopCancelBtn">إلغاء</button>
+                            <button type="button" class="btn btn-primary" id="spaShopConfirmBtn">تأكيد الشراء</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ SPA: DAILY ═══ -->
+            <section class="spa-section" data-spa-section="daily" hidden aria-label="المكافأة اليومية">
+                <div class="spa-head">
+                    <div>
+                        <h2>المكافأة اليومية</h2>
+                        <p>استلم مكافأتك كل 24 ساعة وتابع سلسلة أيامك.</p>
+                    </div>
+                </div>
+
+                <div class="reward-card daily-hero">
+                    <div class="reward-top">
+                        <span class="reward-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg></span>
+                        <h2>الراتب اليومي</h2>
+                        <p>استلم مكافأة Gold مجاناً كل 24 ساعة. تزيد المكافأة كلما طالت سلسلة أيامك المتتالية.</p>
+                    </div>
+                    <div class="daily-stats">
+                        <div class="daily-stat">
+                            <b id="spaDailyAmount">+${Number(_dailyAmtVal).toLocaleString('en-US')}</b>
+                            <small>قيمة المكافأة الحالية</small>
+                        </div>
+                        <div class="daily-stat">
+                            <b><span id="spaDailyStreak">${_accStreak}</span> يوم</b>
+                            <small>سلسلة الأيام</small>
+                        </div>
+                        <div class="daily-stat">
+                            <b class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</b>
+                            <small>رصيدك الحالي Gold</small>
+                        </div>
+                    </div>
+                    <div id="spaDailyAction">
+                        ${_canDaily ? `<button type="button" class="btn btn-gold btn-block" id="spaClaimDailyBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>استلام الرصيد اليومي</span></button>` : `<div class="daily-count"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg><span>المكافأة التالية بعد:</span><b id="spaDailyTimer" data-target="${_dailyTargetMs}">${_nextDailyH}س ${_nextDailyM}د</b></div>`}
+                    </div>
+                    <p class="spa-msg hidden" id="spaDailyMsg" role="status"></p>
+                </div>
+            </section>
+
+            <!-- ═══ SPA: PRIVACY ═══ -->
+            <section class="spa-section" data-spa-section="privacy" hidden aria-label="الخصوصية">
+                <div class="spa-head">
+                    <div>
+                        <h2>الخصوصية</h2>
+                        <p>تحكم في ظهور حسابك للآخرين.</p>
+                    </div>
+                </div>
+
+                <div class="panel priv-panel">
+                    <div class="priv-row">
+                        <span>إخفاء من متصدري العملة</span>
+                        <label class="spa-switch">
+                            <input type="checkbox" class="spa-switch-input" aria-label="إخفاء من متصدري العملة">
+                            <span class="spa-switch-track" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="priv-row">
+                        <span>إخفاء من متصدري الخبرة</span>
+                        <label class="spa-switch">
+                            <input type="checkbox" class="spa-switch-input" aria-label="إخفاء من متصدري الخبرة">
+                            <span class="spa-switch-track" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="priv-row">
+                        <span>إخفاء رصيدي عن الآخرين</span>
+                        <label class="spa-switch">
+                            <input type="checkbox" class="spa-switch-input" aria-label="إخفاء رصيدي عن الآخرين">
+                            <span class="spa-switch-track" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
+                        <b>تسجيل الخروج من جميع الأجهزة</b>
+                        <small>إنهاء جلستك النشطة على الموقع</small>
+                    </div>
+                    <a class="btn btn-danger" href="${logoutHref(req)}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-logout"></use></svg><span>تسجيل الخروج</span>
+                    </a>
+                </div>
+            </section>
+
         </main>
     </div>
 </div>
@@ -664,6 +969,271 @@ document.addEventListener('keydown', function (event) {
 window.addEventListener('resize', function () {
     if (window.innerWidth > 1024) toggleHomeNav(false);
 });
+
+/* ═══ SPA hash routing (home / profile / transactions / shop / daily / privacy) ═══ */
+var SPA_CSRF = ${JSON.stringify(_csrfTok)};
+var _spaInit = {};
+var _spaDailyTimerStarted = false;
+var _spaPendingItem = null;
+var _spaBuying = false;
+
+var _spaTitles = {
+    home: 'لوحة التحكم | Nebula',
+    profile: 'ملفي الشخصي | Nebula',
+    transactions: 'الرصيد والعمليات | Nebula',
+    shop: 'المتجر | Nebula',
+    daily: 'المكافأة اليومية | Nebula',
+    privacy: 'الخصوصية | Nebula'
+};
+var _spaCrumbs = {
+    home: 'الرئيسية',
+    profile: 'ملفي الشخصي',
+    transactions: 'الرصيد والعمليات',
+    shop: 'المتجر',
+    daily: 'المكافأة اليومية',
+    privacy: 'الخصوصية'
+};
+
+function _spaSetCoins(v) {
+    var txt = Number(v || 0).toLocaleString('en-US');
+    document.querySelectorAll('.js-coins-val').forEach(function (el) { el.textContent = txt; });
+}
+
+function _spaRoute() {
+    var raw = (location.hash || '').replace('#', '');
+    var isServers = raw === 'servers';
+    var h = ['home', 'profile', 'transactions', 'shop', 'daily', 'privacy'].indexOf(raw) >= 0 ? raw : 'home';
+
+    document.querySelectorAll('[data-spa-section]').forEach(function (s) {
+        s.hidden = s.getAttribute('data-spa-section') !== h;
+    });
+    document.querySelectorAll('[data-spa-link]').forEach(function (a) {
+        var on = a.getAttribute('data-spa-link') === h;
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var crumb = document.getElementById('spaCrumb');
+    if (crumb) crumb.textContent = _spaCrumbs[h];
+    document.title = _spaTitles[h] || _spaTitles.home;
+
+    if (h === 'profile' && !_spaInit.profile) { _spaInit.profile = true; _spaRefreshMe(true); }
+    if (h === 'daily' && !_spaInit.daily) { _spaInit.daily = true; _spaInitDaily(); }
+    if (h === 'shop' && !_spaInit.shop) { _spaInit.shop = true; _spaInitShop(); }
+
+    if (window.innerWidth <= 1024 && typeof toggleHomeNav === 'function') toggleHomeNav(false);
+
+    var sc = document.querySelector('.dash-scroll');
+    if (isServers) {
+        var t = document.getElementById('servers');
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (sc) {
+        sc.scrollTo({ top: 0 });
+    }
+}
+
+/* تحديث بيانات الحساب من الـAPI الموجود أصلاً (/api/dashboard/me) عند أول فتح لقسمي */
+function _spaRefreshMe(withLoading) {
+    var note = document.getElementById('spaProfileLoading');
+    if (withLoading && note) note.classList.remove('hidden');
+    return fetch('/api/dashboard/me', { headers: { Accept: 'application/json' } })
+        .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json(); })
+        .then(function (data) {
+            var lv = document.getElementById('spaProfileLevel');
+            if (lv && data.level) lv.textContent = 'Lv ' + data.level;
+            var chip = document.getElementById('spaProfileLevelChip');
+            if (chip && data.level) chip.textContent = 'Lv ' + data.level;
+            var xpEl = document.getElementById('spaProfileXp');
+            if (xpEl && data.level) xpEl.textContent = Number(data.xp || 0).toLocaleString('en-US') + ' / ' + Number(data.level * 250).toLocaleString('en-US');
+            var bar = document.getElementById('spaProfileXpBar');
+            if (bar && data.level) bar.style.width = Math.min(100, Math.round((Number(data.xp || 0) / Math.max(1, data.level * 250)) * 100)) + '%';
+            var rep = document.getElementById('spaProfileRep');
+            if (rep && typeof data.rep === 'number') rep.textContent = '+' + Number(data.rep).toLocaleString('en-US');
+            return data;
+        })
+        .catch(function () { return null; })
+        .then(function (data) {
+            if (note) note.classList.add('hidden');
+            return data;
+        });
+}
+
+/* ───────── المكافأة اليومية ───────── */
+function _spaDailyAmt(streak) {
+    var s = Number(streak || 0);
+    if (s >= 30) return 1000;
+    if (s >= 7) return 750;
+    if (s >= 3) return 600;
+    return 500;
+}
+
+function _spaRenderDailyAction(canClaim, targetMs) {
+    var box = document.getElementById('spaDailyAction');
+    if (!box) return;
+    if (canClaim) {
+        box.innerHTML = '<button type="button" class="btn btn-gold btn-block" id="spaClaimDailyBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>استلام الرصيد اليومي</span></button>';
+        var b = document.getElementById('spaClaimDailyBtn');
+        if (b) b.addEventListener('click', claimSpaDaily);
+    } else {
+        box.innerHTML = '<div class="daily-count"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg><span>المكافأة التالية بعد:</span><b id="spaDailyTimer" data-target="' + Number(targetMs || 0) + '">--</b></div>';
+    }
+}
+
+function _spaTickDaily() {
+    var el = document.getElementById('spaDailyTimer');
+    if (!el) return;
+    var diff = parseInt(el.getAttribute('data-target'), 10) - Date.now();
+    if (!diff || diff <= 0) { _spaRenderDailyAction(true); return; }
+    var h = Math.floor(diff / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    el.textContent = h + 'س ' + (m < 10 ? '0' : '') + m + 'د ' + (s < 10 ? '0' : '') + s + 'ث';
+}
+
+function _spaStartDailyTimer() {
+    _spaTickDaily();
+    if (_spaDailyTimerStarted) return;
+    _spaDailyTimerStarted = true;
+    setInterval(_spaTickDaily, 1000);
+}
+
+function _spaDailyMsg(text, ok) {
+    var el = document.getElementById('spaDailyMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'spa-msg' + (ok ? ' ok' : ' err');
+}
+
+function claimSpaDaily() {
+    var btn = document.getElementById('spaClaimDailyBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الاستلام...'; }
+    fetch('/api/user/daily', { method: 'POST' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data && data.success) {
+                if (typeof data.newBalance === 'number') _spaSetCoins(data.newBalance);
+                if (typeof data.streak === 'number') {
+                    var st = document.getElementById('spaDailyStreak');
+                    if (st) st.textContent = data.streak;
+                    var st2 = document.getElementById('spaProfileStreak');
+                    if (st2) st2.textContent = data.streak;
+                    var amt = document.getElementById('spaDailyAmount');
+                    if (amt) amt.textContent = '+' + _spaDailyAmt(data.streak).toLocaleString('en-US');
+                }
+                _spaDailyMsg('تم استلام ' + Number(data.amount || 0).toLocaleString('en-US') + ' Gold بنجاح! رصيدك الجديد: ' + Number(data.newBalance || 0).toLocaleString('en-US'), true);
+                _spaRenderDailyAction(false, Date.now() + 24 * 60 * 60 * 1000);
+                _spaStartDailyTimer();
+            } else {
+                _spaDailyMsg((data && data.error) || 'فشل استلام المكافأة اليومية', false);
+                _spaRenderDailyAction(true);
+            }
+        })
+        .catch(function () {
+            _spaDailyMsg('تعذر الاتصال بالسيرفر، حاول مرة أخرى', false);
+            _spaRenderDailyAction(true);
+        });
+}
+
+function _spaInitDaily() {
+    var box = document.getElementById('spaDailyAction');
+    var initial = box ? box.innerHTML : '';
+    if (box) box.innerHTML = '<div class="daily-count"><span class="spa-spin" aria-hidden="true"></span><span>جارٍ تحميل حالة المكافأة...</span></div>';
+    _spaRefreshMe(false).then(function (data) {
+        if (data && typeof data.canClaimDaily === 'boolean') {
+            _spaRenderDailyAction(data.canClaimDaily, Date.now() + Number(data.nextDailyIn || 0));
+        } else if (box) {
+            box.innerHTML = initial;
+            var b = document.getElementById('spaClaimDailyBtn');
+            if (b) b.addEventListener('click', claimSpaDaily);
+        }
+        _spaStartDailyTimer();
+    });
+}
+
+/* ───────── المتجر ───────── */
+function _spaShopAlert(msg, ok) {
+    var el = document.getElementById('spaShopAlert');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'spa-alert' + (ok ? ' ok' : ' err');
+}
+
+function _spaOpenBuy(item) {
+    _spaPendingItem = item;
+    var t = document.getElementById('spaShopModalText');
+    if (t) {
+        t.textContent = item.price === 0
+            ? 'هل تريد تفعيل "' + item.name + '" مجاناً؟'
+            : 'هل تريد شراء "' + item.name + '" مقابل ' + Number(item.price).toLocaleString('en-US') + ' Gold؟';
+    }
+    var m = document.getElementById('spaShopModal');
+    if (m) m.hidden = false;
+}
+
+function _spaCloseBuy() {
+    var m = document.getElementById('spaShopModal');
+    if (m) m.hidden = true;
+    _spaPendingItem = null;
+}
+
+function _spaConfirmBuy() {
+    if (!_spaPendingItem || _spaBuying) return;
+    _spaBuying = true;
+    var btn = document.getElementById('spaShopConfirmBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التنفيذ...'; }
+    fetch('/api/shop/buy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
+        body: JSON.stringify({ itemId: _spaPendingItem.id, csrfToken: SPA_CSRF })
+    })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            _spaCloseBuy();
+            if (data && data.success) {
+                _spaShopAlert(data.message || 'تم الشراء والتفعيل بنجاح', true);
+                if (typeof data.newBalance === 'number') _spaSetCoins(data.newBalance);
+            } else {
+                _spaShopAlert((data && data.error) || 'فشل الشراء', false);
+            }
+        })
+        .catch(function () {
+            _spaCloseBuy();
+            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
+        })
+        .then(function () {
+            _spaBuying = false;
+            if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الشراء'; }
+        });
+}
+
+function _spaInitShop() {
+    var loading = document.getElementById('spaShopLoading');
+    var grid = document.getElementById('spaShopGrid');
+    if (loading) loading.classList.remove('hidden');
+    if (grid) grid.hidden = true;
+
+    if (grid) {
+        grid.addEventListener('click', function (ev) {
+            var b = ev.target.closest ? ev.target.closest('[data-buy-id]') : null;
+            if (!b) return;
+            _spaOpenBuy({ id: b.getAttribute('data-buy-id'), name: b.getAttribute('data-buy-name'), price: Number(b.getAttribute('data-buy-price') || 0) });
+        });
+    }
+    var cancel = document.getElementById('spaShopCancelBtn');
+    if (cancel) cancel.addEventListener('click', _spaCloseBuy);
+    var confirmBtn = document.getElementById('spaShopConfirmBtn');
+    if (confirmBtn) confirmBtn.addEventListener('click', _spaConfirmBuy);
+    var modal = document.getElementById('spaShopModal');
+    if (modal) modal.addEventListener('click', function (ev) { if (ev.target === modal) _spaCloseBuy(); });
+
+    _spaRefreshMe(false).then(function () {
+        if (loading) loading.classList.add('hidden');
+        if (grid) grid.hidden = false;
+    });
+}
+
+window.addEventListener('hashchange', _spaRoute);
+_spaRoute();
+
 </script>
 </body>
 </html>
@@ -2001,390 +2571,10 @@ window.addEventListener('resize', function () {
 
     app.get('/dashboard/profile', (req, res) => res.redirect('/dashboard/account'));
     app.get('/dashboard/account', async (req, res) => {
-        try {
-            const user = req.session?.user || null;
-            if (!user) return res.redirect('/auth/discord');
-            const _dbMod = require('../database');
-            const db = _dbMod.db || _dbMod;
-
-            const userRow = db.prepare('SELECT SUM(coins) as coins, MAX(reputation) as rep, MAX(level) as level, MAX(xp) as xp, MAX(streak) as streak FROM users WHERE user_id = ?').get(user.id) || {};
-            let coins = Number(userRow.coins || 0);
-            let rep = Number(userRow.rep || 0);
-            let level = Number(userRow.level || 1);
-            let xp = Number(userRow.xp || 0);
-            let streak = Number(userRow.streak || 0);
-            try {
-                if (typeof _dbMod.getTursoUser === 'function') {
-                    const tUser = await _dbMod.getTursoUser(user.id);
-                    if (tUser) {
-                        if (tUser.coins !== null && Number(tUser.coins) > coins) coins = Number(tUser.coins);
-                        if (tUser.reputation !== null && Number(tUser.reputation) > rep) rep = Number(tUser.reputation);
-                        if (tUser.level !== null && Number(tUser.level) > level) level = Number(tUser.level);
-                        if (tUser.xp !== null && Number(tUser.xp) > xp) xp = Number(tUser.xp);
-                        if (tUser.streak !== null && Number(tUser.streak) > streak) streak = Number(tUser.streak);
-                    }
-                }
-            } catch {}
-            const nextXp = level * 250;
-            const xpPct = Math.min(100, Math.round((xp / Math.max(1, nextXp)) * 100));
-
-            let currentWp = '';
-            try {
-                const wpRow = db.prepare('SELECT wallpaper_url FROM user_profiles WHERE user_id = ?').get(user.id);
-                if (wpRow?.wallpaper_url && wpRow.wallpaper_url !== 'default') currentWp = wpRow.wallpaper_url;
-            } catch {}
-
-            let txRows = [];
-            try {
-                txRows = db.prepare('SELECT amount, source as type, note as description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 15').all(user.id) || [];
-            } catch {}
-
-            const _txLabel = (t) => {
-                const s = String(t || '');
-                const map = {
-                    daily: 'المكافأة اليومية', game: 'جائزة لعبة', 'game:gartic': 'لعبة: Gartic', 'game:fast': 'لعبة: Fast',
-                    'transfer:in': 'تحويل وارد', 'transfer:out': 'تحويل صادر',
-                    'admin:add': 'إضافة إدارية', 'admin:remove': 'خصم إداري', 'admin:set': 'ضبط إداري',
-                    shop_buy: 'شراء من المتجر', 'mute': 'كتم', 'warn': 'تحذير'
-                };
-                return map[s] || s || 'عملية';
-            };
-            const _txWhen = (v) => {
-                const n = Number(v || 0);
-                if (!n) return '-';
-                const d = new Date(n > 1e12 ? n : n * 1000);
-                try { return d.toLocaleString('ar', { dateStyle: 'short', timeStyle: 'short' }); }
-                catch { return d.toISOString().slice(0, 16).replace('T', ' '); }
-            };
-
-            const userAvatar = user.avatar
-                ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
-                : 'https://cdn.discordapp.com/embed/avatars/0.png';
-
-            const wallpapers = [
-                { name: 'جبال ليلية', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80' },
-                { name: 'سديم فضائي', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=80' },
-                { name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=80' },
-                { name: 'شفق قطبي', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80' },
-                { name: 'غابة ضبابية', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=80' },
-                { name: 'محيط هادئ', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80' }
-            ];
-
-                        res.send(`<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مركز الحساب | Nebula</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-    body { font-family: 'Cairo', sans-serif; color: #fff; background: radial-gradient(1100px 520px at 80% -10%, #17102e 0%, #05050c 55%); min-height: 100vh; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: rgba(139,92,246,.45); border-radius: 99px; }
-    .tab-panel { display: none; }
-    .tab-panel.show { display: block; }
-    .nav-tab.active { background: linear-gradient(135deg, rgba(124,58,237,.42), rgba(79,70,229,.22)); color: #fff; box-shadow: inset 0 0 0 1px rgba(139,92,246,.42), 0 0 18px rgba(139,92,246,.18); }
-    .nb-card { background: #0b0a18; border: 1px solid rgba(139,92,246,.22); }
-    .nb-chip { background: rgba(255,255,255,.045); border: 1px solid rgba(139,92,246,.2); }
-</style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-<header class="h-16 border-b px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40" style="background:rgba(7,6,16,.94);border-color:rgba(139,92,246,.20);backdrop-filter:blur(14px)">
-    <div class="flex items-center gap-2.5 min-w-0">
-        <a href="/dashboard" class="flex items-center gap-2 shrink-0">
-            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">🪐</span>
-            <span class="font-black text-sm text-white tracking-wide hidden sm:inline">NEBULA</span>
-        </a>
-        <span class="text-white/20 hidden sm:inline">/</span>
-        <a href="/dashboard" class="text-[10.5px] text-purple-300 hover:text-white hidden sm:inline whitespace-nowrap">لوحة التحكم</a>
-        <span class="text-white/20 hidden sm:inline">/</span>
-        <span class="text-[11px] text-white/70 truncate">حسابي</span>
-    </div>
-    <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.32)">
-            <span class="text-[11px] font-mono font-bold" style="color:#f4c04f">🪙 ${coins.toLocaleString('en-US')}</span>
-        </span>
-        <a href="/dashboard/account" class="flex items-center gap-2 px-2 py-1 rounded-xl nb-chip">
-            <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
-            <span class="text-right hidden sm:block leading-tight">
-                <span class="block text-[11px] font-bold text-white truncate max-w-[100px]">${escHtml(user.username)}</span>
-                <span class="block text-[9.5px] text-purple-300/70">الحساب</span>
-            </span>
-        </a>
-        <a href="/dashboard" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
-    </div>
-</header>
-
-<div class="flex-1 flex min-h-0">
-    <aside class="w-64 shrink-0 p-3 hidden md:flex flex-col justify-between select-none" style="background:#080714;border-left:1px solid rgba(139,92,246,.18)">
-        <div class="space-y-5">
-            <a href="/dashboard" class="flex items-center justify-between p-3 rounded-xl transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <img src="${userAvatar}" class="w-9 h-9 rounded-lg object-cover shrink-0" alt="">
-                    <div class="min-w-0">
-                        <div class="text-xs font-black text-white truncate">حسابي</div>
-                        <div class="text-[10px] text-purple-300/60">كل السيرفرات</div>
-                    </div>
-                </div>
-                <span class="text-purple-300/50 text-xs">⇅</span>
-            </a>
-            <div>
-                <div class="text-[10px] font-bold text-white/35 px-3 mb-2 tracking-widest">الحساب</div>
-                <nav class="space-y-1 text-[12.5px] font-bold">
-                    <button type="button" data-tab="overview" onclick="showTab('overview', this)" class="nav-tab active w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl transition"><span class="flex items-center gap-2.5"><span>👤</span> نظرة عامة</span><span class="text-[10px] text-purple-300/60">▦</span></button>
-                    <button type="button" data-tab="shop" onclick="showTab('shop', this)" class="nav-tab w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🛒</span> المتجر والخلفيات</span><span class="text-xs">▸</span></button>
-                    <button type="button" data-tab="transactions" onclick="showTab('transactions', this)" class="nav-tab w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>💳</span> الرصيد والعمليات</span><span class="text-xs">▸</span></button>
-                    <button type="button" data-tab="privacy" onclick="showTab('privacy', this)" class="nav-tab w-full text-start flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🛡️</span> الخصوصية</span><span class="text-xs">▸</span></button>
-                </nav>
-            </div>
-            <div>
-                <div class="text-[10px] font-bold text-white/35 px-3 mb-2 tracking-widest">التنقل</div>
-                <nav class="space-y-1 text-[12.5px] font-bold">
-                    <a href="/dashboard" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>⚙️</span> السيرفرات</span><span class="text-xs">↗</span></a>
-                    <a href="/dashboard/account#shop" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-white/65 hover:bg-white/5 hover:text-white transition"><span class="flex items-center gap-2.5"><span>🏪</span> متجر البوت</span><span class="text-xs">↗</span></a>
-                </nav>
-            </div>
-        </div>
-        <div class="pt-4 mt-4 flex items-center justify-between" style="border-top:1px solid rgba(139,92,246,.18)">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
-                <div class="min-w-0">
-                    <div class="text-[11px] font-bold text-white truncate">${escHtml(user.username)}</div>
-                    <div class="text-[9.5px] font-mono" style="color:#f4c04f">🪙 ${coins.toLocaleString('en-US')}</div>
-                </div>
-            </div>
-            <a href="${logoutHref(req)}" class="text-white/40 hover:text-rose-400 text-sm" title="تسجيل الخروج">⏻</a>
-        </div>
-    </aside>
-
-    <main class="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 overflow-y-auto w-full max-w-6xl mx-auto">
-        <!-- Tabs للموبايل -->
-        <div class="md:hidden flex items-center gap-1.5 mb-4 overflow-x-auto pb-1">
-            <button type="button" data-tab="overview" onclick="showTab('overview', this)" class="nav-tab active shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold">نظرة عامة</button>
-            <button type="button" data-tab="shop" onclick="showTab('shop', this)" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold text-white/60 nb-chip">المتجر</button>
-            <button type="button" data-tab="transactions" onclick="showTab('transactions', this)" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold text-white/60 nb-chip">العمليات</button>
-            <button type="button" data-tab="privacy" onclick="showTab('privacy', this)" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold text-white/60 nb-chip">الخصوصية</button>
-        </div>
-
-        <section id="tab-overview" class="tab-panel show space-y-5">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-white">ملفي الشخصي</h1>
-                    <p class="text-[11px] text-white/45 mt-1">معلومات حسابك ومكافآتك داخل السيرفرات</p>
-                </div>
-                <span class="text-[10px] font-mono px-2.5 py-1 rounded-lg" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">PROFILE</span>
-            </div>
-
-            <div class="rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5" style="background:linear-gradient(120deg,rgba(76,29,149,.38),#0b0a18 62%);border:1px solid rgba(139,92,246,.30)">
-                <img src="${userAvatar}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0" style="box-shadow:0 0 0 2px rgba(167,139,250,.45),0 0 26px rgba(139,92,246,.35)" alt="">
-                <div class="flex-1 w-full space-y-3 text-center sm:text-right">
-                    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
-                        <div>
-                            <h2 class="text-lg font-black text-white">${escHtml(user.username)}</h2>
-                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-lg text-[10.5px] font-bold" style="background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.4);color:#d8b4fe">المستوى ${level}</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-[12px] font-black">
-                            <span class="px-2.5 py-1 rounded-lg font-mono" style="background:rgba(244,192,79,.10);border:1px solid rgba(244,192,79,.32);color:#f4c04f">🪙 ${coins.toLocaleString('en-US')}</span>
-                            <span class="px-2.5 py-1 rounded-lg" style="background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.3);color:#6ee7b7">+${rep} REP</span>
-                        </div>
-                    </div>
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-[10.5px] text-white/45 font-mono">
-                            <span>XP: ${xp.toLocaleString('en-US')} / ${nextXp.toLocaleString('en-US')}</span>
-                            <span>${xpPct}%</span>
-                        </div>
-                        <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,.08)">
-                            <div class="h-full rounded-full" style="width:${xpPct}%;background:linear-gradient(90deg,#a855f7,#6366f1)"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">الرصيد</span>
-                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(244,192,79,.12);border:1px solid rgba(244,192,79,.35)">🪙</span>
-                    </div>
-                    <div class="text-xl font-black font-mono" style="color:#ffd875">${coins.toLocaleString('en-US')}</div>
-                </div>
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">المستوى والخبرة</span>
-                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35)">📈</span>
-                    </div>
-                    <div class="text-xl font-black text-white">Lv ${level} <span class="text-[10px] text-white/40 font-mono">(${xp}/${nextXp})</span></div>
-                    <div class="w-full h-1.5 rounded-full mt-2 overflow-hidden" style="background:rgba(255,255,255,.08)"><div class="h-full rounded-full" style="width:${xpPct}%;background:linear-gradient(90deg,#a855f7,#6366f1)"></div></div>
-                </div>
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">السمعة</span>
-                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3)">⭐</span>
-                    </div>
-                    <div class="text-xl font-black text-emerald-300">+${rep} <span class="text-[10px] text-white/40">REP</span></div>
-                </div>
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[9.5px] text-white/40 font-mono tracking-wider">سلسلة الحضور</span>
-                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[13px]" style="background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.32)">🔥</span>
-                    </div>
-                    <div class="text-xl font-black text-orange-300">${streak} <span class="text-[10px] text-white/40">يوم</span></div>
-                </div>
-            </div>
-
-            <div class="nb-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h3 class="text-[13px] font-black text-white">خلفيتك الحالية</h3>
-                    <p class="text-[10.5px] text-white/45 mt-0.5">تظهر في بطاقة البروفايل داخل السيرفرات</p>
-                </div>
-                <button type="button" onclick="showTab('shop', document.querySelector('.nav-tab[data-tab=shop]'))" class="px-4 py-2 rounded-xl text-[11px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">تغيير الخلفية</button>
-            </div>
-        </section>
-
-        <section id="tab-shop" class="tab-panel space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-xl font-black flex items-center gap-2 text-white">🛒 المتجر والخلفيات</h2>
-                    <p class="text-[11px] text-white/45 mt-1">اختر خلفية بطاقة البروفايل (/profile) مجاناً</p>
-                </div>
-                <span id="wpStatus" class="text-[11px] font-bold text-emerald-300"></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${wallpapers.map(w => `
-                <div class="wp-card rounded-2xl overflow-hidden transition" style="background:#0b0a18;border:1px solid ${currentWp === w.url ? 'rgba(167,139,250,.75)' : 'rgba(139,92,246,.2)'};${currentWp === w.url ? 'box-shadow:0 0 22px rgba(139,92,246,.25)' : ''}">
-                    <img src="${w.url}" class="w-full h-36 object-cover" alt="">
-                    <div class="p-4 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-[12.5px] font-bold text-white">${w.name}</div>
-                            <div class="text-[10.5px] font-bold mt-0.5" style="color:#f4c04f">مجاني</div>
-                        </div>
-                        <button type="button" onclick="saveWallpaper('${w.url}', this)" class="px-4 py-1.5 rounded-xl text-[11px] font-bold transition" style="background:${currentWp === w.url ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : 'rgba(255,255,255,.07)'};border:1px solid rgba(139,92,246,.25);color:#fff">${currentWp === w.url ? 'مفعّل' : 'تفعيل'}</button>
-                    </div>
-                </div>`).join('')}
-            </div>
-        </section>
-
-        <section id="tab-transactions" class="tab-panel space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl font-black text-white">💳 الرصيد والعمليات</h2>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono" style="background:rgba(244,192,79,.09);border:1px solid rgba(244,192,79,.3);color:#f4c04f">${coins.toLocaleString('en-US')} 🪙</span>
-            </div>
-            <div class="nb-card rounded-2xl p-5 flex items-center justify-between">
-                <div>
-                    <div class="text-xs text-white/50">محفظة Nebula</div>
-                    <div class="text-3xl font-black text-amber-400 font-mono mt-1">${coins.toLocaleString('en-US')} <span class="text-sm text-white/60">Gold</span></div>
-                </div>
-                <div class="text-4xl">🪙</div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="text-xs text-white/45">الوارد</div>
-                    <div class="text-xl font-black text-emerald-400 font-mono mt-1">+${txRows.filter(t => Number(t.amount) > 0).reduce((s, t) => s + Number(t.amount), 0).toLocaleString('en-US')}</div>
-                </div>
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="text-xs text-white/45">الصادر</div>
-                    <div class="text-xl font-black text-rose-400 font-mono mt-1">${txRows.filter(t => Number(t.amount) < 0).reduce((s, t) => s + Number(t.amount), 0).toLocaleString('en-US')}</div>
-                </div>
-                <div class="nb-card rounded-2xl p-4">
-                    <div class="text-xs text-white/45">إجمالي العمليات</div>
-                    <div class="text-xl font-black text-white font-mono mt-1">${txRows.length}</div>
-                </div>
-            </div>
-            ${txRows.length ? `
-            <div class="nb-card rounded-2xl overflow-hidden">
-                <table class="w-full text-[12px] text-right">
-                    <thead class="text-[10.5px] text-white/40 border-b" style="border-color:rgba(139,92,246,.2);background:rgba(255,255,255,.03)">
-                        <tr><th class="p-3 font-bold">العملية</th><th class="p-3 font-bold">المبلغ</th><th class="p-3 font-bold">التاريخ</th></tr>
-                    </thead>
-                    <tbody>
-                        ${txRows.map(tx => `
-                        <tr class="border-t" style="border-color:rgba(255,255,255,.05)">
-                            <td class="p-3 font-bold">${escHtml(tx.description || _txLabel(tx.type))}</td>
-                            <td class="p-3 font-mono ${Number(tx.amount) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${Number(tx.amount) >= 0 ? '+' : ''}${Number(tx.amount).toLocaleString('en-US')}</td>
-                            <td class="p-3 text-[10.5px] text-white/40">${_txWhen(tx.created_at)}</td>
-                        </tr>`).join('')}
-                    </tbody>
-                </table>
-            </div>` : '<div class="nb-card rounded-2xl p-8 text-center text-[12px] text-white/40">لا توجد عمليات مسجلة بعد.</div>'}
-        </section>
-
-        <section id="tab-privacy" class="tab-panel space-y-4">
-            <h2 class="text-xl font-black text-white">🛡️ الخصوصية</h2>
-            <div class="nb-card rounded-2xl divide-y" style="border-color:rgba(139,92,246,.2)">
-                <label class="flex items-center justify-between p-4 cursor-pointer">
-                    <span class="text-[12px] font-bold text-gray-200">إخفاء من متصدري العملة</span>
-                    <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
-                </label>
-                <label class="flex items-center justify-between p-4 cursor-pointer">
-                    <span class="text-[12px] font-bold text-gray-200">إخفاء من متصدري الخبرة</span>
-                    <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
-                </label>
-                <label class="flex items-center justify-between p-4 cursor-pointer">
-                    <span class="text-[12px] font-bold text-gray-200">إخفاء رصيدي عن الآخرين</span>
-                    <input type="checkbox" class="w-5 h-5 accent-purple-500 rounded">
-                </label>
-            </div>
-            <div class="nb-card rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-sm font-bold text-white">تسجيل الخروج من جميع الأجهزة</div>
-                    <div class="text-xs text-white/45 mt-0.5">إنهاء جلستك النشطة على الموقع</div>
-                </div>
-                <a href="${logoutHref(req)}" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition">تسجيل الخروج</a>
-            </div>
-        </section>
-    </main>
-</div>
-
-<script>
-function showTab(name, el) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('show'));
-    const panel = document.getElementById('tab-' + name);
-    if (panel) panel.classList.add('show');
-    document.querySelectorAll('.nav-tab').forEach(n => {
-        n.classList.remove('active');
-        if (n.dataset.tab !== name) n.classList.add('text-white/60');
+        const user = req.session?.user || null;
+        if (!user) return res.redirect('/auth/discord');
+        return res.redirect('/dashboard#profile');
     });
-    document.querySelectorAll('.nav-tab[data-tab="' + name + '"]').forEach(n => { n.classList.add('active'); n.classList.remove('text-white/60'); });
-    if (el) el.classList.add('active');
-    try { history.replaceState(null, '', '#' + name); } catch (e) {}
-}
-document.addEventListener('DOMContentLoaded', function () {
-    const h = (location.hash || '').replace('#', '');
-    if (h && document.getElementById('tab-' + h)) showTab(h, document.querySelector('.nav-tab[data-tab="' + h + '"]'));
-});
-async function saveWallpaper(url, btn) {
-    const st = document.getElementById('wpStatus');
-    if (st) st.textContent = 'جاري الحفظ...';
-    try {
-        const res = await fetch('/api/user/wallpaper', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ wallpaper_url: url })
-        });
-        const data = await res.json();
-        if (data.success) {
-            document.querySelectorAll('.wp-card').forEach(el => { el.style.borderColor = 'rgba(139,92,246,.2)'; el.style.boxShadow = 'none'; });
-            const card = btn.closest('.wp-card');
-            if (card) { card.style.borderColor = 'rgba(167,139,250,.75)'; card.style.boxShadow = '0 0 22px rgba(139,92,246,.25)'; }
-            if (st) st.textContent = '✅ تم حفظ الخلفية بنجاح!';
-        } else if (st) {
-            st.textContent = '❌ فشل الحفظ';
-        }
-    } catch {
-        if (st) st.textContent = '❌ خطأ في الاتصال';
-    }
-}
-</script>
-</body>
-</html>`);
-
-        } catch (e) {
-            res.status(500).send('Error loading account center');
-        }
-    });
-
     const _SHOP_CATALOG = [
         { id: 'wp_mountains', name: 'خلفية جبال ليلية', desc: 'خلفية احترافية لبطاقة /profile', price: 0, image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80' },
         { id: 'wp_nebula', name: 'خلفية سديم فضائي', desc: 'خلفية فضائية لبطاقة /profile', price: 500, image: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=80' },
@@ -2396,171 +2586,10 @@ async function saveWallpaper(url, btn) {
     const _shopLocks = new Set();
 
     app.get('/dashboard/shop', async (req, res) => {
-        try {
-            const user = req.session?.user || null;
-            if (!user) return res.redirect('/auth/discord');
-            const _dbMod = require('../database');
-            const db = _dbMod.db || _dbMod;
-
-            if (!req.session.csrfToken) {
-                req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
-            }
-
-            const userRow = db.prepare('SELECT SUM(coins) as coins FROM users WHERE user_id = ?').get(user.id) || {};
-            let coins = Number(userRow.coins || 0);
-            try {
-                if (typeof _dbMod.getTursoUser === 'function') {
-                    const tUser = await _dbMod.getTursoUser(user.id);
-                    if (tUser && tUser.coins !== null && Number(tUser.coins) > coins) coins = Number(tUser.coins);
-                }
-            } catch {}
-            const userAvatar = user.avatar
-                ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
-                : 'https://cdn.discordapp.com/embed/avatars/0.png';
-
-            res.send(`<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>المتجر | Nebula</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Cairo', sans-serif; background: #060c1d; color: #fff; }</style>
-</head>
-<body class="min-h-screen flex flex-col md:flex-row bg-[#060c1d] text-white">
-    <aside class="w-full md:w-64 bg-[#081026] border-b md:border-b-0 md:border-l border-blue-500/20 p-5 flex flex-col justify-between shrink-0">
-        <div>
-            <div class="flex items-center gap-3 mb-6 p-3 rounded-xl bg-white/5 border border-blue-500/20">
-                <img src="${userAvatar}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-yellow-500/40">
-                <div class="min-w-0">
-                    <div class="font-black text-sm text-white truncate">${user.username}</div>
-                    <div id="sidebarCoins" class="text-xs text-yellow-400 font-mono">🪙 ${coins.toLocaleString()}</div>
-                </div>
-            </div>
-            <nav class="space-y-1.5 text-sm font-bold">
-                <a href="/dashboard" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏠 نظرة عامة</a>
-                <a href="/dashboard/account" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">👤 بروفايلي</a>
-                <a href="/dashboard/shop" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">🛒 المتجر</a>
-                <a href="/dashboard/manage#leaderboard" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🏆 المتصدرين</a>
-                <a href="/dashboard/manage#daily" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-gray-300 transition">🎁 المكافأة اليومية</a>
-            </nav>
-        </div>
-        <div class="pt-5 border-t border-blue-500/20 mt-6 flex items-center justify-between text-xs">
-            <a href="${logoutHref(req)}" class="text-rose-400 hover:text-rose-300 font-bold">تسجيل خروج</a>
-            <a href="/dashboard" class="text-gray-400 hover:text-white">السيرفرات</a>
-        </div>
-    </aside>
-
-    <main class="flex-1 p-5 md:p-8 space-y-6 overflow-y-auto">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blue-500/20 pb-4">
-            <div>
-                <h1 class="text-2xl font-black">🛒 متجر الحساب</h1>
-                <p class="text-xs text-gray-400 mt-1">اشترِ خلفيات بطاقة البروفايل باستخدام رصيدك من الذهب</p>
-            </div>
-            <div id="headerCoins" class="px-4 py-2 rounded-xl bg-[#081026] border border-yellow-500/30 text-sm font-black text-yellow-400 font-mono">
-                🪙 ${coins.toLocaleString()} Gold
-            </div>
-        </div>
-
-        <div id="shopAlert" class="hidden rounded-xl p-4 text-sm font-bold border"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${_SHOP_CATALOG.map(item => `
-            <div class="bg-[#081026] border border-blue-500/20 rounded-2xl overflow-hidden flex flex-col justify-between">
-                <img src="${item.image}" alt="${item.name}" class="w-full h-40 object-cover">
-                <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                    <div>
-                        <h3 class="font-black text-base text-white">${item.name}</h3>
-                        <p class="text-xs text-gray-400 mt-1">${item.desc}</p>
-                    </div>
-                    <div class="flex items-center justify-between pt-3 border-t border-white/10">
-                        <span class="text-sm font-black text-yellow-400 font-mono">${item.price === 0 ? 'مجاني' : `🪙 ${item.price.toLocaleString()}`}</span>
-                        <button type="button" onclick="openConfirm('${item.id}', '${item.name}', ${item.price})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">شراء</button>
-                    </div>
-                </div>
-            </div>`).join('')}
-        </div>
-    </main>
-
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#081026] border border-blue-500/30 rounded-2xl max-w-sm w-full p-6 space-y-4">
-            <h3 class="text-lg font-black text-white">تأكيد الشراء</h3>
-            <p id="confirmText" class="text-sm text-gray-300"></p>
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="closeConfirm()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold">إلغاء</button>
-                <button type="button" id="confirmBtn" onclick="confirmPurchase()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">تأكيد الشراء</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-    const CSRF_TOKEN = ${JSON.stringify(req.session.csrfToken)};
-    let pendingItemId = null;
-    let isBuying = false;
-
-    function openConfirm(id, name, price) {
-        pendingItemId = id;
-        document.getElementById('confirmText').textContent = price === 0
-            ? 'هل تريد تفعيل "' + name + '" مجاناً؟'
-            : 'هل تريد شراء "' + name + '" مقابل ' + price.toLocaleString() + ' ذهب؟';
-        document.getElementById('confirmModal').classList.remove('hidden');
-    }
-
-    function closeConfirm() {
-        document.getElementById('confirmModal').classList.add('hidden');
-        pendingItemId = null;
-    }
-
-    function showAlert(msg, ok) {
-        const el = document.getElementById('shopAlert');
-        el.textContent = msg;
-        el.className = ok
-            ? 'rounded-xl p-4 text-sm font-bold border bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-            : 'rounded-xl p-4 text-sm font-bold border bg-rose-500/10 border-rose-500/30 text-rose-300';
-        el.classList.remove('hidden');
-    }
-
-    async function confirmPurchase() {
-        if (!pendingItemId || isBuying) return;
-        isBuying = true;
-        const btn = document.getElementById('confirmBtn');
-        btn.disabled = true;
-        btn.textContent = 'جاري التنفيذ...';
-        try {
-            const res = await fetch('/api/shop/buy', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
-                body: JSON.stringify({ itemId: pendingItemId, csrfToken: CSRF_TOKEN })
-            });
-            const data = await res.json();
-            closeConfirm();
-            if (data.success) {
-                showAlert('✅ ' + data.message, true);
-                if (typeof data.newBalance === 'number') {
-                    document.getElementById('sidebarCoins').textContent = '🪙 ' + data.newBalance.toLocaleString();
-                    document.getElementById('headerCoins').textContent = '🪙 ' + data.newBalance.toLocaleString() + ' Gold';
-                }
-            } else {
-                showAlert('❌ ' + (data.error || 'فشل الشراء'), false);
-            }
-        } catch {
-            closeConfirm();
-            showAlert('❌ تعذر الاتصال بالسيرفر', false);
-        } finally {
-            isBuying = false;
-            btn.disabled = false;
-            btn.textContent = 'تأكيد الشراء';
-        }
-    }
-    </script>
-</body>
-</html>`);
-        } catch (e) {
-            res.status(500).send('Error loading shop');
-        }
+        const user = req.session?.user || null;
+        if (!user) return res.redirect('/auth/discord');
+        return res.redirect('/dashboard#shop');
     });
-
     app.post('/api/shop/buy', express.json(), async (req, res) => {
         const user = req.session?.user;
         if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
