@@ -360,6 +360,7 @@ module.exports = function (app, client) {
 <symbol id="d-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M12 9v12"/><path d="M12 9C8 9 6 7 6 5.5 6 4 7.5 3 9 3c2 0 3 2 3 6z"/><path d="M12 9c4 0 6-2 6-3.5C18 4 16.5 3 15 3c-2 0-3 2-3 6z"/></symbol>
 <symbol id="d-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></symbol>
 <symbol id="d-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="d-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/><path d="M20 20a4 4 0 0 1-4 3h-2"/></symbol>
 <symbol id="d-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5"/></symbol>
 <symbol id="d-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></symbol>
 <symbol id="d-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
@@ -499,24 +500,24 @@ module.exports = function (app, client) {
                     </div>
                 </div>
 
-                <div class="user-card">
-                    <div class="user-card-head">
-                        <img src="${userAvatar}" alt="" width="50" height="50">
+                <div class="panel progress-card">
+                    <div class="progress-head">
+                        <span class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-bolt"></use></svg></span>
                         <div class="who">
-                            <b>${escHtml(user.username)}</b>
-                            <small>حسابك على Nebula</small>
+                            <b>تقدّمي</b>
+                            <small>${_accXp > 0 ? 'أكمل التقدم للمستوى التالي' : 'ابدأ نشاطك في السيرفرات لكسب الخبرة'}</small>
                         </div>
+                        <span class="prof-lv">Lv ${_accLevel}</span>
                     </div>
-                    <div class="gold-line">
-                        <span class="amount">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>
-                            <span class="js-coins-val">${Number(_myCoins || 0).toLocaleString('en-US')}</span>
-                        </span>
-                        <small>Gold</small>
+                    <div class="xp-line">
+                        <span>الخبرة</span>
+                        <b>${Number(_accXp).toLocaleString('en-US')} / ${Number(_accNextXp).toLocaleString('en-US')} XP</b>
                     </div>
-                    <a class="btn btn-soft btn-block" href="#profile">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg><span>فتح الحساب</span>
-                    </a>
+                    <div class="xp-bar" aria-hidden="true"><span style="width:${_accXpPct}%"></span></div>
+                    <div class="progress-foot">
+                        <span class="progress-streak"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg>سلسلة الأيام: <b>${_accStreak} يوم</b></span>
+                        ${_canDaily ? `<a class="btn btn-gold btn-sm" href="#daily"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>استلام مكافأة اليوم</span></a>` : `<a class="btn btn-soft btn-sm" href="#daily"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg><span>المكافأة اليومية</span></a>`}
+                    </div>
                 </div>
             </section>
 
@@ -653,9 +654,9 @@ module.exports = function (app, client) {
                         </div>
                     </div>
                     <div class="shortcuts">
-                        <a class="short-tile" href="#profile">
-                            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg></span>
-                            <b>ملفي الشخصي</b>
+                        <a class="short-tile" href="https://discord.gg/zduGPYv7pE" target="_blank" rel="noopener">
+                            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-headset"></use></svg></span>
+                            <b>الدعم الفني</b>
                             <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
                         </a>
                         <a class="short-tile" href="#transactions">
