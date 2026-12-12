@@ -1,12 +1,13 @@
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
-// 🔒 (سد R6-ي) مفتاح موحد: بجلسة مستخدم = مفتاح مستقر بلا غموض بروكسي؛ بدون = req.ip كما هو.
+// 🔒 (سد R6-ي) مفتاح موحد: بجلسة مستخدم = مفتاح مستقر بلا غموض بروكسي؛ بدون = ipKeyGenerator(req.ip)
+//    (توحيد IPv6 لشبكة /56 وإزالة سابقة ::ffff: — بدونه ترفع المكتبة ERR_ERL_KEY_GEN_IPV6).
 // — خلف CF/Render (شبكة كثيرة القفزات) تمييز العنوان الحقيقي مبهم، والمفتاح-بالمستخدم يزيل الاعتماد على XFF للجلسات.
 // — المسارات المجهولة (appeals/OAuth قبل الدخول) تبقى req.ip مع trust proxy=1 (قيم المسبار المغشوش للعميل تبقى
 //   يمين-side خارج عمق الوثوق 1، فما تصير مفتاحاً — التحليل Express behind-proxies الرسمي).
 const _limiterKey = (req) => {
     const uid = req.session && req.session.user && req.session.user.id;
-    return uid ? ('u:' + String(uid).slice(0, 24)) : (req.ip || 'anon');
+    return uid ? ('u:' + String(uid).slice(0, 24)) : (req.ip ? ipKeyGenerator(req.ip) : 'anon');
 };
 
 /**
