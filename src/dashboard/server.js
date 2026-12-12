@@ -2912,7 +2912,38 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         { id: 'wp_city_night', name: 'خلفية أضواء المدينة', desc: 'ناطحات سحاب تنبض بالحياة ليلاً', price: 850, image: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1600&q=80&fm=jpg' },
         { id: 'wp_sakura', name: 'خلفية أزهار الكرز', desc: 'ربيع وردي ناعم كالحلم', price: 650, image: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1600&q=80&fm=jpg' },
         { id: 'wp_mtn_sunset', name: 'خلفية قمم الغروب', desc: 'جبال تغتسل بضوء ذهبي', price: 750, image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80&fm=jpg' },
-        { id: 'wp_moon', name: 'خلفية قمر السماء الصافية', desc: 'بدر يضيء ليلاً هادئاً', price: 1000, image: 'https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=1600&q=80&fm=jpg' }
+        { id: 'wp_moon', name: 'خلفية قمر السماء الصافية', desc: 'بدر يضيء ليلاً هادئاً', price: 1000, image: 'https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=900&q=80&fm=jpg', wallpaper: 'https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=1600&q=80&fm=jpg' },
+        { id: 'wp_sky_birds', name: 'خلفية سماء الطيور', desc: 'غيوم هادئة وطيور مهاجرة', price: 2500, image: '/backgrounds/bg-001.jpg', wallpaper: '/backgrounds/bg-001.jpg' },
+        { id: 'wp_lake_paint', name: 'خلفية البحيرة الانطباعية', desc: 'لمسات زرقاء على ضفاف بحيرة', price: 2000, image: '/backgrounds/bg-002.jpg', wallpaper: '/backgrounds/bg-002.jpg' },
+        { id: 'wp_dark_depth', name: 'خلفية العمق المظلم', desc: 'ظلال غامضة في أعماق مظلمة', price: 4000, image: '/backgrounds/bg-003.jpg', wallpaper: '/backgrounds/bg-003.jpg' },
+        { id: 'wp_fleet', name: 'خلفية الأسطول الشراعي', desc: 'سفن شراعية عملاقة في الضباب', price: 3500, image: '/backgrounds/bg-004.jpg', wallpaper: '/backgrounds/bg-004.jpg' },
+        { id: 'wp_purple_peaks', name: 'خلفية جبال بنفسجية', desc: 'قمم ثلجية تحت قمر بنفسجي', price: 3000, image: '/backgrounds/bg-005.jpg', wallpaper: '/backgrounds/bg-005.jpg' },
+        { id: 'wp_frozen_castle', name: 'قلعة جليدية', desc: 'قلعة مهجورة تحت قمر أحمر', price: 5000, image: '/backgrounds/bg-006.jpg', wallpaper: '/backgrounds/bg-006.jpg' },
+        { id: 'wp_cosmic_cloud', name: 'سحابة كونية', desc: 'سديم ملوّن في الفضاء', price: 8000, image: '/backgrounds/bg-007.jpg', wallpaper: '/backgrounds/bg-007.jpg' },
+        { id: 'wp_red_warrior', name: 'خلفية محارب الجبال', desc: 'محارب وحيد أمام قمم حمراء', price: 4000, image: '/backgrounds/bg-008.jpg', wallpaper: '/backgrounds/bg-008.jpg' },
+        { id: 'wp_crow_fog', name: 'خلفية ضباب الغربان', desc: 'غربان فوق أرض مهجورة ضبابية', price: 4000, image: '/backgrounds/bg-009.jpg', wallpaper: '/backgrounds/bg-009.jpg' },
+        { id: 'wp_teal_florals', name: 'زهور فيروزية', desc: 'زخارف زهرية هادئة', price: 2000, image: '/backgrounds/bg-010.jpg', wallpaper: '/backgrounds/bg-010.jpg' },
+        { id: 'wp_mist_bridge', name: 'خلفية جسر الضباب', desc: 'جسر وحيد في ضباب أزرق', price: 2500, image: '/backgrounds/bg-011.jpg', wallpaper: '/backgrounds/bg-011.jpg' },
+        { id: 'wp_pirate_isle', name: 'خلفية جزيرة القراصنة', desc: 'ميناء ليلي تحت القمر', price: 4500, image: '/backgrounds/bg-012.jpg', wallpaper: '/backgrounds/bg-012.jpg' },
+        { id: 'wp_ghost_ship', name: 'خلفية سفينة الأشباح', desc: 'سفينة شبحية في بحر مظلم', price: 4000, image: '/backgrounds/bg-013.jpg', wallpaper: '/backgrounds/bg-013.jpg' },
+        { id: 'wp_desert_road', name: 'خلفية طريق الصحراء', desc: 'رحلة برية بين الكثبان الحمراء', price: 2500, image: '/backgrounds/bg-014.jpg', wallpaper: '/backgrounds/bg-014.jpg' },
+        { id: 'wp_crimson_gaze', name: 'خلفية النظرة القرمزية', desc: 'عينان قرمزيتان وشعر بنفسجي', price: 3000, image: '/backgrounds/bg-015.jpg', wallpaper: '/backgrounds/bg-015.jpg' },
+        { id: 'wp_dusk_silhouette', name: 'خلفية ظل الغسق', desc: 'ظل وحيد في غسق أزرق', price: 2000, image: '/backgrounds/bg-016.jpg', wallpaper: '/backgrounds/bg-016.jpg' },
+        { id: 'wp_summit_trek', name: 'خلفية رحلة القمم', desc: 'مسافرون بين قمم وسحاب', price: 3500, image: '/backgrounds/bg-017.jpg', wallpaper: '/backgrounds/bg-017.jpg' },
+        { id: 'wp_pink_lake', name: 'خلفية بحيرة القمم الوردية', desc: 'جبال وردية تنعكس على مياه هادئة', price: 3000, image: '/backgrounds/bg-018.jpg', wallpaper: '/backgrounds/bg-018.jpg' },
+        { id: 'wp_autumn_forest', name: 'خلفية غابة الخريف', desc: 'أشجار خريفية وساموراي وحيد', price: 3000, image: '/backgrounds/bg-019.jpg', wallpaper: '/backgrounds/bg-019.jpg' },
+        { id: 'wp_red_cave', name: 'خلفية الكهف الأحمر', desc: 'ظل وحيد داخل كهف قرمزي', price: 4000, image: '/backgrounds/bg-020.jpg', wallpaper: '/backgrounds/bg-020.jpg' },
+        { id: 'wp_teal_forest', name: 'خلفية غابة الضباب الفيروزية', desc: 'ضباب فيروزي بين الأشجار', price: 2500, image: '/backgrounds/bg-021.jpg', wallpaper: '/backgrounds/bg-021.jpg' },
+        { id: 'wp_color_wave', name: 'خلفية الموجة الملونة', desc: 'فن مائي بألوان نابضة', price: 3000, image: '/backgrounds/bg-022.jpg', wallpaper: '/backgrounds/bg-022.jpg' },
+        { id: 'wp_blue_eye', name: 'خلفية العين السماوية', desc: 'عين زرقاء وسط نجوم', price: 1800, image: '/backgrounds/bg-023.jpg', wallpaper: '/backgrounds/bg-023.jpg' },
+        { id: 'wp_pixel_saturn', name: 'خلفية زحل البكسل', desc: 'كوكب بنفسجي بأسلوب البكسل', price: 1500, image: '/backgrounds/bg-024.jpg', wallpaper: '/backgrounds/bg-024.jpg' },
+        { id: 'wp_golden_skull', name: 'خلفية الجمجمة الذهبية', desc: 'جمجمة بقرون ذهبية على سواد', price: 4500, image: '/backgrounds/bg-025.jpg', wallpaper: '/backgrounds/bg-025.jpg' },
+        { id: 'wp_spiral_galaxy', name: 'خلفية المجرة الحلزونية', desc: 'دوامة نجوم بنفسجية', price: 5000, image: '/backgrounds/bg-026.jpg', wallpaper: '/backgrounds/bg-026.jpg' },
+        { id: 'wp_fog_ship', name: 'خلفية سفينة الضباب', desc: 'سفينة عملاقة في ضباب رمادي', price: 3500, image: '/backgrounds/bg-027.jpg', wallpaper: '/backgrounds/bg-027.jpg' },
+        { id: 'wp_sunken_castle', name: 'خلفية القلعة الغارقة', desc: 'أطلال قلعة تحت الماء', price: 4500, image: '/backgrounds/bg-028.jpg', wallpaper: '/backgrounds/bg-028.jpg' },
+        { id: 'wp_light_flight', name: 'خلفية طيران البرق', desc: 'شخص يشق السماء بالبرق', price: 3500, image: '/backgrounds/bg-029.jpg', wallpaper: '/backgrounds/bg-029.jpg' },
+        { id: 'wp_pixel_planet', name: 'خلفية كوكب الشهب', desc: 'كوكب بنفسجي وشهب عابرة', price: 1500, image: '/backgrounds/bg-030.jpg', wallpaper: '/backgrounds/bg-030.jpg' },
+        { id: 'wp_moon_cat', name: 'خلفية قط القمر', desc: 'قط على هلال بين النجوم', price: 1500, image: '/backgrounds/bg-031.jpg', wallpaper: '/backgrounds/bg-031.jpg' }
     ];
     const _shopLocks = new Set();
 
@@ -3010,7 +3041,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             price: item.price,
             image: item.image,
             owned: owned.has(item.id),
-            equipped: activeWp === item.wallpaper
+            equipped: activeWp === item.wallpaper || (item.wallpaper.startsWith('/') && activeWp.endsWith(item.wallpaper))
         }));
         const active = backgrounds.find(b => b.equipped) || null;
         return res.json({ success: true, backgrounds, activeBackgroundId: active ? active.id : null, balance });
@@ -3063,7 +3094,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         const item = _SHOP_CATALOG.find(i => i.id === String(req.params.id || ''));
         if (!item) return res.status(404).json({ success: false, error: 'الخلفية غير موجودة' });
         if (!database.hasBackground(user.id, item.id)) return res.status(400).json({ success: false, error: 'يجب شراء الخلفية أولاً' });
-        _setActiveWallpaper(user.id, item.wallpaper);
+        const _absoluteWp = item.wallpaper.startsWith('/') ? (trustedBaseUrl(req).replace(/\/+$/, '') + item.wallpaper) : item.wallpaper;
+        _setActiveWallpaper(user.id, _absoluteWp);
         return res.json({ success: true, equippedId: item.id, message: 'تم تفعيل خلفية "' + item.name + '"' });
     });
 
