@@ -72,7 +72,7 @@ module.exports = {
       .setTitle(job.title)
       .setDescription(`${job.msg}${bonusText}`)
       .addFields(
-        { name: t(lang, 'economy.work.field_salary'), value: `\`+${reward.toLocaleString()}\` 🪙 Gold`, inline: true },
+        { name: t(lang, 'economy.work.field_salary'), value: `\`+${reward.toLocaleString()}\` 🪙 Orbit`, inline: true },
         { name: t(lang, 'economy.work.field_balance'), value: `\`${(newUserData.coins || newUserData.credits || 0).toLocaleString()}\` 🪙`, inline: true }
       )
       .setFooter({ text: t(lang, 'economy.work.footer') })

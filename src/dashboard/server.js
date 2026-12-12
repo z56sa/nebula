@@ -389,7 +389,7 @@ module.exports = function (app, client) {
 <symbol id="d-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.3 2.4 3.5 5.5 3.5 9s-1.2 6.6-3.5 9c-2.3-2.4-3.5-5.5-3.5-9S9.7 5.4 12 3z"/></symbol>
 <symbol id="d-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17"/></symbol>
 <symbol id="d-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></symbol>
-<symbol id="d-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="6.5" rx="5.5" ry="2.5"/><path d="M3.5 6.5v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4"/><path d="M3.5 10.5v4C3.5 15.9 6 17 9 17c1.3 0 2.5-.2 3.5-.6"/><ellipse cx="16" cy="14.5" rx="4.5" ry="2.2"/><path d="M11.5 14.5v3.3c0 1.2 2 2.2 4.5 2.2s4.5-1 4.5-2.2v-3.3"/></symbol>
+<symbol id="d-coins" viewBox="0 0 24 24"><image href="/assets/orbit-coin.png" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></symbol>
 </defs>
 </svg>
 
@@ -532,7 +532,7 @@ module.exports = function (app, client) {
                     <span class="stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg></span>
                     <div>
                         <div class="stat-value js-coins-val">${Number(_myCoins || 0).toLocaleString('en-US')}</div>
-                        <div class="stat-label">رصيد Gold</div>
+                        <div class="stat-label">رصيد Orbit</div>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -686,7 +686,7 @@ module.exports = function (app, client) {
                     <div class="reward-top">
                         <span class="reward-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-crown"></use></svg></span>
                         <h2>المكافأة اليومية</h2>
-                        <p>احصل على Gold إضافي كل يوم. افتح لوحة المكافآت لاستلام مكافأة اليوم ومتابعة سلسلتك.</p>
+                        <p>احصل على Orbit إضافي كل يوم. افتح لوحة المكافآت لاستلام مكافأة اليوم ومتابعة سلسلتك.</p>
                     </div>
                     <a class="btn btn-gold btn-block" href="#daily">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>اذهب للمكافأة</span>
@@ -731,7 +731,7 @@ module.exports = function (app, client) {
                         <span class="stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg></span>
                         <div>
                             <div class="stat-value js-coins-val" id="spaProfileCoins">${Number(_accCoins || 0).toLocaleString('en-US')}</div>
-                            <div class="stat-label">رصيد Gold</div>
+                            <div class="stat-label">رصيد Orbit</div>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -772,7 +772,7 @@ module.exports = function (app, client) {
                 <div class="spa-head">
                     <div>
                         <h2>الرصيد والعمليات</h2>
-                        <p>سجل حركة Gold في حسابك.</p>
+                        <p>سجل حركة Orbit في حسابك.</p>
                     </div>
                 </div>
 
@@ -823,9 +823,9 @@ module.exports = function (app, client) {
                 <div class="spa-head">
                     <div>
                         <h2>المتجر</h2>
-                        <p>اشترِ خلفيات بطاقة البروفايل باستخدام رصيد Gold.</p>
+                        <p>اشترِ خلفيات بطاقة البروفايل باستخدام رصيد Orbit.</p>
                     </div>
-                    <span class="count-pill gold-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span>&nbsp;Gold</span>
+                    <span class="count-pill gold-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span>&nbsp;Orbit</span>
                 </div>
 
                 <div class="shop-tabs" role="tablist" aria-label="أقسام المتجر">
@@ -901,7 +901,7 @@ module.exports = function (app, client) {
                             <div class="bp-who"><b>${escHtml(user.username)}</b><small>Lv ${_accLevel}</small></div>
                             <div class="bp-badges" id="spaBpBadges"></div>
                         </div>
-                        <div class="bp-line"><span>الرصيد</span><b><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span> Gold</b></div>
+                        <div class="bp-line"><span>الرصيد</span><b><span class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</span> Orbit</b></div>
                     </div>
                     <div class="bp-slots" id="spaBpSlots">
                         <button type="button" class="bp-slot empty" data-slot-open aria-label="إضافة شارة"><span>+</span></button>
@@ -950,7 +950,7 @@ module.exports = function (app, client) {
                     <div class="reward-top">
                         <span class="reward-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg></span>
                         <h2>الراتب اليومي</h2>
-                        <p>استلم مكافأة Gold مجاناً كل 24 ساعة. تزيد المكافأة كلما طالت سلسلة أيامك المتتالية.</p>
+                        <p>استلم مكافأة Orbit مجاناً كل 24 ساعة. تزيد المكافأة كلما طالت سلسلة أيامك المتتالية.</p>
                     </div>
                     <div class="daily-stats">
                         <div class="daily-stat">
@@ -963,7 +963,7 @@ module.exports = function (app, client) {
                         </div>
                         <div class="daily-stat">
                             <b class="js-coins-val">${Number(_accCoins || 0).toLocaleString('en-US')}</b>
-                            <small>رصيدك الحالي Gold</small>
+                            <small>رصيدك الحالي Orbit</small>
                         </div>
                     </div>
                     <div id="spaDailyAction">
@@ -1241,7 +1241,7 @@ function claimSpaDaily() {
                     var amt = document.getElementById('spaDailyAmount');
                     if (amt) amt.textContent = '+' + _spaDailyAmt(data.streak).toLocaleString('en-US');
                 }
-                _spaDailyMsg('تم استلام ' + Number(data.amount || 0).toLocaleString('en-US') + ' Gold بنجاح! رصيدك الجديد: ' + Number(data.newBalance || 0).toLocaleString('en-US'), true);
+                _spaDailyMsg('تم استلام ' + Number(data.amount || 0).toLocaleString('en-US') + ' Orbit بنجاح! رصيدك الجديد: ' + Number(data.newBalance || 0).toLocaleString('en-US'), true);
                 _spaRenderDailyAction(false, Date.now() + 24 * 60 * 60 * 1000);
                 _spaStartDailyTimer();
             } else {
@@ -1341,7 +1341,7 @@ function _spaOpenBuy(item, kind) {
     if (t) {
         t.textContent = item.price === 0
             ? 'هل تريد تفعيل "' + item.name + '" مجاناً؟'
-            : 'هل تريد شراء "' + item.name + '" مقابل ' + Number(item.price).toLocaleString('en-US') + ' Gold؟';
+            : 'هل تريد شراء "' + item.name + '" مقابل ' + Number(item.price).toLocaleString('en-US') + ' Orbit؟';
     }
     var m = document.getElementById('spaShopModal');
     if (m) m.hidden = false;
@@ -3202,7 +3202,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const top2 = enriched[1];
             const top3 = enriched[2];
             const rest = enriched.slice(3);
-            const unit = tab === 'xp' ? 'XP' : (tab === 'rep' ? 'REP' : 'Gold');
+            const unit = tab === 'xp' ? 'XP' : (tab === 'rep' ? 'REP' : 'Orbit');
 
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -3886,7 +3886,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     </div>
                     <div class="lb-stat" style="flex-shrink:0;text-align:end">
                         <span class="my-coins-val" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--copper)">🪙 ${Number(r.total_coins || 0).toLocaleString()}</span>
-                        <span style="display:block;font-size:10px;color:var(--faint)">Gold</span>
+                        <span style="display:block;font-size:10px;color:var(--faint)">Orbit</span>
                     </div>
                 </div>`;
             }).join('') || `<p class="text-xs text-gray-500 text-center py-6">لا توجد بيانات بعد${_boardStorageNote()}</p>`;
@@ -4125,7 +4125,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 });
                 // تحديث رصيد الذهب في الهيدر
                 document.querySelectorAll('.text-yellow-400.font-mono').forEach(function(el) {
-                    el.textContent = '🪙 ' + Number(data.newBalance).toLocaleString() + ' Gold';
+                    el.textContent = '🪙 ' + Number(data.newBalance).toLocaleString() + ' Orbit';
                 });
                 // تحديث رصيد المستخدم في لوحة الصدارة - أغنى الأثرياء فوراً
                 document.querySelectorAll('.my-coins-val, [data-my-row="true"] .lb-stat .text-amber-400').forEach(function(el) {
@@ -4139,7 +4139,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         + '<img src="' + (${JSON.stringify(userAvatar)}).replace(/</g, '\\u003c') + '" class="w-8 h-8 rounded-xl object-cover shrink-0 ring-2 ring-amber-500">'
                         + '<div class="min-w-0"><span class="text-xs text-white font-bold block truncate max-w-[150px] text-amber-300">' + (${JSON.stringify(user.username)}).replace(/</g, '\\u003c') + ' 👤</span><span class="text-[10px] text-gray-500 font-mono block">Lv.1</span></div>'
                         + '</div>'
-                        + '<div class="lb-stat shrink-0 text-left"><span class="text-xs font-black font-mono text-amber-400 my-coins-val">🪙 ' + Number(data.newBalance).toLocaleString() + '</span><span class="text-[10px] text-gray-600 block">Gold</span></div>'
+                        + '<div class="lb-stat shrink-0 text-left"><span class="text-xs font-black font-mono text-amber-400 my-coins-val">🪙 ' + Number(data.newBalance).toLocaleString() + '</span><span class="text-[10px] text-gray-600 block">Orbit</span></div>'
                         + '</div>';
                 }
                 // تحديث الـ Streak في بطاقة الهوية
@@ -4225,7 +4225,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         el.textContent = data.newBalance.toLocaleString();
                     });
                     document.querySelectorAll('.text-yellow-400.font-mono').forEach(function(el) {
-                        el.textContent = '🪙 ' + data.newBalance.toLocaleString() + ' Gold';
+                        el.textContent = '🪙 ' + data.newBalance.toLocaleString() + ' Orbit';
                     });
                 }
                 // تغيير نص الزر للمشتري
@@ -8468,7 +8468,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="bg-[#0b1322] border border-purple-500/25 p-5 rounded-2xl flex items-center justify-between shadow-xl">
                                 <select name="welcome_card_theme" onchange="saveWl('welcome_card_theme', this.value)" class="bg-[#05050a] border border-purple-500/30 rounded-xl px-4 py-2 text-xs text-white font-bold outline-none">
                                     <option value="nebula" ${(settings.welcome_card_theme || 'nebula') === 'nebula' ? 'selected' : ''}>🌌 سدمي بنفسجي (Nebula)</option>
-                                    <option value="gold" ${settings.welcome_card_theme === 'gold' ? 'selected' : ''}>👑 ذهبي ملكي (Royal Gold)</option>
+                                    <option value="gold" ${settings.welcome_card_theme === 'gold' ? 'selected' : ''}>👑 ذهبي ملكي (Royal Orbit)</option>
                                     <option value="silver" ${settings.welcome_card_theme === 'silver' ? 'selected' : ''}>🌙 فضي قمري (Silver Moon)</option>
                                 </select>
                                 <div class="text-right">

@@ -51,7 +51,7 @@ module.exports = {
         .setDescription(
           t(guildId, 'economy.pay.from') + ` <@${sender.id}>\n` +
           t(guildId, 'economy.pay.to') + ` <@${recipient.id}>\n` +
-          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Gold** 🪙\n\n` +
+          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** 🪙\n\n` +
           t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` 🪙`
         )
         .setFooter({ text: t(guildId, 'economy.pay.footer'), iconURL: interaction.guild.iconURL({ dynamic: true }) })
@@ -109,7 +109,7 @@ module.exports = {
         .setDescription(
           t(guildId, 'economy.pay.from') + ` <@${sender.id}>\n` +
           t(guildId, 'economy.pay.to') + ` <@${recipient.id}>\n` +
-          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Gold** 🪙\n\n` +
+          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** 🪙\n\n` +
           t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` 🪙`
         )
         .setFooter({ text: t(guildId, 'economy.pay.footer'), iconURL: message.guild.iconURL({ dynamic: true }) })

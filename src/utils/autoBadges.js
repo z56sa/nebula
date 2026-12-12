@@ -11,7 +11,7 @@ function checkAndAwardAutoBadges(userId) {
     if (!user) return [];
     const awarded = [];
     if (Number(user.level || 0) >= 10) awarded.push('🌟 نجم متفاعل (Level 10+)');
-    if (Number(user.coins || 0) >= 1000) awarded.push('💰 ثري (1000+ Gold)');
+    if (Number(user.coins || 0) >= 1000) awarded.push('💰 ثري (1000+ Orbit)');
     return awarded;
   } catch {
     return [];

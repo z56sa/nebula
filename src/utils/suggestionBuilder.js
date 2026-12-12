@@ -11,7 +11,7 @@ const STATUS_CONFIG = {
   pending: {
     labelKey: 'suggest.status.pending',
     emoji: '⏳',
-    color: '#eab308', // Amber / Gold
+    color: '#eab308', // Amber / Orbit
     barColor: 'green'
   },
   considered: {

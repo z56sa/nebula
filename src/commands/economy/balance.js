@@ -4,7 +4,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'balance',
-  description: 'عرض رصيدك الحالي من عملة الذهب (Gold) أو رصيد عضو آخر',
+  description: 'عرض رصيدك الحالي من عملة الذهب (Orbit) أو رصيد عضو آخر',
   aliases: ['bal', 'رصيد', 'فلوس', 'credits', 'coins'],
   data: new SlashCommandBuilder()
     .setName('balance')

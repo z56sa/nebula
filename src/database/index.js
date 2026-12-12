@@ -523,7 +523,7 @@ try { db.exec("ALTER TABLE users ADD COLUMN bank_balance INTEGER DEFAULT 0;"); }
 try { db.exec("ALTER TABLE users ADD COLUMN last_work INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE users ADD COLUMN last_game_reward INTEGER DEFAULT 0;"); } catch(e) {}
 
-// 🪙 سجل حركات العملات الموحّد — كل تغيير رصيد يكتب سطراً هنا ويظهر بلوحة «Last 5 Gold Transactions»
+// 🪙 سجل حركات العملات الموحّد — كل تغيير رصيد يكتب سطراً هنا ويظهر بلوحة «Last 5 Orbit Transactions»
 // + جداول المتجر (كانت تُنشأ يدوياً خارج الكود — الآن النشر الجديد ينشئها لوحده)
 try {
   db.exec(`

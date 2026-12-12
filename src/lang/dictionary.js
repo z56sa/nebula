@@ -7,7 +7,7 @@ module.exports = {
   en: {
     // ===== economy.balance =====
     'economy.balance.author': 'Financial account of {name}',
-    'economy.balance.field_balance': '🪙 Balance (Gold)',
+    'economy.balance.field_balance': '🪙 Balance (Orbit)',
     'economy.balance.field_level': '⭐ Level',
     'economy.balance.field_xp': '✨ Experience (XP)',
     'economy.balance.footer': 'Nebula Economy System • Permanent save active 🛡️',
@@ -31,9 +31,9 @@ module.exports = {
     'economy.leaderboard.title_xp': '🏆 Top XP leaders | {guild}',
     'economy.leaderboard.empty_xp': 'No activity data yet in this server.',
     'economy.leaderboard.row_xp': '**Level {level}** ({xp} XP)',
-    'economy.leaderboard.title_coins': '🪙 Top Gold holders | {guild}',
+    'economy.leaderboard.title_coins': '🪙 Top Orbit holders | {guild}',
     'economy.leaderboard.empty_coins': 'No balance data yet.',
-    'economy.leaderboard.row_coins': '**{coins}** Gold 🪙',
+    'economy.leaderboard.row_coins': '**{coins}** Orbit 🪙',
 
     // ===== economy.rank =====
     'economy.rank.not_found': '❌ Member not found in this server.',
@@ -48,7 +48,7 @@ module.exports = {
     'economy.pay.amount': '💰 **Amount:**',
     'economy.pay.remaining': '💳 **Your remaining balance:**',
     'economy.pay.footer': 'Nebula Economy System • Instantly saved to database',
-    'economy.pay.insufficient': '❌ Insufficient balance! Your current balance is **{balance}** Gold 🪙',
+    'economy.pay.insufficient': '❌ Insufficient balance! Your current balance is **{balance}** Orbit 🪙',
     'economy.pay.error': '⚠️ An error occurred while processing the transfer.',
     'economy.pay.usage': '⚠️ Correct usage:\n`#pay @user <amount>`',
 
@@ -100,15 +100,15 @@ module.exports = {
 
     // ===== economy.shop =====
     'economy.shop.view_title': '🛒 Server Shop & Custom Tools',
-    'economy.shop.view_desc': 'Hello <@{user}>! Your balance: **{coins}** 🪙 gold.\nChoose what suits you and buy directly with the slash commands below:',
+    'economy.shop.view_desc': 'Hello <@{user}>! Your balance: **{coins}** 🪙 orbit.\nChoose what suits you and buy directly with the slash commands below:',
     'economy.shop.view_roles_title': '👑 Custom Roles',
-    'economy.shop.view_roles_value': '• **Fully custom role (30 days):** `{price}` gold\n  *(You set its name and HEX color, granted automatically)*\n  👉 Buy: `/shop buy-role name:name color:#hex`',
+    'economy.shop.view_roles_value': '• **Fully custom role (30 days):** `{price}` orbit\n  *(You set its name and HEX color, granted automatically)*\n  👉 Buy: `/shop buy-role name:name color:#hex`',
     'economy.shop.view_rent_title': '🎙️ Private Room Rentals',
-    'economy.shop.view_rent_value': '• **Private voice room (7 days):** `{voice}` gold\n• **Private text room (7 days):** `{text}` gold\n  👉 Buy: `/shop rent-room`',
+    'economy.shop.view_rent_value': '• **Private voice room (7 days):** `{voice}` orbit\n• **Private text room (7 days):** `{text}` orbit\n  👉 Buy: `/shop rent-room`',
     'economy.shop.view_cos_title': '🎨 Profile Cosmetics & Frames',
-    'economy.shop.view_cos_value': '• **Royal gold frame:** `{gold}` gold\n• **Neon frame:** `{neon}` gold\n• **Royal VIP badge:** `{vip}` gold\n  👉 Buy: `/shop buy-cosmetic`',
+    'economy.shop.view_cos_value': '• **Royal orbit frame:** `{orbit}` orbit\n• **Neon frame:** `{neon}` orbit\n• **Royal VIP badge:** `{vip}` orbit\n  👉 Buy: `/shop buy-cosmetic`',
     'economy.shop.footer': 'Nebula Economy & Utility Store • Auto-renewing',
-    'economy.shop.role_insufficient': '❌ Insufficient balance. You need `{cost}` gold, your balance: `{coins}` gold.',
+    'economy.shop.role_insufficient': '❌ Insufficient balance. You need `{cost}` orbit, your balance: `{coins}` orbit.',
     'economy.shop.role_badcolor': '❌ Invalid color format! Must be a HEX code like: `#7c3aed` or `#ff0055`',
     'economy.shop.role_existing': '⚠️ You already have a custom role (<@&{role}>) expiring {expiry}.',
     'economy.shop.role_reason': 'Custom role purchase by {tag}',
@@ -119,7 +119,7 @@ module.exports = {
     'economy.shop.role_expires_field': '⏳ Expires',
     'economy.shop.role_footer': 'Nebula Custom Role Store',
     'economy.shop.role_fail': '❌ Failed to create role: {err}. Check the bot admin permissions.',
-    'economy.shop.room_insufficient': '❌ Insufficient balance. Cost: `{cost}` gold, your balance: `{coins}` gold.',
+    'economy.shop.room_insufficient': '❌ Insufficient balance. Cost: `{cost}` orbit, your balance: `{coins}` orbit.',
     'economy.shop.room_existing': '⚠️ You already rented a room (<#{channel}>) expiring {expiry}.',
     'economy.shop.room_reason': 'Private room rental by {tag}',
     'economy.shop.room_created_title': '🏠 Room rented successfully!',
@@ -131,8 +131,8 @@ module.exports = {
     'economy.shop.room_expires_field': '⏳ Rental ends',
     'economy.shop.room_footer': 'You can manage permissions and invite friends via channel settings',
     'economy.shop.room_fail': '❌ Failed to create room: {err}',
-    'economy.shop.cosmetic_insufficient': '❌ Insufficient balance. Cost: `{cost}` gold, your balance: `{coins}` gold.',
-    'economy.shop.item_frame_gold': 'Royal gold frame',
+    'economy.shop.cosmetic_insufficient': '❌ Insufficient balance. Cost: `{cost}` orbit, your balance: `{coins}` orbit.',
+    'economy.shop.item_frame_gold': 'Royal orbit frame',
     'economy.shop.item_frame_neon': 'Neon frame',
     'economy.shop.item_badge_vip': 'Royal VIP badge',
     'economy.shop.cosmetic_title': '✨ Cosmetic purchased and equipped!',
@@ -256,7 +256,7 @@ module.exports = {
   ar: {
     // ===== economy.balance =====
     'economy.balance.author': 'الحساب المالي لـ {name}',
-    'economy.balance.field_balance': '🪙 الرصيد (Gold)',
+    'economy.balance.field_balance': '🪙 الرصيد (Orbit)',
     'economy.balance.field_level': '⭐ المستوى (Level)',
     'economy.balance.field_xp': '✨ نقاط الخبرة (XP)',
     'economy.balance.footer': 'Nebula Economy System • الحفظ الدائم نشط 🛡️',
@@ -298,7 +298,7 @@ module.exports = {
     'economy.pay.amount': '💰 **المبلغ المحول:**',
     'economy.pay.remaining': '💳 **رصيدك المتبقي:**',
     'economy.pay.footer': 'Nebula Economy System • تم الحفظ فوراً بقاعدة البيانات',
-    'economy.pay.insufficient': '❌ رصيدك غير كافي! رصيدك الحالي هو **{balance}** Gold 🪙',
+    'economy.pay.insufficient': '❌ رصيدك غير كافي! رصيدك الحالي هو **{balance}** Orbit 🪙',
     'economy.pay.error': '⚠️ حدث خطأ أثناء تنفيذ الحوالة المالية.',
     'economy.pay.usage': '⚠️ طريقة الاستخدام الصحيحة:\n`#pay @user <amount>` أو `#تحويل @user 100`',
 
@@ -356,7 +356,7 @@ module.exports = {
     'economy.shop.view_rent_title': '🎙️ استئجار الغرف الخاصة (Room Rentals)',
     'economy.shop.view_rent_value': '• **استئجار روم صوتي خاص (7 أيام):** `{voice}` ذهب\n• **استئجار روم كتابي خاص (7 أيام):** `{text}` ذهب\n  👉 الشراء: `/shop rent-room`',
     'economy.shop.view_cos_title': '🎨 حزم المظهر وإطارات البروفايل (Cosmetics)',
-    'economy.shop.view_cos_value': '• **إطار الذهب الملكي:** `{gold}` ذهب\n• **إطار النيون الأرجواني:** `{neon}` ذهب\n• **شارة VIP الملكية:** `{vip}` ذهب\n  👉 الشراء: `/shop buy-cosmetic`',
+    'economy.shop.view_cos_value': '• **إطار الذهب الملكي:** `{orbit}` ذهب\n• **إطار النيون الأرجواني:** `{neon}` ذهب\n• **شارة VIP الملكية:** `{vip}` ذهب\n  👉 الشراء: `/shop buy-cosmetic`',
     'economy.shop.footer': 'Nebula Economy & Utility Store • تجديد الصلاحيات تلقائياً',
     'economy.shop.role_insufficient': '❌ رصيدك غير كافٍ. تحتاج إلى `{cost}` ذهب، ورصيدك الحالي: `{coins}` ذهب.',
     'economy.shop.role_badcolor': '❌ صيغة اللون غير صحيحة! يجب أن تكون كود HEX مثل: `#7c3aed` أو `#ff0055`',

@@ -282,7 +282,7 @@ module.exports = {
         const balEmbed = new EmbedBuilder()
           .setColor('#2563EB')
           .setTitle('🪙 محفظتك في Nebula | رصيد السيرفر والداشبورد')
-          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة الذهب هو:\n\n✨ **${userCoins.toLocaleString()}** Gold 🪙\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
+          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة الذهب هو:\n\n✨ **${userCoins.toLocaleString()}** Orbit 🪙\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
           .setFooter({ text: 'Nebula Economy System • متزامن مع تورسو' })
           .setTimestamp();
         return interaction.editReply({ embeds: [balEmbed] });

@@ -396,7 +396,7 @@ const canvasUtil = {
     const W = 1000;
     const H = 410;
     const S = 2; // دقة الرسم: 2 = حواف أنعم (لو صار بطيء خلها 1.5)
-    const CURRENCY = 'GOLD'; // اسم العملة الظاهر بجانب الرصيد
+    const CURRENCY = 'ORBIT'; // اسم العملة الظاهر بجانب الرصيد
     const canvas = createCanvas(W * S, H * S);
     const ctx = canvas.getContext('2d');
     ctx.scale(S, S);
