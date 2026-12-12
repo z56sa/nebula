@@ -169,6 +169,7 @@ module.exports = function (app, client) {
     };
 
     app.use(express.static(require('path').join(__dirname, 'public'), { index: false }));
+    app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
     // Never cache dashboard HTML in browsers (stale titles/content after deploys)
     app.use('/dashboard', function(req, res, next) {
         res.set('Cache-Control', 'no-store, must-revalidate');
@@ -352,7 +353,7 @@ module.exports = function (app, client) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة التحكم | Nebula</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -462,6 +463,7 @@ module.exports = function (app, client) {
     <!-- ═══ CONTENT ═══ -->
     <div class="dash-scroll">
         <header class="topbar">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
             <button type="button" class="menu-btn" onclick="toggleHomeNav()" aria-label="فتح القائمة" aria-controls="homeSidebar" aria-expanded="false" id="homeNavBtn">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-menu"></use></svg>
             </button>
@@ -2025,7 +2027,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             }
           }
           if (!_tOwnerOk && !_tAdminOk) {
-            return res.status(403).send(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>غير مصرح | Nebula</title></head><body style="background:#0b1526;color:#dbeafe;font-family:'Segoe UI',Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><div style="background:#122036;padding:40px;border-radius:16px;border:1px solid #23405f;text-align:center;max-width:450px;"><h1 style="color:#ef4444;font-size:24px;margin-bottom:12px;">🔒 غير مصرح</h1><p style="color:#94a3b8;font-size:14px;">هذا السجل متاح لصاحب التذكرة أو مشرفي السيرفر فقط.</p><a href="/dashboard" style="color:#93c5fd;">العودة للوحة التحكم ←</a></div></body></html>`);
+            return res.status(403).send(`<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><meta charset="UTF-8"><title>غير مصرح | Nebula</title></head><body style="background:#0b1526;color:#dbeafe;font-family:'Segoe UI',Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><div style="background:#122036;padding:40px;border-radius:16px;border:1px solid #23405f;text-align:center;max-width:450px;"><h1 style="color:#ef4444;font-size:24px;margin-bottom:12px;">🔒 غير مصرح</h1><p style="color:#94a3b8;font-size:14px;">هذا السجل متاح لصاحب التذكرة أو مشرفي السيرفر فقط.</p><a href="/dashboard" style="color:#93c5fd;">العودة للوحة التحكم ←</a></div></body></html>`);
           }
         }
         if (!transcript || !transcript.html_content) {
@@ -2033,6 +2036,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 <!DOCTYPE html>
                 <html lang="ar" dir="rtl">
                 <head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
                     <meta charset="UTF-8">
                     <title>السجل غير موجود | Nebula</title>
                     <style>
@@ -3203,6 +3207,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المتصدرون | Nebula</title>
@@ -3213,6 +3218,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 <body class="min-h-screen bg-[#05050a] text-white p-5 md:p-10">
     <div class="max-w-5xl mx-auto space-y-8">
         <header class="flex flex-wrap items-center justify-between gap-4 border-b border-purple-500/20 pb-5">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
             <div class="flex items-center gap-3">
                 <a href="/dashboard" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold">← العودة</a>
                 <div>
@@ -3959,6 +3965,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             <!DOCTYPE html>
             <html lang="ar" dir="rtl" class="dark">
             <head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>Nebula Dashboard</title>
@@ -4249,6 +4256,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 </head>
             <body data-nebula-manual-lang="true" class="nb mk grain min-h-screen">
                 <header class="nb-top">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
                     <button type="button" id="mkMenuBtn" class="nb-pill icon nb-only-mobile" onclick="window.mkToggleSidebar()" aria-label="القائمة">☰</button>
                     <div class="nb-top-brand">
                         <div class="nb-logo">🪐</div>
@@ -4760,6 +4768,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     const _appealShell = (title, inner) => `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escHtml(title)} | Nebula</title>
@@ -4976,6 +4985,7 @@ ${_act}
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⚖️ مراجعة الاستئنافات | ${escHtml(botGuild.name)}</title>
@@ -15298,6 +15308,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
             <!DOCTYPE html>
             <html lang="ar" dir="rtl" class="dark">
             <head>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>${escHtml(guild.name || "Nebula'BOT")} | Nebula Dashboard</title>
@@ -15465,6 +15476,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
             </head>
             <body data-nebula-manual-lang="true" class="nebula-shell min-h-screen flex flex-col text-white w-full max-w-full overflow-x-hidden" style="background:radial-gradient(1100px 520px at 80% -10%, #17102e 0%, #05050c 55%)">
                 <header class="h-16 border-b px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40" style="background:rgba(7,6,16,.94);border-color:rgba(139,92,246,.20);backdrop-filter:blur(14px)">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center shrink-0 cursor-pointer" style="background:rgba(255,255,255,.05);border:1px solid rgba(139,92,246,.25);color:#c4b5fd" title="القائمة">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
