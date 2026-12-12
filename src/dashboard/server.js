@@ -268,6 +268,13 @@ module.exports = function (app, client) {
             const _heroBg = _resolved[0]?.icon || 'https://cdn.discordapp.com/embed/avatars/0.png';
             const _inviteUrl = `https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands`;
             const userAvatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128` : 'https://cdn.discordapp.com/embed/avatars/0.png';
+            const _botReady = !!(client?.isReady?.());
+            const _pingLabel = Number(_ping) > 0 ? `${_ping}ms` : '—';
+            const _uptimeLabel = !_botReady ? '—'
+                : _uptimeHours >= 24 ? `${Math.floor(_uptimeHours / 24)} يوم ${_uptimeHours % 24} ساعة`
+                : _uptimeHours > 0 ? `${_uptimeHours} ساعة`
+                : 'أقل من ساعة';
+            const _nowLabel = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -275,303 +282,353 @@ module.exports = function (app, client) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة التحكم | Nebula</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-    * { font-family: 'Cairo', sans-serif; }
-    html { color-scheme: dark; }
-    body { color:#fff; background:
-        radial-gradient(1100px 560px at 82% -10%, #1a1038 0%, transparent 60%),
-        radial-gradient(760px 420px at 0% 110%, #12102c 0%, transparent 60%),
-        #050409; }
-    ::-webkit-scrollbar { width:6px; height:6px; }
-    ::-webkit-scrollbar-thumb { background:rgba(139,92,246,.4); border-radius:99px; }
-    .ovh-card { background:linear-gradient(180deg,#0d0b1a 0%,#0a0914 100%); border:1px solid rgba(139,92,246,.20); border-radius:18px; }
-    .ovh-hero { background:linear-gradient(132deg,#151030 0%,#0a0817 58%,#070610 100%); border:1px solid rgba(139,92,246,.28); border-radius:22px; }
-    .ovh-num { font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-    .ovh-guild { background:#0b0916; border:1px solid rgba(255,255,255,.07); transition:border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease; }
-    .ovh-guild:hover { border-color:rgba(167,139,250,.5); background:rgba(139,92,246,.055); transform:translateY(-2px); box-shadow:0 22px 44px -26px rgba(139,92,246,.8); }
-    .ovh-guild:hover .ovh-go { border-color:rgba(167,139,250,.55); color:#e9d5ff; }
-    .ovh-go { transition:border-color .2s ease, color .2s ease; }
-    .ovh-link { transition:border-color .2s ease, background .2s ease, transform .2s ease; }
-    .ovh-link:hover { border-color:rgba(167,139,250,.46); background:rgba(139,92,246,.06); transform:translateY(-1px); }
-    .ovh-nav-active { background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09); color:#fff; }
-    .ovh-nav-active:before { content:''; position:absolute; top:9px; bottom:9px; right:0; width:3px; border-radius:99px; background:#a855f7; }
-    @keyframes ovhIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-    .ovh-in { animation:ovhIn .45s both; }
-    #homeSidebar { position:fixed; inset-y:0; right:0; z-index:50; width:280px; max-width:85vw; transform:translateX(100%); transition:transform .28s ease; }
-    #homeSidebar.open { transform:translateX(0); }
-    @media (min-width:768px) {
-        #homeSidebar { position:sticky; top:0; z-index:auto; width:auto; max-width:none; transform:none; height:100dvh; }
-    }
-</style>
+<link rel="stylesheet" href="/dashboard-home.css">
 </head>
-<body class="min-h-screen">
+<body>
 
-<div class="min-h-screen md:grid md:grid-cols-[244px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)] md:h-[100dvh] md:overflow-hidden">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<defs>
+<symbol id="d-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+<symbol id="d-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-3.9 3.6-6.5 8-6.5s8 2.6 8 6.5"/></symbol>
+<symbol id="d-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13h2"/></symbol>
+<symbol id="d-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.3 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L20.5 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+<symbol id="d-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M12 9v12"/><path d="M12 9C8 9 6 7 6 5.5 6 4 7.5 3 9 3c2 0 3 2 3 6z"/><path d="M12 9c4 0 6-2 6-3.5C18 4 16.5 3 15 3c-2 0-3 2-3 6z"/></symbol>
+<symbol id="d-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></symbol>
+<symbol id="d-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5"/></symbol>
+<symbol id="d-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></symbol>
+<symbol id="d-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+<symbol id="d-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="d-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></symbol>
+<symbol id="d-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="d-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="d-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.8"/><path d="M17.5 14.8c2.4.6 4 2.4 4 5.2"/></symbol>
+<symbol id="d-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></symbol>
+<symbol id="d-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-1.8 10H4.8L3 8z"/><path d="M5 21h14"/></symbol>
+<symbol id="d-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol>
+<symbol id="d-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="d-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="d-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="d-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></symbol>
+<symbol id="d-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.3 2.4 3.5 5.5 3.5 9s-1.2 6.6-3.5 9c-2.3-2.4-3.5-5.5-3.5-9S9.7 5.4 12 3z"/></symbol>
+<symbol id="d-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17"/></symbol>
+<symbol id="d-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></symbol>
+<symbol id="d-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="6.5" rx="5.5" ry="2.5"/><path d="M3.5 6.5v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4"/><path d="M3.5 10.5v4C3.5 15.9 6 17 9 17c1.3 0 2.5-.2 3.5-.6"/><ellipse cx="16" cy="14.5" rx="4.5" ry="2.2"/><path d="M11.5 14.5v3.3c0 1.2 2 2.2 4.5 2.2s4.5-1 4.5-2.2v-3.3"/></symbol>
+</defs>
+</svg>
+
+<div class="dash-app">
 
     <!-- ═══ SIDEBAR ═══ -->
-    <aside id="homeSidebar" class="flex flex-col border-s border-white/[.07] bg-[#080714] md:border-s-0 md:border-e">
-        <div class="px-4 pb-4 pt-5">
-            <a href="/" class="flex items-center gap-2.5">
-                <span class="grid h-9 w-9 place-items-center rounded-xl text-base" style="background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 0 20px rgba(139,92,246,.45)">🪐</span>
-                <span class="text-sm font-black tracking-wide text-white">NEBULA</span>
-            </a>
+    <aside class="sidebar" id="homeSidebar" aria-label="القائمة الجانبية">
+        <div class="side-brand">
+            <img src="/assets/logo-planet.svg" alt="" width="34" height="34">
+            <span>NEBULA</span>
+            <button type="button" class="icon-btn side-close" onclick="toggleHomeNav(false)" aria-label="إغلاق القائمة">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-close"></use></svg>
+            </button>
         </div>
 
-        <div class="px-3">
-            <a href="/dashboard/account" class="flex items-center gap-3 rounded-xl border border-white/[.07] bg-white/[.025] p-2.5 transition hover:border-purple-400/40 hover:bg-purple-500/[.05]">
-                <img src="${userAvatar}" alt="" class="h-9 w-9 rounded-lg object-cover ring-1 ring-white/15">
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate text-[12px] font-bold text-white">${escHtml(user.username)}</span>
-                    <span class="block truncate text-[10px] text-white/35">@${escHtml(user.username)}</span>
-                </span>
-                <span class="text-white/30">‹</span>
+        <a class="side-user" href="/dashboard/account">
+            <img src="${userAvatar}" alt="" width="38" height="38">
+            <span class="who">
+                <b>${escHtml(user.username)}</b>
+                <small>@${escHtml(user.username)}</small>
+            </span>
+            <span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-chevron"></use></svg></span>
+        </a>
+
+        <nav class="side-nav" aria-label="روابط لوحة التحكم">
+            <p class="side-label">الحساب</p>
+            <a class="side-link active" href="/dashboard" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-home"></use></svg><span>الرئيسية</span>
             </a>
-        </div>
+            <a class="side-link" href="/dashboard/account">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg><span>ملفي الشخصي</span>
+            </a>
+            <a class="side-link" href="/dashboard/account#transactions">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg><span>الرصيد والعمليات</span>
+            </a>
+            <a class="side-link" href="/dashboard/shop">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg><span>المتجر</span>
+            </a>
+            <a class="side-link" href="/dashboard/manage#daily">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>المكافأة اليومية</span>
+            </a>
+            <a class="side-link" href="/dashboard/account#privacy">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-lock"></use></svg><span>الخصوصية</span>
+            </a>
 
-        <nav class="mt-5 flex-1 overflow-y-auto px-3 pb-6">
-            <div>
-                <p class="mb-1.5 px-3 text-[11px] text-white/30">الحساب</p>
-                <ul class="grid gap-0.5">
-                    <li><a href="/dashboard" class="relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm ovh-nav-active"><span class="relative text-[15px]">🏠</span><span class="relative flex-1">نظرة عامة</span></a></li>
-                    <li><a href="/dashboard/account" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">👤</span><span class="flex-1">ملفي الشخصي</span></a></li>
-                    <li><a href="/dashboard/account#transactions" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">💳</span><span class="flex-1">الرصيد والعمليات</span></a></li>
-                    <li><a href="/dashboard/shop" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🛒</span><span class="flex-1">المتجر</span></a></li>
-                    <li><a href="/dashboard/manage#daily" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🎁</span><span class="flex-1">المكافأة اليومية</span></a></li>
-                    <li><a href="/dashboard/account#tab-privacy" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🛡️</span><span class="flex-1">الخصوصية</span></a></li>
-                </ul>
-            </div>
+            <p class="side-label">المجتمع</p>
+            <a class="side-link" href="/dashboard/leaderboard">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-trophy"></use></svg><span>المتصدرين</span>
+            </a>
 
-            <div class="mt-6">
-                <p class="mb-1.5 px-3 text-[11px] text-white/30">المجتمع</p>
-                <ul class="grid gap-0.5">
-                    <li><a href="/dashboard/leaderboard" class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white"><span class="text-[15px]">🏆</span><span class="flex-1">المتصدرين</span></a></li>
-                </ul>
-            </div>
-
-            <div class="mt-6">
-                <p class="mb-1.5 px-3 text-[11px] text-white/30">السيرفرات</p>
-                <ul class="grid gap-0.5">
-                    ${_resolved.slice(0, 6).map(g => `<li><a href="/dashboard/${g.id}" class="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm text-white/55 transition hover:bg-white/[.04] hover:text-white">
-                        <img src="${g.icon}" alt="" class="h-5 w-5 rounded-md object-cover" onerror="this.style.display='none'">
-                        <span class="min-w-0 flex-1 truncate">${escHtml(g.name)}</span>
-                        <span class="h-1.5 w-1.5 shrink-0 rounded-full ${g.online ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
-                    </a></li>`).join('')}
-                    ${_resolved.length > 6 ? `<li><a href="#homeGuildGrid" class="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm text-purple-300 transition hover:bg-white/[.04]"><span class="text-[15px]">＋</span><span>كل السيرفرات</span></a></li>` : ''}
-                    ${_resolved.length === 0 ? '<li class="px-3 py-2 text-[11px] text-white/30">لا توجد سيرفرات بعد</li>' : ''}
-                </ul>
-            </div>
+            <p class="side-label">السيرفرات</p>
+            ${_resolved.slice(0, 6).map(g => `<a class="side-link side-srv" href="/dashboard/${g.id}" title="${escHtml(g.name)}">
+                <img src="${g.icon}" alt="" loading="lazy" onerror="this.style.display='none'">
+                <span>${escHtml(g.name)}</span>
+                <span class="dot ${g.online ? '' : 'off'}"></span>
+            </a>`).join('')}
+            ${_resolved.length > 6 ? `<a class="side-link" href="#servers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-plus"></use></svg><span>كل السيرفرات</span></a>` : ''}
+            ${_resolved.length === 0 ? '<p class="side-empty">لا توجد سيرفرات بعد</p>' : ''}
         </nav>
 
-        <div class="border-t border-white/[.07] p-2">
-            <div class="flex items-center gap-1">
-                <a href="/dashboard/account" class="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition hover:bg-white/[.04]">
-                    <img src="${userAvatar}" alt="" class="h-9 w-9 rounded-full object-cover ring-1 ring-white/15">
-                    <span class="min-w-0">
-                        <span class="block truncate text-[12px] font-bold text-white">${escHtml(user.username)}</span>
-                        <span class="block truncate text-[10px] text-purple-300/70 font-mono">Nebula v3.1 · Live</span>
-                    </span>
-                </a>
-                <a href="${logoutHref(req)}" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white/40 transition hover:bg-rose-500/10 hover:text-rose-400" title="تسجيل الخروج">⏻</a>
-            </div>
+        <div class="side-foot">
+            <a class="mini" href="/dashboard/account">
+                <img src="${userAvatar}" alt="" width="32" height="32">
+                <span class="who">
+                    <b>${escHtml(user.username)}</b>
+                    <small>Nebula v3.2</small>
+                </span>
+            </a>
+            <a class="icon-btn" href="${logoutHref(req)}" aria-label="تسجيل الخروج" title="تسجيل الخروج">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-logout"></use></svg>
+            </a>
         </div>
     </aside>
 
-    <div id="homeNavBackdrop" onclick="toggleHomeNav(false)" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm md:hidden"></div>
+    <div class="side-backdrop" id="homeNavBackdrop" onclick="toggleHomeNav(false)"></div>
 
     <!-- ═══ CONTENT ═══ -->
-    <div class="min-w-0 md:h-[100dvh] md:overflow-y-auto">
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/[.07] bg-[#07060f]/85 px-4 backdrop-blur-xl md:px-8">
-            <div class="flex min-w-0 items-center gap-2 text-sm text-white/45">
-                <button type="button" onclick="toggleHomeNav()" class="grid h-9 w-9 place-items-center rounded-xl text-white/60 transition hover:bg-white/[.05] md:hidden" aria-label="القائمة">☰</button>
-                <span class="hidden sm:inline">لوحة التحكم</span>
-                <span class="hidden text-white/20 sm:inline">‹</span>
-                <span class="truncate text-white">الرئيسية</span>
+    <div class="dash-scroll">
+        <header class="topbar">
+            <button type="button" class="menu-btn" onclick="toggleHomeNav()" aria-label="فتح القائمة" aria-controls="homeSidebar" aria-expanded="false" id="homeNavBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-menu"></use></svg>
+            </button>
+            <div class="crumbs">
+                <span class="crumb-root">لوحة التحكم</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-chevron"></use></svg>
+                <b>الرئيسية</b>
             </div>
-            <div class="flex shrink-0 items-center gap-2">
-                <span class="hidden items-center gap-1.5 rounded-xl border border-amber-300/25 bg-amber-400/[.07] px-2.5 py-1.5 text-[11px] font-mono font-bold text-amber-200 sm:inline-flex">🪙 ${Number(_myCoins || 0).toLocaleString('en-US')}</span>
-                <a href="/dashboard/account" class="flex items-center gap-2 rounded-xl border border-white/[.07] bg-white/[.03] px-2 py-1 transition hover:border-purple-400/40">
-                    <img src="${userAvatar}" alt="" class="h-8 w-8 rounded-lg object-cover">
-                    <span class="hidden text-right leading-tight sm:block">
-                        <span class="block max-w-[110px] truncate text-[11px] font-bold text-white">${escHtml(user.username)}</span>
-                        <span class="block text-[9.5px] text-purple-300/60">حسابي</span>
-                    </span>
-                </a>
-                <a href="${logoutHref(req)}" class="hidden h-9 w-9 place-items-center rounded-xl border border-white/[.07] text-white/40 transition hover:text-rose-400 sm:grid" title="تسجيل الخروج">⏻</a>
+            <div class="top-actions">
+                <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
+                <button type="button" class="btn btn-soft btn-sm" onclick="location.reload()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-refresh"></use></svg><span>تحديث</span>
+                </button>
             </div>
         </header>
 
-        <main class="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-10">
-            <div class="space-y-8">
+        <main class="dash-main">
 
-                <!-- ═══ HERO + SUMMARY ═══ -->
-                <section class="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-                    <div class="ovh-hero ovh-in relative overflow-hidden p-6 sm:p-7">
-                        <img src="${_heroBg}" alt="" class="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-20 blur-3xl">
-                        <div class="relative flex items-center gap-5 sm:gap-6">
-                            <div class="relative grid h-[104px] w-[104px] shrink-0 place-items-center rounded-full sm:h-28 sm:w-28" style="background:conic-gradient(#a855f7 ${_onlinePct}%, rgba(255,255,255,.08) ${_onlinePct}% 100%)">
-                                <div class="grid h-[80px] w-[80px] place-items-center rounded-full bg-[#0b0916] text-center sm:h-[88px] sm:w-[88px]">
-                                    <span class="block text-[9.5px] text-white/40">سيرفرات متصلة</span>
-                                    <span class="ovh-num block font-mono text-xl text-purple-200">${_onlineCount}/${_resolved.length}</span>
-                                </div>
-                            </div>
-                            <div class="min-w-0">
-                                <h1 class="truncate text-xl font-black tracking-tight text-white sm:text-2xl">مرحباً بك مجدداً 👋 ${escHtml(user.username)}</h1>
-                                <p class="mt-1.5 text-[12.5px] leading-6 text-[#A99BBF]">إدارة سيرفرك بكل سهولة مع لوحة تحكم Nebula المتطورة</p>
-                                <a href="#servers" class="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold text-white transition hover:opacity-90" style="background:linear-gradient(135deg,#8B35FF,#B65CFF);box-shadow:0 6px 20px -4px rgba(139,53,255,.55)">
-                                    <span>إدارة سيرفرك</span><span>‹</span>
-                                </a>
-                            </div>
+            <!-- welcome + profile -->
+            <section class="welcome-row" aria-label="ترحيب">
+                <div class="welcome-card">
+                    <img class="welcome-avatar" src="${userAvatar}" alt="" width="76" height="76">
+                    <div class="welcome-body">
+                        <span class="welcome-eyebrow">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-sparkle"></use></svg>
+                            مرحباً بعودتك
+                        </span>
+                        <h1>أهلاً، ${escHtml(user.username)}</h1>
+                        <p>تابع إدارة سيرفراتك ورصيدك ومكافآتك من مكان واحد.</p>
+                        <div class="welcome-actions">
+                            <a class="btn btn-primary" href="#servers">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-server"></use></svg><span>إدارة سيرفرك</span>
+                            </a>
+                            <a class="btn btn-soft" href="/dashboard/account">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg><span>ملفي الشخصي</span>
+                            </a>
                         </div>
+                    </div>
+                </div>
+
+                <div class="user-card">
+                    <div class="user-card-head">
+                        <img src="${userAvatar}" alt="" width="50" height="50">
+                        <div class="who">
+                            <b>${escHtml(user.username)}</b>
+                            <small>حسابك على Nebula</small>
+                        </div>
+                    </div>
+                    <div class="gold-line">
+                        <span class="amount">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>
+                            ${Number(_myCoins || 0).toLocaleString('en-US')}
+                        </span>
+                        <small>Gold</small>
+                    </div>
+                    <a class="btn btn-soft btn-block" href="/dashboard/account">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg><span>فتح الحساب</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- stats -->
+            <section class="stats-grid" aria-label="إحصاءات">
+                <div class="stat-card">
+                    <span class="stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg></span>
+                    <div>
+                        <div class="stat-value">${Number(_myCoins || 0).toLocaleString('en-US')}</div>
+                        <div class="stat-label">رصيد Gold</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-users"></use></svg></span>
+                    <div>
+                        <div class="stat-value">${Number(_totalMembers || 0).toLocaleString('en-US')}</div>
+                        <div class="stat-label">إجمالي الأعضاء</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-server"></use></svg></span>
+                    <div>
+                        <div class="stat-value">${_onlineCount} من ${_resolved.length}</div>
+                        <div class="stat-label">السيرفرات المتصلة</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-bolt"></use></svg></span>
+                    <div>
+                        <div class="stat-value">${_pingLabel}</div>
+                        <div class="stat-label">زمن الاستجابة</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- servers + system status -->
+            <section class="dash-grid" aria-label="السيرفرات وحالة النظام">
+                <div class="panel" id="servers">
+                    <div class="panel-head">
+                        <div>
+                            <h2>سيرفراتك</h2>
+                            <p class="panel-sub">اختر سيرفراً لإدارة الإعدادات والأعضاء.</p>
+                        </div>
+                        <span class="count-pill"><span class="dot"></span>${_resolved.length} سيرفر</span>
                     </div>
 
-                    <div class="rounded-2xl border border-purple-500/25 bg-[#120D20] p-5 flex flex-col justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="relative shrink-0">
-                                <img src="${userAvatar}" alt="" class="w-14 h-14 rounded-full object-cover ring-2 ring-[#8B35FF]">
-                                <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#00E58A] ring-2 ring-[#120D20]"></span>
-                            </div>
-                            <div class="min-w-0">
-                                <div class="font-black text-sm text-white truncate">${escHtml(user.username)}</div>
-                                <div class="text-xs text-[#FFC52E] font-mono mt-1">🪙 ${Number(_myCoins || 0).toLocaleString('en-US')} Gold</div>
-                            </div>
-                        </div>
-                        <a href="/dashboard/account" class="w-full py-2 rounded-xl border border-purple-500/30 bg-[#19112B] hover:bg-purple-500/20 text-center text-xs font-bold text-white transition">👤 حسابي</a>
-                    </div>
-                </section>
-
-                <!-- 4-Column Statistics Cards -->
-                <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="rounded-2xl border border-amber-500/20 bg-[#120D20] p-5 flex items-center justify-between">
-                        <div>
-                            <div class="text-2xl font-black text-white font-mono">${Number(_myCoins || 0).toLocaleString('en-US')}</div>
-                            <div class="text-xs text-[#A99BBF] mt-1">رصيدك من الذهب</div>
-                        </div>
-                        <span class="text-3xl">🪙</span>
-                    </div>
-                    <div class="rounded-2xl border border-purple-500/20 bg-[#120D20] p-5 flex items-center justify-between">
-                        <div>
-                            <div class="text-2xl font-black text-white font-mono">${Number(_totalMembers || 0).toLocaleString('en-US')}</div>
-                            <div class="text-xs text-[#A99BBF] mt-1">إجمالي الأعضاء</div>
-                        </div>
-                        <span class="text-3xl">👥</span>
-                    </div>
-                    <div class="rounded-2xl border border-blue-500/20 bg-[#120D20] p-5 flex items-center justify-between">
-                        <div>
-                            <div class="text-2xl font-black text-white font-mono">${_onlineCount} / ${_resolved.length}</div>
-                            <div class="text-xs text-[#A99BBF] mt-1">السيرفرات المتصلة</div>
-                        </div>
-                        <span class="text-3xl">🖥️</span>
-                    </div>
-                    <div class="rounded-2xl border border-emerald-500/20 bg-[#120D20] p-5 flex items-center justify-between">
-                        <div>
-                            <div class="text-2xl font-black text-[#00E58A] font-mono">${client?.ws?.ping > 0 ? client.ws.ping + 'ms' : 'Online'}</div>
-                            <div class="text-xs text-[#A99BBF] mt-1">زمن الاستجابة</div>
-                        </div>
-                        <span class="text-3xl">🚀</span>
-                    </div>
-                </section>
-
-                <!-- ═══ SERVERS ═══ -->
-                <section id="homeGuildGridSection">
-                    <div class="flex flex-wrap items-end justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg font-black text-white">سيرفراتك</h2>
-                            <p class="mt-1 text-sm text-white/45">اختر سيرفراً للدخول إلى لوحة التحكم وإدارة كل شيء.</p>
-                        </div>
-                        <div class="flex w-full items-center gap-2 sm:w-auto">
-                            <div class="flex h-10 flex-1 items-center gap-2 rounded-xl border border-white/[.08] bg-[#0b0916] px-3 sm:w-56">
-                                <input id="homeGuildSearch" type="text" placeholder="ابحث باسم السيرفر..." oninput="filterHomeGuilds(this.value)" class="w-full bg-transparent text-[11.5px] text-white outline-none placeholder:text-white/30">
-                                <span class="text-xs text-white/30">🔍</span>
-                            </div>
-                            <a href="${_inviteUrl}" target="_blank" rel="noopener" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[11.5px] font-black text-white" style="background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 8px 22px -12px rgba(168,85,247,.95)">＋ إضافة سيرفر</a>
-                        </div>
+                    <div class="toolbar">
+                        <label class="search">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-search"></use></svg>
+                            <input id="homeGuildSearch" type="search" placeholder="ابحث باسم السيرفر..." oninput="filterHomeGuilds(this.value)" autocomplete="off">
+                        </label>
+                        <a class="btn btn-primary btn-sm" href="${_inviteUrl}" target="_blank" rel="noopener">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-plus"></use></svg><span>إضافة سيرفر</span>
+                        </a>
                     </div>
 
                     ${_resolved.length ? `
-                    <div id="homeGuildGrid" class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3">
-                        ${_resolved.map((g, i) => {
+                    <div class="srv-list" id="homeGuildGrid">
+                        ${_resolved.map(g => {
                             const st = _stats[g.id] || { coins: 0, level: 1 };
-                            return `<a href="/dashboard/${g.id}" data-guild-card data-name="${escHtml(g.name)}" class="ovh-guild ovh-in group flex h-full flex-col rounded-2xl p-4" style="animation-delay:${Math.min(i, 8) * 40}ms">
-                                <span class="flex items-start justify-between gap-3">
-                                    <img src="${g.icon}" alt="" class="h-11 w-11 rounded-xl object-cover ring-1 ring-white/15" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
-                                    <span class="ovh-go grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 text-[12px] text-white/35">←</span>
+                            return `<a class="srv-row" href="/dashboard/${g.id}" data-guild-card data-name="${escHtml(g.name)}">
+                                <img src="${g.icon}" alt="" loading="lazy" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                <span class="srv-info">
+                                    <b>${escHtml(g.name)}</b>
+                                    <span class="srv-meta">
+                                        <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-users"></use></svg>${g.members.toLocaleString('en-US')} عضو</span>
+                                        <span class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-hash"></use></svg>${g.channels.toLocaleString('en-US')} قناة</span>
+                                    </span>
                                 </span>
-                                <span class="mt-4 block truncate text-[13px] font-bold text-white">${escHtml(g.name)}</span>
-                                <span class="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/45">
-                                    <span class="h-1.5 w-1.5 shrink-0 rounded-full ${g.online ? 'bg-emerald-400' : 'bg-rose-400'}" style="box-shadow:0 0 8px ${g.online ? 'rgba(52,211,153,.8)' : 'rgba(251,113,133,.7)'}"></span>
-                                    <span class="truncate">${g.online ? 'البوت متصل' : 'البوت غير موجود'}</span>
-                                </span>
-                                <span class="mt-auto flex items-center justify-between gap-2 border-t border-white/[.06] pt-3 text-[10.5px] text-white/35">
-                                    <span>👥 ${g.members.toLocaleString('en-US')} عضو</span>
-                                    <span># ${g.channels.toLocaleString('en-US')}</span>
-                                    <span class="rounded-md border border-purple-400/25 bg-purple-500/10 px-1.5 py-0.5 font-mono text-purple-200">Lv ${st.level}</span>
-                                </span>
+                                <span class="srv-lv">Lv ${st.level}</span>
+                                <span class="srv-state ${g.online ? '' : 'off'}" title="${g.online ? 'البوت متصل' : 'البوت غير موجود'}"></span>
+                                <span class="srv-go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
                             </a>`;
                         }).join('')}
-
-                        <a href="${_inviteUrl}" target="_blank" rel="noopener" data-guild-card data-name="zzz" class="ovh-in group flex h-full min-h-[168px] flex-col items-center justify-center rounded-2xl border border-dashed border-purple-400/35 bg-purple-500/[.025] p-5 text-center transition hover:border-purple-300/60 hover:bg-purple-500/[.06]">
-                            <span class="grid h-11 w-11 place-items-center rounded-2xl border border-purple-400/30 bg-purple-500/10 text-lg text-purple-200">＋</span>
-                            <span class="mt-3 text-[12.5px] font-black text-white">أضف البوت لسيرفر جديد</span>
-                            <span class="mt-1 text-[10.5px] text-white/35">صلاحيات كاملة · تثبيت بثوانٍ</span>
+                    </div>
+                    <p class="srv-empty hidden" id="homeGuildEmpty">لا يوجد سيرفر مطابق للبحث.</p>
+                    ` : `
+                    <div class="srv-empty">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-globe"></use></svg>
+                        <b>لا توجد سيرفرات مُدارة</b>
+                        <p>أضف البوت إلى سيرفر تملك فيه صلاحية الإدارة، وسيظهر هنا تلقائياً.</p>
+                        <a class="btn btn-primary btn-sm" href="${_inviteUrl}" target="_blank" rel="noopener">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-plus"></use></svg><span>إضافة البوت</span>
                         </a>
                     </div>
-                    <p id="homeGuildEmpty" class="hidden py-8 text-center text-[11px] text-white/35">لا يوجد سيرفر مطابق للبحث.</p>
-                    ` : `
-                    <div class="mt-5 grid place-items-center rounded-2xl border border-dashed border-purple-400/35 bg-purple-500/[.02] p-10 text-center">
-                        <div class="text-3xl">🛰️</div>
-                        <h3 class="mt-2 text-sm font-black text-white">لا توجد سيرفرات مُدارة</h3>
-                        <p class="mt-1 max-w-sm text-[11.5px] text-white/45">أضف البوت إلى سيرفر تملك فيه صلاحية الإدارة، وسيظهر هنا تلقائياً.</p>
-                        <a href="${_inviteUrl}" target="_blank" rel="noopener" class="mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-[11px] font-black text-white" style="background:linear-gradient(135deg,#a855f7,#4f46e5)">＋ إضافة البوت</a>
-                    </div>
                     `}
-                </section>
+                </div>
 
-                <!-- ═══ STATUS + SHORTCUTS ═══ -->
-                <section class="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-                    <div class="ovh-card p-5">
-                        <div class="mb-4 flex items-center justify-between gap-2">
-                            <h2 class="text-[15px] font-bold text-white">حالة النظام</h2>
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/25 bg-emerald-400/[.07] px-2 py-0.5 text-[10px] font-bold text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> مباشر</span>
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>حالة النظام</h2>
+                            <p class="panel-sub">مراقبة مباشرة لاتصال البوت.</p>
                         </div>
-                        <div class="grid gap-2">
-                            ${[
-                                ['حالة البوت', 'متصل ويعمل', '🟢'],
-                                ['زمن الاستجابة', `${_ping}ms`, '📡'],
-                                ['مدة التشغيل', `${_uptimeHours} ساعة`, '⏱️'],
-                                ['السيرفرات المتصلة', `${_onlineCount} / ${_resolved.length}`, '🛰️']
-                            ].map(([k, v, ic]) => `<div class="flex items-center justify-between gap-3 rounded-xl border border-white/[.06] bg-white/[.02] px-3 py-2.5 text-sm">
-                                <span class="flex items-center gap-2 text-white/45"><span>${ic}</span>${k}</span>
-                                <b class="font-mono text-[12px] font-bold text-white/80">${v}</b>
-                            </div>`).join('')}
-                        </div>
+                        <span class="live-pill ${_botReady ? '' : 'off'}"><span class="dot"></span>${_botReady ? 'مباشر' : 'غير متصل'}</span>
                     </div>
 
-                    <div class="ovh-card p-5">
-                        <div class="mb-4 flex items-center justify-between gap-2">
-                            <h2 class="text-[15px] font-bold text-white">اختصارات</h2>
-                            <span class="text-[10.5px] text-white/30">إدارة حسابك</span>
+                    <div class="status-hero">
+                        <span class="status-ring ${_botReady ? '' : 'off'}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${_botReady ? 'd-check' : 'd-close'}"></use></svg>
+                        </span>
+                        <b>${_botReady ? 'جميع الأنظمة تعمل' : 'البوت غير متصل'}</b>
+                        <small>${_botReady ? 'آخر فحص: ' + _nowLabel : 'بانتظار اتصال البوت بالسيرفر'}</small>
+                    </div>
+
+                    <div class="status-rows">
+                        <div class="status-row">
+                            <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-check"></use></svg>حالة البوت</span>
+                            <b>${_botReady ? 'متصل' : 'غير متصل'}</b>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            ${[
-                                ['/dashboard/account#profile', 'الملف الشخصي', '👤'],
-                                ['/dashboard/account#shop', 'المتجر', '🛍️'],
-                                ['/dashboard/account#transactions', 'المعاملات', '🧾'],
-                                ['/dashboard/account#privacy', 'الخصوصية', '🛡️']
-                            ].map(([href, t, ic]) => `<a href="${href}" class="ovh-link flex flex-col gap-3 rounded-xl border border-white/[.07] bg-white/[.02] p-4">
-                                <span class="grid h-9 w-9 place-items-center rounded-xl border border-purple-400/20 bg-purple-500/10 text-sm">${ic}</span>
-                                <span class="text-[12.5px] font-bold text-white">${t}</span>
-                            </a>`).join('')}
+                        <div class="status-row">
+                            <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-clock"></use></svg>مدة التشغيل</span>
+                            <b>${_uptimeLabel}</b>
+                        </div>
+                        <div class="status-row">
+                            <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-server"></use></svg>السيرفرات المتصلة</span>
+                            <b>${_onlineCount} من ${_resolved.length}</b>
+                        </div>
+                        <div class="status-row">
+                            <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-bolt"></use></svg>زمن الاستجابة</span>
+                            <b>${_pingLabel}</b>
                         </div>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <footer class="flex flex-wrap items-center justify-between gap-3 pb-2 text-[10px] text-white/25">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> جميع الأنظمة تعمل</span>
-                    <span>Nebula Dashboard · ${_resolved.length} سيرفر</span>
-                </footer>
-            </div>
+            <!-- shortcuts + daily reward -->
+            <section class="dash-grid" aria-label="اختصارات ومكافأة">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>اختصارات سريعة</h2>
+                            <p class="panel-sub">كل ما تحتاجه للوصول بسرعة.</p>
+                        </div>
+                    </div>
+                    <div class="shortcuts">
+                        <a class="short-tile" href="/dashboard/account">
+                            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-user"></use></svg></span>
+                            <b>ملفي الشخصي</b>
+                            <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
+                        </a>
+                        <a class="short-tile" href="/dashboard/account#transactions">
+                            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-wallet"></use></svg></span>
+                            <b>الرصيد والعمليات</b>
+                            <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
+                        </a>
+                        <a class="short-tile" href="/dashboard/shop">
+                            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg></span>
+                            <b>المتجر</b>
+                            <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
+                        </a>
+                        <a class="short-tile" href="/dashboard/leaderboard">
+                            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-trophy"></use></svg></span>
+                            <b>المتصدرين</b>
+                            <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-arrow"></use></svg></span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="reward-card">
+                    <div class="reward-top">
+                        <span class="reward-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-crown"></use></svg></span>
+                        <h2>المكافأة اليومية</h2>
+                        <p>احصل على Gold إضافي كل يوم. افتح لوحة المكافآت لاستلام مكافأة اليوم ومتابعة سلسلتك.</p>
+                    </div>
+                    <a class="btn btn-gold btn-block" href="/dashboard/manage#daily">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>اذهب للمكافأة</span>
+                    </a>
+                </div>
+            </section>
+
+            <footer class="dash-footer">
+                <span><span class="dot ${_botReady ? '' : 'off'}"></span>${_botReady ? 'جميع الأنظمة تعمل' : 'البوت غير متصل'}</span>
+                <span>Nebula Dashboard · ${_resolved.length} ${_resolved.length === 1 ? 'سيرفر' : 'سيرفرات'}</span>
+            </footer>
         </main>
     </div>
 </div>
@@ -580,26 +637,33 @@ module.exports = function (app, client) {
 function toggleHomeNav(force) {
     var s = document.getElementById('homeSidebar');
     var b = document.getElementById('homeNavBackdrop');
+    var btn = document.getElementById('homeNavBtn');
     if (!s) return;
     var open = (typeof force === 'boolean') ? force : !s.classList.contains('open');
     s.classList.toggle('open', open);
-    if (b) b.classList.toggle('hidden', !open);
+    if (b) b.classList.toggle('show', open);
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('nav-open', open);
 }
 function filterHomeGuilds(v) {
     v = (v || '').trim().toLowerCase();
-    var cards = document.querySelectorAll('[data-guild-card]');
+    var rows = document.querySelectorAll('[data-guild-card]');
     var shown = 0;
-    cards.forEach(function (c) {
-        var name = (c.getAttribute('data-name') || '').toLowerCase();
-        var isAdd = name === 'zzz';
-        var ok = !isAdd && (!v || name.indexOf(v) !== -1);
-        if (isAdd) ok = !v;
-        c.style.display = ok ? '' : 'none';
-        if (ok && !isAdd) shown++;
+    rows.forEach(function (row) {
+        var name = (row.getAttribute('data-name') || '').toLowerCase();
+        var ok = !v || name.indexOf(v) !== -1;
+        row.style.display = ok ? '' : 'none';
+        if (ok) shown++;
     });
     var empty = document.getElementById('homeGuildEmpty');
     if (empty) empty.classList.toggle('hidden', !(v && shown === 0));
 }
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') toggleHomeNav(false);
+});
+window.addEventListener('resize', function () {
+    if (window.innerWidth > 1024) toggleHomeNav(false);
+});
 </script>
 </body>
 </html>
@@ -2978,6 +3042,23 @@ async function saveWallpaper(url, btn) {
         // nebulaI18n.apply() أُزيلت من هنا لأنها كانت تُجمّد المتصفح في كل ضغطة
         // (كانت تمسح كل DOM لتطبيق الترجمات — 77KB script على صفحة ضخمة)
     };
+
+    // Open the matching tab for deep links such as /dashboard/manage#daily
+    function _openManageHash() {
+        var h = (location.hash || '').replace('#', '');
+        if (!h) return;
+        var map = { daily: 'tabDaily', leaderboard: 'tabLeaderboard', coins: 'tabCoinsLeaderboard', overview: 'tabOverview', profile: 'tabProfile', identity: 'tabIdentity' };
+        var id = map[h] || ('tab' + h.charAt(0).toUpperCase() + h.slice(1));
+        if (!document.getElementById(id)) return;
+        var btn = document.querySelector('.nav-btn[onclick*="' + id + '"]');
+        window.switchTab(id, btn);
+    }
+    window.addEventListener('hashchange', _openManageHash);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', _openManageHash);
+    } else {
+        _openManageHash();
+    }
 
     window.claimDailyReward = async function() {
         const btn = document.getElementById('claimDailyBtn');
@@ -17216,4 +17297,3 @@ ${embedScriptHtml}
     // Global Dashboard & API Error Handler
     app.use(errorHandler);
 };
-
