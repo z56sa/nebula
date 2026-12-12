@@ -890,13 +890,22 @@ window.addEventListener('resize', function () {
 
             if (!tokenRes.ok) {
                 const errText = await tokenRes.text();
-                console.error('[OAUTH ERROR] Token exchange failed:', errText);
-                return res.status(400).send(`
+                // لا نعرض رد Discord الخام للمستخدم أبداً: قد يكون صفحة Cloudflare كاملة (1015)
+                // عند حظر IP السيرفر مؤقتاً بسبب كثرة الطلبات — التفاصيل تبقى في لوج السيرفر فقط.
+                const rateLimited = tokenRes.status === 429 || /1015|rate limited/i.test(errText);
+                const retryAfterSec = Math.ceil(Number(tokenRes.headers.get('retry-after')) || 0);
+                console.error('[OAUTH ERROR] Token exchange failed (status ' + tokenRes.status + ', rateLimited=' + rateLimited + '):', errText);
+                const hint = rateLimited
+                    ? ('خدمة Discord مزدحمة حالياً وتم تحديد عدد طلبات تسجيل الدخول مؤقتاً.' + (retryAfterSec > 0 ? (' حاول مرة أخرى بعد ' + retryAfterSec + ' ثانية تقريباً.') : ' انتظر دقيقة ثم حاول مرة أخرى من زر تسجيل الدخول.'))
+                    : 'تعذر التواصل مع Discord حالياً. حاول مرة أخرى بعد قليل من زر تسجيل الدخول.';
+                return res.status(rateLimited ? 503 : 400).send(`
                     <div style="background:#070d1d;color:#ffffff;font-family:sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">
                         <h2 style="color:#ef4444;">تعذر إكمال تسجيل الدخول عبر Discord</h2>
-                        <p style="color:#aaa;max-width:500px;margin-top:10px;">رسالة الخطأ من Discord: <code>${escHtml(errText)}</code></p>
-                        <p style="color:#888;font-size:13px;margin-top:5px;">تأكد من صحة Client Secret في إعدادات البوت.</p>
-                        <a href="/" style="color:#93c5fd;margin-top:20px;text-decoration:none;font-weight:bold;">العودة للصفحة الرئيسية</a>
+                        <p style="color:#aaa;max-width:500px;margin-top:10px;">${escHtml(hint)}</p>
+                        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                            <a href="/auth/discord" style="color:#ffffff;background:#721cf4;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold;">المحاولة مرة أخرى</a>
+                            <a href="/" style="color:#93c5fd;padding:10px 18px;border-radius:10px;text-decoration:none;border:1px solid rgba(147,197,253,.35);">العودة للصفحة الرئيسية</a>
+                        </div>
                     </div>
                 `);
             }
