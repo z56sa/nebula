@@ -242,18 +242,14 @@ async function loginDashboardClient() {
             return;
         } catch (error) {
             const status = error?.status || error?.code;
-            const retryAfter = Number(error?.retryAfter || 0);
-            const waitMs = Math.max(
-                retryAfter * 1000,
-                status === 429 ? 60000 : 15000
-            );
+            const retryAfterMs = Number(error?.retryAfter || 0) * 1000;
+            const baseWait = retryAfterMs > 0 ? retryAfterMs : (status === 429 ? 60000 : 15000);
+            // تراجع أسي حقيقي (60s → ×2 حتى 15 دقيقة) حتى لا نطرق Discord باستمرار
+            // ونمدّد حظر الـIP، وبدون client.destroy(): العميل المدمَّر لا يستطيع تسجيل الدخول مجدداً
+            const waitMs = Math.max(baseWait, delay);
 
-            console.error('[Dashboard Discord] Login failed:', error?.message || error);
+            console.error('[Dashboard Discord] Login failed (status ' + status + '):', error?.message || error);
             console.error('[Dashboard Discord] Retrying in ' + Math.ceil(waitMs / 1000) + 's.');
-
-            try {
-                client.destroy();
-            } catch {}
 
             await new Promise(resolve => setTimeout(resolve, waitMs));
             delay = Math.min(delay * 2, 15 * 60 * 1000);
