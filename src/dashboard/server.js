@@ -866,7 +866,7 @@ module.exports = function (app, client) {
                     </label>
                 </div>
 
-                <div class="badge-grid" id="spaBadgesGrid" hidden aria-label="شارات المتجر">
+                <div id="spaBadgesGrid" hidden aria-label="شارات المتجر">
                     ${_badgeCats.map(cat => `
                     <div class="badge-section" data-badge-section="${cat.id}">
                         <div class="badge-section-head"><h3>${cat.label}</h3><span class="count-pill">${SHOP_BADGES.filter(b => b.category === cat.id).length}</span></div>
