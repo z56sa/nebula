@@ -1073,6 +1073,70 @@ try {
   `);
 } catch(e) {}
 
+// جدول إعدادات خصوصية المستخدم (صف لكل مستخدم — يُزامَن مع Turso كجدول مستقل)
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_privacy (
+      user_id TEXT PRIMARY KEY,
+      hide_all INTEGER NOT NULL DEFAULT 0,
+      hide_from_coins_lb INTEGER NOT NULL DEFAULT 0,
+      hide_from_xp_lb INTEGER NOT NULL DEFAULT 0,
+      hide_from_rep_lb INTEGER NOT NULL DEFAULT 0,
+      hide_balance INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER DEFAULT 0
+    );
+  `);
+} catch(e) {}
+
+const PRIVACY_KEYS = ['hide_all', 'hide_from_coins_lb', 'hide_from_xp_lb', 'hide_from_rep_lb', 'hide_balance'];
+
+function getUserPrivacy(userId) {
+  const defaults = { hide_all: false, hide_from_coins_lb: false, hide_from_xp_lb: false, hide_from_rep_lb: false, hide_balance: false };
+  if (!userId) return defaults;
+  try {
+    const r = db.prepare('SELECT hide_all, hide_from_coins_lb, hide_from_xp_lb, hide_from_rep_lb, hide_balance FROM user_privacy WHERE user_id = ?').get(String(userId));
+    if (!r) return defaults;
+    const out = {};
+    for (const k of PRIVACY_KEYS) out[k] = Number(r[k] || 0) === 1;
+    return out;
+  } catch (e) { return defaults; }
+}
+
+function setUserPrivacy(userId, partial) {
+  if (!userId || !partial || typeof partial !== 'object') return getUserPrivacy(userId);
+  const entries = Object.entries(partial).filter(([k, v]) => PRIVACY_KEYS.includes(k) && typeof v === 'boolean');
+  if (!entries.length) return getUserPrivacy(userId);
+  const uid = String(userId);
+  const now = Date.now();
+  try {
+    const sets = entries.map(([k]) => `${k} = ?`).join(', ');
+    const vals = entries.map(([, v]) => (v ? 1 : 0));
+    db.prepare(`INSERT INTO user_privacy (user_id, updated_at) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET ${sets}, updated_at = excluded.updated_at`).run(uid, now, ...vals);
+    const row = db.prepare('SELECT * FROM user_privacy WHERE user_id = ?').get(uid);
+    if (row) { try { syncRow('user_privacy', 'user_id', row); } catch (e) {} }
+  } catch (e) {}
+  return getUserPrivacy(uid);
+}
+
+// هل المستخدم مخفي من قائمة/عرض معين؟ (hide_all يغطي الكل)
+function isHiddenFrom(userId, kind) {
+  const p = getUserPrivacy(userId);
+  if (p.hide_all) return true;
+  if (kind === 'coins') return p.hide_from_coins_lb;
+  if (kind === 'xp') return p.hide_from_xp_lb;
+  if (kind === 'rep') return p.hide_from_rep_lb;
+  if (kind === 'balance') return p.hide_balance;
+  return false;
+}
+
+function getHiddenUserIds(kind) {
+  const col = kind === 'coins' ? 'hide_from_coins_lb' : kind === 'xp' ? 'hide_from_xp_lb' : kind === 'rep' ? 'hide_from_rep_lb' : 'hide_balance';
+  try {
+    const rows = db.prepare(`SELECT user_id FROM user_privacy WHERE hide_all = 1 OR ${col} = 1`).all();
+    return new Set(rows.map(r => String(r.user_id)));
+  } catch (e) { return new Set(); }
+}
+
 function trackUserProfile(data) {
   if (!data || !data.userId) return;
   const userId = String(data.userId);
@@ -1676,6 +1740,7 @@ function setWallpaper(userId, guildId, wallpaper) {
 }
 
 function getLeaderboard(guildId, limit = 10) {
+  const hidden = getHiddenUserIds('xp');
   return db.prepare(`
     SELECT u.*, p.username, p.display_name, p.avatar, p.avatar_url
     FROM users u
@@ -1683,7 +1748,7 @@ function getLeaderboard(guildId, limit = 10) {
     WHERE u.guild_id = ?
     ORDER BY u.xp DESC, u.level DESC
     LIMIT ?
-  `).all(guildId, limit);
+  `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).slice(0, limit);
 }
 
 // قراءة الـ leaderboard مباشرة من Turso (للداشبورد على Render)
@@ -1703,7 +1768,7 @@ async function getLeaderboardFromTurso(guildId, limit = 20) {
         ORDER BY u.xp DESC, u.level DESC
         LIMIT ?
       `,
-      args: [guildId, limit]
+      args: [guildId, limit * 4 + 50]
     });
     if (!result?.rows?.length) return getLeaderboard(guildId, limit);
     return result.rows.map(r => ({
@@ -1717,7 +1782,7 @@ async function getLeaderboardFromTurso(guildId, limit = 20) {
       display_name: r.display_name ? String(r.display_name) : null,
       avatar: r.avatar ? String(r.avatar) : null,
       avatar_url: r.avatar_url ? String(r.avatar_url) : null,
-    }));
+    })).filter(r => !getHiddenUserIds('xp').has(String(r.user_id))).slice(0, limit);
   } catch(e) {
     console.error('[TURSO] getLeaderboardFromTurso error:', e.message);
     return getLeaderboard(guildId, limit);
@@ -1726,6 +1791,7 @@ async function getLeaderboardFromTurso(guildId, limit = 20) {
 
 
 function getCoinsLeaderboard(guildId, limit = 10) {
+  const hidden = getHiddenUserIds('coins');
   return db.prepare(`
     SELECT u.*, p.username, p.display_name, p.avatar, p.avatar_url
     FROM users u
@@ -1733,7 +1799,7 @@ function getCoinsLeaderboard(guildId, limit = 10) {
     WHERE u.guild_id = ?
     ORDER BY u.coins DESC
     LIMIT ?
-  `).all(guildId, limit);
+  `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).slice(0, limit);
 }
 
 // ==========================================
@@ -2968,6 +3034,11 @@ module.exports = {
   getLeaderboard,
   getLeaderboardFromTurso,
   getCoinsLeaderboard,
+  getUserPrivacy,
+  setUserPrivacy,
+  isHiddenFrom,
+  getHiddenUserIds,
+  PRIVACY_KEYS,
   addWarning,
   getWarnings,
   clearWarnings,

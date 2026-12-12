@@ -591,7 +591,7 @@ const canvasUtil = {
     const statsStartX = infoStartX;
 
     const coinsAmount = Number(userData.coins ?? userData.credits ?? 0);
-    const coinText = coinsAmount >= 999999999999999 ? 'UNLIMITED' : numFmt.format(coinsAmount);
+    const coinText = userData.hideBalance ? 'مخفي' : (coinsAmount >= 999999999999999 ? 'UNLIMITED' : numFmt.format(coinsAmount));
 
     const repAmount = Number(userData.reputation ?? userData.rep ?? 0);
 

@@ -91,6 +91,11 @@ module.exports = {
       vip: (userData.coins || 0) >= 10000 || (rankData.level || 1) >= 15
     };
 
+    if (String(targetUser.id) !== String(interaction.user.id) && db.isHiddenFrom(targetUser.id, 'balance')) {
+      userData.hideBalance = true;
+      userData.badges.vip = (rankData.level || 1) >= 15;
+    }
+
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });
 
@@ -174,6 +179,11 @@ module.exports = {
       active: (rankData.level || 1) >= 5 || (userData.streak || 0) >= 3,
       vip: (userData.coins || 0) >= 10000 || (rankData.level || 1) >= 15
     };
+
+    if (String(targetUser.id) !== String(message.author.id) && db.isHiddenFrom(targetUser.id, 'balance')) {
+      userData.hideBalance = true;
+      userData.badges.vip = (rankData.level || 1) >= 15;
+    }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });

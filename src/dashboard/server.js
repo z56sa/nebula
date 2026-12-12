@@ -335,6 +335,7 @@ module.exports = function (app, client) {
             const _dailyAmtVal = _accStreak >= 30 ? 1000 : _accStreak >= 7 ? 750 : _accStreak >= 3 ? 600 : 500;
             if (!req.session.csrfToken) req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
             const _csrfTok = req.session.csrfToken;
+            const _priv = (() => { try { return database.getUserPrivacy(user.id); } catch (e) { return null; } })() || { hide_all: false, hide_from_coins_lb: false, hide_from_xp_lb: false, hide_from_rep_lb: false, hide_balance: false };
 
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -358,6 +359,7 @@ module.exports = function (app, client) {
 <symbol id="d-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.3 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L20.5 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
 <symbol id="d-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M12 9v12"/><path d="M12 9C8 9 6 7 6 5.5 6 4 7.5 3 9 3c2 0 3 2 3 6z"/><path d="M12 9c4 0 6-2 6-3.5C18 4 16.5 3 15 3c-2 0-3 2-3 6z"/></symbol>
 <symbol id="d-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></symbol>
+<symbol id="d-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></symbol>
 <symbol id="d-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5"/></symbol>
 <symbol id="d-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></symbol>
 <symbol id="d-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
@@ -893,31 +895,51 @@ module.exports = function (app, client) {
             <!-- ═══ SPA: PRIVACY ═══ -->
             <section class="spa-section" data-spa-section="privacy" hidden aria-label="الخصوصية">
                 <div class="spa-head">
-                    <div>
-                        <h2>الخصوصية</h2>
-                        <p>تحكم في ظهور حسابك للآخرين.</p>
+                    <div class="spa-head-main">
+                        <span class="spa-head-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-shield"></use></svg></span>
+                        <div>
+                            <h2>الخصوصية</h2>
+                            <p>تحكّم بظهور رصيدك ومشاركتك في قوائم المتصدرين.</p>
+                        </div>
                     </div>
+                    <span class="spa-loading-note hidden" id="spaPrivacyLoading"><span class="spa-spin" aria-hidden="true"></span>جارٍ التحميل</span>
                 </div>
 
+                <p class="spa-msg hidden" id="spaPrivacyMsg" role="status"></p>
+
                 <div class="panel priv-panel">
-                    <div class="priv-row">
-                        <span>إخفاء من متصدري العملة</span>
+                    <div class="priv-row" data-priv-row="hide_all">
+                        <span>إخفاء الكل</span>
                         <label class="spa-switch">
-                            <input type="checkbox" class="spa-switch-input" aria-label="إخفاء من متصدري العملة">
+                            <input type="checkbox" class="spa-switch-input" data-priv-key="hide_all" ${_priv.hide_all ? 'checked' : ''} aria-label="إخفاء الكل">
                             <span class="spa-switch-track" aria-hidden="true"></span>
                         </label>
                     </div>
-                    <div class="priv-row">
-                        <span>إخفاء من متصدري الخبرة</span>
+                    <div class="priv-row" data-priv-row="hide_from_coins_lb">
+                        <span>إخفائي من متصدري العملة</span>
                         <label class="spa-switch">
-                            <input type="checkbox" class="spa-switch-input" aria-label="إخفاء من متصدري الخبرة">
+                            <input type="checkbox" class="spa-switch-input" data-priv-key="hide_from_coins_lb" ${_priv.hide_from_coins_lb ? 'checked' : ''} aria-label="إخفائي من متصدري العملة">
                             <span class="spa-switch-track" aria-hidden="true"></span>
                         </label>
                     </div>
-                    <div class="priv-row">
+                    <div class="priv-row" data-priv-row="hide_from_xp_lb">
+                        <span>إخفائي من متصدري الخبرة</span>
+                        <label class="spa-switch">
+                            <input type="checkbox" class="spa-switch-input" data-priv-key="hide_from_xp_lb" ${_priv.hide_from_xp_lb ? 'checked' : ''} aria-label="إخفائي من متصدري الخبرة">
+                            <span class="spa-switch-track" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="priv-row" data-priv-row="hide_from_rep_lb">
+                        <span>إخفائي من متصدري السمعة</span>
+                        <label class="spa-switch">
+                            <input type="checkbox" class="spa-switch-input" data-priv-key="hide_from_rep_lb" ${_priv.hide_from_rep_lb ? 'checked' : ''} aria-label="إخفائي من متصدري السمعة">
+                            <span class="spa-switch-track" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="priv-row" data-priv-row="hide_balance">
                         <span>إخفاء رصيدي عن الآخرين</span>
                         <label class="spa-switch">
-                            <input type="checkbox" class="spa-switch-input" aria-label="إخفاء رصيدي عن الآخرين">
+                            <input type="checkbox" class="spa-switch-input" data-priv-key="hide_balance" ${_priv.hide_balance ? 'checked' : ''} aria-label="إخفاء رصيدي عن الآخرين">
                             <span class="spa-switch-track" aria-hidden="true"></span>
                         </label>
                     </div>
@@ -926,14 +948,33 @@ module.exports = function (app, client) {
                 <div class="panel priv-logout">
                     <div>
                         <b>تسجيل الخروج من جميع الأجهزة</b>
-                        <small>إنهاء جلستك النشطة على الموقع</small>
+                        <small>إنهاء جميع جلساتك النشطة على الموقع بما فيها هذا الجهاز.</small>
                     </div>
-                    <a class="btn btn-danger" href="${logoutHref(req)}">
+                    <button type="button" class="btn btn-danger" id="spaLogoutAllBtn">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-logout"></use></svg><span>تسجيل الخروج</span>
-                    </a>
+                    </button>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
+                        <b>الأمان</b>
+                        <small>رمز PIN، النسخ الاحتياطي، والاستعادة بالبريد الإلكتروني.</small>
+                    </div>
+                    <span class="priv-badge">قريباً</span>
+                </div>
+
+                <div class="spa-modal" id="spaLogoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaLogoutModalTitle">
+                    <div class="spa-modal-card">
+                        <h3 id="spaLogoutModalTitle">تسجيل الخروج من جميع الأجهزة</h3>
+                        <p>سيتم إنهاء جميع جلساتك النشطة على الموقع بما فيها هذا الجهاز، وستحتاج لتسجيل الدخول من جديد.</p>
+                        <p class="spa-msg hidden" id="spaLogoutMsg" role="status"></p>
+                        <div class="spa-modal-actions">
+                            <button type="button" class="btn btn-soft" id="spaLogoutCancelBtn">إلغاء</button>
+                            <button type="button" class="btn btn-danger" id="spaLogoutConfirmBtn">تسجيل الخروج</button>
+                        </div>
+                    </div>
                 </div>
             </section>
-
         </main>
     </div>
 </div>
@@ -1233,6 +1274,180 @@ function _spaInitShop() {
 
 window.addEventListener('hashchange', _spaRoute);
 _spaRoute();
+
+
+/* ───────── الخصوصية: مفاتيح فعّالة مع حفظ فوري ───────── */
+var _spaPrivLoaded = false;
+var _spaPrivSaving = false;
+var _spaPrivAll = false;
+var _spaPrivOwn = { hide_from_coins_lb: false, hide_from_xp_lb: false, hide_from_rep_lb: false, hide_balance: false };
+var _spaPrivKeys = ['hide_from_coins_lb', 'hide_from_xp_lb', 'hide_from_rep_lb', 'hide_balance'];
+
+function _spaPrivMsg(text, ok) {
+    var el = document.getElementById('spaPrivacyMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'spa-msg ' + (ok ? 'ok' : 'err');
+}
+
+function _spaPrivCascade(allOn) {
+    _spaPrivKeys.forEach(function (k) {
+        var el = document.querySelector('[data-priv-key="' + k + '"]');
+        if (!el) return;
+        el.checked = allOn ? true : !!_spaPrivOwn[k];
+        el.disabled = allOn || _spaPrivSaving;
+        var row = el.closest('.priv-row');
+        if (row) row.classList.toggle('is-dimmed', allOn);
+    });
+}
+
+function _spaPrivApply(s) {
+    _spaPrivOwn = {
+        hide_from_coins_lb: !!s.hide_from_coins_lb,
+        hide_from_xp_lb: !!s.hide_from_xp_lb,
+        hide_from_rep_lb: !!s.hide_from_rep_lb,
+        hide_balance: !!s.hide_balance
+    };
+    _spaPrivAll = !!s.hide_all;
+    var all = document.querySelector('[data-priv-key="hide_all"]');
+    if (all) all.checked = _spaPrivAll;
+    _spaPrivCascade(_spaPrivAll);
+}
+
+function _spaPrivCurrentFromDom() {
+    var cur = {};
+    document.querySelectorAll('[data-priv-key]').forEach(function (i) {
+        cur[i.getAttribute('data-priv-key')] = i.checked;
+    });
+    return cur;
+}
+
+function _spaInitPrivacy() {
+    if (_spaPrivLoaded) return;
+    _spaPrivLoaded = true;
+    var note = document.getElementById('spaPrivacyLoading');
+    if (note) note.classList.remove('hidden');
+    document.querySelectorAll('[data-priv-key]').forEach(function (i) { i.disabled = true; });
+    fetch('/api/account/privacy', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+        .then(function (d) {
+            if (d && d.settings) _spaPrivApply(d.settings);
+            else _spaPrivApply(_spaPrivCurrentFromDom());
+        })
+        .catch(function () { _spaPrivApply(_spaPrivCurrentFromDom()); })
+        .then(function () {
+            if (note) note.classList.add('hidden');
+            document.querySelectorAll('[data-priv-key]').forEach(function (i) {
+                i.disabled = (i.getAttribute('data-priv-key') !== 'hide_all') && _spaPrivAll;
+            });
+        });
+}
+
+function _spaPrivChange(ev) {
+    var inp = ev.target;
+    var key = inp.getAttribute('data-priv-key');
+    var val = inp.checked;
+    if (_spaPrivSaving) {
+        inp.checked = key === 'hide_all' ? _spaPrivAll : !!_spaPrivOwn[key];
+        return;
+    }
+    var prevOwn = {
+        hide_from_coins_lb: _spaPrivOwn.hide_from_coins_lb,
+        hide_from_xp_lb: _spaPrivOwn.hide_from_xp_lb,
+        hide_from_rep_lb: _spaPrivOwn.hide_from_rep_lb,
+        hide_balance: _spaPrivOwn.hide_balance
+    };
+    var prevAll = _spaPrivAll;
+
+    /* تحديث فوري (optimistic) */
+    if (key === 'hide_all') {
+        _spaPrivAll = val;
+        _spaPrivCascade(val);
+    } else {
+        _spaPrivOwn[key] = val;
+    }
+    _spaPrivSaving = true;
+    inp.disabled = true;
+
+    var body = {};
+    body[key] = val;
+    fetch('/api/account/privacy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+        .then(function (res) {
+            _spaPrivSaving = false;
+            if (res.ok && res.data && res.data.success) {
+                if (res.data.settings) _spaPrivApply(res.data.settings);
+                inp.disabled = (key !== 'hide_all') && _spaPrivAll;
+                _spaPrivMsg('تم الحفظ', true);
+            } else {
+                _spaPrivOwn = prevOwn;
+                _spaPrivAll = prevAll;
+                var allEl = document.querySelector('[data-priv-key="hide_all"]');
+                if (allEl) allEl.checked = prevAll;
+                _spaPrivCascade(prevAll);
+                inp.disabled = (key !== 'hide_all') && prevAll;
+                _spaPrivMsg('تعذر الحفظ، أعد المحاولة', false);
+            }
+        })
+        .catch(function () {
+            _spaPrivSaving = false;
+            _spaPrivOwn = prevOwn;
+            _spaPrivAll = prevAll;
+            var allEl2 = document.querySelector('[data-priv-key="hide_all"]');
+            if (allEl2) allEl2.checked = prevAll;
+            _spaPrivCascade(prevAll);
+            inp.disabled = (key !== 'hide_all') && prevAll;
+            _spaPrivMsg('تعذر الاتصال بالسيرفر', false);
+        });
+}
+
+document.querySelectorAll('[data-priv-key]').forEach(function (i) {
+    i.addEventListener('change', _spaPrivChange);
+});
+window.addEventListener('hashchange', function () { if (location.hash === '#privacy') _spaInitPrivacy(); });
+if (location.hash === '#privacy') _spaInitPrivacy();
+
+/* تسجيل الخروج من جميع الأجهزة + نافذة تأكيد */
+(function () {
+    var openBtn = document.getElementById('spaLogoutAllBtn');
+    var modal = document.getElementById('spaLogoutModal');
+    var cancelBtn = document.getElementById('spaLogoutCancelBtn');
+    var confBtn = document.getElementById('spaLogoutConfirmBtn');
+    var msgEl = document.getElementById('spaLogoutMsg');
+    if (!openBtn || !modal || !confBtn) return;
+    openBtn.addEventListener('click', function () { modal.hidden = false; });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { modal.hidden = true; });
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.hidden = true; });
+    confBtn.addEventListener('click', function () {
+        var oldText = confBtn.textContent;
+        confBtn.disabled = true;
+        confBtn.textContent = 'جارٍ التنفيذ...';
+        fetch('/api/account/logout-all', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
+            body: JSON.stringify({ csrfToken: SPA_CSRF })
+        })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+            .then(function (res) {
+                if (res.ok && res.data && res.data.success) {
+                    window.location.href = '/auth/discord';
+                } else {
+                    if (msgEl) { msgEl.textContent = (res.data && res.data.error) || 'تعذر إكمال الطلب'; msgEl.className = 'spa-msg err'; }
+                    confBtn.disabled = false;
+                    confBtn.textContent = oldText;
+                }
+            })
+            .catch(function () {
+                if (msgEl) { msgEl.textContent = 'تعذر الاتصال بالسيرفر'; msgEl.className = 'spa-msg err'; }
+                confBtn.disabled = false;
+                confBtn.textContent = oldText;
+            });
+    });
+})();
 
 </script>
 </body>
@@ -2419,7 +2634,7 @@ _spaRoute();
                    p.avatar as avatar
             FROM users u LEFT JOIN user_profiles p ON u.user_id = p.user_id
             GROUP BY u.user_id
-            ORDER BY xp DESC LIMIT 100
+            ORDER BY xp DESC LIMIT 200
         `).all();
         const coinsLeaderboard = rawDb.prepare(`
             SELECT u.user_id,
@@ -2433,12 +2648,14 @@ _spaRoute();
                    p.avatar as avatar
             FROM users u LEFT JOIN user_profiles p ON u.user_id = p.user_id
             GROUP BY u.user_id
-            ORDER BY total_coins DESC LIMIT 100
+            ORDER BY total_coins DESC LIMIT 200
         `).all();
-        _lbCache.xp = xpLeaderboard;
-        _lbCache.coins = coinsLeaderboard;
+        const _hiddenXp = database.getHiddenUserIds('xp');
+        const _hiddenCoins = database.getHiddenUserIds('coins');
+        _lbCache.xp = xpLeaderboard.filter(r => !_hiddenXp.has(String(r.user_id))).slice(0, 100);
+        _lbCache.coins = coinsLeaderboard.filter(r => !_hiddenCoins.has(String(r.user_id))).slice(0, 100);
         _lbCache.ts = now;
-        return { xpLeaderboard, coinsLeaderboard };
+        return { xpLeaderboard: _lbCache.xp, coinsLeaderboard: _lbCache.coins };
     }
 
     async function _warmLeaderboardCache() {
@@ -2481,12 +2698,17 @@ _spaRoute();
             let rows = [];
             try {
                 if (tab === 'xp') {
-                    rows = db.prepare('SELECT user_id, MAX(xp) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 50').all() || [];
+                    rows = db.prepare('SELECT user_id, MAX(xp) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 150').all() || [];
                 } else if (tab === 'rep') {
-                    rows = db.prepare('SELECT user_id, MAX(reputation) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 50').all() || [];
+                    rows = db.prepare('SELECT user_id, MAX(reputation) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 150').all() || [];
                 } else {
-                    rows = db.prepare('SELECT user_id, SUM(coins) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 50').all() || [];
+                    rows = db.prepare('SELECT user_id, SUM(coins) as val, MAX(level) as level FROM users GROUP BY user_id ORDER BY val DESC LIMIT 150').all() || [];
                 }
+            } catch {}
+
+            try {
+                const _hiddenLb = _dbMod.getHiddenUserIds ? _dbMod.getHiddenUserIds(tab) : new Set();
+                rows = rows.filter(r => !_hiddenLb.has(String(r.user_id))).slice(0, 50);
             } catch {}
 
             const enriched = await Promise.all(rows.map(async (r, idx) => {
@@ -2640,6 +2862,64 @@ _spaRoute();
         } finally {
             _shopLocks.delete(user.id);
         }
+    });
+
+    // 🔒 إعدادات الخصوصية (SPA) — قراءة وحفظ مفاتيح التشغيل/الإيقاف للمستخدم الحالي
+    app.get('/api/account/privacy', apiLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        try {
+            return res.json({ success: true, settings: database.getUserPrivacy(user.id) });
+        } catch (e) {
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء قراءة الإعدادات' });
+        }
+    });
+
+    app.post('/api/account/privacy', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const body = (req.body && typeof req.body === 'object' && req.body.settings && typeof req.body.settings === 'object') ? req.body.settings : req.body;
+        if (!body || typeof body !== 'object' || Array.isArray(body)) {
+            return res.status(400).json({ success: false, error: 'بيانات غير صالحة' });
+        }
+        const allowed = database.PRIVACY_KEYS || [];
+        const entries = Object.entries(body);
+        if (!entries.length) return res.status(400).json({ success: false, error: 'لا توجد مفاتيح لحفظها' });
+        for (const [k, v] of entries) {
+            if (!allowed.includes(k)) return res.status(400).json({ success: false, error: 'مفتاح غير مسموح: ' + k });
+            if (typeof v !== 'boolean') return res.status(400).json({ success: false, error: 'القيمة يجب أن تكون تشغيل/إيقاف للمفتاح: ' + k });
+        }
+        const settings = database.setUserPrivacy(user.id, Object.fromEntries(entries));
+        if (entries.some(([k]) => k !== 'hide_balance')) _lbCache.ts = 0;
+        return res.json({ success: true, settings });
+    });
+
+    // 🔒 تسجيل الخروج من جميع الأجهزة: حذف كل جلسات المستخدم من مخزن الجلسات (بما فيها الحالية)
+    app.post('/api/account/logout-all', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const token = req.headers['x-csrf-token'] || (req.body && req.body.csrfToken);
+        if (!token || token !== req.session?.csrfToken) {
+            return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        }
+        const uid = String(user.id);
+        let cleared = 0;
+        try {
+            const rows = rawDb.prepare('SELECT sid, sess FROM sessions').all();
+            const del = rawDb.prepare('DELETE FROM sessions WHERE sid = ?');
+            for (const r of rows) {
+                try {
+                    const s = JSON.parse(r.sess || '{}');
+                    if (s && s.user && String(s.user.id) === uid) { del.run(r.sid); cleared++; }
+                } catch (e) {}
+            }
+        } catch (e) {
+            console.error('[LOGOUT-ALL] session purge failed:', e.message);
+        }
+        try {
+            if (req.session) req.session.destroy(() => {});
+        } catch (e) {}
+        return res.json({ success: true, cleared });
     });
 
     app.get('/dashboard/manage', async (req, res) => {

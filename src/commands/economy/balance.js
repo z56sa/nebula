@@ -21,6 +21,7 @@ module.exports = {
     const lang = getGuildLang(guildId);
     const userData = db.getUser(target.id, guildId);
     const balance = userData.coins || 0;
+    const _hideBal = String(target.id) !== String(interaction.user.id) && db.isHiddenFrom(target.id, 'balance');
     const level = userData.level || 1;
     const xp = userData.xp || 0;
 
@@ -32,7 +33,7 @@ module.exports = {
       })
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: t(lang, 'economy.balance.field_balance'), value: `\`${balance.toLocaleString()}\` 🪙`, inline: true },
+        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` 🪙`, inline: true },
         { name: t(lang, 'economy.balance.field_level'), value: `\`${level}\``, inline: true },
         { name: t(lang, 'economy.balance.field_xp'), value: `\`${xp.toLocaleString()}\``, inline: true }
       )
@@ -51,6 +52,7 @@ module.exports = {
     const lang = getGuildLang(guildId);
     const userData = db.getUser(target.id, guildId);
     const balance = userData.coins || 0;
+    const _hideBal = String(target.id) !== String(message.author.id) && db.isHiddenFrom(target.id, 'balance');
     const level = userData.level || 1;
     const xp = userData.xp || 0;
 
@@ -62,7 +64,7 @@ module.exports = {
       })
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: t(lang, 'economy.balance.field_balance'), value: `\`${balance.toLocaleString()}\` 🪙`, inline: true },
+        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` 🪙`, inline: true },
         { name: t(lang, 'economy.balance.field_level'), value: `\`${level}\``, inline: true },
         { name: t(lang, 'economy.balance.field_xp'), value: `\`${xp.toLocaleString()}\``, inline: true }
       )

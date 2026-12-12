@@ -171,6 +171,18 @@ class TursoSync {
         );
       `);
 
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS user_privacy (
+          user_id TEXT PRIMARY KEY,
+          hide_all INTEGER NOT NULL DEFAULT 0,
+          hide_from_coins_lb INTEGER NOT NULL DEFAULT 0,
+          hide_from_xp_lb INTEGER NOT NULL DEFAULT 0,
+          hide_from_rep_lb INTEGER NOT NULL DEFAULT 0,
+          hide_balance INTEGER NOT NULL DEFAULT 0,
+          updated_at INTEGER DEFAULT 0
+        );
+      `);
+
       // 🪙 1.5b سجل حركات العملات الموحّد + جداول المتجر — تنشأ بTurso بعدّه حتى النسخة الجديدة تعمل بطبق
       await this.client.execute(`
         CREATE TABLE IF NOT EXISTS coin_transactions (
@@ -671,6 +683,10 @@ class TursoSync {
         console.error('[TURSO] ⚠️ Error restoring guild settings:', gsErr.message);
       }
 
+      // 🔒 إعدادات الخصوصية: استعادة من Turso + دفع المحلي (حتى لا تضيع عند إعادة تشغيل Render)
+      try { await this.restoreTable(localDb, 'user_privacy', 'user_id'); } catch (e) {}
+      try { await this.backupTable(localDb, 'user_privacy', 'user_id'); } catch (e) {}
+
       // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
       try {
         const bannerRes = await this.client.execute('SELECT guild_id, mime, data_b64 FROM guild_banners');
@@ -943,6 +959,38 @@ class TursoSync {
         });
         profTx(profRes.rows);
       }
+
+      // أيضا سحب user_privacy (إعدادات الخصوصية — الأحدث حسب updated_at يفوز)
+      try {
+        const privRes = await this.client.execute('SELECT user_id, hide_all, hide_from_coins_lb, hide_from_xp_lb, hide_from_rep_lb, hide_balance, updated_at FROM user_privacy');
+        if (privRes?.rows?.length > 0) {
+          const privStmt = localDb.prepare(`
+            INSERT INTO user_privacy (user_id, hide_all, hide_from_coins_lb, hide_from_xp_lb, hide_from_rep_lb, hide_balance, updated_at)
+            VALUES (@user_id, @hide_all, @hide_from_coins_lb, @hide_from_xp_lb, @hide_from_rep_lb, @hide_balance, @updated_at)
+            ON CONFLICT(user_id) DO UPDATE SET
+              hide_all = CASE WHEN excluded.updated_at >= user_privacy.updated_at THEN excluded.hide_all ELSE user_privacy.hide_all END,
+              hide_from_coins_lb = CASE WHEN excluded.updated_at >= user_privacy.updated_at THEN excluded.hide_from_coins_lb ELSE user_privacy.hide_from_coins_lb END,
+              hide_from_xp_lb = CASE WHEN excluded.updated_at >= user_privacy.updated_at THEN excluded.hide_from_xp_lb ELSE user_privacy.hide_from_xp_lb END,
+              hide_from_rep_lb = CASE WHEN excluded.updated_at >= user_privacy.updated_at THEN excluded.hide_from_rep_lb ELSE user_privacy.hide_from_rep_lb END,
+              hide_balance = CASE WHEN excluded.updated_at >= user_privacy.updated_at THEN excluded.hide_balance ELSE user_privacy.hide_balance END,
+              updated_at = MAX(user_privacy.updated_at, excluded.updated_at);
+          `);
+          const privTx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              privStmt.run({
+                user_id: String(r.user_id),
+                hide_all: Number(r.hide_all || 0),
+                hide_from_coins_lb: Number(r.hide_from_coins_lb || 0),
+                hide_from_xp_lb: Number(r.hide_from_xp_lb || 0),
+                hide_from_rep_lb: Number(r.hide_from_rep_lb || 0),
+                hide_balance: Number(r.hide_balance || 0),
+                updated_at: Number(r.updated_at || 0)
+              });
+            }
+          });
+          privTx(privRes.rows);
+        }
+      } catch (e) {}
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };
     } catch (e) {
       this.lastPull = { at: Date.now(), rows: 0, ok: false, err: e.message };
