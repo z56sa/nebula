@@ -413,6 +413,18 @@ const canvasUtil = {
       ? rawWallpaper
       : '';
 
+    // خلفيات المتجر المحلية (/backgrounds/...) تُقرأ من القرص مباشرة — لا تعتمد على النطاق المخزّن ولا على الشبكة
+    let localBgBuffer = null;
+    try {
+      const _wpPath = rawWallpaper.startsWith('/') ? rawWallpaper : new URL(rawWallpaper).pathname;
+      if (_wpPath.startsWith('/backgrounds/')) {
+        const _base = require('path').basename(decodeURIComponent(_wpPath));
+        if (/^[A-Za-z0-9._-]+$/.test(_base) && !_base.includes('..')) {
+          localBgBuffer = require('fs').readFileSync(require('path').join(__dirname, '..', 'dashboard', 'public', 'backgrounds', _base));
+        }
+      }
+    } catch {}
+
     // 1. قص الكرت بزوايا دائرية فاخرة (Card Outer Clip)
     const cardRadius = 26;
     ctx.save();
@@ -426,15 +438,19 @@ const canvasUtil = {
 
     // 3. الخلفية المفعّلة تغطي البطاقة كاملة (cover) مع تعتيم خفيف حتى يبقى النص مقروءاً
     let bannerLoaded = false;
-    if (wallpaperUrl) {
-      try {
+    try {
+      let bgImg = null;
+      if (localBgBuffer) {
+        bgImg = await loadImage(localBgBuffer);
+      } else if (wallpaperUrl) {
         const fetchUrl = (wallpaperUrl.includes('images.unsplash.com') && !wallpaperUrl.includes('fm='))
           ? `${wallpaperUrl}${wallpaperUrl.includes('?') ? '&' : '?'}fm=jpg`
           : wallpaperUrl;
-        const res = await fetch(fetchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        const res = await fetch(fetchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const buf = Buffer.from(await res.arrayBuffer());
-        const bgImg = await loadImage(buf);
+        bgImg = await loadImage(Buffer.from(await res.arrayBuffer()));
+      }
+      if (bgImg) {
         const bgScale = Math.max(width / bgImg.width, height / bgImg.height);
         const bgW = bgImg.width * bgScale;
         const bgH = bgImg.height * bgScale;
@@ -442,9 +458,9 @@ const canvasUtil = {
         ctx.fillStyle = 'rgba(5, 5, 12, 0.66)';
         ctx.fillRect(0, 0, width, height);
         bannerLoaded = true;
-      } catch (e) {
-        console.error('[PROFILE-CARD] Wallpaper load failed:', wallpaperUrl, e.message);
       }
+    } catch (e) {
+      if (wallpaperUrl || localBgBuffer) console.error('[PROFILE-CARD] Wallpaper load failed:', wallpaperUrl || rawWallpaper, e.message);
     }
     if (!bannerLoaded) {
       const bGrad = ctx.createLinearGradient(0, 0, width, bannerHeight);
