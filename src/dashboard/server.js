@@ -400,7 +400,7 @@ module.exports = function (app, client) {
     <!-- ═══ SIDEBAR ═══ -->
     <aside class="sidebar" id="homeSidebar" aria-label="القائمة الجانبية">
         <div class="side-brand">
-            <img src="/assets/favicon-192.png?v=2" alt="" width="32" height="32">
+            <img src="/assets/nebula-logo.png?v=3" alt="" width="34" height="34">
             <span>NEBULA</span>
             <button type="button" class="icon-btn side-close" onclick="toggleHomeNav(false)" aria-label="إغلاق القائمة">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-close"></use></svg>
