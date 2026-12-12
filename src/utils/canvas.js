@@ -83,11 +83,11 @@ function drawEmblemBadge(ctx, x, y, size, type, active = true) {
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(size * 0.1, -size * 0.5);
-    ctx.lineTo(-size * 0.35, 0.05);
-    ctx.lineTo(-size * 0.05, 0.05);
+    ctx.lineTo(-size * 0.35, size * 0.05);
+    ctx.lineTo(-size * 0.05, size * 0.05);
     ctx.lineTo(-size * 0.15, size * 0.5);
-    ctx.lineTo(size * 0.4, -0.05);
-    ctx.lineTo(size * 0.1, -0.05);
+    ctx.lineTo(size * 0.4, -size * 0.05);
+    ctx.lineTo(size * 0.1, -size * 0.05);
     ctx.closePath();
     ctx.fill();
   } else if (type === 'shield') {
@@ -388,17 +388,20 @@ const canvasUtil = {
     return canvas.toBuffer('image/png');
   },
 
-  /**
-   * إنشاء بطاقة بروفايل وهوية أسطورية بستايل البانر الواقعي الاحترافي (ProBot Banner Style)
+/**
+   * بطاقة البروفايل - تصميم جديد (لوحة زجاجية فوق الخلفية)
    */
   async createProfileCard(member, userData = {}, rankData = {}) {
-    const width = 920;
-    const height = 430;
-    const bannerHeight = 175;
-    const canvas = createCanvas(width, height);
+    const W = 920;
+    const H = 380;
+    const S = 2; // دقة الرسم: 2 = حواف أنعم (لو صار بطيء خلها 1.5)
+    const canvas = createCanvas(W * S, H * S);
     const ctx = canvas.getContext('2d');
+    ctx.scale(S, S);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
-    // دفاع-في-العمق: حتى لو جاء الرابط من صف قديم قبل صفّ أوامر setwallpaper — الرابط غير الآمن يسقط للـ fallback
+    // ───────── 1) تحميل الخلفية (نفس منطقك السابق بدون تغيير) ─────────
     let rawWallpaper = userData.wallpaper_url || '';
     if (!rawWallpaper) {
       try {
@@ -413,31 +416,69 @@ const canvasUtil = {
       ? rawWallpaper
       : '';
 
-    // خلفيات المتجر المحلية (/backgrounds/...) تُقرأ من القرص مباشرة — لا تعتمد على النطاق المخزّن ولا على الشبكة
     let localBgBuffer = null;
     try {
       const _wpPath = rawWallpaper.startsWith('/') ? rawWallpaper : new URL(rawWallpaper).pathname;
       if (_wpPath.startsWith('/backgrounds/')) {
-        const _base = require('path').basename(decodeURIComponent(_wpPath));
+        const _base = path.basename(decodeURIComponent(_wpPath));
         if (/^[A-Za-z0-9._-]+$/.test(_base) && !_base.includes('..')) {
-          localBgBuffer = require('fs').readFileSync(require('path').join(__dirname, '..', 'dashboard', 'public', 'backgrounds', _base));
+          localBgBuffer = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'backgrounds', _base));
         }
       }
     } catch {}
 
-    // 1. قص الكرت بزوايا دائرية فاخرة (Card Outer Clip)
-    const cardRadius = 26;
+    // ───────── 2) أدوات مساعدة ─────────
+    const truncate = (text, maxW) => {
+      if (ctx.measureText(text).width <= maxW) return text;
+      const chars = Array.from(text);
+      while (chars.length > 1 && ctx.measureText(chars.join('') + '…').width > maxW) chars.pop();
+      return chars.join('') + '…';
+    };
+    const fitFont = (text, maxW, size, min) => {
+      let s = size;
+      ctx.font = `bold ${s}px sans-serif`;
+      while (s > min && ctx.measureText(text).width > maxW) {
+        s -= 1;
+        ctx.font = `bold ${s}px sans-serif`;
+      }
+      return s;
+    };
+    const drawCoin = (cx, cy, r) => {
+      ctx.save();
+      const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 1, cx, cy, r);
+      g.addColorStop(0, '#FFE259');
+      g.addColorStop(1, '#F59E0B');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#B45309';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#78350F';
+      ctx.font = `bold ${Math.round(r * 1.1)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('G', cx, cy + 0.5);
+      ctx.restore();
+    };
+
+    // ───────── 3) الخلفية ─────────
+    const R = 28;
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(0, 0, width, height, cardRadius);
+    ctx.roundRect(0, 0, W, H, R);
     ctx.clip();
 
-    // 2. خلفية جسم الكرت السفلي الداكن الفخم
-    ctx.fillStyle = '#05050a';
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#07070f';
+    ctx.fillRect(0, 0, W, H);
 
-    // 3. الخلفية المفعّلة تغطي البطاقة كاملة (cover) مع تعتيم خفيف حتى يبقى النص مقروءاً
-    let bannerLoaded = false;
+    let bgDrawn = false;
     try {
       let bgImg = null;
       if (localBgBuffer) {
@@ -451,299 +492,242 @@ const canvasUtil = {
         bgImg = await loadImage(Buffer.from(await res.arrayBuffer()));
       }
       if (bgImg) {
-        const bgScale = Math.max(width / bgImg.width, height / bgImg.height);
-        const bgW = bgImg.width * bgScale;
-        const bgH = bgImg.height * bgScale;
-        ctx.drawImage(bgImg, (width - bgW) / 2, (height - bgH) / 2, bgW, bgH);
-        ctx.fillStyle = 'rgba(5, 5, 12, 0.66)';
-        ctx.fillRect(0, 0, width, height);
-        bannerLoaded = true;
+        const sc = Math.max(W / bgImg.width, H / bgImg.height);
+        const dw = bgImg.width * sc;
+        const dh = bgImg.height * sc;
+        ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        bgDrawn = true;
       }
     } catch (e) {
       if (wallpaperUrl || localBgBuffer) console.error('[PROFILE-CARD] Wallpaper load failed:', wallpaperUrl || rawWallpaper, e.message);
     }
-    if (!bannerLoaded) {
-      const bGrad = ctx.createLinearGradient(0, 0, width, bannerHeight);
-      bGrad.addColorStop(0, '#090812');
-      bGrad.addColorStop(0.5, '#2e1065');
-      bGrad.addColorStop(1, '#4f46e5');
-      ctx.fillStyle = bGrad;
-      ctx.fillRect(0, 0, width, bannerHeight);
+
+    if (!bgDrawn) {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#0b0a1a');
+      g.addColorStop(0.55, '#241552');
+      g.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      const rg = ctx.createRadialGradient(W * 0.82, H * 0.1, 10, W * 0.82, H * 0.1, 380);
+      rg.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
+      rg.addColorStop(1, 'rgba(139, 92, 246, 0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
     }
 
-    // تدرج ظل سفلي خفيف جداً على حافة البانر ليدمج بسلاسة مع الجسم
-    const bannerFade = ctx.createLinearGradient(0, bannerHeight - 45, 0, bannerHeight);
-    bannerFade.addColorStop(0, 'rgba(13, 17, 29, 0)');
-    bannerFade.addColorStop(1, 'rgba(13, 17, 29, 0.95)');
-    ctx.fillStyle = bannerFade;
-    ctx.fillRect(0, bannerHeight - 45, width, 45);
+    // طبقات تغميق: أفقية (اليسار أغمق حيث النص) + عمودية خفيفة
+    const shade = ctx.createLinearGradient(0, 0, W, 0);
+    shade.addColorStop(0, 'rgba(5, 5, 12, 0.80)');
+    shade.addColorStop(1, 'rgba(5, 5, 12, 0.50)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, W, H);
+    const vShade = ctx.createLinearGradient(0, 0, 0, H);
+    vShade.addColorStop(0, 'rgba(5, 5, 12, 0)');
+    vShade.addColorStop(1, 'rgba(5, 5, 12, 0.55)');
+    ctx.fillStyle = vShade;
+    ctx.fillRect(0, 0, W, H);
 
-    // 4. خط فاصل نيون متدرج خفيف أسفل البانر
-    const sepGrad = ctx.createLinearGradient(0, bannerHeight, width, bannerHeight);
-    sepGrad.addColorStop(0, 'rgba(88, 101, 242, 0.6)');
-    sepGrad.addColorStop(0.5, 'rgba(0, 242, 254, 0.8)');
-    sepGrad.addColorStop(1, 'rgba(255, 215, 0, 0.6)');
-    ctx.fillStyle = sepGrad;
-    ctx.fillRect(0, bannerHeight - 1, width, 2);
-
-    // 5. الأفاتار المتداخل الأيقوني (Overlapping Avatar)
-    const avatarRadius = 58;
-    const avatarX = 55;
-    const avatarY = bannerHeight - 60;
-
-    // هالة نيون مشعة خلف الأفاتار
-    const glowGrad = ctx.createRadialGradient(avatarX + avatarRadius, avatarY + avatarRadius, 30, avatarX + avatarRadius, avatarY + avatarRadius, 90);
-    glowGrad.addColorStop(0, 'rgba(88, 101, 242, 0.55)');
-    glowGrad.addColorStop(0.6, 'rgba(0, 242, 254, 0.25)');
-    glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glowGrad;
+    // ───────── 4) اللوحة الزجاجية ─────────
+    const PX = 20, PY = 20, PW = W - 40, PH = H - 40;
+    ctx.fillStyle = 'rgba(10, 10, 22, 0.58)';
     ctx.beginPath();
-    ctx.arc(avatarX + avatarRadius, avatarY + avatarRadius, 90, 0, Math.PI * 2);
+    ctx.roundRect(PX, PY, PW, PH, 22);
     ctx.fill();
-
-    // إطار قص الأفاتار مع حافة سميكة
-    ctx.save();
-    // دائرة خارجية سميكة بلون الخلفية
-    ctx.fillStyle = '#0d111d';
-    ctx.beginPath();
-    ctx.arc(avatarX + avatarRadius, avatarY + avatarRadius, avatarRadius + 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    try {
-      const avatarURL = member.user.displayAvatarURL({ extension: 'png', size: 256 });
-      const avatar = await loadImage(avatarURL);
-
-      ctx.beginPath();
-      ctx.arc(avatarX + avatarRadius, avatarY + avatarRadius, avatarRadius, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(avatar, avatarX, avatarY, avatarRadius * 2, avatarRadius * 2);
-    } catch {}
-    ctx.restore();
-
-    // إطار الأفاتار السدمي المضيء
-    const avatarRing = ctx.createLinearGradient(avatarX, avatarY, avatarX + avatarRadius * 2, avatarY + avatarRadius * 2);
-    avatarRing.addColorStop(0, '#c4b5fd');
-    avatarRing.addColorStop(0.5, '#8b5cf6');
-    avatarRing.addColorStop(1, '#4f46e5');
-    ctx.strokeStyle = avatarRing;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.arc(avatarX + avatarRadius, avatarY + avatarRadius, avatarRadius, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // نقطة الحالة الخضراء المضيئة (Online Dot)
-    const dotX = avatarX + avatarRadius * 1.65;
-    const dotY = avatarY + avatarRadius * 1.65;
-    ctx.fillStyle = '#2ed573';
-    ctx.beginPath();
-    ctx.arc(dotX, dotY, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0d111d';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(dotX, dotY, 9, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 6. كبسولة المستوى (LVL Badge)
-    const levelPillX = avatarX + avatarRadius;
-    const levelPillY = avatarY + avatarRadius * 2 + 18;
-    const lvlGrad = ctx.createLinearGradient(levelPillX - 42, levelPillY, levelPillX + 42, levelPillY);
-    lvlGrad.addColorStop(0, '#5865F2');
-    lvlGrad.addColorStop(1, '#4752c4');
-    ctx.fillStyle = lvlGrad;
-    ctx.beginPath();
-    ctx.roundRect(levelPillX - 42, levelPillY - 13, 84, 26, 13);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`LVL ${numFmt.format(rankData.level || 1)}`, levelPillX, levelPillY + 4);
+    // ───────── 5) الأفاتار ─────────
+    const aR = 64, aCx = 122, aCy = 128;
 
-    // 7. بيانات المستخدم (الاسم، المعرف، والشارات)
-    const infoStartX = 195;
-
-    // اسم المستخدم
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.textAlign = 'left';
-    const username = member.user.username;
-    ctx.fillText(username.length > 16 ? username.substring(0, 14) + '..' : username, infoStartX, 215);
-
-    // وسم المستخدم أو الحالة
-    ctx.fillStyle = '#8c96ab';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText(`@${username} • Nebula MEMBER`, infoStartX, 238);
-
-    // كبسولة الشارات المعتمدة الديناميكية
-    const badgesStartX = width - 235;
-    const badgesY = 205;
-    
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.lineWidth = 1;
+    const glow = ctx.createRadialGradient(aCx, aCy, aR * 0.6, aCx, aCy, aR + 42);
+    glow.addColorStop(0, 'rgba(139, 92, 246, 0.50)');
+    glow.addColorStop(1, 'rgba(139, 92, 246, 0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.roundRect(badgesStartX - 10, badgesY - 16, 190, 34, 17);
+    ctx.arc(aCx, aCy, aR + 42, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.fillStyle = '#0b0b16';
+    ctx.beginPath();
+    ctx.arc(aCx, aCy, aR + 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    try {
+      const avatar = await loadImage(member.user.displayAvatarURL({ extension: 'png', size: 256 }));
+      ctx.beginPath();
+      ctx.arc(aCx, aCy, aR, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(avatar, aCx - aR, aCy - aR, aR * 2, aR * 2);
+    } catch {
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath();
+      ctx.arc(aCx, aCy, aR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const ring = ctx.createLinearGradient(aCx - aR, aCy - aR, aCx + aR, aCy + aR);
+    ring.addColorStop(0, '#c4b5fd');
+    ring.addColorStop(0.5, '#8b5cf6');
+    ring.addColorStop(1, '#38bdf8');
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(aCx, aCy, aR + 3, 0, Math.PI * 2);
     ctx.stroke();
 
-    const memberBadges = userData.badges || {};
-    const hasOwner = Boolean(memberBadges.owner ?? (member.guild?.ownerId === member.id));
-    const hasAdmin = Boolean(memberBadges.admin ?? (member.permissions?.has('Administrator') || member.permissions?.has('ManageGuild')));
-    const hasBooster = Boolean(memberBadges.booster ?? Boolean(member.premiumSince));
-    const hasActive = Boolean(memberBadges.active ?? ((rankData.level || 1) >= 5 || (userData.streak || 0) >= 3));
-    const hasVip = Boolean(memberBadges.vip ?? ((userData.coins || 0) >= 10000 || (rankData.level || 1) >= 15));
+    // كبسولة المستوى
+    const pillY = aCy + aR + 28;
+    const lvlGrad = ctx.createLinearGradient(aCx - 46, 0, aCx + 46, 0);
+    lvlGrad.addColorStop(0, '#7c3aed');
+    lvlGrad.addColorStop(1, '#4f46e5');
+    ctx.fillStyle = lvlGrad;
+    ctx.beginPath();
+    ctx.roundRect(aCx - 46, pillY - 14, 92, 28, 14);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`LVL ${numFmt.format(rankData.level || 1)}`, aCx, pillY + 5);
 
-    drawEmblemBadge(ctx, badgesStartX + 10, badgesY, 13, 'crown', hasOwner);
-    drawEmblemBadge(ctx, badgesStartX + 46, badgesY, 13, 'shield', hasAdmin);
-    drawEmblemBadge(ctx, badgesStartX + 82, badgesY, 13, 'bolt', hasBooster);
-    drawEmblemBadge(ctx, badgesStartX + 118, badgesY, 13, 'star', hasActive);
-    drawEmblemBadge(ctx, badgesStartX + 154, badgesY, 13, 'diamond', hasVip);
+    // ───────── 6) الاسم والشارات ─────────
+    const x0 = 220;
+    const username = member.user.username;
 
-    // 8. صناديق الإحصائيات الأنيقة (Stat Cards)
-    const statsY = 262;
-    const statBoxWidth = 210;
-    const statBoxHeight = 62;
-    const statGap = 16;
-    const statsStartX = infoStartX;
+    const mb = userData.badges || {};
+    const badgeList = [
+      { type: 'crown',   on: Boolean(mb.owner   ?? (member.guild?.ownerId === member.id)) },
+      { type: 'shield',  on: Boolean(mb.admin   ?? (member.permissions?.has('Administrator') || member.permissions?.has('ManageGuild'))) },
+      { type: 'bolt',    on: Boolean(mb.booster ?? Boolean(member.premiumSince)) },
+      { type: 'star',    on: Boolean(mb.active  ?? ((rankData.level || 1) >= 5 || (userData.streak || 0) >= 3)) },
+      { type: 'diamond', on: Boolean(mb.vip     ?? ((userData.coins || 0) >= 10000 || (rankData.level || 1) >= 15)) }
+    ].filter(b => b.on);
 
+    // نعرض الشارات اللي يملكها العضو فقط، من اليمين لليسار
+    badgeList.forEach((b, i) => {
+      drawEmblemBadge(ctx, W - 52 - 17 - i * 40, 84, 16, b.type, true);
+    });
+
+    const nameMaxW = W - 52 - x0 - badgeList.length * 40 - 16;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.fillText(truncate(username, nameMaxW), x0, 100);
+
+    ctx.fillStyle = '#9aa3b8';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`@${username} • Nebula MEMBER`, x0, 128);
+
+    // ───────── 7) صناديق الإحصائيات ─────────
     const coinsAmount = Number(userData.coins ?? userData.credits ?? 0);
-    const coinText = userData.hideBalance ? 'مخفي' : (coinsAmount >= 999999999999999 ? 'UNLIMITED' : numFmt.format(coinsAmount));
-
+    const coinText = userData.hideBalance
+      ? 'مخفي'
+      : (coinsAmount >= 999999999999999 ? 'UNLIMITED' : numFmt.format(coinsAmount));
     const repAmount = Number(userData.reputation ?? userData.rep ?? 0);
 
     const stats = [
-      { label: 'GOLD COINS', val: coinText, color: '#F59E0B', isCoin: true },
-      { label: 'RANK', val: `#${numFmt.format(rankData.rank || 1)}`, color: '#2ed573' },
-      { label: 'REPUTATION', val: `+${numFmt.format(repAmount)} REP`, color: '#a55eea' }
+      { label: 'GOLD COINS', val: coinText, color: '#fbbf24', coin: !userData.hideBalance },
+      { label: 'RANK', val: `#${numFmt.format(rankData.rank || 1)}`, color: '#34d399' },
+      { label: 'REPUTATION', val: `+${numFmt.format(repAmount)}`, color: '#c084fc' }
     ];
 
-    function drawVectorCoin(targetCtx, cx, cy, r) {
-      targetCtx.save();
-      // عملة ذهبية مع حلقة داخلية وحرف G
-      const coinGrad = targetCtx.createRadialGradient(cx - r*0.3, cy - r*0.3, 1, cx, cy, r);
-      coinGrad.addColorStop(0, '#FFE259');
-      coinGrad.addColorStop(1, '#FFA751');
-      targetCtx.fillStyle = coinGrad;
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
-      targetCtx.fill();
+    const sY = 160, sH = 88, gap = 14;
+    const sW = (W - 52 - x0 - gap * 2) / 3;
 
-      targetCtx.strokeStyle = '#D97706';
-      targetCtx.lineWidth = 1.2;
-      targetCtx.stroke();
+    stats.forEach((s, i) => {
+      const bx = x0 + i * (sW + gap);
 
-      // حافة داخلية
-      targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-      targetCtx.lineWidth = 0.8;
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
-      targetCtx.stroke();
-
-      // حرف G ذهبي أنيق في المنتصف
-      targetCtx.fillStyle = '#78350F';
-      targetCtx.font = `bold ${Math.round(r * 1.05)}px sans-serif`;
-      targetCtx.textAlign = 'center';
-      targetCtx.textBaseline = 'middle';
-      targetCtx.fillText('🪙', cx, cy);
-      targetCtx.restore();
-    }
-
-    stats.forEach((s, idx) => {
-      const bx = statsStartX + (idx * (statBoxWidth + statGap));
-      
-      // خلفية الصندوق الزجاجي
-      ctx.fillStyle = 'rgba(20, 26, 44, 0.65)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(bx, statsY, statBoxWidth, statBoxHeight, 14);
+      ctx.roundRect(bx, sY, sW, sH, 16);
       ctx.fill();
       ctx.stroke();
 
-      // شريط أيسر ملون
       ctx.fillStyle = s.color;
       ctx.beginPath();
-      ctx.roundRect(bx + 2, statsY + 10, 3.5, statBoxHeight - 20, 2);
+      ctx.roundRect(bx + 9, sY + 16, 4, sH - 32, 2);
       ctx.fill();
 
-      // العنوان
-      ctx.fillStyle = '#8c96ab';
-      ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText(s.label, bx + 16, statsY + 24);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(s.label, bx + 24, sY + 30);
 
-      // القيمة
+      const maxValW = sW - 24 - 14 - (s.coin ? 30 : 0);
+      fitFont(s.val, maxValW, 30, 16);
       ctx.fillStyle = s.color;
-      ctx.font = 'bold 17px sans-serif';
-      ctx.fillText(s.val, bx + 16, statsY + 48);
+      ctx.fillText(s.val, bx + 24, sY + 68);
 
-      // أيقونة العملة الذهبية لخانة GOLD
-      if (s.isCoin) {
-        const textWidth = ctx.measureText(s.val).width;
-        drawVectorCoin(ctx, bx + 16 + textWidth + 14, statsY + 42, 8.5);
+      if (s.coin) {
+        const tw = ctx.measureText(s.val).width;
+        drawCoin(bx + 24 + tw + 18, sY + 58, 11);
       }
     });
 
-    // 9. شريط تقدم الخبرة الفاخر (XP Bar)
-    const barX = 55;
-    const barY = 352;
-    const barWidth = width - 110;
-    const barHeight = 24;
-
-    // الخبرة المخزنة هي التقدم داخل اللفل الحالي، والمطلوب = لفل * 150 + 100 (نفس معادلة addXp)
-    const currentLevel = rankData.level || 1;
-    const neededXp = Math.max(1, Math.floor(currentLevel * 150 + 100));
+    // ───────── 8) شريط الـ XP ─────────
+    const level = rankData.level || 1;
+    const neededXp = Math.max(1, Math.floor(level * 150 + 100));
     const progressXp = Math.max(0, rankData.xp || 0);
-    const progressPercent = Math.min(1, progressXp / neededXp);
+    const pct = Math.min(1, progressXp / neededXp);
 
-    // خلفية الشريط
-    ctx.fillStyle = 'rgba(20, 26, 44, 0.85)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    const bX = 52, bW = W - 104, bH = 24, bY = 304;
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e5e7eb';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`XP  ${numFmt.format(progressXp)} / ${numFmt.format(neededXp)}`, bX, 292);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#c4b5fd';
+    ctx.fillText(`${Math.round(pct * 100)}%`, bX + bW, 292);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(barX, barY, barWidth, barHeight, 12);
+    ctx.roundRect(bX, bY, bW, bH, bH / 2);
     ctx.fill();
     ctx.stroke();
 
-    // تعبئة الشريط بتدرج نيون متناسق
-    const fillGrad = ctx.createLinearGradient(barX, barY, barX + barWidth, barY);
-    fillGrad.addColorStop(0, '#5865F2');
-    fillGrad.addColorStop(0.5, '#00f2fe');
-    fillGrad.addColorStop(1, '#2ed573');
-    
-    ctx.fillStyle = fillGrad;
-    ctx.beginPath();
-    ctx.roundRect(barX, barY, barWidth * progressPercent, barHeight, 12);
-    ctx.fill();
+    if (pct > 0) {
+      const fillW = Math.max(bH, bW * pct);
+      const fg = ctx.createLinearGradient(bX, 0, bX + bW, 0);
+      fg.addColorStop(0, '#8b5cf6');
+      fg.addColorStop(0.6, '#6366f1');
+      fg.addColorStop(1, '#38bdf8');
+      ctx.save();
+      ctx.shadowColor = 'rgba(99, 102, 241, 0.7)';
+      ctx.shadowBlur = 14 * S; // الظل لا يتأثر بالـ scale
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.roundRect(bX, bY, fillW, bH, bH / 2);
+      ctx.fill();
+      ctx.restore();
 
-    // لمسة إضاءة علوية
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.beginPath();
-    ctx.roundRect(barX + 2, barY + 2, (barWidth * progressPercent) - 4, (barHeight / 2) - 2, 8);
-    ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.roundRect(bX + 3, bY + 3, Math.max(0, fillW - 6), bH / 2 - 3, 6);
+      ctx.fill();
+    }
 
-    // نصوص الـ XP والنسبة
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`XP: ${numFmt.format(rankData.xp || 0)} / ${numFmt.format(neededXp)}`, barX + 14, barY + 16);
-
-    ctx.textAlign = 'right';
-    const percentText = `${Math.round(progressPercent * 100)}%`;
-    ctx.fillText(percentText, barX + barWidth - 14, barY + 16);
-
-    // 10. إطار الكرت الخارجي الفاخر
-    ctx.restore(); // استعادة بعد القص الدائري
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    // ───────── 9) الإطار الخارجي ─────────
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(0, 0, width, height, cardRadius);
+    ctx.roundRect(0, 0, W, H, R);
     ctx.stroke();
 
     return canvas.toBuffer('image/png');
