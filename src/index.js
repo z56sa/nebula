@@ -15,6 +15,8 @@ console.log('[INIT] Environment PORT:', process.env.PORT);
 
 require('dotenv').config();
 
+fetch('https://api.ipify.org').then(r => r.text()).then(ip => console.log('[IP] Outbound IP:', ip)).catch(e => console.log('[IP] failed', e.message));
+
 const express = require('express');
 const helmet = require('helmet');
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
