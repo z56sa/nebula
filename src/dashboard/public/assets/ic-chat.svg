@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c79bff"/><stop offset=".35" stop-color="#9831f9"/><stop offset=".75" stop-color="#721cf4"/><stop offset="1" stop-color="#3c0d8f"/>
+  </linearGradient>
+  <linearGradient id="violet2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e6ccff"/><stop offset=".45" stop-color="#a855f7"/><stop offset="1" stop-color="#5b18c9"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe3a3"/><stop offset=".35" stop-color="#f7b733"/><stop offset=".75" stop-color="#e08a0b"/><stop offset="1" stop-color="#9a5300"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#9831f9" stop-opacity=".55"/><stop offset="1" stop-color="#9831f9" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="ds"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#4a0f9e" flood-opacity=".55"/></filter>
+  <filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<circle cx="128" cy="128" r="112" fill="url(#glow)"/>
+<g filter="url(#ds)">
+  <rect x="42" y="58" width="142" height="104" rx="34" fill="url(#violet)"/>
+  <rect x="42" y="58" width="142" height="104" rx="34" fill="none" stroke="#e6ccff" stroke-opacity=".4" stroke-width="2"/>
+  <path d="M72 162 L62 190 L100 170 Z" fill="url(#violet)"/>
+  <rect x="68" y="82" width="112" height="12" rx="6" fill="#fff" opacity=".22"/>
+  <rect x="68" y="106" width="84" height="12" rx="6" fill="#fff" opacity=".15"/>
+  <circle cx="112" cy="140" r="6" fill="#e6ccff" opacity=".85"/>
+  <circle cx="136" cy="140" r="6" fill="#e6ccff" opacity=".65"/>
+  <circle cx="160" cy="140" r="6" fill="#e6ccff" opacity=".45"/>
+</g>
+<g filter="url(#ds)">
+  <rect x="120" y="102" width="96" height="74" rx="26" fill="url(#violet2)" opacity=".95"/>
+  <path d="M196 176 L210 194 L180 184 Z" fill="url(#violet2)"/>
+  <rect x="140" y="120" width="58" height="9" rx="4.5" fill="#fff" opacity=".3"/>
+  <rect x="140" y="138" width="38" height="9" rx="4.5" fill="#fff" opacity=".2"/>
+</g>
+<ellipse cx="72" cy="82" rx="38" ry="18" fill="url(#shine)" opacity=".33"/></svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c79bff"/><stop offset=".35" stop-color="#9831f9"/><stop offset=".75" stop-color="#721cf4"/><stop offset="1" stop-color="#3c0d8f"/>
+  </linearGradient>
+  <linearGradient id="violet2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e6ccff"/><stop offset=".45" stop-color="#a855f7"/><stop offset="1" stop-color="#5b18c9"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe3a3"/><stop offset=".35" stop-color="#f7b733"/><stop offset=".75" stop-color="#e08a0b"/><stop offset="1" stop-color="#9a5300"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#9831f9" stop-opacity=".55"/><stop offset="1" stop-color="#9831f9" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="ds"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#4a0f9e" flood-opacity=".55"/></filter>
+  <filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<circle cx="128" cy="128" r="112" fill="#f29a17" opacity=".14"/>
+<g filter="url(#ds)">
+  <ellipse cx="128" cy="186" rx="78" ry="26" fill="#9a5300"/>
+  <ellipse cx="128" cy="178" rx="78" ry="26" fill="url(#gold)"/>
+  <ellipse cx="128" cy="150" rx="72" ry="24" fill="#9a5300"/>
+  <ellipse cx="128" cy="142" rx="72" ry="24" fill="url(#gold)"/>
+  <ellipse cx="128" cy="116" rx="66" ry="22" fill="#9a5300"/>
+  <ellipse cx="128" cy="108" rx="66" ry="22" fill="url(#gold)"/>
+  <path d="M128 88 L136 104 L154 106 L141 118 L144 136 L128 128 L112 136 L115 118 L102 106 L120 104 Z" fill="#fff3c4" opacity=".9"/>
+  <ellipse cx="128" cy="178" rx="54" ry="13" fill="none" stroke="#ffe3a3" stroke-opacity=".5" stroke-width="3"/>
+</g>
+<ellipse cx="106" cy="100" rx="34" ry="10" fill="url(#shine)" opacity=".35"/></svg>

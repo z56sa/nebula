@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c79bff"/><stop offset=".35" stop-color="#9831f9"/><stop offset=".75" stop-color="#721cf4"/><stop offset="1" stop-color="#3c0d8f"/>
+  </linearGradient>
+  <linearGradient id="violet2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e6ccff"/><stop offset=".45" stop-color="#a855f7"/><stop offset="1" stop-color="#5b18c9"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe3a3"/><stop offset=".35" stop-color="#f7b733"/><stop offset=".75" stop-color="#e08a0b"/><stop offset="1" stop-color="#9a5300"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#9831f9" stop-opacity=".55"/><stop offset="1" stop-color="#9831f9" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="ds"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#4a0f9e" flood-opacity=".55"/></filter>
+  <filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<circle cx="128" cy="128" r="112" fill="url(#glow)"/>
+<g filter="url(#ds)">
+  <rect x="52" y="106" width="152" height="108" rx="18" fill="url(#violet)"/>
+  <rect x="52" y="106" width="152" height="108" rx="18" fill="none" stroke="#e6ccff" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="40" y="76" width="176" height="44" rx="14" fill="url(#violet2)"/>
+  <rect x="40" y="76" width="176" height="44" rx="14" fill="none" stroke="#e6ccff" stroke-opacity=".4" stroke-width="2"/>
+  <rect x="112" y="76" width="32" height="138" fill="#ffd36e"/>
+  <path d="M128 78 C 100 52 78 58 82 76 C 86 94 110 88 128 80 Z" fill="#ffd36e"/>
+  <path d="M128 78 C 156 52 178 58 174 76 C 170 94 146 88 128 80 Z" fill="#ffcf5c"/>
+  <rect x="64" y="122" width="42" height="10" rx="5" fill="#fff" opacity=".25"/>
+</g>
+<ellipse cx="108" cy="94" rx="42" ry="12" fill="url(#shine)" opacity=".3"/></svg>
