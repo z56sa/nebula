@@ -998,8 +998,6 @@ h1, h2, h3, p { margin: 0; }
     place-items: center;
     padding: 18px;
     background: rgba(2, 1, 8, .74);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
 }
 .spa-modal[hidden] { display: none !important; }
 .spa-modal-card {
