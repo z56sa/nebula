@@ -296,6 +296,18 @@ html[dir="ltr"] .hero-bg { transform: scaleX(-1); }
     linear-gradient(90deg, rgba(4, 2, 16, 0) 0%, rgba(4, 2, 16, .48) 55%, rgba(4, 2, 16, .86) 100%),
     linear-gradient(180deg, rgba(4, 2, 16, .35) 0%, rgba(4, 2, 16, 0) 30%, rgba(4, 2, 16, .94) 97%);
 }
+.hero-bg-planet {
+  position: absolute;
+  top: -70px;
+  inset-inline-end: -90px;
+  width: min(720px, 58%);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+@media (max-width: 860px) {
+  .hero-bg-planet { width: 72%; opacity: .55; top: -40px; inset-inline-end: -110px; }
+}
 
 .hero-inner {
   position: relative;
