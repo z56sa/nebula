@@ -74,6 +74,12 @@ for (const partPath of PARTS) {
     if (table && typeof table === 'object') Object.assign(dict[code], table);
   }
 }
+// Full per-locale dictionaries (src/lang/full/<code>.js) override the core file.
+for (const code of SUPPORTED) {
+  const full = loadPart('../lang/full/' + code.toLowerCase());
+  const table = full[code.toLowerCase()] || full[code];
+  if (table && typeof table === 'object') Object.assign(dict[code], table);
+}
 dict.en = dict.EN;
 dict.ar = dict.AR;
 
