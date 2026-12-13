@@ -169,6 +169,8 @@ html:not([lang="ar"]) .lang-en { display: inline !important; }
 }
 .lang-btn:hover { background: rgba(152, 49, 249, .16); border-color: rgba(201, 166, 255, .5); }
 .lang-btn svg { width: 15px; height: 15px; }
+.lang-caret { display: inline-block; font-size: 8px; line-height: 1; margin-inline-start: 2px; transition: transform .25s ease; }
+.lang-open .lang-caret { transform: rotate(180deg); }
 
 .menu-btn {
   display: none;

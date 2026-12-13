@@ -994,7 +994,9 @@
             'html.nebula-lang-en .lang-en, html.nebula-lang-en [data-lang="en"], html.nebula-lang-en span[lang="en"] { display: inline !important; }',
             'html.nebula-lang-ar .lang-ar, html.nebula-lang-ar [data-lang="ar"], html.nebula-lang-ar span[lang="ar"] { display: inline !important; }',
             'html.nebula-lang-other .lang-ar, html.nebula-lang-other [data-lang="ar"], html.nebula-lang-other span[lang="ar"] { display: none !important; }',
-            'html.nebula-lang-other .lang-en, html.nebula-lang-other [data-lang="en"], html.nebula-lang-other span[lang="en"] { display: inline !important; }'
+            'html.nebula-lang-other .lang-en, html.nebula-lang-other [data-lang="en"], html.nebula-lang-other span[lang="en"] { display: inline !important; }',
+            '.lang-caret { display: inline-block; font-size: 8px; line-height: 1; margin-inline-start: 2px; transition: transform .25s ease; }',
+            '.lang-open .lang-caret { transform: rotate(180deg); }'
         ].join('\n');
         (document.head || document.documentElement).appendChild(style);
     }
@@ -1013,7 +1015,7 @@
         });
         document.querySelectorAll('.nebula-lang-toggle-btn').forEach((btn) => {
             const label = lang.toUpperCase();
-            btn.innerHTML = '<span class="text-sm">🌐</span><span class="font-black text-xs uppercase tracking-wider">' + label + '</span>';
+            btn.innerHTML = '<span class="text-sm">🌐</span><span class="font-black text-xs uppercase tracking-wider">' + label + '</span><span class="lang-caret" aria-hidden="true">▼</span>';
             // ربط حدث الضغط إذا لم يكن مربوطاً
             if (!btn._nebulaClickBound) {
                 btn._nebulaClickBound = true;
@@ -1246,6 +1248,7 @@
         if (langDropdownEl) {
             langDropdownEl.remove();
             langDropdownEl = null;
+            document.querySelectorAll('.nebula-lang-toggle-btn, #langBtn, button[onclick*="toggleNebulaLang"]').forEach(function(b) { b.classList.remove('lang-open'); b.setAttribute('aria-expanded', 'false'); });
             document.removeEventListener('click', langDropdownOutside, true);
             document.removeEventListener('keydown', langDropdownEsc, true);
         }
@@ -1279,6 +1282,7 @@
         });
         document.body.appendChild(dd);
         langDropdownEl = dd;
+        document.querySelectorAll('.nebula-lang-toggle-btn, #langBtn, button[onclick*="toggleNebulaLang"]').forEach(function(b) { b.classList.add('lang-open'); b.setAttribute('aria-expanded', 'true'); });
         if (btn) {
             const r = btn.getBoundingClientRect();
             dd.style.top = (r.bottom + 6) + 'px';
