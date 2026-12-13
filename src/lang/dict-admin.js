@@ -224,6 +224,10 @@ module.exports = {
     'admin.setprefix.prefix_saved': '✅ Bot prefix changed successfully to: `{prefix}`',
     'admin.setprefix.prefix_save_error': '❌ An error occurred while saving the prefix.',
 
+    // ===== admin.setlang =====
+    'admin.setlang.success': '✅ Bot language changed successfully to **{lang}**.\nAll bot responses in this server will now be in {lang}.',
+    'admin.setlang.invalid': '❌ Please choose a valid language from the list.',
+
     // ===== admin.setprotectlogs =====
     'admin.setprotectlogs.success': '✅ Protection log channel set successfully!',
 
@@ -645,6 +649,10 @@ module.exports = {
     'admin.setprefix.prefix_invalid': '❌ يرجى كتابة الرمز الجديد (بحد أقصى 3 أحرف/رموز). مثال: `#setprefix !`',
     'admin.setprefix.prefix_saved': '✅ تم تغيير برفكس البوت بنجاح إلى: `{prefix}`',
     'admin.setprefix.prefix_save_error': '❌ حدث خطأ أثناء حفظ البرفكس.',
+
+    // ===== admin.setlang =====
+    'admin.setlang.success': '✅ تم تغيير لغة البوت بنجاح إلى **{lang}**.\nستظهر جميع رسائل البوت في هذا السيرفر بـ{lang} الآن.',
+    'admin.setlang.invalid': '❌ يرجى اختيار لغة صحيحة من القائمة.',
 
     // ===== admin.setprotectlogs =====
     'admin.setprotectlogs.success': '✅ تم تعيين روم سجلات الحماية بنجاح!',

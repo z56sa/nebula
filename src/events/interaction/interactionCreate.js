@@ -27,6 +27,17 @@ module.exports = {
     try {
       if (await autoHealer.handleInteraction(interaction)) return;
 
+      // Autocomplete (اختيارات اللغة في set-language / set language)
+      if (interaction.isAutocomplete()) {
+        const acCommand = client.commands.get(interaction.commandName);
+        if (acCommand && typeof acCommand.autocomplete === 'function') {
+          await acCommand.autocomplete(interaction);
+        } else {
+          await interaction.respond([]).catch(() => { });
+        }
+        return;
+      }
+
       // 1. التعامل مع أوامر السلاش (Slash Commands)
       if (interaction.isChatInputCommand()) {
         const command = client.commands.get(interaction.commandName);

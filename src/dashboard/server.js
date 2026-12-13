@@ -45,6 +45,32 @@ function dashDateLocale(req, arLocale) {
     } catch (e) { return arLocale; }
 }
 
+// ── Bot language registry (37 locales) — نفس رموز أمر LANGUAGE في الديسكورد،
+// وتُحفظ في نفس عمود guild_settings.bot_language
+const BOT_LANGS = [
+    ['EN', 'English'], ['FR', 'Français'], ['ES', 'Español'], ['DE', 'Deutsch'],
+    ['TR', 'Türkçe'], ['AR', 'العربية'], ['PT', 'Português'], ['PT-BR', 'Português (BR)'],
+    ['IT', 'Italiano'], ['NL', 'Nederlands'], ['BG', 'български'], ['CS', 'Čeština'],
+    ['DA', 'Dansk'], ['EL', 'Ελληνικά'], ['FI', 'Suomi'], ['HI', 'हिन्दी'],
+    ['HR', 'Hrvatski'], ['HU', 'Magyar'], ['JA', '日本語'], ['KO', '한국어'],
+    ['LT', 'Lietuvių'], ['NO', 'Norsk'], ['PL', 'Polski'], ['RO', 'Română'],
+    ['RU', 'Русский'], ['SV', 'Svenska'], ['TH', 'ไทย'], ['UK', 'Українська'],
+    ['VI', 'Tiếng Việt'], ['ZH-CN', '简体中文'], ['ZH-TW', '繁體中文'], ['FA', 'فارسی'],
+    ['HE', 'עברית'], ['KU', 'کوردی (سۆرانی)'], ['SR', 'Српски'], ['SK', 'Slovenčina'],
+    ['FIL', 'Filipino'],
+];
+const _BOT_LANG_CODES = new Set(BOT_LANGS.map(l => l[0]));
+const _BOT_LANG_ALIASES = { NB: 'NO', NN: 'NO', CKB: 'KU', 'FIL-PH': 'FIL', TL: 'FIL', 'HE-IL': 'HE', 'SR-LATN': 'SR', 'SR-RS': 'SR', 'SR-ME': 'SR', 'ZH-HANS': 'ZH-CN', 'ZH-SG': 'ZH-CN', 'ZH-MY': 'ZH-CN', 'ZH-HANT': 'ZH-TW', 'ZH-HK': 'ZH-TW', 'ZH-MO': 'ZH-TW', 'ES-419': 'ES', 'ES-ES': 'ES', 'PT-PT': 'PT', 'EN-US': 'EN', 'EN-GB': 'EN', 'AR-EG': 'AR', 'AR-SA': 'AR' };
+function normalizeBotLanguage(value) {
+    const s = String(value || 'EN').trim().toUpperCase().replace(/_/g, '-');
+    if (_BOT_LANG_ALIASES[s]) return _BOT_LANG_ALIASES[s];
+    if (_BOT_LANG_CODES.has(s)) return s;
+    const base = s.split('-')[0];
+    if (_BOT_LANG_ALIASES[base]) return _BOT_LANG_ALIASES[base];
+    if (_BOT_LANG_CODES.has(base)) return base;
+    return 'EN';
+}
+
 const { requireAuth, createGuildAuthMiddleware } = require('./middleware/auth');
 const { apiLimiter, sensitiveActionLimiter, aiLimiter, appealLimiter, syncLimiter, authLimiter, writeLimiter } = require('./middleware/rateLimiter');
 const { errorHandler } = require('./middleware/errorHandler');
@@ -13625,22 +13651,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-sm">لغة البوت</h4>
                                 </div>
 
-                                <input type="hidden" name="bot_language" id="inpHiddenLang" value="${(settings.bot_language || 'EN') === 'AR' ? 'AR' : 'EN'}">
+                                <input type="hidden" name="bot_language" id="inpHiddenLang" value="${normalizeBotLanguage(settings.bot_language)}">
 
-                                <div class="grid grid-cols-2 gap-2.5 text-center">
-                                    <!-- IQ / AR -->
-                                    <button type="button" onclick="selectBotLanguage('AR', this)" class="lang-btn p-3 rounded-2xl border transition flex flex-col items-center justify-center gap-0.5 ${(settings.bot_language || 'EN') === 'AR' ? 'bg-blue-700/30 border-blue-400 text-white font-black shadow-lg shadow-blue-800/50' : 'bg-[#070d1d] border-blue-500/20 text-white hover:text-gray-300 hover:border-blue-500/20'}">
-                                        <span class="text-xs font-black">IQ</span>
-                                        <span class="text-[10px] font-bold text-white">AR</span>
-                                    </button>
-
-                                    <!-- US / EN -->
-                                    <button type="button" onclick="selectBotLanguage('EN', this)" class="lang-btn p-3 rounded-2xl border transition flex flex-col items-center justify-center gap-0.5 ${(settings.bot_language || 'EN') !== 'AR' ? 'bg-blue-700/30 border-blue-400 text-white font-black shadow-lg shadow-blue-800/50' : 'bg-[#070d1d] border-blue-500/20 text-white hover:text-gray-300 hover:border-blue-500/20'}">
-                                        <span class="text-xs font-black">US</span>
-                                        <span class="text-[10px] font-bold text-white">EN</span>
-                                    </button>
-                                </div>
-                                <p class="text-[10px] text-gray-500 text-right">اللغات المدعومة حالياً: العربية والإنجليزية فقط.</p>
+                                <select id="botLangSelect" onchange="selectBotLanguage(this.value, this)" class="w-full bg-[#070d1d] border border-blue-500/20 rounded-2xl p-3 text-sm font-bold text-white focus:outline-none focus:border-blue-400 cursor-pointer">
+                                    ${BOT_LANGS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
+                                </select>
+                                <p class="text-[10px] text-gray-500 text-right">37 لغة مدعومة — تُحفظ عند حفظ الإعدادات وتنعكس فوراً على ردود البوت في السيرفر، وتتزامن مع أمر اللغة في الديسكورد.</p>
                             </div>
 
                         </div>
@@ -13720,12 +13736,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                     <script>
                     function selectBotLanguage(lang, btn) {
-                        if (lang !== 'AR' && lang !== 'EN') return;
+                        var sel = document.getElementById('botLangSelect');
+                        var valid = !!sel && !!sel.querySelector('option[value="' + lang + '"]');
+                        if (!valid) return;
                         document.getElementById('inpHiddenLang').value = lang;
-                        document.querySelectorAll('.lang-btn').forEach(b => {
-                            b.className = 'lang-btn p-3 rounded-2xl border transition flex flex-col items-center justify-center gap-0.5 bg-[#070d1d] border-blue-500/20 text-blue-300 hover:text-white hover:border-blue-500/20';
-                        });
-                        btn.className = 'lang-btn p-3 rounded-2xl border transition flex flex-col items-center justify-center gap-0.5 bg-blue-700/30 border-blue-400 text-white font-black shadow-lg shadow-blue-800/50';
+                        sel.value = lang;
                     }
 
                     function selectClearPeriod(period, btn) {
@@ -17032,9 +17047,9 @@ ${embedScriptHtml}
             if (settings && settings.autorole_id !== undefined && settings.auto_role === undefined) {
                 settings.auto_role = settings.autorole_id;
             }
-            // ✅ اللغات المدعومة فعلياً AR/EN فقط — تطبيع القيم القديمة
+            // ✅ تطبيع لغة البوت على أحد الرموز الـ37 القياسية (نفس مصدر أمر اللغة في الديسكورد)
             if (settings && settings.bot_language !== undefined) {
-                settings.bot_language = (String(settings.bot_language).toUpperCase() === 'AR') ? 'AR' : 'EN';
+                settings.bot_language = normalizeBotLanguage(settings.bot_language);
             }
             // 🔒 مفاتيح اللون: هِكس صحيح فقط (منع حقن قيم فارغة/شرير داخل color input و style)
             if (settings) {

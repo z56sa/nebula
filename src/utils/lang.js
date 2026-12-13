@@ -1,24 +1,57 @@
 /**
- * Lightweight bilingual helper for Discord responses.
- * - Guild language comes from guild_settings.bot_language (dashboard setting).
- * - Default is EN; unknown/missing values fall back to EN.
- * - t() falls back to EN, then to the key itself.
+ * مساعد لغات البوت الموحد (37 لغة — انظر lang/locales.js):
+ * - لغة السيرفر تأتي من guild_settings.bot_language (نفس عمود أمر LANGUAGE والداشبورد).
+ * - normalizeLang يقبل رموز Discord locale (en-US, pt-BR, zh-TW, nb, fil-PH...)
+ *   ويعيد الرمز القياسي المخزن، وغير المعروف يسقط إلى EN.
+ * - t() يبحث في لغة السيرفر، ثم الإنجليزية، ثم المفتاح نفسه.
  *
- * Usage in commands:
- *   const { getGuildLang, t } = require('../../utils/lang');
- *   const lang = getGuildLang(interaction.guildId);
- *   ... t(lang, 'economy.balance.author', { name: user.username })
+ * Usage:
+ *   const { getGuildLang, t, normalizeLang, nativeName } = require('../../utils/lang');
  */
 const db = require('../database');
+const { LOCALES, SUPPORTED, RTL_CODES, localeByCode } = require('../lang/locales');
 
-// Category dictionaries are merged here. Each category owns its file
-// (edited by different workers), so there are never merge conflicts.
+const ALIASES = {
+  NB: 'NO', NN: 'NO',
+  CKB: 'KU',
+  'FIL-PH': 'FIL', TL: 'FIL',
+  'HE-IL': 'HE',
+  'SR-LATN': 'SR', 'SR-RS': 'SR', 'SR-ME': 'SR',
+  'ZH-HANS': 'ZH-CN', 'ZH-SG': 'ZH-CN', 'ZH-MY': 'ZH-CN',
+  'ZH-HANT': 'ZH-TW', 'ZH-HK': 'ZH-TW', 'ZH-MO': 'ZH-TW',
+  'ES-419': 'ES', 'ES-ES': 'ES',
+  'PT-PT': 'PT',
+  'EN-US': 'EN', 'EN-GB': 'EN',
+  'AR-EG': 'AR', 'AR-SA': 'AR',
+  'NO-NO': 'NO', 'NB-NO': 'NO',
+};
+
+function normalizeLang(value) {
+  if (!value) return 'EN';
+  const s = String(value).trim().toUpperCase().replace(/_/g, '-');
+  if (ALIASES[s]) return ALIASES[s];
+  if (SUPPORTED.includes(s)) return s;
+  const base = s.split('-')[0];
+  if (ALIASES[base]) return ALIASES[base];
+  if (SUPPORTED.includes(base)) return base;
+  return 'EN';
+}
+
+function nativeName(code) {
+  const l = localeByCode(normalizeLang(code));
+  return l ? l.native : normalizeLang(code);
+}
+
+function isRTL(code) {
+  return RTL_CODES.includes(normalizeLang(code));
+}
+
+// Category dictionaries are merged here (each category owns its file).
 function loadPart(path) {
   try {
-    const part = require(path);
-    return { en: part.en || {}, ar: part.ar || {} };
+    return require(path) || {};
   } catch {
-    return { en: {}, ar: {} };
+    return {};
   }
 }
 
@@ -29,25 +62,20 @@ const PARTS = [
   '../lang/dict-tickets',
   '../lang/dict-admin',
   '../lang/dict-events',
+  '../lang/dict-i18n-core', // core keys translated for the remaining locales
 ];
 
-const dict = { EN: {}, AR: {} };
+const dict = {};
+for (const code of SUPPORTED) dict[code] = {};
 for (const partPath of PARTS) {
   const part = loadPart(partPath);
-  Object.assign(dict.EN, part.en);
-  Object.assign(dict.AR, part.ar);
+  for (const code of SUPPORTED) {
+    const table = part[code.toLowerCase()] || part[code];
+    if (table && typeof table === 'object') Object.assign(dict[code], table);
+  }
 }
 dict.en = dict.EN;
 dict.ar = dict.AR;
-
-const SUPPORTED = ['AR', 'EN', 'TR', 'RU', 'ES', 'FR', 'DE', 'PT', 'JA'];
-
-function normalizeLang(value) {
-  const s = String(value || 'EN').toUpperCase();
-  // Only EN/AR have full dictionaries for now; others fall back to EN.
-  if (s === 'AR') return 'AR';
-  return 'EN';
-}
 
 function getGuildLang(guildId) {
   try {
@@ -81,4 +109,4 @@ function t(langOrGuildId, key, vars) {
   return text;
 }
 
-module.exports = { getGuildLang, t, normalizeLang, SUPPORTED };
+module.exports = { getGuildLang, t, normalizeLang, nativeName, isRTL, SUPPORTED, LOCALES, ALIASES };
