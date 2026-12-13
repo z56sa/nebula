@@ -885,7 +885,20 @@
         if (!canvas) return;
         var ctx = canvas.getContext('2d');
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var W = 0, H = 0, stars = [], dust = [], mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = null;
+        var W = 0, H = 0, stars = [], dust = [], asteroids = [], glowSprite = null, mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = null;
+
+        function makeGlow() {
+            var g = document.createElement('canvas');
+            g.width = 64; g.height = 64;
+            var gc = g.getContext('2d');
+            var grad = gc.createRadialGradient(32, 32, 0, 32, 32, 32);
+            grad.addColorStop(0, 'rgba(230,214,255,0.85)');
+            grad.addColorStop(0.35, 'rgba(196,181,253,0.30)');
+            grad.addColorStop(1, 'rgba(196,181,253,0)');
+            gc.fillStyle = grad;
+            gc.fillRect(0, 0, 64, 64);
+            return g;
+        }
 
         function seed() {
             var n = Math.max(70, Math.min(210, Math.floor(W * H / 8000)));
@@ -893,11 +906,19 @@
             for (var i = 0; i < n; i++) {
                 var r = Math.random();
                 var layer = r < 0.5 ? 0 : (r < 0.85 ? 1 : 2);
-                stars.push({ x: Math.random() * W, y: Math.random() * H, r: [0.7, 1.2, 1.9][layer], sp: [0.4, 0.7, 1.1][layer], p: Math.random() * Math.PI * 2, layer: layer });
+                stars.push({ x: Math.random() * W, y: Math.random() * H, r: [0.7, 1.2, 1.9][layer], sp: [0.4, 0.7, 1.1][layer], p: Math.random() * Math.PI * 2, layer: layer, tsp: 0.6 + Math.random() * 1.1, glow: Math.random() < 0.22 });
             }
             dust = [];
             for (var d = 0; d < 35; d++) {
                 dust.push({ x: Math.random() * W, y: Math.random() * H, r: 1.4 + Math.random() * 2.2, vy: 0.008 + Math.random() * 0.016, ph: Math.random() * 6.283 });
+            }
+            // كويكبات بعيدة صغيرة وخافتة العدد
+            asteroids = [];
+            var na = Math.max(8, Math.min(16, Math.floor(W / 130)));
+            for (var a = 0; a < na; a++) {
+                var verts = [], nv = 7 + Math.floor(Math.random() * 3), vv;
+                for (vv = 0; vv < nv; vv++) verts.push(0.55 + Math.random() * 0.6);
+                asteroids.push({ x: Math.random() * W, y: Math.random() * H, size: 2.6 + Math.random() * 4.6, vx: 0.006 + Math.random() * 0.008, ph: Math.random() * 6.283, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 0.0004, verts: verts, alpha: 0.16 + Math.random() * 0.18 });
             }
         }
         function draw(t) {
@@ -915,15 +936,46 @@
                 ctx.arc(x, y, d.r, 0, 6.2832);
                 ctx.fill();
             }
+            for (i = 0; i < asteroids.length; i++) {
+                var as = asteroids[i];
+                var ax = (((as.x + t * as.vx) % W) + W) % W;
+                var ay = (((as.y + Math.sin(t * 0.0003 + as.ph) * 6 + sy * 0.015) % H) + H) % H;
+                ctx.save();
+                ctx.translate(ax, ay);
+                ctx.rotate(as.rot + t * as.vr);
+                ctx.globalAlpha = as.alpha;
+                ctx.fillStyle = '#8f86a8';
+                ctx.beginPath();
+                for (var av = 0; av < as.verts.length; av++) {
+                    var aang = (av / as.verts.length) * 6.2832;
+                    var arad = as.size * as.verts[av];
+                    var avx = Math.cos(aang) * arad, avy = Math.sin(aang) * arad;
+                    if (av === 0) ctx.moveTo(avx, avy); else ctx.lineTo(avx, avy);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.globalAlpha = as.alpha * 0.5;
+                ctx.fillStyle = '#cfc4e8';
+                ctx.beginPath();
+                ctx.arc(-as.size * 0.25, -as.size * 0.25, as.size * 0.35, 0, 6.2832);
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.globalAlpha = 1;
             for (i = 0; i < stars.length; i++) {
                 st = stars[i];
-                var tw = 0.55 + 0.45 * Math.sin(st.p + t * 0.001 * st.sp);
+                var tw = 0.5 + 0.5 * Math.sin(st.p + t * 0.0012 * st.sp * st.tsp);
                 var ox = mx * (st.layer + 1) * 7;
                 var oy = my * (st.layer + 1) * 5 + sy * (0.04 + st.layer * 0.05);
-                var drift = t * 0.0035 * (st.layer + 1);
+                var drift = t * 0.006 * (st.layer + 1);
                 x = (((st.x + drift + ox) % W) + W) % W;
                 y = (((st.y + oy) % H) + H) % H;
-                ctx.globalAlpha = tw;
+                if (st.glow && glowSprite) {
+                    var gs = st.r * (9 + 5 * (0.5 + 0.5 * Math.sin(st.p * 1.7 + t * 0.0012 * st.sp * st.tsp)));
+                    ctx.globalAlpha = tw * 0.5;
+                    ctx.drawImage(glowSprite, x - gs, y - gs, gs * 2, gs * 2);
+                }
+                ctx.globalAlpha = 0.45 + tw * 0.55;
                 ctx.fillStyle = st.layer === 2 ? '#e6d6ff' : '#b9a8d9';
                 ctx.beginPath();
                 ctx.arc(x, y, st.r, 0, 6.2832);
@@ -936,6 +988,7 @@
             W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
             canvas.width = W * dpr; canvas.height = H * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (!glowSprite) glowSprite = makeGlow();
             seed();
             if (reduced) draw(0);
         }
