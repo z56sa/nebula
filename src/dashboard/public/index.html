@@ -61,6 +61,11 @@
         <span class="lang-en">Skip to content</span>
     </a>
 
+    <div class="page-bg" aria-hidden="true">
+        <img src="/assets/nebula-bg.png" alt="">
+        <canvas class="stars-canvas" id="starsCanvas"></canvas>
+    </div>
+
     <header class="site-header" id="siteHeader">
 <link rel="icon" type="image/x-icon" href="/assets/favicon.ico?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
@@ -158,7 +163,6 @@
 
     <main id="main">
         <section class="hero">
-            <canvas class="stars-canvas" id="starsCanvas" aria-hidden="true"></canvas>
             <div class="container">
                 <div class="hero-inner">
                     <div class="hero-copy">
@@ -875,32 +879,50 @@
     </script>
     <script>
     /* نجوم متحركة بخلفية الهيرو (Parallax) */
+/* نجوم الصفحة الكاملة: كانفس ثابت + Parallax تمرير + غبار كوني */
     (function () {
         var canvas = document.getElementById('starsCanvas');
         if (!canvas) return;
-        var hero = canvas.parentElement;
         var ctx = canvas.getContext('2d');
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var W = 0, H = 0, stars = [], mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = null;
+        var W = 0, H = 0, stars = [], dust = [], mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = null;
+
         function seed() {
-            var n = Math.max(60, Math.min(180, Math.floor(W * H / 9000)));
+            var n = Math.max(70, Math.min(210, Math.floor(W * H / 8000)));
             stars = [];
             for (var i = 0; i < n; i++) {
                 var r = Math.random();
                 var layer = r < 0.5 ? 0 : (r < 0.85 ? 1 : 2);
                 stars.push({ x: Math.random() * W, y: Math.random() * H, r: [0.7, 1.2, 1.9][layer], sp: [0.4, 0.7, 1.1][layer], p: Math.random() * Math.PI * 2, layer: layer });
             }
+            dust = [];
+            for (var d = 0; d < 35; d++) {
+                dust.push({ x: Math.random() * W, y: Math.random() * H, r: 1.4 + Math.random() * 2.2, vy: 0.008 + Math.random() * 0.016, ph: Math.random() * 6.283 });
+            }
         }
         function draw(t) {
+            var sy = window.scrollY || 0;
             ctx.clearRect(0, 0, W, H);
-            for (var i = 0; i < stars.length; i++) {
-                var st = stars[i];
+            var i, st, x, y;
+            for (i = 0; i < dust.length; i++) {
+                var d = dust[i];
+                var tw2 = 0.10 + 0.07 * Math.sin(t * 0.0006 + d.ph);
+                x = d.x + Math.sin(t * 0.0004 + d.ph) * 12;
+                y = (((d.y - t * d.vy + sy * 0.02) % H) + H) % H;
+                ctx.globalAlpha = Math.max(0.03, tw2);
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(x, y, d.r, 0, 6.2832);
+                ctx.fill();
+            }
+            for (i = 0; i < stars.length; i++) {
+                st = stars[i];
                 var tw = 0.55 + 0.45 * Math.sin(st.p + t * 0.001 * st.sp);
                 var ox = mx * (st.layer + 1) * 7;
-                var oy = my * (st.layer + 1) * 5;
+                var oy = my * (st.layer + 1) * 5 + sy * (0.04 + st.layer * 0.05);
                 var drift = t * 0.0035 * (st.layer + 1);
-                var x = (((st.x + drift + ox) % W) + W) % W;
-                var y = (((st.y + oy) % H) + H) % H;
+                x = (((st.x + drift + ox) % W) + W) % W;
+                y = (((st.y + oy) % H) + H) % H;
                 ctx.globalAlpha = tw;
                 ctx.fillStyle = st.layer === 2 ? '#e6d6ff' : '#b9a8d9';
                 ctx.beginPath();
@@ -910,9 +932,8 @@
             ctx.globalAlpha = 1;
         }
         function resize() {
-            var rect = hero.getBoundingClientRect();
             var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            W = Math.max(1, rect.width); H = Math.max(1, rect.height);
+            W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
             canvas.width = W * dpr; canvas.height = H * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             seed();
@@ -935,25 +956,29 @@
             if (raf) cancelAnimationFrame(raf);
             raf = null;
         }
-        hero.addEventListener('mousemove', function (e) {
-            var r = hero.getBoundingClientRect();
-            tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-            ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        window.addEventListener('mousemove', function (e) {
+            tx = (e.clientX / window.innerWidth - 0.5) * 2;
+            ty = (e.clientY / window.innerHeight - 0.5) * 2;
         });
-        hero.addEventListener('mouseleave', function () { tx = 0; ty = 0; });
+        document.addEventListener('mouseleave', function () { tx = 0; ty = 0; });
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) stop(); else start();
         });
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) {
-                entries.forEach(function (en) {
-                    if (en.isIntersecting) start(); else stop();
-                });
-            }, { threshold: 0.05 }).observe(hero);
-        } else {
-            start();
-        }
         window.addEventListener('resize', resize);
+
+        if (!reduced) {
+            var ticking = false;
+            window.addEventListener('scroll', function () {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(function () {
+                    var shift = Math.min(48, (window.scrollY || 0) * 0.06);
+                    document.documentElement.style.setProperty('--bg-shift', shift.toFixed(1) + 'px');
+                    ticking = false;
+                });
+            }, { passive: true });
+        }
+
         resize();
         start();
     })();
