@@ -1,20 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const db = require('../../database');
-const { getGuildLang, t, normalizeLang, nativeName, LOCALES } = require('../../utils/lang');
-
-function filterLocaleChoices(query) {
-  const q = String(query || '').trim().toLowerCase();
-  const matched = !q
-    ? LOCALES
-    : LOCALES.filter(l =>
-        l.native.toLowerCase().includes(q) ||
-        l.code.toLowerCase().includes(q) ||
-        l.code.toLowerCase().split('-')[0] === q);
-  return matched.slice(0, 25).map(l => ({
-    name: (l.flag ? l.flag + ' ' : '') + l.native,
-    value: l.code,
-  }));
-}
+const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set',
@@ -136,26 +122,7 @@ module.exports = {
             )
         )
     )
-    // 5. /set language
-    .addSubcommand(sub =>
-      sub.setName('language')
-        .setDescription('Change the bot language in this server (37 languages)')
-        .addStringOption(opt =>
-          opt.setName('lang')
-            .setDescription('Choose language / اختر لغة البوت')
-            .setRequired(true)
-            .setAutocomplete(true)
-        )
-    ),
-
-  async autocomplete(interaction) {
-    const focused = interaction.options.getFocused();
-    if (focused && focused.name === 'lang') {
-      await interaction.respond(filterLocaleChoices(focused.value)).catch(() => {});
-    } else {
-      await interaction.respond([]).catch(() => {});
-    }
-  },
+    ,
 
   async execute(interaction, client) {
     const lang = getGuildLang(interaction.guild.id);
@@ -169,25 +136,6 @@ module.exports = {
 
     const sub = interaction.options.getSubcommand();
     const guildId = interaction.guild.id;
-
-    // 5. /set language
-    if (sub === 'language') {
-      await interaction.deferReply({ flags: 64 });
-      const chosenLang = normalizeLang(interaction.options.getString('lang'));
-      try {
-        if (typeof db.setGuildSetting === 'function') {
-          db.setGuildSetting(guildId, 'bot_language', chosenLang);
-        } else if (typeof db.updateGuildSettings === 'function') {
-          db.updateGuildSettings(guildId, { bot_language: chosenLang });
-        } else {
-          db.updateGuildSetting(guildId, 'bot_language', chosenLang);
-        }
-
-        return interaction.editReply({ content: t(chosenLang, 'admin.setlang.success', { lang: nativeName(chosenLang) }) });
-      } catch (err) {
-        return interaction.editReply({ content: `❌ Error saving language: ${err.message}` });
-      }
-    }
 
     // 1. /set message
     if (sub === 'message') {
