@@ -8,21 +8,24 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
     <title>Nebula BOT - Custom Commands & Automation</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/i18n.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { background-color: #040714 !important; color: #fff !important; font-family: 'Cairo', sans-serif !important; }
         .lang-ar { display: inline; } .lang-en { display: none; }
         html[lang="ar"] .lang-ar { display: inline !important; } html[lang="ar"] .lang-en { display: none !important; }
         html[lang="en"] .lang-ar { display: none !important; } html[lang="en"] .lang-en { display: inline !important; }
+        html:not([lang="ar"]) .lang-ar { display: none !important; } html:not([lang="ar"]) .lang-en { display: inline !important; }
         .nebula-btn-primary { background: linear-gradient(135deg, #a855f7 0%, #2563eb 100%); color: #fff; }
     </style>
     <script>
         (function(){
             var s = localStorage.getItem('nebula_dashboard_lang') || localStorage.getItem('nebula_lang') || 'en';
             document.documentElement.setAttribute('lang', s);
-            document.documentElement.setAttribute('dir', s === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('dir', (s === 'ar' || s === 'fa' || s === 'he' || s === 'ku') ? 'rtl' : 'ltr');
         })();
-        function toggleNebulaLang() {
+        function toggleNebulaLang(btn) {
+            if (window.nebulaI18n && window.nebulaI18n.toggleLang) { window.nebulaI18n.toggleLang(btn); return; }
             var c = document.documentElement.getAttribute('lang') || 'en';
             var n = c === 'ar' ? 'en' : 'ar';
             localStorage.setItem('nebula_dashboard_lang', n);
@@ -47,7 +50,7 @@
             <a href="/custom-commands" class="text-blue-400 transition"><span class="lang-ar">الأوامر المخصصة</span><span class="lang-en">Custom Commands</span></a>
         </nav>
         <div class="flex items-center gap-2">
-            <button type="button" onclick="toggleNebulaLang()" class="px-3 py-2 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl text-xs font-black">🌐 <span class="lang-ar">EN</span><span class="lang-en">AR</span></button>
+            <button type="button" onclick="toggleNebulaLang(this)" class="px-3 py-2 bg-white/5 hover:bg-white/10 border border-blue-500/20 text-blue-100 rounded-xl text-xs font-black">🌐 <span class="lang-cur">EN</span></button>
             <a href="/dashboard/manage" class="hidden sm:inline-flex px-4 py-2 nebula-btn-primary rounded-xl text-xs font-black"><span class="lang-ar">لوحة التحكم</span><span class="lang-en">Dashboard</span></a>
         </div>
     </header>

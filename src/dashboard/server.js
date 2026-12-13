@@ -480,6 +480,7 @@ module.exports = function (app, client) {
 
         <div class="side-foot">
             <span class="side-version">Nebula v3.2</span>
+            <button type="button" class="nebula-lang-toggle-btn icon-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><span>🌐</span></button>
             <a class="icon-btn" href="${logoutHref(req)}" aria-label="تسجيل الخروج" title="تسجيل الخروج">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-logout"></use></svg>
             </a>
@@ -1972,6 +1973,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 })();
 
 </script>
+<script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
 </body>
 </html>
 `);
@@ -4312,8 +4314,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
     };
     </script>
-
     <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
+    
 </head>
             <body data-nebula-manual-lang="true" class="nb mk grain min-h-screen">
                 <header class="nb-top">
@@ -15530,6 +15532,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     }
                 }
                 </style>
+                
                 <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
                 <script src="/js/settings-save.js?v=${global._nebulaBootTime || '1'}"></script>
                 <script>window.DOT_GROUPS = ${JSON.stringify(DOT_GROUPS)};</script>

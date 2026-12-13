@@ -5,6 +5,7 @@ const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
 const { isEnabled } = require('../../utils/isEnabled');
 const { cacheMessage } = require('../../utils/messageCache');
+const { handleOwnerDM } = require('../../services/ownerAssistant');
 
 const spamMap = new Map();
 
@@ -173,7 +174,11 @@ function matchCustomAlias(trimmedContent, cmdConfigs, prefix, client, ctx) {
 module.exports = {
   name: 'messageCreate',
   async execute(message, client) {
-    if (!message.guild) return;
+    // 📩 رسائل الخاص: مساعد المالك الشخصي فقط (DM من Owner ID) — غير المالك يُتجاهل صامتاً
+    if (!message.guild) {
+      try { await handleOwnerDM(message, client); } catch (e) { console.error('[OwnerAssistant]', e?.message); }
+      return;
+    }
 
     // التحقق التلقائي من تحويلات ProBot الرسمية (ID: 282859044593598464) لصفقات الوساطة
     if (message.author.id === '282859044593598464') {

@@ -673,35 +673,69 @@
         </div>
     </footer>
 
+    <script src="/i18n.js"></script>
     <script>
         (function () {
             'use strict';
 
             var root = document.documentElement;
 
+            var RTL_UI_L = { ar: 1, fa: 1, he: 1, ku: 1 };
+
+            function normUiLand(code) {
+                if (window.nebulaI18n && window.nebulaI18n.normalize) return window.nebulaI18n.normalize(code);
+                var c = String(code || '').toLowerCase();
+                return (c === 'ar' || c === 'en') ? c : 'en';
+            }
+
+            function applyLandingTexts(code) {
+                var dict = (window.NebulaI18nFull && window.NebulaI18nFull.__landing) || {};
+                var loc = dict[code] || {};
+                document.querySelectorAll('.lang-en').forEach(function (el) {
+                    if (!el.hasAttribute('data-en-text')) el.setAttribute('data-en-text', el.textContent.trim());
+                    var en = el.getAttribute('data-en-text');
+                    if (code === 'en') { el.textContent = en; }
+                    else if (code !== 'ar' && loc[en]) { el.textContent = loc[en]; }
+                });
+            }
+
             function setLang(lang) {
+                lang = normUiLand(lang);
                 root.setAttribute('lang', lang);
-                root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+                root.setAttribute('dir', RTL_UI_L[lang] ? 'rtl' : 'ltr');
                 root.classList.toggle('nebula-lang-ar', lang === 'ar');
                 root.classList.toggle('nebula-lang-en', lang === 'en');
+                root.classList.toggle('nebula-lang-other', lang !== 'ar' && lang !== 'en');
                 document.querySelectorAll('.lang-toggle-label').forEach(function (el) {
-                    el.textContent = lang === 'ar' ? 'EN' : 'AR';
+                    el.textContent = lang.toUpperCase();
                 });
+                if (lang !== 'ar' && lang !== 'en' && !(window.NebulaI18nFull && window.NebulaI18nFull.__landing && window.NebulaI18nFull.__landing[lang])) {
+                    if (window.__nebulaLocaleLoading !== lang) {
+                        window.__nebulaLocaleLoading = lang;
+                        var sc = document.createElement('script');
+                        sc.src = '/i18n-full/' + lang + '.js';
+                        sc.onload = function () { applyLandingTexts(lang); };
+                        sc.onerror = function () { };
+                        (document.head || document.documentElement).appendChild(sc);
+                    }
+                }
+                applyLandingTexts(lang);
             }
 
             (function applySavedLang() {
                 var saved = null;
                 try { saved = localStorage.getItem('nebula_dashboard_lang') || localStorage.getItem('nebula_lang'); } catch (e) { }
-                if (saved !== 'ar' && saved !== 'en') {
+                if (!saved) {
                     var match = document.cookie.match(/nebula_dashboard_lang=([^;]+)/);
                     saved = match ? decodeURIComponent(match[1]) : null;
                 }
-                setLang(saved === 'en' ? 'en' : 'ar');
+                setLang(saved ? normUiLand(saved) : 'ar');
             })();
 
             var langBtn = document.getElementById('langBtn');
             if (langBtn) {
                 langBtn.addEventListener('click', function () {
+                    if (window.nebulaI18n && window.nebulaI18n.toggleLang) { window.nebulaI18n.toggleLang(langBtn); return; }
                     var next = root.getAttribute('lang') === 'ar' ? 'en' : 'ar';
                     try {
                         localStorage.setItem('nebula_dashboard_lang', next);

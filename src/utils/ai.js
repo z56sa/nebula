@@ -529,6 +529,7 @@ async function askAI(promptText, options = {}) {
         fileContent = null,    // محتوى الملف المرفق
         fileName = null,       // اسم الملف المرفق
         preAnalysis = true,    // تفعيل التحليل المسبق للكود
+        contextBlock = null,   // سياق إضافي للرسالة الحالية فقط (لا يُحفظ في ذاكرة المحادثة)
     } = options;
 
     const ai = getClient();
@@ -565,6 +566,7 @@ async function askAI(promptText, options = {}) {
 
     let enrichedPrompt = promptBuilder(detectedLang, coreContent);
     if (metricsContext) enrichedPrompt = metricsContext + '\n' + enrichedPrompt;
+    if (contextBlock) enrichedPrompt = contextBlock + '\n---\n' + enrichedPrompt;
 
     const isCoding = mode !== 'chat' && (mode !== 'auto' || isCodingQuery(promptText));
     const useThinking = needsDeepThinking(mode, promptText);

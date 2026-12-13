@@ -45,6 +45,8 @@ button { font-family: inherit; }
 .lang-en { display: none !important; }
 html[lang="en"] .lang-ar { display: none !important; }
 html[lang="en"] .lang-en { display: inline !important; }
+html:not([lang="ar"]) .lang-ar { display: none !important; }
+html:not([lang="ar"]) .lang-en { display: inline !important; }
 
 /* ---------- layout ---------- */
 .container {

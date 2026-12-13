@@ -842,6 +842,73 @@
         }
     }
 
+    const LANGS37 = [
+        { code: 'en', native: 'English' }, { code: 'fr', native: 'Français' }, { code: 'es', native: 'Español' },
+        { code: 'de', native: 'Deutsch' }, { code: 'tr', native: 'Türkçe' }, { code: 'ar', native: 'العربية' },
+        { code: 'pt', native: 'Português' }, { code: 'pt-br', native: 'Português (BR)' }, { code: 'it', native: 'Italiano' },
+        { code: 'nl', native: 'Nederlands' }, { code: 'bg', native: 'български' }, { code: 'cs', native: 'Čeština' },
+        { code: 'da', native: 'Dansk' }, { code: 'el', native: 'Ελληνικά' }, { code: 'fi', native: 'Suomi' },
+        { code: 'hi', native: 'हिन्दी' }, { code: 'hr', native: 'Hrvatski' }, { code: 'hu', native: 'Magyar' },
+        { code: 'ja', native: '日本語' }, { code: 'ko', native: '한국어' }, { code: 'lt', native: 'Lietuvių' },
+        { code: 'no', native: 'Norsk' }, { code: 'pl', native: 'Polski' }, { code: 'ro', native: 'Română' },
+        { code: 'ru', native: 'Русский' }, { code: 'sv', native: 'Svenska' }, { code: 'th', native: 'ไทย' },
+        { code: 'uk', native: 'Українська' }, { code: 'vi', native: 'Tiếng Việt' }, { code: 'zh-cn', native: '简体中文' },
+        { code: 'zh-tw', native: '繁體中文' }, { code: 'fa', native: 'فارسی' }, { code: 'he', native: 'עברית' },
+        { code: 'ku', native: 'کوردی (سۆرانی)' }, { code: 'sr', native: 'Српски' }, { code: 'sk', native: 'Slovenčina' },
+        { code: 'fil', native: 'Filipino' },
+    ];
+    const RTL_UI = { ar: 1, fa: 1, he: 1, ku: 1 };
+    let currentUiLang = 'en';
+
+    function normalizeUiLang(v) {
+        if (!v) return null;
+        const s = String(v).trim().toLowerCase().replace(/_/g, '-');
+        const aliases = { nb: 'no', nn: 'no', ckb: 'ku', 'fil-ph': 'fil', tl: 'fil', 'he-il': 'he', 'sr-latn': 'sr', 'sr-rs': 'sr', 'zh-hans': 'zh-cn', 'zh-hant': 'zh-tw', 'zh-hk': 'zh-tw', 'zh-sg': 'zh-cn', 'es-419': 'es', 'pt-pt': 'pt', 'en-us': 'en', 'en-gb': 'en', 'ar-eg': 'ar', 'ar-sa': 'ar' };
+        if (aliases[s]) return aliases[s];
+        if (LANGS37.some(function (l) { return l.code === s; })) return s;
+        const base = s.split('-')[0];
+        if (aliases[base]) return aliases[base];
+        if (LANGS37.some(function (l) { return l.code === base; })) return base;
+        return null;
+    }
+
+    function getLocaleDict(lang) {
+        try {
+            const f = window.NebulaI18nFull;
+            return (f && f[lang] && typeof f[lang] === 'object') ? f[lang] : null;
+        } catch (e) { return null; }
+    }
+
+    // تحميل قاموس لغة واحدة عند الحاجة فقط (/i18n-full/<code>.js) بدل حزمة ضخمة في كل صفحة
+    function ensureLocaleDict(lang, cb) {
+        if (!lang || lang === 'ar' || lang === 'en' || getLocaleDict(lang)) { if (cb) cb(); return; }
+        if (window.__nebulaLocaleLoading === lang) {
+            setTimeout(function() { ensureLocaleDict(lang, cb); }, 80);
+            return;
+        }
+        window.__nebulaLocaleLoading = lang;
+        const sc = document.createElement('script');
+        sc.src = '/i18n-full/' + lang + '.js';
+        sc.onload = function() { window.__nebulaLocaleLoading = null; if (cb) cb(); };
+        sc.onerror = function() { window.__nebulaLocaleLoading = null; if (cb) cb(); };
+        (document.head || document.documentElement).appendChild(sc);
+    }
+
+    const localeKeysCache = {};
+    function getLocaleKeys(lang) {
+        if (localeKeysCache[lang]) return localeKeysCache[lang];
+        const d = getLocaleDict(lang) || {};
+        const keys = Object.keys(d).sort(function (a, b) { return b.length - a.length; });
+        localeKeysCache[lang] = keys;
+        return keys;
+    }
+
+    function translateStringWithLocale(text, lang) {
+        const d = getLocaleDict(lang);
+        if (!d) return text;
+        return translateString(text, d, getLocaleKeys(lang), true);
+    }
+
     const LANG_KEYS = ['nebula_dashboard_lang', 'nebula_lang'];
     const reverseDictionary = {};
     Object.keys(dictionary).forEach((ar) => {
@@ -884,11 +951,15 @@
         try {
             for (const key of LANG_KEYS) {
                 const value = localStorage.getItem(key);
-                if (value === 'ar' || value === 'en') return value;
+                const n = normalizeUiLang(value);
+                if (n) return n;
             }
         } catch (e) {}
-        const match = (document.cookie || '').match(/(?:^|;\s*)nebula_dashboard_lang=(ar|en)/);
-        if (match) return match[1];
+        const match = (document.cookie || '').match(/(?:^|;\s*)nebula_dashboard_lang=([^;]+)/);
+        if (match) {
+            const n = normalizeUiLang(decodeURIComponent(match[1]));
+            if (n) return n;
+        }
         return null;
     }
 
@@ -904,10 +975,10 @@
         const stored = readStoredLang();
         if (stored) return stored;
         const htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-        if (htmlLang.startsWith('ar')) return 'ar';
-        if (htmlLang.startsWith('en')) return 'en';
+        const fromHtml = normalizeUiLang(htmlLang);
+        if (fromHtml) return fromHtml;
         const nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
-        return nav.startsWith('ar') ? 'ar' : 'en';
+        return normalizeUiLang(nav) || 'en';
     }
 
     function ensureLayoutStyle() {
@@ -921,20 +992,27 @@
             'html.nebula-lang-en .lang-ar, html.nebula-lang-en [data-lang="ar"], html.nebula-lang-en span[lang="ar"] { display: none !important; }',
             'html.nebula-lang-ar .lang-en, html.nebula-lang-ar [data-lang="en"], html.nebula-lang-ar span[lang="en"] { display: none !important; }',
             'html.nebula-lang-en .lang-en, html.nebula-lang-en [data-lang="en"], html.nebula-lang-en span[lang="en"] { display: inline !important; }',
-            'html.nebula-lang-ar .lang-ar, html.nebula-lang-ar [data-lang="ar"], html.nebula-lang-ar span[lang="ar"] { display: inline !important; }'
+            'html.nebula-lang-ar .lang-ar, html.nebula-lang-ar [data-lang="ar"], html.nebula-lang-ar span[lang="ar"] { display: inline !important; }',
+            'html.nebula-lang-other .lang-ar, html.nebula-lang-other [data-lang="ar"], html.nebula-lang-other span[lang="ar"] { display: none !important; }',
+            'html.nebula-lang-other .lang-en, html.nebula-lang-other [data-lang="en"], html.nebula-lang-other span[lang="en"] { display: inline !important; }'
         ].join('\n');
         (document.head || document.documentElement).appendChild(style);
     }
 
     function applyLayout(lang) {
+        currentUiLang = lang;
         ensureLayoutStyle();
         const html = document.documentElement;
         html.setAttribute('lang', lang);
-        html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        html.setAttribute('dir', RTL_UI[lang] ? 'rtl' : 'ltr');
         html.classList.toggle('nebula-lang-en', lang === 'en');
         html.classList.toggle('nebula-lang-ar', lang === 'ar');
+        html.classList.toggle('nebula-lang-other', lang !== 'en' && lang !== 'ar');
+        document.querySelectorAll('.lang-cur').forEach((el) => {
+            el.textContent = lang.toUpperCase();
+        });
         document.querySelectorAll('.nebula-lang-toggle-btn').forEach((btn) => {
-            const label = lang === 'ar' ? 'EN' : 'AR';
+            const label = lang.toUpperCase();
             btn.innerHTML = '<span class="text-sm">🌐</span><span class="font-black text-xs uppercase tracking-wider">' + label + '</span>';
             // ربط حدث الضغط إذا لم يكن مربوطاً
             if (!btn._nebulaClickBound) {
@@ -942,7 +1020,7 @@
                 btn.addEventListener('click', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    toggleLang();
+                    toggleLang(btn);
                 });
             }
         });
@@ -1040,12 +1118,23 @@
             } else {
                 translateNodeWithDict(document.body, dictionary, arKeysByLength);
             }
+            return lang;
         }
+        // باقي اللغات: ترجمة من العربية الأصلية عبر قاموس اللغة الكامل (NebulaI18nFull)
+        var applyOther = function() {
+            if (!getLocaleDict(lang)) return;
+            if (location.pathname.includes('/dashboard')) {
+                translateDashboardChunked(lang);
+            } else {
+                translateNodeWithDict(document.body, getLocaleDict(lang), getLocaleKeys(lang));
+            }
+        };
+        if (getLocaleDict(lang)) applyOther(); else ensureLocaleDict(lang, applyOther);
         return lang;
     }
 
     let dashTranslateScheduled = false;
-    function translateDashboardChunked() {
+    function translateDashboardChunked(langOpt) {
         if (dashTranslateScheduled) return;
         dashTranslateScheduled = true;
         const run = function() {
@@ -1067,7 +1156,7 @@
                     while (count < chunkSize && pendingNodes.length) {
                         node = pendingNodes.shift();
                         var original = node.nodeValue;
-                        var next = translateStringWithDash(original);
+                        var next = (langOpt && langOpt !== 'en') ? translateStringWithLocale(original, langOpt) : translateStringWithDash(original);
                         if (next !== original) node.nodeValue = next;
                         count++;
                     }
@@ -1137,6 +1226,8 @@
 
     function translateStringWithDash(text) {
         if (!text) return text;
+        var _lang = currentUiLang || detectLang();
+        if (_lang !== 'ar' && _lang !== 'en') return translateStringWithLocale(text, _lang);
         var trimmed = text.trim();
         var c = getDashCombined();
         if (c.merged[trimmed]) return text.replace(trimmed, c.merged[trimmed]);
@@ -1150,10 +1241,70 @@
         return out;
     }
 
-    function toggleLang() {
-        const next = detectLang() === 'ar' ? 'en' : 'ar';
-        persistLang(next);
-        applyLayout(next);
+    let langDropdownEl = null;
+    function closeLangDropdown() {
+        if (langDropdownEl) {
+            langDropdownEl.remove();
+            langDropdownEl = null;
+            document.removeEventListener('click', langDropdownOutside, true);
+            document.removeEventListener('keydown', langDropdownEsc, true);
+        }
+    }
+    function langDropdownOutside(e) {
+        if (langDropdownEl && !langDropdownEl.contains(e.target)) closeLangDropdown();
+    }
+    function langDropdownEsc(e) {
+        if (e.key === 'Escape') closeLangDropdown();
+    }
+
+    function toggleLang(anchorEl) {
+        if (langDropdownEl) { closeLangDropdown(); return; }
+        const btn = anchorEl || document.querySelector('.nebula-lang-toggle-btn') || document.getElementById('langBtn');
+        const current = detectLang();
+        const dd = document.createElement('div');
+        dd.id = 'nebulaLangDropdown';
+        dd.setAttribute('role', 'menu');
+        dd.style.cssText = 'position:fixed;z-index:9999;min-width:200px;max-height:62vh;overflow-y:auto;background:rgba(13,6,34,.97);border:1px solid rgba(152,49,249,.45);border-radius:14px;padding:6px;box-shadow:0 24px 60px -20px rgba(0,0,0,.85)';
+        LANGS37.forEach(function(l) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = l.native + (l.code === current ? '  ✓' : '');
+            b.style.cssText = 'display:block;width:100%;text-align:start;padding:7px 10px;border-radius:9px;font-size:12.5px;font-weight:700;color:' + (l.code === current ? '#ffffff' : '#d9cef0') + ';background:' + (l.code === current ? 'rgba(114,28,244,.55)' : 'transparent') + ';border:0;cursor:pointer';
+            b.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                closeLangDropdown();
+                setLang(l.code);
+            });
+            dd.appendChild(b);
+        });
+        document.body.appendChild(dd);
+        langDropdownEl = dd;
+        if (btn) {
+            const r = btn.getBoundingClientRect();
+            dd.style.top = (r.bottom + 6) + 'px';
+            if (document.documentElement.getAttribute('dir') === 'rtl') {
+                dd.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+            } else {
+                dd.style.left = Math.min(r.left, Math.max(8, window.innerWidth - 210)) + 'px';
+            }
+        } else {
+            dd.style.top = '70px';
+            dd.style.insetInlineEnd = '12px';
+        }
+        setTimeout(function() {
+            document.addEventListener('click', langDropdownOutside, true);
+            document.addEventListener('keydown', langDropdownEsc, true);
+        }, 0);
+    }
+
+    function setLang(code) {
+        const lang = normalizeUiLang(code) || 'en';
+        persistLang(lang);
+        applyLayout(lang);
+        if (lang !== 'ar' && lang !== 'en' && !getLocaleDict(lang)) {
+            ensureLocaleDict(lang, function() { location.reload(); });
+            return;
+        }
         // Always reload to ensure clean render with correct lang CSS classes
         location.reload();
     }
@@ -1163,12 +1314,15 @@
         const lang = detectLang();
         if (lang === 'en') {
             return translateString(text, dictionary, arKeysByLength);
-        } else {
+        } else if (lang === 'ar') {
             return translateString(text, reverseDictionary, enKeysByLength);
         }
+        return translateStringWithLocale(text, lang);
     }
 
     window._nebulaT = function(text) {
+        var _l = detectLang();
+        if (_l !== 'ar' && _l !== 'en') return translateRuntimeText(text);
         return (typeof translateStringWithDash === 'function') ? translateStringWithDash(text) : translateRuntimeText(text);
     };
     window.translateStringWithDash = translateStringWithDash;
@@ -1199,7 +1353,11 @@
         apply: applyLanguage,
         translatePage: applyLanguage,
         toggleLang,
-        toggleLanguage: toggleLang
+        toggleLanguage: toggleLang,
+        setLang,
+        getLang: detectLang,
+        normalize: normalizeUiLang,
+        LANGS: LANGS37
     };
 
     window.NebulaI18n = api;
