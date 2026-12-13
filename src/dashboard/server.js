@@ -1973,7 +1973,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 })();
 
 </script>
-<script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
+<script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
 </body>
 </html>
 `);
@@ -4314,7 +4314,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
     };
     </script>
-    <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
+    <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
     
 </head>
             <body data-nebula-manual-lang="true" class="nb mk grain min-h-screen">
@@ -15533,7 +15533,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 }
                 </style>
                 
-                <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script>
+                <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
                 <script src="/js/settings-save.js?v=${global._nebulaBootTime || '1'}"></script>
                 <script>window.DOT_GROUPS = ${JSON.stringify(DOT_GROUPS)};</script>
             </head>

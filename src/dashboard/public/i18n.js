@@ -1187,6 +1187,10 @@
             if (d2 && typeof d2 === 'object') {
                 for (var k2 in d2) { if (Object.prototype.hasOwnProperty.call(d2, k2)) merged[k2] = d2[k2]; }
             }
+            var d3 = window.NebulaSpaDict;
+            if (d3 && typeof d3 === 'object') {
+                for (var k3 in d3) { if (Object.prototype.hasOwnProperty.call(d3, k3)) merged[k3] = d3[k3]; }
+            }
             return merged;
         } catch (e) {}
         return {};
@@ -1268,9 +1272,31 @@
         dd.id = 'nebulaLangDropdown';
         dd.setAttribute('role', 'menu');
         dd.style.cssText = 'position:fixed;z-index:9999;min-width:200px;max-height:62vh;overflow-y:auto;background:rgba(13,6,34,.97);border:1px solid rgba(152,49,249,.45);border-radius:14px;padding:6px;box-shadow:0 24px 60px -20px rgba(0,0,0,.85)';
+        const search = document.createElement('input');
+        search.type = 'text';
+        search.placeholder = '🔍 بحث... / Search';
+        search.style.cssText = 'position:sticky;top:0;width:100%;padding:8px 10px;margin-bottom:4px;background:rgba(255,255,255,.07);border:1px solid rgba(152,49,249,.35);border-radius:9px;color:#fff;font-size:12.5px;font-weight:700;outline:none;box-sizing:border-box';
+        search.addEventListener('input', function() {
+            const q = search.value.trim().toLowerCase();
+            dd.querySelectorAll('button[data-code]').forEach(function(b) {
+                b.style.display = (!q || b.textContent.toLowerCase().includes(q) || b.dataset.code.includes(q)) ? '' : 'none';
+            });
+        });
+        search.addEventListener('click', function(ev) { ev.stopPropagation(); });
+        search.addEventListener('keydown', function(ev) {
+            if (ev.key === 'Enter') {
+                const first = dd.querySelector('button[data-code]');
+                // أول زر ظاهر حالياً
+                let target = null;
+                dd.querySelectorAll('button[data-code]').forEach(function(b) { if (!target && b.style.display !== 'none') target = b; });
+                if (target) target.click();
+            }
+        });
+        dd.appendChild(search);
         LANGS37.forEach(function(l) {
             const b = document.createElement('button');
             b.type = 'button';
+            b.dataset.code = l.code;
             b.textContent = l.native + (l.code === current ? '  ✓' : '');
             b.style.cssText = 'display:block;width:100%;text-align:start;padding:7px 10px;border-radius:9px;font-size:12.5px;font-weight:700;color:' + (l.code === current ? '#ffffff' : '#d9cef0') + ';background:' + (l.code === current ? 'rgba(114,28,244,.55)' : 'transparent') + ';border:0;cursor:pointer';
             b.addEventListener('click', function(ev) {
