@@ -865,12 +865,10 @@ html[dir="ltr"] .arrow-circle svg { transform: scaleX(-1); }
 }
 .cta-planet {
   position: absolute;
-  inset-inline-start: -60px;
-  bottom: -90px;
-  width: 260px;
-  height: 260px;
-  opacity: .3;
-  filter: blur(.4px);
+  inset-inline-start: -70px;
+  bottom: -130px;
+  width: 360px;
+  height: 360px;
   pointer-events: none;
 }
 .cta-panel h2 {
