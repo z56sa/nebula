@@ -68,7 +68,7 @@
   }
   .mk-sidebar.open{ transform:none; }
 }
-.mk-scrim{ position:fixed; inset:0; z-index:65; background:rgba(4,6,16,.72); backdrop-filter:blur(4px); display:none; }
+.mk-scrim{ position:fixed; inset:0; z-index:65; background:rgba(4,6,16,.72); display:none; }
 .mk-scrim.show{ display:block; }
 @media (min-width:1024px){ .mk-scrim{ display:none !important; } }
 
@@ -78,7 +78,6 @@
   justify-content:space-between; gap:12px; padding-inline:20px;
   border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
   background:color-mix(in srgb, var(--bg) 78%, transparent);
-  backdrop-filter:blur(18px);
 }
 @media (min-width:768px){ .mk-topbar{ padding-inline:40px; } }
 .mk-crumbs{ display:flex; align-items:center; gap:10px; min-width:0; font-size:13.5px; color:var(--muted); }

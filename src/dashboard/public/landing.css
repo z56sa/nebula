@@ -194,12 +194,10 @@ html[lang="en"] .lang-en { display: inline !important; }
   padding: 14px 20px 22px;
   background: rgba(6, 2, 20, .985);
   border-bottom: 1px solid rgba(152, 49, 249, .25);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 30px 60px -20px #000;
   max-height: calc(100dvh - var(--header-h));
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
 }
 .mobile-drawer.open { display: block; }
 .mobile-drawer nav { display: flex; flex-direction: column; gap: 6px; }
@@ -229,7 +227,7 @@ html[lang="en"] .lang-en { display: inline !important; }
 .mobile-drawer a:not(.btn):hover,
 .mobile-drawer a.is-active { background: rgba(114, 28, 244, .16); color: #fff; }
 .mobile-drawer .btn { margin-top: 16px; }
-body.drawer-open { overflow: hidden; }
+/* القائمة المفتوحة لا تقفل تمرير الصفحة: العجلة تمرّر الصفحة خلف القائمة بسلاسة */
 
 /* ---------- buttons ---------- */
 .btn {

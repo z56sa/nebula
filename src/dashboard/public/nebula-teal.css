@@ -63,7 +63,7 @@ body.nb ::-webkit-scrollbar-thumb:hover{background:#1d5c50}
 .nb-shell{display:flex;align-items:flex-start;min-height:calc(100vh - 64px)}
 .nb-side{
   order:-1; width:270px; flex:0 0 270px; position:sticky; top:64px;
-  height:calc(100vh - 64px); overflow:auto; padding:16px 12px 12px;
+  height:calc(100vh - 64px); overflow:auto; overscroll-behavior:auto; padding:16px 12px 12px;
   background:linear-gradient(180deg,#071a15 0%,#05120e 100%);
   border-inline-start:1px solid var(--line2); display:flex; flex-direction:column;
 }

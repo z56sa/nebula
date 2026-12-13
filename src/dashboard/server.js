@@ -1096,6 +1096,26 @@ window.addEventListener('resize', function () {
     if (window.innerWidth > 1024) toggleHomeNav(false);
 });
 
+/* تمرير العجلة فوق القائمة الجانبية على الشاشات الواسعة: الحاوية الداخلية هي .dash-scroll
+   والقائمة ليست بداخلها، لذا بلا توجيه تموت العجلة فوق الشريط الجانبي تماماً.
+   نمرّر الحدث للمحتوى عند نهاية تمرير القائمة الداخلية أو خارجها، ونبقي تمرير القائمة طبيعياً. */
+document.addEventListener('wheel', function (e) {
+    if (window.innerWidth <= 1024) return;
+    var s = document.getElementById('homeSidebar');
+    if (!s || !s.contains(e.target)) return;
+    var sc = document.querySelector('.dash-scroll');
+    if (!sc) return;
+    var dy = e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+    if (!dy) return;
+    var nav = s.querySelector('.side-nav');
+    if (nav && nav.contains(e.target)) {
+        var atEnd = (dy > 0 && nav.scrollTop + nav.clientHeight >= nav.scrollHeight - 1) || (dy < 0 && nav.scrollTop <= 0);
+        if (!atEnd) return;
+    }
+    e.preventDefault();
+    sc.scrollTop += dy;
+}, { passive: false });
+
 /* ═══ SPA hash routing (home / profile / transactions / shop / daily / privacy) ═══ */
 var SPA_CSRF = ${JSON.stringify(_csrfTok)};
 var _spaInit = {};
@@ -4033,7 +4053,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!sb) return;
         var open = sb.classList.toggle('open');
         if (sc) sc.classList.toggle('show', open);
-        document.body.style.overflow = open ? 'hidden' : '';
+        document.body.style.overflow = ''; // القائمة لا تقفل تمرير الصفحة أبداً
     };
 
     window.filterWallpapers = function(cat, btn) {
@@ -4078,6 +4098,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         var __sc = document.querySelector('.mk-scrim');
         if (__sb) __sb.classList.remove('open');
         if (__sc) __sc.classList.remove('show');
+        document.body.style.overflow = '';
 
         // ✅ تحميل كسول للخلفيات عند فتح تاب الهوية لأول مرة فقط
         if ((tabId === 'tabProfile' || tabId === 'tabIdentity') && !_wallpapersLoaded) {
