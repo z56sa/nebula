@@ -738,9 +738,14 @@
             }
 
             var header = document.getElementById('siteHeader');
+            var headerScrolled = false;
             function onScroll() {
                 if (!header) return;
-                header.classList.toggle('scrolled', window.scrollY > 8);
+                var s = window.scrollY > 8;
+                if (s !== headerScrolled) {
+                    headerScrolled = s;
+                    header.classList.toggle('scrolled', s);
+                }
             }
             window.addEventListener('scroll', onScroll, { passive: true });
             onScroll();
@@ -885,7 +890,7 @@
         if (!canvas) return;
         var ctx = canvas.getContext('2d');
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var W = 0, H = 0, stars = [], dust = [], asteroids = [], glowSprite = null, mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = null;
+        var W = 0, H = 0, stars = [], dust = [], asteroids = [], glowSprite = null, mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = null, lastDraw = 0;
 
         function makeGlow() {
             var g = document.createElement('canvas');
@@ -901,7 +906,7 @@
         }
 
         function seed() {
-            var n = Math.max(70, Math.min(210, Math.floor(W * H / 8000)));
+            var n = Math.max(60, Math.min(160, Math.floor(W * H / 11000)));
             stars = [];
             for (var i = 0; i < n; i++) {
                 var r = Math.random();
@@ -984,7 +989,7 @@
             ctx.globalAlpha = 1;
         }
         function resize() {
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
             W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
             canvas.width = W * dpr; canvas.height = H * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -996,7 +1001,11 @@
             if (!running) return;
             mx += (tx - mx) * 0.045;
             my += (ty - my) * 0.045;
-            draw(t || 0);
+            // رسم الكانفس بمعدل 30fps كافٍ لحركة النجوم ويحرر التكوين للتمرير
+            if (!t || t - lastDraw >= 33) {
+                lastDraw = t || 0;
+                draw(t || 0);
+            }
             raf = requestAnimationFrame(loop);
         }
         function start() {
@@ -1020,13 +1029,16 @@
         window.addEventListener('resize', resize);
 
         if (!reduced) {
-            var ticking = false;
+            var ticking = false, lastShift = -1;
             window.addEventListener('scroll', function () {
                 if (ticking) return;
                 ticking = true;
                 requestAnimationFrame(function () {
-                    var shift = Math.min(48, (window.scrollY || 0) * 0.06);
-                    document.documentElement.style.setProperty('--bg-shift', shift.toFixed(1) + 'px');
+                    var shift = Math.min(48, Math.round((window.scrollY || 0) * 0.06));
+                    if (shift !== lastShift) {
+                        lastShift = shift;
+                        document.documentElement.style.setProperty('--bg-shift', shift + 'px');
+                    }
                     ticking = false;
                 });
             }, { passive: true });
