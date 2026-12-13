@@ -280,7 +280,7 @@ body.drawer-open { overflow: hidden; }
   align-items: center;
   background: transparent;
 }
-.stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .5; }
+.stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .65; }
 
 .hero-inner {
   position: relative;
@@ -1087,8 +1087,67 @@ html[dir="ltr"] .arrow-circle svg { transform: scaleX(-1); }
 .page-bg::after { content: ""; position: absolute; inset: 0; background: transparent; }
 @media (max-width: 640px) { .page-bg img { object-position: 18% center; } }
 main, .site-footer { position: relative; z-index: 1; }
+
+/* سُدم موزعة على امتداد الصفحة: طبقات توهج مستقلة خلف الأقسام مع Parallax تمرير خفيف */
+html { overflow-x: clip; }
+main, .site-footer { overflow-x: clip; }
+.section { position: relative; z-index: 0; }
+.section::before, .section::after, .site-footer::before, .site-footer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.section::before {
+  width: 760px; height: 520px;
+  background: radial-gradient(closest-side, rgba(139, 63, 246, .30), rgba(99, 32, 205, .14) 54%, transparent 72%);
+}
+.section::after {
+  width: 640px; height: 440px;
+  background: radial-gradient(closest-side, rgba(114, 28, 244, .26), rgba(73, 29, 168, .12) 55%, transparent 72%);
+}
+.section::before, .site-footer::before {
+  animation: nebDriftA linear both, nebPulse 11s ease-in-out infinite alternate;
+  animation-timeline: view(), auto;
+  animation-range: entry 0% exit 100%;
+}
+.section::after, .site-footer::after {
+  animation: nebDriftB linear both, nebPulse 14s ease-in-out infinite alternate-reverse;
+  animation-timeline: view(), auto;
+  animation-range: entry 0% exit 100%;
+}
+@keyframes nebDriftA { from { transform: translate3d(0, -44px, 0); } to { transform: translate3d(0, 44px, 0); } }
+@keyframes nebDriftB { from { transform: translate3d(0, 56px, 0); } to { transform: translate3d(0, -40px, 0); } }
+@keyframes nebPulse { from { opacity: .78; } to { opacity: 1; } }
+
+/* مواضع متنوعة لكل قسم حتى لا تبدو الطبقات مكررة */
+#features::before { top: -150px; right: -170px; }
+#features::after { bottom: -170px; left: -190px; }
+main .section:nth-of-type(3)::before { top: -90px; left: -210px; width: 680px; height: 460px; }
+main .section:nth-of-type(3)::after { top: 34%; right: -230px; width: 560px; height: 400px; }
+main .section:nth-of-type(4)::before { top: -130px; right: -130px; width: 820px; height: 540px; }
+main .section:nth-of-type(4)::after { bottom: -180px; left: -150px; }
+main .section:nth-of-type(5)::before { top: -70px; left: -170px; width: 620px; height: 420px; }
+main .section:nth-of-type(5)::after { bottom: -150px; right: -190px; width: 700px; height: 460px; }
+.site-footer::before {
+  width: 900px; height: 340px; top: -120px; left: 50%; margin-left: -450px;
+  background: radial-gradient(closest-side, rgba(139, 63, 246, .26), rgba(99, 32, 205, .12) 55%, transparent 72%);
+}
+.site-footer::after {
+  width: 520px; height: 320px; bottom: -130px; right: -150px;
+  background: radial-gradient(closest-side, rgba(114, 28, 244, .22), rgba(73, 29, 168, .10) 55%, transparent 72%);
+}
+@media (max-width: 640px) {
+  .section::before { width: 460px; height: 330px; }
+  .section::after { width: 400px; height: 300px; }
+  main .section:nth-of-type(3)::before, main .section:nth-of-type(4)::before, main .section:nth-of-type(5)::before { width: 440px; height: 310px; }
+  main .section:nth-of-type(3)::after, main .section:nth-of-type(5)::after { width: 420px; height: 300px; }
+  .site-footer::before { width: 560px; height: 240px; margin-left: -280px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .section::before, .section::after, .site-footer::before, .site-footer::after { animation: none !important; }
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
