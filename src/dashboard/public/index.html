@@ -989,9 +989,10 @@
             ctx.globalAlpha = 1;
         }
         function resize() {
-            var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            var dpr = Math.min(window.devicePixelRatio || 1, 1) * 0.8;
             W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
-            canvas.width = W * dpr; canvas.height = H * dpr;
+            if (W * dpr > 1600) dpr = 1600 / W;
+            canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             if (!glowSprite) glowSprite = makeGlow();
             seed();
@@ -1001,8 +1002,8 @@
             if (!running) return;
             mx += (tx - mx) * 0.045;
             my += (ty - my) * 0.045;
-            // رسم الكانفس بمعدل 30fps كافٍ لحركة النجوم ويحرر التكوين للتمرير
-            if (!t || t - lastDraw >= 33) {
+            // رسم الكانفس بمعدل ~24fps كافٍ لحركة النجوم ويحرر التكوين للتمرير
+            if (!t || t - lastDraw >= 42) {
                 lastDraw = t || 0;
                 draw(t || 0);
             }
