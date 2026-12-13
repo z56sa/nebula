@@ -13741,6 +13741,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (!valid) return;
                         document.getElementById('inpHiddenLang').value = lang;
                         sel.value = lang;
+                        var top = document.getElementById('topBotLangSelect');
+                        if (top) top.value = lang;
                     }
 
                     function selectClearPeriod(period, btn) {
@@ -15571,6 +15573,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <span class="block text-[9.5px] font-mono" style="color:#f4c04f">🪙 ${Number(_navCoins || 0).toLocaleString()}</span>
                             </span>
                         </a>
+                        <select id="topBotLangSelect" onchange="(function(sel){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bot_language:sel.value})}).then(function(r){return r.json();}).then(function(d){if(!d||!d.success){alert('❌ فشل حفظ اللغة');location.reload();return;}var h=document.getElementById('inpHiddenLang');if(h)h.value=sel.value;var s2=document.getElementById('botLangSelect');if(s2)s2.value=sel.value;}).catch(function(){alert('❌ خطأ اتصال أثناء حفظ اللغة');location.reload();});})(this)" title="لغة البوت في هذا السيرفر (تتزامن مع أمر اللغة في الديسكورد)" class="h-9 px-2.5 rounded-xl text-[10.5px] font-black cursor-pointer outline-none max-w-[150px]" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff">
+                            ${BOT_LANGS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
+                        </select>
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
                             <span>🌐</span><span>EN / AR</span>
                         </button>
