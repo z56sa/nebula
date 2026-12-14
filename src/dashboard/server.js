@@ -518,9 +518,9 @@ module.exports = function (app, client) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-menu"></use></svg>
             </button>
             <div class="crumbs">
-                <span class="crumb-root">لوحة التحكم</span>
+                <a class="crumb-root" href="#home">لوحة التحكم</a>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-chevron"></use></svg>
-                <b id="spaCrumb">الرئيسية</b>
+                <a class="crumb-current" id="spaCrumb" href="#home">الرئيسية</a>
             </div>
             <div class="top-actions">
                 <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
@@ -1268,7 +1268,7 @@ function _spaRoute() {
         if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     var crumb = document.getElementById('spaCrumb');
-    if (crumb) crumb.textContent = _spaCrumbs[h];
+    if (crumb) { crumb.textContent = _spaCrumbs[h]; crumb.setAttribute('href', '#' + h); }
     document.title = _spaTitles[h] || _spaTitles.home;
 
     if (h === 'profile' && !_spaInit.profile) { _spaInit.profile = true; _spaRefreshMe(true); }
