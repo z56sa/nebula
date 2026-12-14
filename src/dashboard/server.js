@@ -859,6 +859,7 @@ module.exports = function (app, client) {
                 <div class="shop-tabs" role="tablist" aria-label="أقسام المتجر">
                     <button type="button" class="shop-tab active" id="spaShopTabBg" data-shop-tab="bg" role="tab" aria-selected="true">الخلفيات</button>
                     <button type="button" class="shop-tab" id="spaShopTabBadges" data-shop-tab="badges" role="tab" aria-selected="false">الشارات</button>
+                    <button type="button" class="shop-tab" id="spaShopTabInventory" data-shop-tab="inventory" role="tab" aria-selected="false">المخزون</button>
                 </div>
 
                 <div class="spa-alert hidden" id="spaShopAlert" role="status"></div>
@@ -919,6 +920,8 @@ module.exports = function (app, client) {
                     <b>لا توجد شارات مطابقة</b>
                     <p>جرّب تغيير الفلتر أو البحث بكلمة أخرى.</p>
                 </div>
+
+                <div id="spaInventoryGrid" hidden aria-label="المخزون"></div>
 
                 </div>
 
@@ -1669,6 +1672,71 @@ function _spaLoadBadges(keepGrid) {
         });
 }
 
+function _spaInvItemCardHtml(it) {
+    var initial = (it.name || '#').trim().charAt(0) || '#';
+    var status = '<span class="owned-badge">' + _spaEsc(it.active ? _spaTr('مفعّل') : _spaTr('غير مفعّل')) + '</span>';
+    var foot = '<span class="shop-price">' + (Number(it.quantity || 1) > 1 ? ('×' + it.quantity + ' ') : '') + _spaEsc(it.itemType || '') + '</span>' + status;
+    var meta = _spaEsc(it.guildName || '');
+    if (it.expiresAt) meta += ' · ' + new Date(Number(it.expiresAt) * 1000).toISOString().slice(0, 10);
+    return '<article class="shop-card"><div style="display:flex;align-items:center;justify-content:center;height:150px;font-size:56px;font-weight:800;color:#e9d5ff;background:radial-gradient(closest-side,rgba(152,49,249,.28),rgba(10,4,32,.4))">' + _spaEsc(initial) + '</div><div class="shop-body"><h3>' + _spaEsc(it.name) + '</h3><p>' + meta + '</p><div class="shop-foot">' + foot + '</div></div></article>';
+}
+
+function _spaInvBgCardHtml(bg) {
+    var chip = bg.equipped ? '<span class="owned-badge">' + _spaEsc(_spaTr('مفعّل')) + '</span>' : '<span class="owned-badge">' + _spaEsc(_spaTr('مملوكة')) + '</span>';
+    return '<article class="shop-card"><img src="' + _spaEsc(bg.image) + '" alt="' + _spaEsc(bg.name) + '" loading="lazy"><div class="shop-body"><h3>' + _spaEsc(bg.name) + '</h3><div class="shop-foot">' + chip + '</div></div></article>';
+}
+
+function _spaInvBadgeCardHtml(bd) {
+    var chip = bd.equipped ? '<span class="owned-badge">' + _spaEsc(_spaTr('مفعّل')) + '</span>' : '<span class="owned-badge">' + _spaEsc(_spaTr('مملوكة')) + '</span>';
+    return '<article class="badge-card"><span class="badge-disc"><img class="badge-thumb" src="' + _spaEsc(bd.image) + '" alt="' + _spaEsc(bd.name) + '" loading="lazy"></span><div class="badge-info"><h3>' + _spaEsc(bd.name) + '</h3></div>' + chip + '</article>';
+}
+
+function _spaRenderInventory(d) {
+    var grid = document.getElementById('spaInventoryGrid');
+    if (!grid) return;
+    var items = Array.isArray(d.items) ? d.items : [];
+    var backgrounds = Array.isArray(d.backgrounds) ? d.backgrounds : [];
+    var badges = Array.isArray(d.badges) ? d.badges : [];
+    var html = '';
+    html += '<div class="badge-section-head"><h3>' + _spaEsc(_spaTr('عناصر المتجر')) + '</h3><span class="count-pill">' + items.length + '</span></div>';
+    html += items.length
+        ? '<div class="shop-grid">' + items.map(_spaInvItemCardHtml).join('') + '</div>'
+        : '<p class="side-empty">' + _spaEsc(_spaTr('مخزونك فارغ. كل مشترياتك ستظهر هنا.')) + '</p>';
+    html += '<div class="badge-section-head"><h3>' + _spaEsc(_spaTr('الخلفيات المملوكة')) + '</h3><span class="count-pill">' + backgrounds.length + '</span></div>';
+    html += backgrounds.length
+        ? '<div class="shop-grid">' + backgrounds.map(_spaInvBgCardHtml).join('') + '</div>'
+        : '<p class="side-empty">' + _spaEsc(_spaTr('مخزونك فارغ. كل مشترياتك ستظهر هنا.')) + '</p>';
+    html += '<div class="badge-section-head"><h3>' + _spaEsc(_spaTr('الشارات المملوكة')) + '</h3><span class="count-pill">' + badges.length + '</span></div>';
+    html += badges.length
+        ? '<div class="badge-grid">' + badges.map(_spaInvBadgeCardHtml).join('') + '</div>'
+        : '<p class="side-empty">' + _spaEsc(_spaTr('مخزونك فارغ. كل مشترياتك ستظهر هنا.')) + '</p>';
+    grid.innerHTML = html;
+}
+
+function _spaLoadInventory(keepGrid) {
+    var loading = document.getElementById('spaShopLoading');
+    var grid = document.getElementById('spaInventoryGrid');
+    if (!keepGrid) {
+        if (loading) loading.classList.remove('hidden');
+        if (grid) grid.hidden = true;
+    }
+    return fetch('/api/shop/inventory', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+        .then(function (d) {
+            if (d && d.success) { _spaRenderInventory(d); return true; }
+            throw new Error('bad');
+        })
+        .catch(function () { return false; })
+        .then(function (ok) {
+            if (loading) loading.classList.add('hidden');
+            if (grid) {
+                var activeTab = document.querySelector('[data-shop-tab].active');
+                grid.hidden = !(activeTab && activeTab.getAttribute('data-shop-tab') === 'inventory');
+            }
+            return ok;
+        });
+}
+
 function _spaEquipBadge(id, btn) {
     if (btn) btn.disabled = true;
     fetch('/api/shop/badges/' + encodeURIComponent(id) + '/equip', {
@@ -1718,6 +1786,7 @@ function _spaUnequipBadge(id, btn) {
 
 function _spaSwitchShopTab(tab) {
     var isBadges = tab === 'badges';
+    var isInventory = tab === 'inventory';
     document.querySelectorAll('[data-shop-tab]').forEach(function (b) {
         var on = b.getAttribute('data-shop-tab') === tab;
         b.classList.toggle('active', on);
@@ -1727,13 +1796,16 @@ function _spaSwitchShopTab(tab) {
     var badgeGrid = document.getElementById('spaBadgesGrid');
     var tools = document.getElementById('spaBadgesTools');
     var preview = document.getElementById('spaBadgePreview');
+    var invGrid = document.getElementById('spaInventoryGrid');
     var layout = document.getElementById('spaShopLayout');
     if (bgGrid) bgGrid.hidden = tab !== 'bg';
     if (badgeGrid) badgeGrid.hidden = !isBadges;
     if (tools) tools.hidden = !isBadges;
     if (preview) preview.hidden = !isBadges;
+    if (invGrid) invGrid.hidden = !isInventory;
     if (layout) layout.classList.toggle('no-preview', !isBadges);
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
+    if (isInventory) _spaLoadInventory(false);
 }
 
 function _spaOpenBadgePicker() {
@@ -3828,6 +3900,55 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!database.hasBadge(user.id, item.id)) return res.status(400).json({ success: false, error: 'الشارة غير مملوكة' });
         database.setBadgeEquipped(user.id, item.id, false);
         return res.json({ success: true, message: 'تم إلغاء تفعيل شارة "' + item.name + '"' });
+    });
+
+    // 🎒 مخزون المستخدم: عناصر متجر كل السيرفرات + الخلفيات والشارات المملوكة
+    app.get('/api/shop/inventory', apiLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        try {
+            const nowSec = Math.floor(Date.now() / 1000);
+            let items = [];
+            try {
+                items = rawDb.prepare(`
+                    SELECT ui.id, ui.item_id, ui.quantity, ui.is_active, ui.expires_at, ui.created_at,
+                           ui.guild_id, si.name AS item_name, si.item_type
+                    FROM user_inventory ui
+                    LEFT JOIN store_items si ON si.id = ui.item_id
+                    WHERE ui.user_id = ?
+                    ORDER BY ui.created_at DESC, ui.id DESC
+                `).all(String(user.id)).map(r => ({
+                    id: r.id,
+                    itemId: r.item_id,
+                    name: r.item_name || ('#' + r.item_id),
+                    itemType: r.item_type || '',
+                    guildId: r.guild_id,
+                    guildName: (client?.guilds?.cache?.get(String(r.guild_id))?.name) || String(r.guild_id),
+                    quantity: Number(r.quantity || 1),
+                    active: Number(r.is_active || 0) === 1 && (!r.expires_at || Number(r.expires_at) > nowSec),
+                    expiresAt: r.expires_at ? Number(r.expires_at) : 0,
+                    createdAt: r.created_at ? Number(r.created_at) : 0,
+                }));
+            } catch (e) { items = []; }
+            const ownedBgIds = database.getOwnedBackgroundIds(user.id);
+            let currentWallpaper = null;
+            try {
+                const wr = rawDb.prepare('SELECT MAX(wallpaper) as w FROM users WHERE user_id = ?').get(String(user.id));
+                currentWallpaper = wr?.w || null;
+            } catch (e) {}
+            const backgrounds = (typeof _SHOP_CATALOG !== 'undefined' ? _SHOP_CATALOG : [])
+                .filter(b => ownedBgIds.has(b.id))
+                .map(b => ({ id: b.id, name: b.name, image: b.image, equipped: currentWallpaper === b.id }));
+            const ownedBadgeIds = database.getOwnedBadgeIds(user.id);
+            const equippedIds = database.getEquippedBadgeIds(user.id);
+            const badges = SHOP_BADGES
+                .filter(b => ownedBadgeIds.has(b.id))
+                .map(b => ({ id: b.id, name: b.name, image: b.image, equipped: equippedIds.includes(b.id) }));
+            return res.json({ success: true, items, backgrounds, badges });
+        } catch (e) {
+            console.error('[SHOP INVENTORY]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء قراءة المخزون' });
+        }
     });
 
     // 🔒 إعدادات الخصوصية (SPA) — قراءة وحفظ مفاتيح التشغيل/الإيقاف للمستخدم الحالي
