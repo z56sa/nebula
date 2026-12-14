@@ -505,9 +505,7 @@ module.exports = function (app, client) {
             </div>
             <div class="top-actions">
                 <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
-                <button type="button" class="btn btn-soft btn-sm" onclick="location.reload()">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-refresh"></use></svg><span>تحديث</span>
-                </button>
+                <button type="button" class="btn btn-soft btn-sm nebula-lang-toggle-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><span>🌐</span></button>
             </div>
         </header>
 

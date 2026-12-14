@@ -1321,6 +1321,9 @@
             dd.style.top = '70px';
             dd.style.insetInlineEnd = '12px';
         }
+        const ddr = dd.getBoundingClientRect();
+        if (ddr.left < 8) { dd.style.left = '8px'; dd.style.right = 'auto'; }
+        else if (ddr.right > window.innerWidth - 8) { dd.style.right = '8px'; dd.style.left = 'auto'; }
         setTimeout(function() {
             document.addEventListener('click', langDropdownOutside, true);
             document.addEventListener('keydown', langDropdownEsc, true);
@@ -1491,7 +1494,7 @@
         if (btn) {
             e.preventDefault();
             e.stopPropagation();
-            toggleLang();
+            toggleLang(btn);
         }
     }, true);
 
