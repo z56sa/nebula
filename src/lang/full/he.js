@@ -72,7 +72,7 @@ module.exports = { 'he': {
   "economy.taxline.set": "✅ קו המס הוגדר בהצלחה!",
   "economy.taxroom.set": "✅ ערוץ המס הוגדר בהצלחה!",
   "economy.shop.view_title": "🛒 חנות השרת וכלים מותאמים אישית",
-  "economy.shop.view_desc": "שלום <@{user}>! היתרה שלך: **{coins}** Orbit Orbit.\nבחר מה שמתאים לך וקנה ישירות עם פקודות הסלאש למטה:",
+  "economy.shop.view_desc": "שלום <@{user}>! היתרה שלך: **{coins}** Orbit.\nבחר מה שמתאים לך וקנה ישירות עם פקודות הסלאש למטה:",
   "economy.shop.view_roles_title": "👑 תפקידים מותאמים אישית",
   "economy.shop.view_roles_value": "• **תפקיד מותאם אישית מלא (30 יום):** `{price}` Orbit\n  *(אתה קובע את השם ואת צבע ה־HEX, ניתן אוטומטית)*\n  👉 קנייה: `/shop buy-role name:name color:#hex`",
   "economy.shop.view_rent_title": "🎙️ השכרת חדרים פרטיים",

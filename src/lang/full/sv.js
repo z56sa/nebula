@@ -72,7 +72,7 @@ module.exports = { sv: {
   'economy.taxline.set': "✅ Skattelinjen har ställts in!",
   'economy.taxroom.set': "✅ Skattekanalen har ställts in!",
   'economy.shop.view_title': "🛒 Serverbutik & anpassade verktyg",
-  'economy.shop.view_desc': "Hej <@{user}>! Ditt saldo: **{coins}** Orbit Orbit.\nVälj det som passar dig och köp direkt med slash-kommandona nedan:",
+  'economy.shop.view_desc': "Hej <@{user}>! Ditt saldo: **{coins}** Orbit.\nVälj det som passar dig och köp direkt med slash-kommandona nedan:",
   'economy.shop.view_roles_title': "👑 Anpassade roller",
   'economy.shop.view_roles_value': "• **Helt anpassad roll (30 dagar):** `{price}` Orbit\n  *(Du anger namn och HEX-färg, tilldelas automatiskt)*\n  👉 Köp: `/shop buy-role name:name color:#hex`",
   'economy.shop.view_rent_title': "🎙️ Uthyrning av privata rum",

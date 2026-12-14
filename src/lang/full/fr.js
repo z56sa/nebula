@@ -72,7 +72,7 @@ module.exports = { fr: {
   'economy.taxline.set': "✅ Ligne de taxe définie avec succès !",
   'economy.taxroom.set': "✅ Salon de taxe défini avec succès !",
   'economy.shop.view_title': "🛒 Boutique du serveur et outils personnalisés",
-  'economy.shop.view_desc': "Bonjour <@{user}> ! Votre solde : **{coins}** Orbit Orbit.\nChoisissez ce qui vous convient et achetez directement avec les commandes slash ci-dessous :",
+  'economy.shop.view_desc': "Bonjour <@{user}> ! Votre solde : **{coins}** Orbit.\nChoisissez ce qui vous convient et achetez directement avec les commandes slash ci-dessous :",
   'economy.shop.view_roles_title': "👑 Rôles personnalisés",
   'economy.shop.view_roles_value': "• **Rôle entièrement personnalisé (30 jours) :** `{price}` Orbit\n  *(Vous définissez son nom et sa couleur HEX, attribution automatique)*\n  👉 Acheter : `/shop buy-role name:name color:#hex`",
   'economy.shop.view_rent_title': "🎙️ Location de salons privés",

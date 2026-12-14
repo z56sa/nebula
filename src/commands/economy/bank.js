@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { orbitCoinAttachment } = require('../../utils/coinImage');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
@@ -64,8 +65,9 @@ module.exports = {
             { name: t(lang, 'economy.bank.deposit_field'), value: `\`${amount.toLocaleString()}\` Orbit`, inline: true },
             { name: t(lang, 'economy.bank.field_wallet'), value: `\`${res.wallet.toLocaleString()}\` Orbit`, inline: true },
             { name: t(lang, 'economy.bank.field_bank'), value: `\`${res.bank.toLocaleString()}\` Orbit`, inline: true }
-          ).setTimestamp();
-        return reply({ embeds: [embed] });
+          ).setThumbnail('attachment://orbit-coin.png').setTimestamp();
+        const _coinB1 = orbitCoinAttachment();
+        return reply(_coinB1 ? { embeds: [embed], files: [_coinB1] } : { embeds: [embed] });
       } catch (err) {
         if (err.message === 'INSUFFICIENT_WALLET') {
           return reply({ content: t(lang, 'economy.bank.deposit_insufficient', { wallet: wallet.toLocaleString() }), flags: 64 });
@@ -82,8 +84,9 @@ module.exports = {
             { name: t(lang, 'economy.bank.withdraw_field'), value: `\`${amount.toLocaleString()}\` Orbit`, inline: true },
             { name: t(lang, 'economy.bank.field_wallet'), value: `\`${res.wallet.toLocaleString()}\` Orbit`, inline: true },
             { name: t(lang, 'economy.bank.field_bank'), value: `\`${res.bank.toLocaleString()}\` Orbit`, inline: true }
-          ).setTimestamp();
-        return reply({ embeds: [embed] });
+          ).setThumbnail('attachment://orbit-coin.png').setTimestamp();
+        const _coinB1 = orbitCoinAttachment();
+        return reply(_coinB1 ? { embeds: [embed], files: [_coinB1] } : { embeds: [embed] });
       } catch (err) {
         if (err.message === 'INSUFFICIENT_BANK') {
           return reply({ content: t(lang, 'economy.bank.withdraw_insufficient', { bank: bank.toLocaleString() }), flags: 64 });

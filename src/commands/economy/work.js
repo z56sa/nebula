@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { orbitCoinAttachment } = require('../../utils/coinImage');
 const db = require('../../database');
 const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -72,12 +73,14 @@ module.exports = {
       .setTitle(job.title)
       .setDescription(`${job.msg}${bonusText}`)
       .addFields(
-        { name: t(lang, 'economy.work.field_salary'), value: `\`+${reward.toLocaleString()}\` Orbit Orbit`, inline: true },
+        { name: t(lang, 'economy.work.field_salary'), value: `\`+${reward.toLocaleString()}\` Orbit`, inline: true },
         { name: t(lang, 'economy.work.field_balance'), value: `\`${(newUserData.coins || newUserData.credits || 0).toLocaleString()}\` Orbit`, inline: true }
       )
+      .setThumbnail('attachment://orbit-coin.png')
       .setFooter({ text: t(lang, 'economy.work.footer') })
       .setTimestamp();
 
-    await reply({ embeds: [embed] });
+    const _coinW = orbitCoinAttachment();
+    await reply(_coinW ? { embeds: [embed], files: [_coinW] } : { embeds: [embed] });
   }
 };

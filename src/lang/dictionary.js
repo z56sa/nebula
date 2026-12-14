@@ -350,7 +350,7 @@ module.exports = {
 
     // ===== economy.shop =====
     'economy.shop.view_title': '🛒 متجر السيرفر الشامل والأدوات المخصصة',
-    'economy.shop.view_desc': 'مرحباً <@{user}>! رصيدك الحالي: **{coins}** Orbit Orbit.\nاختر ما يناسبك واشترِه مباشرة باستخدام أوامر السلاش أدناه:',
+    'economy.shop.view_desc': 'مرحباً <@{user}>! رصيدك الحالي: **{coins}** Orbit.\nاختر ما يناسبك واشترِه مباشرة باستخدام أوامر السلاش أدناه:',
     'economy.shop.view_roles_title': '👑 الرتب الخاصة (Custom Roles)',
     'economy.shop.view_roles_value': '• **رتبة مخصصة بالكامل (30 يوماً):** `{price}` Orbit\n  *(تحدد اسمها ولونها الخاص HEX بالكامل وتُمنح لك تلقائياً)*\n  👉 الشراء: `/shop buy-role name:اسم color:#hex`',
     'economy.shop.view_rent_title': '🎙️ استئجار الغرف الخاصة (Room Rentals)',

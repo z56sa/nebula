@@ -72,7 +72,7 @@ module.exports = { de: {
   'economy.taxline.set': "✅ Steuerlinie erfolgreich gesetzt!",
   'economy.taxroom.set': "✅ Steuerkanal erfolgreich gesetzt!",
   'economy.shop.view_title': "🛒 Server-Shop & eigene Tools",
-  'economy.shop.view_desc': "Hallo <@{user}>! Dein Guthaben: **{coins}** Orbit Orbit.\nWähle, was zu dir passt, und kaufe direkt über die Slash-Befehle unten:",
+  'economy.shop.view_desc': "Hallo <@{user}>! Dein Guthaben: **{coins}** Orbit.\nWähle, was zu dir passt, und kaufe direkt über die Slash-Befehle unten:",
   'economy.shop.view_roles_title': "👑 Eigene Rollen",
   'economy.shop.view_roles_value': "• **Vollständig eigene Rolle (30 Tage):** `{price}` Orbit\n  *(Du legst Name und HEX-Farbe fest, wird automatisch vergeben)*\n  👉 Kaufen: `/shop buy-role name:name color:#hex`",
   'economy.shop.view_rent_title': "🎙️ Private Raumvermietung",

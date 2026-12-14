@@ -72,7 +72,7 @@ module.exports = { 'zh-cn': {
   "economy.taxline.set": "✅ 税费分隔线设置成功！",
   "economy.taxroom.set": "✅ 税费频道设置成功！",
   "economy.shop.view_title": "🛒 服务器商店与自定义工具",
-  "economy.shop.view_desc": "你好 <@{user}>！你的余额：**{coins}** Orbit Orbit。\n选择你喜欢的商品，使用下方斜杠命令直接购买：",
+  "economy.shop.view_desc": "你好 <@{user}>！你的余额：**{coins}** Orbit。\n选择你喜欢的商品，使用下方斜杠命令直接购买：",
   "economy.shop.view_roles_title": "👑 自定义身份组",
   "economy.shop.view_roles_value": "• **完全自定义身份组（30天）：** `{price}` Orbit\n  *（名称和HEX颜色由你决定，自动发放）*\n  👉 购买：`/shop buy-role name:name color:#hex`",
   "economy.shop.view_rent_title": "🎙️ 私人房间租赁",

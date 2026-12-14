@@ -9,7 +9,7 @@ window.NebulaDashDict = {
   // ---- Top-frequency UI (nodes.txt) ----
   "حذف 🗑️": "Delete 🗑️",
   "إضافة": "Add",
-  "السعر (Orbit Orbit)": "Price (Orbit Orbit)",
+  "السعر (Orbit)": "Price (Orbit)",
   "إزالة الصورة": "Remove image",
   "البوت لا يملك صلاحيات حرجة الآن": "Bot currently holds no critical permissions",
   "لا توجد صورة": "No image",

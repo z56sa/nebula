@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { orbitCoinAttachment } = require('../../utils/coinImage');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
@@ -51,13 +52,15 @@ module.exports = {
         .setDescription(
           t(guildId, 'economy.pay.from') + ` <@${sender.id}>\n` +
           t(guildId, 'economy.pay.to') + ` <@${recipient.id}>\n` +
-          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** Orbit\n\n` +
+          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit**\n\n` +
           t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` Orbit`
         )
+        .setThumbnail('attachment://orbit-coin.png')
         .setFooter({ text: t(guildId, 'economy.pay.footer'), iconURL: interaction.guild.iconURL({ dynamic: true }) })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [embed] });
+      const _coinA = orbitCoinAttachment();
+      await interaction.reply(_coinA ? { embeds: [embed], files: [_coinA] } : { embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
         return interaction.reply({ content: '❌ لا يمكن تحويل Orbit من حساب رصيده لا نهائي!', flags: 64 });
@@ -109,13 +112,15 @@ module.exports = {
         .setDescription(
           t(guildId, 'economy.pay.from') + ` <@${sender.id}>\n` +
           t(guildId, 'economy.pay.to') + ` <@${recipient.id}>\n` +
-          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** Orbit\n\n` +
+          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit**\n\n` +
           t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` Orbit`
         )
+        .setThumbnail('attachment://orbit-coin.png')
         .setFooter({ text: t(guildId, 'economy.pay.footer'), iconURL: message.guild.iconURL({ dynamic: true }) })
         .setTimestamp();
 
-      await message.reply({ embeds: [embed] });
+      const _coinP = orbitCoinAttachment();
+      await message.reply(_coinP ? { embeds: [embed], files: [_coinP] } : { embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
         return message.reply({ content: '❌ لا يمكن تحويل Orbit من حساب رصيده لا نهائي!' });
