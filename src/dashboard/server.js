@@ -2455,6 +2455,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
     });
 
+    app.get('/status', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'status.html')));
     app.get('/protection', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'protection.html')));
     app.get('/tickets', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'tickets.html')));
     app.get('/custom-commands', (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'custom-commands.html')));
@@ -8487,6 +8488,27 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="space-y-2">${shopRowsHtml}</div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
+                            <h4 class="text-sm font-black text-white">🎨 عناصر تجميلية (إطارات صور / شارات / عناوين بروفايل)</h4>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="addCosmeticItem()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة عنصر تجميلي</button>
+                                <input type="text" id="cosItemName" placeholder="اسم العنصر" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="number" id="cosItemPrice" placeholder="السعر بـOrbit" min="0" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <select id="cosItemType" class="bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                    <option value="avatar_frame">إطار صورة (avatar_frame)</option>
+                                    <option value="badge">شارة (badge)</option>
+                                    <option value="profile_title">عنوان بروفايل (profile_title)</option>
+                                </select>
+                            </div>
+                            <p class="text-[11px] text-gray-400">تُفعَّل من الأعضاء بأمر <span class="font-mono">/account cosmetics</span> في الديسكورد بعد شرائها من المتجر.</p>
+                            <div class="space-y-2">${(() => {
+                                try {
+                                    const cis = db.prepare("SELECT * FROM store_items WHERE guild_id = ? AND item_type IN ('avatar_frame','badge','profile_title') ORDER BY id DESC LIMIT 20").all(guildId);
+                                    if (!cis.length) return '<p class="text-xs text-gray-400 text-center py-3">لا توجد عناصر تجميلية بعد.</p>';
+                                    return cis.map(c => `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2 text-xs"><button type="button" onclick="removeCosmeticItem(${c.id})" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg font-bold cursor-pointer">حذف</button><span class="text-white font-bold">${escHtml(c.name)} — [${escHtml(c.item_type)}] ${Number(c.price).toLocaleString('en-US')} Orbit</span></div>`).join('');
+                                } catch { return '<p class="text-xs text-gray-400 text-center py-3">لا توجد عناصر تجميلية بعد.</p>'; }
+                            })()}</div>
+                        </div>
+                        <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
                             <h4 class="text-sm font-black text-white">📩 إرسال لوحة المتجر للروم (لشراء الأعضاء مباشرة)</h4>
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="button" onclick="sendShopEmbed()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">📩 إرسال للروم</button>
@@ -8523,6 +8545,24 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="space-y-2">${badgesRowsHtml}</div>
                         </div>
                         <script>
+                            async function addCosmeticItem() {
+                                const name = document.getElementById('cosItemName')?.value?.trim();
+                                const price = Number(document.getElementById('cosItemPrice')?.value || 0);
+                                const item_type = document.getElementById('cosItemType')?.value;
+                                if (!name || price < 0) return alert('أدخل اسم العنصر وسعراً صحيحاً');
+                                const res = await fetch('/api/guild/${guildId}/store/admin/items', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ name, price, item_type })
+                                });
+                                const d = await res.json().catch(() => ({}));
+                                if (!d.success) return alert(d.error || 'حدث خطأ');
+                                location.reload();
+                            }
+                            async function removeCosmeticItem(id) {
+                                await fetch('/api/guild/${guildId}/store/admin/items/' + id, { method: 'DELETE' }).catch(() => {});
+                                location.reload();
+                            }
                             async function addShopRole() {
                                 const roleId = document.querySelector('[name="shop_role_id"]')?.value;
                                 const price = Number(document.getElementById('shopRolePrice')?.value || 0);

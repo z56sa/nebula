@@ -200,15 +200,15 @@ module.exports = {
     .addSubcommand(sub =>
       sub.setName('transfer')
         .setDescription('Transfer one of your shop items to another member')
-        .addIntegerOption(opt =>
-          opt.setName('item_id').setDescription('Inventory row id shown as (#id) in /account inventory').setRequired(true))
+        .addStringOption(opt =>
+          opt.setName('item_id').setDescription('Inventory item (choose from your items)').setAutocomplete(true).setRequired(true))
         .addUserOption(opt =>
           opt.setName('user').setDescription('Member to receive the item').setRequired(true)))
     .addSubcommand(sub =>
       sub.setName('activate')
         .setDescription('Activate or deactivate one of your shop items')
-        .addIntegerOption(opt =>
-          opt.setName('item_id').setDescription('Your inventory row id').setRequired(true))
+        .addStringOption(opt =>
+          opt.setName('item_id').setDescription('Inventory item (choose from your items)').setAutocomplete(true).setRequired(true))
         .addBooleanOption(opt =>
           opt.setName('active').setDescription('True to activate, false to deactivate').setRequired(false)))
     .addSubcommand(sub =>
@@ -240,7 +240,25 @@ module.exports = {
   async autocomplete(interaction) {
     try {
       const focused = interaction.options.getFocused(true);
-      if (!focused || focused.name !== 'item') return interaction.respond([]);
+      if (!focused) return interaction.respond([]);
+      if (focused.name === 'item_id') {
+        const q = String(focused.value || '').toLowerCase();
+        let rows = [];
+        try {
+          rows = rawDb().prepare(`
+            SELECT ui.id, si.name AS item_name
+            FROM user_inventory ui LEFT JOIN store_items si ON si.id = ui.item_id
+            WHERE ui.user_id = ? AND ui.guild_id = ?
+            ORDER BY ui.created_at DESC, ui.id DESC LIMIT 25
+          `).all(String(interaction.user.id), String(interaction.guildId));
+        } catch (e) {}
+        const invChoices = rows.map(r => ({
+          name: ((r.item_name || ('#' + r.item_id)) + ' (#' + r.id + ')').slice(0, 100),
+          value: String(r.id),
+        })).filter(c => c.value.includes(q) || c.name.toLowerCase().includes(q)).slice(0, 25);
+        return interaction.respond(invChoices);
+      }
+      if (focused.name !== 'item') return interaction.respond([]);
       const q = String(focused.value || '').toLowerCase();
       let typeFilter = null;
       try { typeFilter = interaction.options.getString('type'); } catch (e) {}
@@ -308,7 +326,7 @@ module.exports = {
         : t(lang, 'account.delete_failed'));
     }
     if (sub === 'transfer') {
-      const itemId = Number(interaction.options.getInteger('item_id') || 0);
+      const itemId = Number(interaction.options.getString('item_id') || 0);
       const target = interaction.options.getUser('user');
       if (!target || String(target.id) === String(interaction.user.id)) {
         return interaction.reply({ content: t(lang, 'account.transfer_not_owned'), flags: 64 });
@@ -324,7 +342,7 @@ module.exports = {
       return interaction.reply({ content: t(lang, 'account.transfer_done', { user: target.toString() }), flags: 64 });
     }
     if (sub === 'activate') {
-      const itemId = Number(interaction.options.getInteger('item_id') || 0);
+      const itemId = Number(interaction.options.getString('item_id') || 0);
       const activeOpt = interaction.options.getBoolean('active');
       const active = activeOpt === null || activeOpt === undefined ? true : activeOpt;
       let row = null;
