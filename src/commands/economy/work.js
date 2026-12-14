@@ -8,11 +8,11 @@ const WORK_COOLDOWN = 4 * 60 * 60 * 1000; // 4 ساعات
 
 module.exports = {
   name: 'work',
-  description: 'اعمل لتكسب عملة الذهب (كل 4 ساعات)',
+  description: 'اعمل لتكسب عملة Orbit (كل 4 ساعات)',
   aliases: ['اشتغل', 'شغل'],
   data: new SlashCommandBuilder()
     .setName('work')
-    .setDescription('اعمل لتكسب عملة الذهب 🪙 💼'),
+    .setDescription('اعمل لتكسب عملة Orbit 🪙 💼'),
 
   async execute(interaction) {
     await interaction.deferReply();

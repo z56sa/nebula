@@ -4,11 +4,11 @@ const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'pay',
-  description: 'تحويل عملات الذهب 🪙 إلى عضو آخر في السيرفر',
+  description: 'تحويل عملات Orbit 🪙 إلى عضو آخر في السيرفر',
   aliases: ['transfer', 'تحويل', 'ارسال', 'send', 'pay'],
   data: new SlashCommandBuilder()
     .setName('pay')
-    .setDescription('تحويل عملات الذهب 🪙 إلى عضو آخر')
+    .setDescription('تحويل عملات Orbit 🪙 إلى عضو آخر')
     .addUserOption(opt =>
       opt.setName('user')
         .setDescription('العضو المراد التحويل إليه')
@@ -60,7 +60,7 @@ module.exports = {
       await interaction.reply({ embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
-        return interaction.reply({ content: '❌ لا يمكن تحويل الذهب من حساب ذهبه لانهائي!', flags: 64 });
+        return interaction.reply({ content: '❌ لا يمكن تحويل Orbit من حساب رصيده لا نهائي!', flags: 64 });
       }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);
@@ -118,7 +118,7 @@ module.exports = {
       await message.reply({ embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
-        return message.reply({ content: '❌ لا يمكن تحويل الذهب من حساب ذهبه لانهائي!' });
+        return message.reply({ content: '❌ لا يمكن تحويل Orbit من حساب رصيده لا نهائي!' });
       }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);

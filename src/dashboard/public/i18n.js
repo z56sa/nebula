@@ -607,7 +607,7 @@
         "إجراء غير معروف": "Unknown action",
         "تم تحديث الرصيد وحفظه فوراً في قاعدة البيانات": "Balance updated and saved to database instantly",
         "لا توجد بيانات خبرة مسجلة بعد": "No XP data recorded yet",
-        "لا توجد بيانات ذهب مسجلة بعد": "No gold data recorded yet",
+        "لا توجد بيانات ذهب مسجلة بعد": "No Orbit data recorded yet",
         "لا توجد بيانات نشاط حتى الآن": "No activity data yet",
         "✓ مفعّل حالياً": "✓ Currently Active",
         "مجهزة على بطاقتك 🪪": "Equipped on your card 🪪",

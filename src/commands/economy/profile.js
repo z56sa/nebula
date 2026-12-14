@@ -28,7 +28,7 @@ module.exports = {
     userData.wallpaper_url = (savedWp && savedWp !== 'default') ? savedWp : '';
     const rankData = db.getUserRank(targetUser.id, interaction.guild.id) || { xp: 0, level: 0, rank: 1 };
 
-    // 🌐 جلب رصيد الذهب والإحصائيات الحية مباشرة من Turso Cloud
+    // 🌐 جلب رصيد Orbit والإحصائيات الحية مباشرة من Turso Cloud
     try {
       if (db.getTursoUser) {
         const tursoData = await db.getTursoUser(targetUser.id);
@@ -57,7 +57,7 @@ module.exports = {
       console.error('[PROFILE] Turso fetch error:', e.message);
     }
 
-    // التأكد من جلب رصيد الذهب الفعلي للمستخدم محلياً كـ fallback إضافي
+    // التأكد من جلب رصيد Orbit الفعلي للمستخدم محلياً كـ fallback إضافي
     try {
       const rawDb = db.getDb?.();
       if (rawDb) {
@@ -119,7 +119,7 @@ module.exports = {
     userData.wallpaper_url = db.getWallpaper(targetUser.id);
     const rankData = db.getUserRank(targetUser.id, message.guild.id) || { xp: 0, level: 0, rank: 1 };
 
-    // 🌐 جلب رصيد الذهب والإحصائيات الحية مباشرة من Turso Cloud
+    // 🌐 جلب رصيد Orbit والإحصائيات الحية مباشرة من Turso Cloud
     try {
       if (db.getTursoUser) {
         const tursoData = await db.getTursoUser(targetUser.id);
@@ -148,7 +148,7 @@ module.exports = {
       console.error('[PROFILE] Turso fetch error:', e.message);
     }
 
-    // التأكد من جلب رصيد الذهب الفعلي للمستخدم محلياً كـ fallback إضافي
+    // التأكد من جلب رصيد Orbit الفعلي للمستخدم محلياً كـ fallback إضافي
     try {
       const rawDb = db.getDb?.();
       if (rawDb) {

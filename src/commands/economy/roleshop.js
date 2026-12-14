@@ -6,14 +6,14 @@ const { checkAndAwardAutoBadges } = require('../../utils/autoBadges');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('roleshop')
-    .setDescription('متجر الرتب بالذهب والأوسمة التلقائية')
+    .setDescription('متجر الرتب بعملة Orbit والأوسمة التلقائية')
     .addSubcommand(sub =>
       sub.setName('list').setDescription('عرض الرتب المتاحة للشراء')
     )
     .addSubcommand(sub =>
       sub
         .setName('buy')
-        .setDescription('شراء رتبة برصيد الذهب')
+        .setDescription('شراء رتبة برصيد Orbit')
         .addRoleOption(opt =>
           opt.setName('role').setDescription('الرتبة المراد شراؤها').setRequired(true)
         )
@@ -23,7 +23,7 @@ module.exports = {
         .setName('add')
         .setDescription('إضافة رتبة للمتجر (للإدارة)')
         .addRoleOption(opt => opt.setName('role').setDescription('الرتبة').setRequired(true))
-        .addIntegerOption(opt => opt.setName('price').setDescription('السعر بالذهب').setRequired(true).setMinValue(1))
+        .addIntegerOption(opt => opt.setName('price').setDescription('السعر بعملة Orbit').setRequired(true).setMinValue(1))
     )
     .addSubcommand(sub =>
       sub

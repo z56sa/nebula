@@ -2986,7 +2986,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 
             // === تنفيذ الشراء كـ Transaction ===
             const purchaseTransaction = rawDb.transaction(() => {
-                // خصم الذهب
+                // خصم Orbit
                 rawDb.prepare(`UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?`).run(item.price, userId, guildId);
 
                 // تقليل المخزون إن كان محدوداً
@@ -4260,14 +4260,14 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 if (_isEn()) {
                     alert('🎉 Successfully received ' + data.amount + ' gold! Your new balance: ' + data.newBalance.toLocaleString() + ' 🪙');
                 } else {
-                    alert('🎉 تم استلام ' + data.amount + ' ذهب بنجاح! رصيدك الجديد: ' + data.newBalance.toLocaleString() + ' 🪙');
+                    alert('🎉 تم استلام ' + data.amount + ' Orbit بنجاح! رصيدك الجديد: ' + data.newBalance.toLocaleString() + ' 🪙');
                 }
                 // ✅ تحديث الأرقام مباشرة بدون إعادة تحميل الصفحة
-                // تحديث رصيد الذهب في كل مكان يظهر فيه
+                // تحديث رصيد Orbit في كل مكان يظهر فيه
                 document.querySelectorAll('#userCoinsDisplay, .user-coins-val').forEach(function(el) {
                     el.textContent = Number(data.newBalance).toLocaleString();
                 });
-                // تحديث رصيد الذهب في الهيدر
+                // تحديث رصيد Orbit في الهيدر
                 document.querySelectorAll('.text-yellow-400.font-mono').forEach(function(el) {
                     el.textContent = '🪙 ' + Number(data.newBalance).toLocaleString() + ' Orbit';
                 });
@@ -4361,7 +4361,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const data = await res.json();
             if (data.success) {
                 alert(_t('✅ تم الشراء والتفعيل بنجاح!'));
-                // ✅ تحديث رصيد الذهب بدون reload
+                // ✅ تحديث رصيد Orbit بدون reload
                 if (data.newBalance !== undefined) {
                     var coinsDisplay = document.getElementById('userCoinsDisplay');
                     if (coinsDisplay) coinsDisplay.textContent = data.newBalance.toLocaleString();
@@ -4817,8 +4817,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                                     <div style="display:flex;align-items:center;gap:14px">
                                         <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);color:var(--copper)">🏆</div>
                                         <div>
-                                            <h2 class="mk-h2">أغنى الأثرياء — الذهب</h2>
-                                            <p class="mk-lead">أعلى 20 عضو برصيد الذهب</p>
+                                            <h2 class="mk-h2">أغنى الأثرياء — Orbit</h2>
+                                            <p class="mk-lead">أعلى 20 عضو برصيد Orbit</p>
                                         </div>
                                     </div>
                                     <div style="text-align:end">
@@ -7541,10 +7541,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
-                            <h4 class="text-sm font-black text-white">🛒 إدارة متجر الرتب بالذهب</h4>
+                            <h4 class="text-sm font-black text-white">🛒 إدارة متجر الرتب بعملة Orbit</h4>
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="button" onclick="addShopRole()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة للمتجر</button>
-                                <input type="number" id="shopRolePrice" placeholder="السعر بالذهب" min="1" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="number" id="shopRolePrice" placeholder="السعر بـOrbit" min="1" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 ${renderRoleSelect('shop_role_id', '')}
                             </div>
                             <div class="space-y-2">${shopRowsHtml}</div>
@@ -13071,7 +13071,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     { name: 'balance',      cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'عرض رصيدك الحالي من العملات' },
                     { name: 'bank',         cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'نظام البنك' },
                     { name: 'daily',        cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'احصل على مكافأتك اليومية' },
-                    { name: 'pay',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحويل عملات الذهب إلى عضو آخر' },
+                    { name: 'pay',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحويل عملات Orbit إلى عضو آخر' },
                     { name: 'set-tax-line', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحديد خط لروم الضريبة' },
                     { name: 'set-tax-room', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحديد روم حساب الضريبة' },
                     { name: 'tax',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'حساب ضريبة بروبوت' },
@@ -16910,7 +16910,7 @@ ${embedScriptHtml}
             const lines = items.map(it => `• <@&${it.role_id}> — **${it.price}** 🪙`).join('\n');
             const embed = new EmbedBuilder()
                 .setColor('#8b5cf6')
-                .setTitle('🛒 متجر الرتب بالذهب')
+                .setTitle('🛒 متجر الرتب بعملة Orbit')
                 .setDescription(`اختر الرتبة التي تريد شراءها من القائمة بالأسفل:\n\n${lines}`)
                 .setFooter({ text: guild.name, iconURL: guild.iconURL({ dynamic: true }) || undefined });
 

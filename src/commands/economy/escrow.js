@@ -19,7 +19,7 @@ module.exports = {
   ensureEscrowTable,
   data: new SlashCommandBuilder()
     .setName('escrow')
-    .setDescription('نظام الوساطة الآمنة والضمان بالذهب')
+    .setDescription('نظام الوساطة الآمنة والضمان بعملة Orbit')
     .addSubcommand(sub =>
       sub.setName('create').setDescription('إنشاء صفقة بضمان البوت')
         .addUserOption(o => o.setName('seller').setDescription('البائع').setRequired(true))
@@ -27,7 +27,7 @@ module.exports = {
         .addStringOption(o => o.setName('description').setDescription('وصف الصفقة أو الخدمة').setRequired(true))
         .addStringOption(o => o.setName('currency').setDescription('طريقة الدفع').setRequired(false)
           .addChoices(
-            { name: '🪙 ذهب Nebula (حجز تلقائي)', value: 'nebula' },
+            { name: '🪙 عملة Orbit (حجز تلقائي)', value: 'nebula' },
             { name: '💳 ProBot Credits (تحقق تلقائي)', value: 'probot' },
             { name: '🏦 تحويل يدوي / بنكي (إيصال)', value: 'manual' }
           )
@@ -63,7 +63,7 @@ module.exports = {
 
     const tradeId = info.lastInsertRowid;
     try { db.prepare('UPDATE escrow_trades SET channel_id = ? WHERE id = ?').run(interaction.channel.id, tradeId); } catch {}
-    const currLabel = currency === 'nebula' ? '🪙 ذهب Nebula' : (currency === 'probot' ? '💳 ProBot Credits' : '🏦 تحويل يدوي');
+    const currLabel = currency === 'nebula' ? '🪙 عملة Orbit' : (currency === 'probot' ? '💳 ProBot Credits' : '🏦 تحويل يدوي');
     const taxedProbot = Math.ceil(amount / 0.95);
     const statusText = currency === 'nebula'
       ? '🔒 المبلغ محجوز لدى البوت'
@@ -84,7 +84,7 @@ module.exports = {
 
     const buttons = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(`escrow_confirm_${tradeId}`).setLabel('✅ تأكيد الاستلام').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(`escrow_cancel_${tradeId}`).setLabel('❌ إلغاء وإرجاع الذهب').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`escrow_cancel_${tradeId}`).setLabel('❌ إلغاء وإرجاع Orbit').setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId(`escrow_dispute_${tradeId}`).setLabel('⚖️ نزاع / مشرف').setStyle(ButtonStyle.Danger)
     );
 

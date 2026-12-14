@@ -293,7 +293,7 @@ module.exports = {
         const balEmbed = new EmbedBuilder()
           .setColor('#2563EB')
           .setTitle('🪙 محفظتك في Nebula | رصيد السيرفر والداشبورد')
-          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة الذهب هو:\n\n✨ **${userCoins.toLocaleString()}** Orbit 🪙\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
+          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة Orbit هو:\n\n✨ **${userCoins.toLocaleString()}** Orbit 🪙\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
           .setFooter({ text: 'Nebula Economy System • متزامن مع تورسو' })
           .setTimestamp();
         return interaction.editReply({ embeds: [balEmbed] });
@@ -1173,7 +1173,7 @@ module.exports = {
           db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
         }
         await interaction.message.edit({ components: [] }).catch(() => {});
-        return interaction.editReply({ content: `🗑️ تم إلغاء المزاد #${auctionId} وإرجاع الذهب للمزايد.` });
+        return interaction.editReply({ content: `🗑️ تم إلغاء المزاد #${auctionId} وإرجاع Orbit للمزايد.` });
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('auction_bid_')) {

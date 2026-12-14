@@ -22,12 +22,12 @@ module.exports = {
   ensureAuctionTable,
   data: new SlashCommandBuilder()
     .setName('auction')
-    .setDescription('إنشاء مزاد حي مرتبط بعملة الذهب')
+    .setDescription('إنشاء مزاد حي مرتبط بعملة Orbit')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub =>
       sub.setName('start').setDescription('بدء مزاد جديد')
         .addStringOption(o => o.setName('item').setDescription('اسم العنصر أو الجائزة').setRequired(true))
-        .addIntegerOption(o => o.setName('start_price').setDescription('السعر الابتدائي بالذهب').setRequired(true).setMinValue(1))
+        .addIntegerOption(o => o.setName('start_price').setDescription('السعر الابتدائي بعملة Orbit').setRequired(true).setMinValue(1))
         .addIntegerOption(o => o.setName('min_bid').setDescription('أقل قيمة مزايدة').setRequired(true).setMinValue(1))
         .addIntegerOption(o => o.setName('minutes').setDescription('مدة المزاد بالدقائق').setRequired(true).setMinValue(1).setMaxValue(1440))
         .addRoleOption(o => o.setName('role').setDescription('رتبة تُسلم للفائز تلقائياً (اختياري)').setRequired(false))
