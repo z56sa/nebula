@@ -33,7 +33,7 @@ module.exports = {
       })
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` 🪙`, inline: true },
+        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` Orbit`, inline: true },
         { name: t(lang, 'economy.balance.field_level'), value: `\`${level}\``, inline: true },
         { name: t(lang, 'economy.balance.field_xp'), value: `\`${xp.toLocaleString()}\``, inline: true }
       )
@@ -64,7 +64,7 @@ module.exports = {
       })
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` 🪙`, inline: true },
+        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` Orbit`, inline: true },
         { name: t(lang, 'economy.balance.field_level'), value: `\`${level}\``, inline: true },
         { name: t(lang, 'economy.balance.field_xp'), value: `\`${xp.toLocaleString()}\``, inline: true }
       )

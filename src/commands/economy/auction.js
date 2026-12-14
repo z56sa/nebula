@@ -58,8 +58,8 @@ module.exports = {
       .setTitle(`🔨 مزاد حي: ${item}`)
       .setDescription(`📝 **التفاصيل:** ${description}${role ? `\n🎖️ **الرتبة المرفقة:** ${role}` : ''}`)
       .addFields(
-        { name: '💰 السعر الحالي', value: `**${startPrice}** 🪙`, inline: true },
-        { name: '📈 أقل زيادة', value: `**+${minBid}** 🪙`, inline: true },
+        { name: '💰 السعر الحالي', value: `**${startPrice}** Orbit`, inline: true },
+        { name: '📈 أقل زيادة', value: `**+${minBid}** Orbit`, inline: true },
         { name: '👑 أعلى مزايد', value: 'لا يوجد بعد', inline: true },
         { name: '⏳ ينتهي', value: `<t:${endsTs}:R>`, inline: false }
       )
@@ -67,8 +67,8 @@ module.exports = {
     if (image && image.startsWith('http')) embed.setImage(image);
 
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(`زايد +${minBid} 🪙`).setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(`زايد +${minBid * 5} 🪙`).setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(`زايد +${minBid} Orbit`).setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(`زايد +${minBid * 5} Orbit`).setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId(`auction_cancel_${auctionId}`).setLabel('❌ إلغاء المزاد').setStyle(ButtonStyle.Danger)
     );
 
@@ -93,7 +93,7 @@ module.exports = {
           .setColor('#10b981')
           .setTitle(`🏆 انتهى المزاد: ${a.item_name}`)
           .setFields(
-            { name: '💰 السعر النهائي', value: `**${a.current_bid}** 🪙`, inline: true },
+            { name: '💰 السعر النهائي', value: `**${a.current_bid}** Orbit`, inline: true },
             { name: '👑 الفائز', value: a.highest_bidder ? `<@${a.highest_bidder}>` : 'لا يوجد', inline: true }
           );
         await msg.edit({ embeds: [endEmbed], components: [] }).catch(() => {});

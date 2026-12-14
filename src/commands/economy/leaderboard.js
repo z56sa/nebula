@@ -17,7 +17,7 @@ module.exports = {
         .setRequired(false)
         .addChoices(
           { name: '🏆 المستويات (XP)', value: 'xp' },
-          { name: '🪙 Orbit', value: 'credits' }
+          { name: 'Orbit', value: 'credits' }
         )
     ),
 

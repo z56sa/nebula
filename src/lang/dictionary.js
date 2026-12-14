@@ -7,7 +7,7 @@ module.exports = {
   en: {
     // ===== economy.balance =====
     'economy.balance.author': 'Financial account of {name}',
-    'economy.balance.field_balance': '🪙 Balance (Orbit)',
+    'economy.balance.field_balance': 'Balance (Orbit)',
     'economy.balance.field_level': '⭐ Level',
     'economy.balance.field_xp': '✨ Experience (XP)',
     'economy.balance.footer': 'Nebula Economy System • Permanent save active 🛡️',
@@ -31,9 +31,9 @@ module.exports = {
     'economy.leaderboard.title_xp': '🏆 Top XP leaders | {guild}',
     'economy.leaderboard.empty_xp': 'No activity data yet in this server.',
     'economy.leaderboard.row_xp': '**Level {level}** ({xp} XP)',
-    'economy.leaderboard.title_coins': '🪙 Top Orbit holders | {guild}',
+    'economy.leaderboard.title_coins': 'Top Orbit holders | {guild}',
     'economy.leaderboard.empty_coins': 'No balance data yet.',
-    'economy.leaderboard.row_coins': '**{coins}** Orbit 🪙',
+    'economy.leaderboard.row_coins': '**{coins}** Orbit',
 
     // ===== economy.rank =====
     'economy.rank.not_found': '❌ Member not found in this server.',
@@ -48,7 +48,7 @@ module.exports = {
     'economy.pay.amount': '💰 **Amount:**',
     'economy.pay.remaining': '💳 **Your remaining balance:**',
     'economy.pay.footer': 'Nebula Economy System • Instantly saved to database',
-    'economy.pay.insufficient': '❌ Insufficient balance! Your current balance is **{balance}** Orbit 🪙',
+    'economy.pay.insufficient': '❌ Insufficient balance! Your current balance is **{balance}** Orbit',
     'economy.pay.error': '⚠️ An error occurred while processing the transfer.',
     'economy.pay.usage': '⚠️ Correct usage:\n`#pay @user <amount>`',
 
@@ -69,11 +69,11 @@ module.exports = {
     'economy.bank.invalid_amount': '❌ Enter a valid amount or type `all`.',
     'economy.bank.deposit_title': '✅ Deposited to bank',
     'economy.bank.deposit_field': '💰 Deposited',
-    'economy.bank.deposit_insufficient': '❌ Not enough in your wallet! You have `{wallet}` 🪙',
+    'economy.bank.deposit_insufficient': '❌ Not enough in your wallet! You have `{wallet}` Orbit',
     'economy.bank.deposit_error': '❌ An error occurred during deposit.',
     'economy.bank.withdraw_title': '✅ Withdrawn from bank',
     'economy.bank.withdraw_field': '💰 Withdrawn',
-    'economy.bank.withdraw_insufficient': '❌ Not enough in your bank! You have `{bank}` 🪙 in the bank.',
+    'economy.bank.withdraw_insufficient': '❌ Not enough in your bank! You have `{bank}` Orbit in the bank.',
     'economy.bank.withdraw_error': '❌ An error occurred during withdrawal.',
 
     // ===== common =====
@@ -100,7 +100,7 @@ module.exports = {
 
     // ===== economy.shop =====
     'economy.shop.view_title': '🛒 Server Shop & Custom Tools',
-    'economy.shop.view_desc': 'Hello <@{user}>! Your balance: **{coins}** 🪙 orbit.\nChoose what suits you and buy directly with the slash commands below:',
+    'economy.shop.view_desc': 'Hello <@{user}>! Your balance: **{coins}** Orbit orbit.\nChoose what suits you and buy directly with the slash commands below:',
     'economy.shop.view_roles_title': '👑 Custom Roles',
     'economy.shop.view_roles_value': '• **Fully custom role (30 days):** `{price}` orbit\n  *(You set its name and HEX color, granted automatically)*\n  👉 Buy: `/shop buy-role name:name color:#hex`',
     'economy.shop.view_rent_title': '🎙️ Private Room Rentals',
@@ -256,7 +256,7 @@ module.exports = {
   ar: {
     // ===== economy.balance =====
     'economy.balance.author': 'الحساب المالي لـ {name}',
-    'economy.balance.field_balance': '🪙 الرصيد (Orbit)',
+    'economy.balance.field_balance': 'الرصيد (Orbit)',
     'economy.balance.field_level': '⭐ المستوى (Level)',
     'economy.balance.field_xp': '✨ نقاط الخبرة (XP)',
     'economy.balance.footer': 'Nebula Economy System • الحفظ الدائم نشط 🛡️',
@@ -281,9 +281,9 @@ module.exports = {
     'economy.leaderboard.title_xp': '🏆 توب المتصدرين في المستويات | {guild}',
     'economy.leaderboard.empty_xp': 'لا توجد بيانات تفاعل بعد في هذا السيرفر.',
     'economy.leaderboard.row_xp': '**المستوى {level}** ({xp} XP)',
-    'economy.leaderboard.title_coins': '🪙 توب الأثرياء في Orbit | {guild}',
+    'economy.leaderboard.title_coins': 'توب الأثرياء في Orbit | {guild}',
     'economy.leaderboard.empty_coins': 'لا توجد بيانات أرصدة بعد.',
-    'economy.leaderboard.row_coins': '**{coins}** Orbit 🪙',
+    'economy.leaderboard.row_coins': '**{coins}** Orbit',
 
     // ===== economy.rank =====
     'economy.rank.not_found': '❌ العضو غير موجود في السيرفر.',
@@ -298,7 +298,7 @@ module.exports = {
     'economy.pay.amount': '💰 **المبلغ المحول:**',
     'economy.pay.remaining': '💳 **رصيدك المتبقي:**',
     'economy.pay.footer': 'Nebula Economy System • تم الحفظ فوراً بقاعدة البيانات',
-    'economy.pay.insufficient': '❌ رصيدك غير كافي! رصيدك الحالي هو **{balance}** Orbit 🪙',
+    'economy.pay.insufficient': '❌ رصيدك غير كافي! رصيدك الحالي هو **{balance}** Orbit',
     'economy.pay.error': '⚠️ حدث خطأ أثناء تنفيذ الحوالة المالية.',
     'economy.pay.usage': '⚠️ طريقة الاستخدام الصحيحة:\n`#pay @user <amount>` أو `#تحويل @user 100`',
 
@@ -319,11 +319,11 @@ module.exports = {
     'economy.bank.invalid_amount': '❌ أدخل مبلغاً صحيحاً أو اكتب `all`.',
     'economy.bank.deposit_title': '✅ تم الإيداع في البنك',
     'economy.bank.deposit_field': '💰 تم إيداع',
-    'economy.bank.deposit_insufficient': '❌ ليس في محفظتك كافٍ! لديك `{wallet}` 🪙',
+    'economy.bank.deposit_insufficient': '❌ ليس في محفظتك كافٍ! لديك `{wallet}` Orbit',
     'economy.bank.deposit_error': '❌ حدث خطأ أثناء عملية الإيداع.',
     'economy.bank.withdraw_title': '✅ تم السحب من البنك',
     'economy.bank.withdraw_field': '💰 تم سحب',
-    'economy.bank.withdraw_insufficient': '❌ ليس في بنكك كافٍ! لديك `{bank}` 🪙 في البنك.',
+    'economy.bank.withdraw_insufficient': '❌ ليس في بنكك كافٍ! لديك `{bank}` Orbit في البنك.',
     'economy.bank.withdraw_error': '❌ حدث خطأ أثناء عملية السحب.',
 
     // ===== common =====
@@ -350,7 +350,7 @@ module.exports = {
 
     // ===== economy.shop =====
     'economy.shop.view_title': '🛒 متجر السيرفر الشامل والأدوات المخصصة',
-    'economy.shop.view_desc': 'مرحباً <@{user}>! رصيدك الحالي: **{coins}** 🪙 Orbit.\nاختر ما يناسبك واشترِه مباشرة باستخدام أوامر السلاش أدناه:',
+    'economy.shop.view_desc': 'مرحباً <@{user}>! رصيدك الحالي: **{coins}** Orbit Orbit.\nاختر ما يناسبك واشترِه مباشرة باستخدام أوامر السلاش أدناه:',
     'economy.shop.view_roles_title': '👑 الرتب الخاصة (Custom Roles)',
     'economy.shop.view_roles_value': '• **رتبة مخصصة بالكامل (30 يوماً):** `{price}` Orbit\n  *(تحدد اسمها ولونها الخاص HEX بالكامل وتُمنح لك تلقائياً)*\n  👉 الشراء: `/shop buy-role name:اسم color:#hex`',
     'economy.shop.view_rent_title': '🎙️ استئجار الغرف الخاصة (Room Rentals)',

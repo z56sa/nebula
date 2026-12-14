@@ -4,11 +4,11 @@ const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'pay',
-  description: 'تحويل عملات Orbit 🪙 إلى عضو آخر في السيرفر',
+  description: 'تحويل عملات Orbit إلى عضو آخر في السيرفر',
   aliases: ['transfer', 'تحويل', 'ارسال', 'send', 'pay'],
   data: new SlashCommandBuilder()
     .setName('pay')
-    .setDescription('تحويل عملات Orbit 🪙 إلى عضو آخر')
+    .setDescription('تحويل عملات Orbit إلى عضو آخر')
     .addUserOption(opt =>
       opt.setName('user')
         .setDescription('العضو المراد التحويل إليه')
@@ -51,8 +51,8 @@ module.exports = {
         .setDescription(
           t(guildId, 'economy.pay.from') + ` <@${sender.id}>\n` +
           t(guildId, 'economy.pay.to') + ` <@${recipient.id}>\n` +
-          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** 🪙\n\n` +
-          t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` 🪙`
+          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** Orbit\n\n` +
+          t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` Orbit`
         )
         .setFooter({ text: t(guildId, 'economy.pay.footer'), iconURL: interaction.guild.iconURL({ dynamic: true }) })
         .setTimestamp();
@@ -109,8 +109,8 @@ module.exports = {
         .setDescription(
           t(guildId, 'economy.pay.from') + ` <@${sender.id}>\n` +
           t(guildId, 'economy.pay.to') + ` <@${recipient.id}>\n` +
-          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** 🪙\n\n` +
-          t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` 🪙`
+          t(guildId, 'economy.pay.amount') + ` \`${amount.toLocaleString()}\` **Orbit** Orbit\n\n` +
+          t(guildId, 'economy.pay.remaining') + ` \`${result.senderBalance.toLocaleString()}\` Orbit`
         )
         .setFooter({ text: t(guildId, 'economy.pay.footer'), iconURL: message.guild.iconURL({ dynamic: true }) })
         .setTimestamp();

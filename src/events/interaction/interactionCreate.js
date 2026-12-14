@@ -292,8 +292,8 @@ module.exports = {
 
         const balEmbed = new EmbedBuilder()
           .setColor('#2563EB')
-          .setTitle('🪙 محفظتك في Nebula | رصيد السيرفر والداشبورد')
-          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة Orbit هو:\n\n✨ **${userCoins.toLocaleString()}** Orbit 🪙\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
+          .setTitle('محفظتك في Nebula | رصيد السيرفر والداشبورد')
+          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة Orbit هو:\n\n✨ **${userCoins.toLocaleString()}** Orbit\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
           .setFooter({ text: 'Nebula Economy System • متزامن مع تورسو' })
           .setTimestamp();
         return interaction.editReply({ embeds: [balEmbed] });
@@ -1149,7 +1149,7 @@ module.exports = {
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('disputed', tradeId);
             const modCh = interaction.guild.channels.cache.find(c => c.isTextBased() && c.name && (c.name.includes('moderator') || c.name.includes('logs') || c.name.includes('bot-status')));
             if (modCh) {
-              await modCh.send({ content: `⚖️ **نزاع في صفقة وساطة #${tradeId}** بين <@${t.buyer_id}> و <@${t.seller_id}> بمبلغ **${t.amount}** 🪙\n🔗 رابط الصفقة: ${interaction.message.url}` }).catch(() => {});
+              await modCh.send({ content: `⚖️ **نزاع في صفقة وساطة #${tradeId}** بين <@${t.buyer_id}> و <@${t.seller_id}> بمبلغ **${t.amount}** Orbit\n🔗 رابط الصفقة: ${interaction.message.url}` }).catch(() => {});
             }
             return interaction.editReply({ content: `⚖️ تم فتح نزاع للصفقة #${tradeId} وإرسال تنبيه للإدارة!` });
           }
@@ -1195,13 +1195,13 @@ module.exports = {
           const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
           const bal = Number(userRow?.coins || 0);
           if (bal < newBid) {
-            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${newBid}** 🪙 ولديك **${bal}** 🪙.` });
+            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${newBid}** Orbit ولديك **${bal}** Orbit.` });
           }
           // حجز المبلغ الجديد وإرجاع المبلغ للمزايد السابق
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(newBid, interaction.user.id);
           if (a.highest_bidder) {
             db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
-            interaction.client.users.fetch(a.highest_bidder).then(u => u.send(`⚠️ تم تجاوز مزايدتك في مزاد **${a.item_name}**! تم إرجاع **${a.current_bid}** 🪙 لرصيدك.`).catch(() => {})).catch(() => {});
+            interaction.client.users.fetch(a.highest_bidder).then(u => u.send(`⚠️ تم تجاوز مزايدتك في مزاد **${a.item_name}**! تم إرجاع **${a.current_bid}** Orbit لرصيدك.`).catch(() => {})).catch(() => {});
           }
           // تمديد 30 ثانية إذا بقي أقل من 30 ثانية (منع القنص)
           let newEndsAt = a.ends_at;
@@ -1211,13 +1211,13 @@ module.exports = {
           const endsTs = Math.floor(newEndsAt / 1000);
           const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
             .setFields(
-              { name: '💰 السعر الحالي', value: `**${newBid}** 🪙`, inline: true },
-              { name: '📈 أقل زيادة', value: `**+${a.min_bid}** 🪙`, inline: true },
+              { name: '💰 السعر الحالي', value: `**${newBid}** Orbit`, inline: true },
+              { name: '📈 أقل زيادة', value: `**+${a.min_bid}** Orbit`, inline: true },
               { name: '👑 أعلى مزايد', value: `<@${interaction.user.id}>`, inline: true },
               { name: '⏳ ينتهي', value: `<t:${endsTs}:R>`, inline: false }
             );
           await interaction.message.edit({ embeds: [updatedEmbed] }).catch(() => {});
-          return interaction.editReply({ content: `✅ تمت مزايدتك بنجاح بمبلغ **${newBid}** 🪙!` });
+          return interaction.editReply({ content: `✅ تمت مزايدتك بنجاح بمبلغ **${newBid}** Orbit!` });
         } catch (err) {
           return interaction.editReply({ content: `❌ خطأ: ${err.message}` });
         }
@@ -1247,7 +1247,7 @@ module.exports = {
           const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
           const balance = Number(userRow?.coins || 0);
           if (balance < price) {
-            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** 🪙 ولديك **${balance}** 🪙.` });
+            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.` });
           }
           await interaction.member.roles.add(role);
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
@@ -1255,7 +1255,7 @@ module.exports = {
             db.prepare('CREATE TABLE IF NOT EXISTS store_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, user_id TEXT, username TEXT, role_name TEXT, price INTEGER, created_at TEXT)').run();
             db.prepare('INSERT INTO store_purchases (guild_id, user_id, username, role_name, price, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(interaction.guild.id, interaction.user.id, interaction.user.username, role.name, price, new Date().toISOString());
           } catch {}
-          return interaction.editReply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** 🪙.` });
+          return interaction.editReply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
         } catch (err) {
           return interaction.editReply({ content: `❌ تعذر منح الرتبة: ${err.message}` });
         }

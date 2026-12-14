@@ -12,7 +12,7 @@ module.exports = {
   aliases: ['اشتغل', 'شغل'],
   data: new SlashCommandBuilder()
     .setName('work')
-    .setDescription('اعمل لتكسب عملة Orbit 🪙 💼'),
+    .setDescription('اعمل لتكسب عملة Orbit 💼'),
 
   async execute(interaction) {
     await interaction.deferReply();
@@ -72,8 +72,8 @@ module.exports = {
       .setTitle(job.title)
       .setDescription(`${job.msg}${bonusText}`)
       .addFields(
-        { name: t(lang, 'economy.work.field_salary'), value: `\`+${reward.toLocaleString()}\` 🪙 Orbit`, inline: true },
-        { name: t(lang, 'economy.work.field_balance'), value: `\`${(newUserData.coins || newUserData.credits || 0).toLocaleString()}\` 🪙`, inline: true }
+        { name: t(lang, 'economy.work.field_salary'), value: `\`+${reward.toLocaleString()}\` Orbit Orbit`, inline: true },
+        { name: t(lang, 'economy.work.field_balance'), value: `\`${(newUserData.coins || newUserData.credits || 0).toLocaleString()}\` Orbit`, inline: true }
       )
       .setFooter({ text: t(lang, 'economy.work.footer') })
       .setTimestamp();

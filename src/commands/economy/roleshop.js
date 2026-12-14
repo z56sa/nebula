@@ -62,7 +62,7 @@ module.exports = {
       try {
         db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, role.id);
         db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, role.name, role.id, price);
-        return interaction.reply({ content: `✅ تمت إضافة رتبة ${role} إلى المتجر بسعر **${price}** 🪙.` });
+        return interaction.reply({ content: `✅ تمت إضافة رتبة ${role} إلى المتجر بسعر **${price}** Orbit.` });
       } catch (err) {
         return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });
       }
@@ -93,7 +93,7 @@ module.exports = {
       if (!items.length) {
         return interaction.reply({ content: '🛒 لا توجد رتب معروضة في المتجر حالياً.', ephemeral: true });
       }
-      const lines = items.map(it => `• <@&${it.role_id}> — **${it.price || 0}** 🪙`).join('\n');
+      const lines = items.map(it => `• <@&${it.role_id}> — **${it.price || 0}** Orbit`).join('\n');
       const embed = new EmbedBuilder()
         .setColor('#8b5cf6')
         .setTitle('🛒 متجر الرتب (Role Shop)')
@@ -113,13 +113,13 @@ module.exports = {
       const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
       const balance = Number(userRow?.coins || 0);
       if (balance < price) {
-        return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** 🪙 ولديك **${balance}** 🪙.`, ephemeral: true });
+        return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.`, ephemeral: true });
       }
 
       try {
         await interaction.member.roles.add(role);
         db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
-        return interaction.reply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** 🪙.` });
+        return interaction.reply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
       } catch (err) {
         return interaction.reply({ content: `❌ تعذر منح الرتبة: ${err.message}`, ephemeral: true });
       }

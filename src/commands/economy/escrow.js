@@ -27,7 +27,7 @@ module.exports = {
         .addStringOption(o => o.setName('description').setDescription('وصف الصفقة أو الخدمة').setRequired(true))
         .addStringOption(o => o.setName('currency').setDescription('طريقة الدفع').setRequired(false)
           .addChoices(
-            { name: '🪙 عملة Orbit (حجز تلقائي)', value: 'nebula' },
+            { name: 'عملة Orbit (حجز تلقائي)', value: 'nebula' },
             { name: '💳 ProBot Credits (تحقق تلقائي)', value: 'probot' },
             { name: '🏦 تحويل يدوي / بنكي (إيصال)', value: 'manual' }
           )
@@ -49,7 +49,7 @@ module.exports = {
       const row = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
       const bal = Number(row?.coins || 0);
       if (bal < amount) {
-        return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${amount}** 🪙 ولديك **${bal}** 🪙.`, ephemeral: true });
+        return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${amount}** Orbit ولديك **${bal}** Orbit.`, ephemeral: true });
       }
       db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(amount, interaction.user.id);
     }
@@ -63,7 +63,7 @@ module.exports = {
 
     const tradeId = info.lastInsertRowid;
     try { db.prepare('UPDATE escrow_trades SET channel_id = ? WHERE id = ?').run(interaction.channel.id, tradeId); } catch {}
-    const currLabel = currency === 'nebula' ? '🪙 عملة Orbit' : (currency === 'probot' ? '💳 ProBot Credits' : '🏦 تحويل يدوي');
+    const currLabel = currency === 'nebula' ? 'عملة Orbit' : (currency === 'probot' ? '💳 ProBot Credits' : '🏦 تحويل يدوي');
     const taxedProbot = Math.ceil(amount / 0.95);
     const statusText = currency === 'nebula'
       ? '🔒 المبلغ محجوز لدى البوت'

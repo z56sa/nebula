@@ -2395,11 +2395,11 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     </div>
                     <div class="p-3.5 flex flex-col justify-between flex-1 text-right gap-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-mono font-bold text-amber-300">🪙 ${w.price.toLocaleString()}</span>
+                            <span class="text-xs font-mono font-bold text-amber-300">${w.price.toLocaleString()}</span>
                             <h4 class="text-xs font-bold text-white truncate max-w-[140px]">${w.name}</h4>
                         </div>
                         <button onclick="buyItem('identity', '${w.url}', ${w.price}, this)" class="w-full py-2 bg-gradient-to-r ${isSelected ? 'from-emerald-600 to-teal-600 cursor-default' : 'from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500'} text-white rounded-xl text-xs font-bold transition shadow-md flex items-center justify-center gap-1.5">
-                            ${isSelected ? '<span>مجهزة على بطاقتك 🪪</span>' : `<span>شراء وتجهيز (${w.price.toLocaleString()} 🪙)</span>`}
+                            ${isSelected ? '<span>مجهزة على بطاقتك 🪪</span>' : `<span>شراء وتجهيز (${w.price.toLocaleString()} Orbit)</span>`}
                         </button>
                     </div>
                 </div>`;
@@ -2981,7 +2981,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const userRow = rawDb.prepare(`SELECT coins FROM users WHERE user_id = ? AND guild_id = ?`).get(userId, guildId);
             const userCoins = userRow?.coins || 0;
             if (userCoins < item.price) {
-                return res.status(400).json({ success: false, error: `رصيدك غير كافٍ! تحتاج ${item.price} 🪙 ولديك ${userCoins} 🪙` });
+                return res.status(400).json({ success: false, error: `رصيدك غير كافٍ! تحتاج ${item.price} Orbit ولديك ${userCoins} Orbit` });
             }
 
             // === تنفيذ الشراء كـ Transaction ===
@@ -4026,7 +4026,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         </div>
                     </div>
                     <div class="lb-stat" style="flex-shrink:0;text-align:end">
-                        <span class="my-coins-val" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--copper)">🪙 ${Number(r.total_coins || 0).toLocaleString()}</span>
+                        <span class="my-coins-val" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--copper)">${Number(r.total_coins || 0).toLocaleString()}</span>
                         <span style="display:block;font-size:10px;color:var(--faint)">Orbit</span>
                     </div>
                 </div>`;
@@ -4258,9 +4258,9 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const data = await res.json();
             if (data.success) {
                 if (_isEn()) {
-                    alert('🎉 Successfully received ' + data.amount + ' gold! Your new balance: ' + data.newBalance.toLocaleString() + ' 🪙');
+                    alert('🎉 Successfully received ' + data.amount + ' gold! Your new balance: ' + data.newBalance.toLocaleString() + ' Orbit');
                 } else {
-                    alert('🎉 تم استلام ' + data.amount + ' Orbit بنجاح! رصيدك الجديد: ' + data.newBalance.toLocaleString() + ' 🪙');
+                    alert('🎉 تم استلام ' + data.amount + ' Orbit بنجاح! رصيدك الجديد: ' + data.newBalance.toLocaleString() + ' Orbit');
                 }
                 // ✅ تحديث الأرقام مباشرة بدون إعادة تحميل الصفحة
                 // تحديث رصيد Orbit في كل مكان يظهر فيه
@@ -4269,11 +4269,11 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 });
                 // تحديث رصيد Orbit في الهيدر
                 document.querySelectorAll('.text-yellow-400.font-mono').forEach(function(el) {
-                    el.textContent = '🪙 ' + Number(data.newBalance).toLocaleString() + ' Orbit';
+                    el.textContent = '' + Number(data.newBalance).toLocaleString() + ' Orbit';
                 });
                 // تحديث رصيد المستخدم في لوحة الصدارة - أغنى الأثرياء فوراً
                 document.querySelectorAll('.my-coins-val, [data-my-row="true"] .lb-stat .text-amber-400').forEach(function(el) {
-                    el.textContent = '🪙 ' + Number(data.newBalance).toLocaleString();
+                    el.textContent = '' + Number(data.newBalance).toLocaleString();
                 });
                 var coinsList = document.getElementById('coinsLeaderboardList');
                 if (coinsList && (coinsList.textContent.indexOf('لا توجد بيانات') !== -1 || coinsList.children.length === 0)) {
@@ -4283,7 +4283,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         + '<img src="' + (${JSON.stringify(userAvatar)}).replace(/</g, '\\u003c') + '" class="w-8 h-8 rounded-xl object-cover shrink-0 ring-2 ring-amber-500">'
                         + '<div class="min-w-0"><span class="text-xs text-white font-bold block truncate max-w-[150px] text-amber-300">' + (${JSON.stringify(user.username)}).replace(/</g, '\\u003c') + ' 👤</span><span class="text-[10px] text-gray-500 font-mono block">Lv.1</span></div>'
                         + '</div>'
-                        + '<div class="lb-stat shrink-0 text-left"><span class="text-xs font-black font-mono text-amber-400 my-coins-val">🪙 ' + Number(data.newBalance).toLocaleString() + '</span><span class="text-[10px] text-gray-600 block">Orbit</span></div>'
+                        + '<div class="lb-stat shrink-0 text-left"><span class="text-xs font-black font-mono text-amber-400 my-coins-val">' + Number(data.newBalance).toLocaleString() + '</span><span class="text-[10px] text-gray-600 block">Orbit</span></div>'
                         + '</div>';
                 }
                 // تحديث الـ Streak في بطاقة الهوية
@@ -4345,8 +4345,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     
     window.buyItem = async function(type, name, price, btn) {
         const confirmMsg = _isEn()
-            ? 'Are you sure you want to buy and activate "' + name + '" for ' + price.toLocaleString() + ' 🪙?'
-            : _t('هل أنت متأكد من شراء وتفعيل "') + name + _t('" مقابل ') + price.toLocaleString() + _t(' 🪙؟');
+            ? 'Are you sure you want to buy and activate "' + name + '" for ' + price.toLocaleString() + ' Orbit?'
+            : _t('هل أنت متأكد من شراء وتفعيل "') + name + _t('" مقابل ') + price.toLocaleString() + _t(' Orbit؟');
         if (!confirm(confirmMsg)) return;
         if (btn) {
             btn.disabled = true;
@@ -4369,7 +4369,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         el.textContent = data.newBalance.toLocaleString();
                     });
                     document.querySelectorAll('.text-yellow-400.font-mono').forEach(function(el) {
-                        el.textContent = '🪙 ' + data.newBalance.toLocaleString() + ' Orbit';
+                        el.textContent = '' + data.newBalance.toLocaleString() + ' Orbit';
                     });
                 }
                 // تغيير نص الزر للمشتري
@@ -4425,7 +4425,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         <div class="nb-user">
                             <div style="text-align:end;line-height:1.2">
                                 <span class="nm">${escHtml(user.username)}</span>
-                                <span class="sub">🪙 <b>${Number(userCoins || 0).toLocaleString()}</b></span>
+                                <span class="sub"><b>${Number(userCoins || 0).toLocaleString()}</b></span>
                             </div>
                             <img src="${userAvatar}" alt="">
                         </div>
@@ -4467,7 +4467,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         <div class="nb-grp">
                             <span class="t">المجتمع</span>
                             <nav class="nb-nav">
-                                <button type="button" onclick="switchTab('tabCoinsLeaderboard', this)" class="nav-btn"><span class="ic">🪙</span><span class="lbl">أغنى الأثرياء</span></button>
+                                <button type="button" onclick="switchTab('tabCoinsLeaderboard', this)" class="nav-btn"><span class="ic">Orbit </span><span class="lbl">أغنى الأثرياء</span></button>
                                 <button type="button" onclick="switchTab('tabLeaderboard', this)" class="nav-btn"><span class="ic">🏆</span><span class="lbl">المتصدرون · XP</span></button>
                                 <a href="https://discord.gg/zduGPYv7pE" target="_blank"><span class="ic">💬</span><span class="lbl">سيرفر الدعم</span><span class="trail">↗</span></a>
                             </nav>
@@ -4515,7 +4515,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                                             <h3>المحفظة</h3>
                                             <p class="nb-sub">رصيدك الفعلي — مباشرةً من قاعدة البيانات</p>
                                         </div>
-                                        <span class="nb-ico gold">🪙</span>
+                                        <span class="nb-ico gold">Orbit </span>
                                     </div>
                                     <div class="nb-gold-balance">
                                         <span>الرصيد المتاح</span>
@@ -4849,11 +4849,11 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:440px">
                                         <div style="background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 6px">
                                             <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--copper)">+500</span>
-                                            <span style="font-size:10px;color:var(--faint)">الحد الأدنى 🪙</span>
+                                            <span style="font-size:10px;color:var(--faint)">الحد الأدنى Orbit</span>
                                         </div>
                                         <div style="background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 6px">
                                             <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--copper-hi)">+1000</span>
-                                            <span style="font-size:10px;color:var(--faint)">الحد الأقصى 🪙</span>
+                                            <span style="font-size:10px;color:var(--faint)">الحد الأقصى Orbit</span>
                                         </div>
                                         <div style="background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 6px">
                                             <span style="display:block;font-size:16px;font-weight:600">24س</span>
@@ -4862,7 +4862,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                                     </div>
                                     <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:440px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 18px">
                                         <span style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--copper)" id="userCoinsDisplay">${userCoins.toLocaleString()}</span>
-                                        <span style="display:flex;align-items:center;gap:8px"><span style="font-size:12.5px">رصيدك الحالي</span><span style="font-size:18px">🪙</span></span>
+                                        <span style="display:flex;align-items:center;gap:8px"><span style="font-size:12.5px">رصيدك الحالي</span><span style="font-size:18px">Orbit </span></span>
                                     </div>
                                     <div id="dailyActionBox" style="width:100%;max-width:440px">
                                         ${dailyActionBoxHtml}
@@ -5633,7 +5633,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 <span class="text-white/15">·</span>
                 <span>🎖 ${_gRoles.toLocaleString('en-US')} رتبة</span>
                 <span class="text-white/15">·</span>
-                <span>🪙 ${Number(_ov.coins || 0).toLocaleString('en-US')} عملة</span>
+                <span>${Number(_ov.coins || 0).toLocaleString('en-US')} عملة</span>
                 <span class="text-white/15">·</span>
                 <span>📅 ${_gCreatedStr}</span>
                 <span class="text-white/15">·</span>
@@ -5883,7 +5883,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             </button>
             <button type="button" id="btnCatEconomy" onclick="window.switchCmdCategory('economy')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatEconomy" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
-                <span class="flex items-center gap-1.5"><span>الاقتصاد والمال</span><span>🪙</span></span>
+                <span class="flex items-center gap-1.5"><span>الاقتصاد والمال</span><span>Orbit </span></span>
             </button>
             <button type="button" id="btnCatAutoroles" onclick="window.switchCmdCategory('autoroles')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutoroles" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
@@ -7517,7 +7517,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <button type="button" onclick="removeShopRole('${it.role_id}')" class="px-3 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer">حذف</button>
                         <div class="text-right">
                             <div class="text-xs font-black text-white">${rName}</div>
-                            <div class="text-[11px] text-amber-400 font-bold">${it.price || 0} 🪙</div>
+                            <div class="text-[11px] text-amber-400 font-bold">${it.price || 0} Orbit</div>
                         </div>
                     </div>`;
                 }).join('') : '<p class="text-xs text-gray-400 text-center py-4">لا توجد رتب في المتجر حالياً.</p>';
@@ -7533,7 +7533,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     return `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs">
                         <span class="text-purple-300 font-bold">${b.length ? b.join(' • ') : 'لا توجد أوسمة بعد'}</span>
                         <div class="flex items-center gap-2.5">
-                            <span class="text-white font-bold">${escHtml(dName)} <span class="text-gray-400 font-normal">(Lv.${u.level || 0} | ${u.coins || u.gold || 0} 🪙)</span></span>
+                            <span class="text-white font-bold">${escHtml(dName)} <span class="text-gray-400 font-normal">(Lv.${u.level || 0} | ${u.coins || u.gold || 0} Orbit)</span></span>
                             <img src="${dAvatar}" alt="" class="w-7 h-7 rounded-full border border-purple-500/40 object-cover">
                         </div>
                     </div>`;
@@ -7577,7 +7577,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 try {
                                     const logs = db.prepare('SELECT * FROM store_purchases WHERE guild_id = ? ORDER BY id DESC LIMIT 15').all(guildId);
                                     if (!logs.length) return '<p class="text-xs text-gray-400 text-center py-3">لا توجد عمليات شراء بعد.</p>';
-                                    return logs.map(l => `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs"><span class="text-amber-400 font-bold">${l.price} 🪙</span><span class="text-white font-bold">${escHtml(l.username)} اشترى @${escHtml(l.role_name)}</span></div>`).join('');
+                                    return logs.map(l => `<div class="flex items-center justify-between bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-2.5 text-xs"><span class="text-amber-400 font-bold">${l.price} Orbit</span><span class="text-white font-bold">${escHtml(l.username)} اشترى @${escHtml(l.role_name)}</span></div>`).join('');
                                 } catch { return '<p class="text-xs text-gray-400 text-center py-3">لا توجد عمليات شراء بعد.</p>'; }
                             })()}</div>
                         </div>
@@ -15361,7 +15361,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <span class="slider"></span>
                                         </label>
                                     </div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2 mt-3">🎁 مكافآت الفوز (عملات 🪙)</label>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2 mt-3">🎁 مكافآت الفوز (عملات Orbit)</label>
                                     <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
                                         <div>
                                             <label class="block text-[10px] text-gray-400 mb-1 text-center">🌍 عواصم</label>
@@ -15654,7 +15654,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <img src="${userAvatar}" class="w-8 h-8 rounded-lg object-cover" alt="">
                             <span class="text-right hidden sm:block leading-tight">
                                 <span class="block text-[11px] font-bold text-white truncate max-w-[100px]">${escHtml(user.username)}</span>
-                                <span class="block text-[9.5px] font-mono" style="color:#f4c04f">🪙 ${Number(_navCoins || 0).toLocaleString()}</span>
+                                <span class="block text-[9.5px] font-mono" style="color:#f4c04f">${Number(_navCoins || 0).toLocaleString()}</span>
                             </span>
                         </a>
                         <select id="topBotLangSelect" onchange="(function(sel){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bot_language:sel.value})}).then(function(r){return r.json();}).then(function(d){if(!d||!d.success){alert('❌ فشل حفظ اللغة');location.reload();return;}var h=document.getElementById('inpHiddenLang');if(h)h.value=sel.value;var s2=document.getElementById('botLangSelect');if(s2)s2.value=sel.value;}).catch(function(){alert('❌ خطأ اتصال أثناء حفظ اللغة');location.reload();});})(this)" title="لغة البوت في هذا السيرفر (تتزامن مع أمر اللغة في الديسكورد)" class="h-9 px-2.5 rounded-xl text-[10.5px] font-black cursor-pointer outline-none max-w-[150px]" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff">
@@ -15937,7 +15937,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <span class="flex items-center gap-2.5 min-w-0">
                                     <span class="text-right min-w-0">
                                         <span class="text-[11px] font-black text-white block leading-tight truncate max-w-[110px]">${escHtml(user.username)}</span>
-                                        <span class="text-[9.5px] font-mono block" style="color:#f4c04f">🪙 ${Number(_navCoins || 0).toLocaleString()}</span>
+                                        <span class="text-[9.5px] font-mono block" style="color:#f4c04f">${Number(_navCoins || 0).toLocaleString()}</span>
                                     </span>
                                     <img src="${userAvatar}" class="w-8 h-8 rounded-xl object-cover shrink-0" style="box-shadow:0 0 0 1px rgba(167,139,250,.4)">
                                 </span>
@@ -16907,7 +16907,7 @@ ${embedScriptHtml}
             if (!items.length) return res.status(400).json({ success: false, error: 'أضف رتبة واحدة على الأقل للمتجر أولاً' });
 
             const { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
-            const lines = items.map(it => `• <@&${it.role_id}> — **${it.price}** 🪙`).join('\n');
+            const lines = items.map(it => `• <@&${it.role_id}> — **${it.price}** Orbit`).join('\n');
             const embed = new EmbedBuilder()
                 .setColor('#8b5cf6')
                 .setTitle('🛒 متجر الرتب بعملة Orbit')
@@ -16916,7 +16916,7 @@ ${embedScriptHtml}
 
             const options = items.slice(0, 25).map(it => {
                 const r = guild.roles.cache.get(it.role_id);
-                return { label: r ? r.name : it.role_id, description: `السعر: ${it.price} ذهب`, value: it.role_id, emoji: '🪙' };
+                return { label: r ? r.name : it.role_id, description: `السعر: ${it.price} ذهب`, value: it.role_id, emoji: 'Orbit ' };
             });
             const row = new ActionRowBuilder().addComponents(
                 new StringSelectMenuBuilder().setCustomId('roleshop_buy_select').setPlaceholder('اختر رتبة للشراء...').addOptions(options)
@@ -18255,7 +18255,7 @@ ${embedScriptHtml}
             const coins = userRow?.coins || 0;
 
             if (coins < price) {
-                return res.status(400).json({ success: false, error: 'رصيدك الحالي (' + coins.toLocaleString() + ') لا يكفي لشراء هذا العنصر (' + price.toLocaleString() + ' 🪙)' });
+                return res.status(400).json({ success: false, error: 'رصيدك الحالي (' + coins.toLocaleString() + ') لا يكفي لشراء هذا العنصر (' + price.toLocaleString() + ' Orbit)' });
             }
 
             rawDb.prepare('INSERT OR IGNORE INTO users (user_id, guild_id, coins) VALUES (?, ?, 0)').run(userId, primaryGuildId);

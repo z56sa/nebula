@@ -755,7 +755,7 @@ module.exports = {
     const channel = this._channel(game);
     if (!channel) return;
 
-    // 🪙 توزيع المكافأة على اللاعبين الناجين من الفريق الفائز (تعادل = لا مكافأة)
+    // Orbit توزيع المكافأة على اللاعبين الناجين من الفريق الفائز (تعادل = لا مكافأة)
     // ✅ كل فائز يمر على بوابة المكافأة اليومية المشتركة (مرة وحدة باليوم بكل الألعاب) — وفلسفة fail-closed نفسها
     let rewardsNote = '';
     if (winner) {
@@ -781,9 +781,9 @@ module.exports = {
               }
             }
             if (rewarded > 0 && skippedDaily > 0) {
-              rewardsNote = `\n\n🪙 **مكافأة الفوز:** ${rewarded} من الفائزين حصلوا على **+${rewardCoins} 🪙** — و${skippedDaily} صرفوا مكافأتهم اليومية بلعبة ثانية ⏳`;
+              rewardsNote = `\n\n**مكافأة الفوز:** ${rewarded} من الفائزين حصلوا على **+${rewardCoins} Orbit** — و${skippedDaily} صرفوا مكافأتهم اليومية بلعبة ثانية ⏳`;
             } else if (rewarded > 0) {
-              rewardsNote = `\n\n🪙 **مكافأة الفوز:** كل فائز حي حصل على **+${rewardCoins} 🪙** عملة!`;
+              rewardsNote = `\n\n**مكافأة الفوز:** كل فائز حي حصل على **+${rewardCoins} Orbit** عملة!`;
             } else if (skippedDaily > 0) {
               rewardsNote = '\n\n⏳ **مكافأة الفوز اليوم خلصت:** الفائزون صرفوا مكافأتهم اليومية بلعبة ثانية — **الألعاب تدفع مرة وحدة باليوم** 🎮 رجعوا بكره!';
             }

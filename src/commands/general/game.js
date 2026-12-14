@@ -256,7 +256,7 @@ module.exports = {
       .setColor('#3498db')
       .setTitle('🌍 لعبة عواصم الدول')
       .setDescription(`ما هي عاصمة **${item.country}**؟\n\n⏱️ معك **20 ثانية** للإجابة أول شخص في الشات!`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} 🪙 | بدأها: ${starter.username}` })
+      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
       .setTimestamp();
 
     await replyMethod({ embeds: [embed] });
@@ -284,7 +284,7 @@ module.exports = {
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
           rewardCoins <= 0 ? '🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `💰 حصلت على **+${rewardCoins} 🪙** عملة!` :
+          claim.paid ? `💰 حصلت على **+${rewardCoins} Orbit** عملة!` :
           claim.failed ? '⚠️ صار خلل تقني بالصرف — هالجولة بلا مكافأة 🛠️' :
           '🎁 جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** 🎮 رجع بكره!';
 
@@ -340,7 +340,7 @@ module.exports = {
       .setColor('#9b59b6')
       .setTitle(title)
       .setDescription(`${question}\n\n⏱️ معك **20 ثانية** للكتابة في الشات!`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} 🪙 | بدأها: ${starter.username}` })
+      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
       .setTimestamp();
 
     await replyMethod({ embeds: [embed] });
@@ -368,7 +368,7 @@ module.exports = {
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
           rewardCoins <= 0 ? '🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `💰 تمت إضافة **+${rewardCoins} 🪙** إلى رصيدك!` :
+          claim.paid ? `💰 تمت إضافة **+${rewardCoins} Orbit** إلى رصيدك!` :
           claim.failed ? '⚠️ صار خلل تقني بالصرف — هالجولة بلا مكافأة 🛠️' :
           '🎁 جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** 🎮 رجع بكره!';
 
@@ -408,7 +408,7 @@ module.exports = {
       .setColor('#e67e22')
       .setTitle('⚡ تحدي أسرع كاتب (Fast Typing)')
       .setDescription(`أول شخص يكتب هذه العبارة كاملة وبدون أخطاء يفوز:\n\n>>> **${textTarget}**\n\n⏱️ لديك **25 ثانية** للانطلاق!`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} 🪙 | بدأها: ${starter.username}` })
+      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
       .setTimestamp();
 
     await replyMethod({ embeds: [embed] });
@@ -438,7 +438,7 @@ module.exports = {
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
           rewardCoins <= 0 ? '🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `💰 جائزتك: **+${rewardCoins} 🪙** عملة!` :
+          claim.paid ? `💰 جائزتك: **+${rewardCoins} Orbit** عملة!` :
           claim.failed ? '⚠️ صار خلل تقني بالصرف — هالجولة بلا مكافأة 🛠️' :
           '🎁 جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** 🎮 رجع بكره!';
 
