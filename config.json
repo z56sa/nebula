@@ -1,5 +1,6 @@
 {
   "prefix": "#",
+  "ownerId": "1178342841882267744",
   "botName": "Nebula",
   "colors": {
     "primary": "#7c3aed",
@@ -12,7 +13,7 @@
   },
   "footer": "Nebula Security & Management",
   "clientId": "1541281382871994419",
-  "dashboardUrl": "https://nebula-q06l.onrender.com",
+  "dashboardUrl": "https://nebula-9ns3.onrender.com",
   "supportServer": "https://discord.gg/zduGPYv7pE",
   "embeds": {
     "author": "Nebula System",
