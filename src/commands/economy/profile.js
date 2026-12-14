@@ -97,6 +97,7 @@ module.exports = {
     }
 
     try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+    try { const _pid = db.getEquippedPetId(targetUser.id); const _pet = _pid ? require('../../data/pets').PET_BY_ID[_pid] : null; userData.petEmoji = _pet ? _pet.emoji : ''; } catch (e) { userData.petEmoji = ''; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });
@@ -188,6 +189,7 @@ module.exports = {
     }
 
     try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+    try { const _pid = db.getEquippedPetId(targetUser.id); const _pet = _pid ? require('../../data/pets').PET_BY_ID[_pid] : null; userData.petEmoji = _pet ? _pet.emoji : ''; } catch (e) { userData.petEmoji = ''; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });

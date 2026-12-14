@@ -1391,6 +1391,12 @@ module.exports = { hu: {
   'events.transcript.header': "🎫 Ticket átirat: #{channel}",
   'events.transcript.meta': "Szerver: {guild} | Üzenetek: {n}",
   'events.transcript.empty': "Nincsenek üzenetek ebben a ticketben.",
-  'events.transcript.footer': "Ez az átirat automatikusan generálta a Nebula bot • Minden jog fenntartva ©"
-
+  'events.transcript.footer': "Ez az átirat automatikusan generálta a Nebula bot • Minden jog fenntartva ©",
+  'economy.pet.title': "🐾 Kedvenceid",
+  'economy.pet.no_pets': "Még nincs kedvenced. Vásárolj egyet a vezérlőpult boltjában!",
+  'economy.pet.current': "Aktuális kedvenc",
+  'economy.pet.equipped_msg': "✅ {pet} mostantól az aktív kedvenced!",
+  'economy.pet.not_owned': "❌ Nem birtoklod ezt a kedvencet.",
+  'economy.pet.usage': "Használat: `#pet` megtekintéshez, `#pet equip <pet>` felszereléshez.",
+  'economy.pet.buy_hint': "Vásárolj kedvenceket a vezérlőpult boltjában."
 } };

@@ -285,10 +285,12 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 // (كان kick/kick_fault/timeout بلا catch يرمي unhandled rejection ويعمل kill للنود على Render)
 process.on('unhandledRejection', (reason) => {
     console.error('[CRASH-GUARD] unhandledRejection:', reason instanceof Error ? (reason.stack || reason.message) : reason);
+    try { require('./utils/errorReporter').reportError(reason instanceof Error ? reason : new Error(String(reason?.message ?? reason)), 'unhandledRejection'); } catch (e) {}
 });
 // خطأ استثنائي غير قابلة للاستمرار (حالة فاسدة محتملة): نسجل ثم ننزل نظيفًا بلمسة turso — Render يعيد الإقلاع
 process.on('uncaughtException', (err) => {
     console.error('[CRASH-GUARD] uncaughtException:', err instanceof Error ? (err.stack || err.message) : err);
+    try { require('./utils/errorReporter').reportError(err, 'uncaughtException'); } catch (e) {}
     shutdown('uncaughtException');
 });
 

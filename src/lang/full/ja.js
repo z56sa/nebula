@@ -1392,4 +1392,11 @@ module.exports = { ja: {
   'events.transcript.meta': "サーバー: {guild} |メッセージ: {n}",
   'events.transcript.empty': "このチケットにはメッセージはありません。",
   'events.transcript.footer': "このトランスクリプトは Nebula ボットによって自動的に生成されました。 • 無断複写・転載を禁じます ©",
+  'economy.pet.title': "🐾 あなたのペット",
+  'economy.pet.no_pets': "まだペットを持っていません。ダッシュボードショップで購入してください！",
+  'economy.pet.current': "現在のペット",
+  'economy.pet.equipped_msg': "✅ {pet} があなたのアクティブペットになりました！",
+  'economy.pet.not_owned': "❌ このペットは持っていません。",
+  'economy.pet.usage': "使い方：表示するには `#pet` 、装備するには `#pet equip <pet>`。",
+  'economy.pet.buy_hint': "ダッシュボードショップでペットを購入してください。"
 } };

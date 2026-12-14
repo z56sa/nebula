@@ -1392,4 +1392,11 @@ module.exports = { no: {
   'events.transcript.meta': "Server: {guild} | Meldinger: {n}",
   'events.transcript.empty': "Det er ingen meldinger i denne billetten.",
   'events.transcript.footer': "Dette transkriptet ble generert automatisk av Nebula-boten • Alle rettigheter reservert ©",
+  'economy.pet.title': "🐾 Dine kjæledyr",
+  'economy.pet.no_pets': "Du eier ingen kjæledyr ennå. Kjøp ett i dashbordbutikken!",
+  'economy.pet.current': "Gjeldende kjæledyr",
+  'economy.pet.equipped_msg': "✅ {pet} er nå ditt aktive kjæledyr!",
+  'economy.pet.not_owned': "❌ Du eier ikke dette kjæledyret.",
+  'economy.pet.usage': "Bruk: `#pet` for å vise, `#pet equip <pet>` for å utstyre.",
+  'economy.pet.buy_hint': "Kjøp kjæledyr i dashbordbutikken."
 } };

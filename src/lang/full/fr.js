@@ -1391,5 +1391,12 @@ module.exports = { fr: {
   'events.transcript.header': "🎫 Transcription du ticket : #{channel}",
   'events.transcript.meta': "Serveur : {guild} | Messages : {n}",
   'events.transcript.empty': "Il n'y a aucun message dans ce ticket.",
-  'events.transcript.footer': "Cette transcription a été générée automatiquement par le bot Nebula • Tous droits réservés ©"
+  'events.transcript.footer': "Cette transcription a été générée automatiquement par le bot Nebula • Tous droits réservés ©",
+  'economy.pet.title': "🐾 Vos animaux de compagnie",
+  'economy.pet.no_pets': "Vous n'avez encore aucun animal de compagnie. Achetez-en un dans la boutique du tableau de bord !",
+  'economy.pet.current': "Animal actuel",
+  'economy.pet.equipped_msg': "✅ {pet} est désormais votre animal actif !",
+  'economy.pet.not_owned': "❌ Vous ne possédez pas cet animal de compagnie.",
+  'economy.pet.usage': "Utilisation : `#pet` pour afficher, `#pet equip <pet>` pour équiper.",
+  'economy.pet.buy_hint': "Achetez des animaux de compagnie dans la boutique du tableau de bord."
 } };

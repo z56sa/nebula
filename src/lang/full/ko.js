@@ -1392,4 +1392,11 @@ module.exports = { ko: {
   'events.transcript.meta': "서버: {guild} | 메시지: {n}",
   'events.transcript.empty': "이 티켓에는 메시지가 없습니다.",
   'events.transcript.footer': "이 기록은 Nebula 봇에 의해 자동으로 생성되었습니다. • 모든 권리 보유 ©",
+  'economy.pet.title': "🐾 내 펫",
+  'economy.pet.no_pets': "아직 펫이 없습니다. 대시보드 상점에서 구매하세요!",
+  'economy.pet.current': "현재 펫",
+  'economy.pet.equipped_msg': "✅ 활성 펫이 {pet} 펫으로 변경되었습니다!",
+  'economy.pet.not_owned': "❌ 이 펫을 소유하고 있지 않습니다.",
+  'economy.pet.usage': "사용법: 보려면 `#pet`, 장착하려면 `#pet equip <pet>`을 사용하세요.",
+  'economy.pet.buy_hint': "대시보드 상점에서 펫을 구매하세요."
 } };

@@ -1392,4 +1392,11 @@ module.exports = { hr: {
   'events.transcript.meta': "Poslužitelj: {guild} | Poruke: {n}",
   'events.transcript.empty': "U ovoj karti nema poruka.",
   'events.transcript.footer': "Ovaj prijepis automatski je generirao Nebula bot • Sva prava pridržana ©",
+  'economy.pet.title': "🐾 Vaši ljubimci",
+  'economy.pet.no_pets': "Još nemate ljubimce. Kupite jednog u trgovini nadzorne ploče!",
+  'economy.pet.current': "Trenutačni ljubimac",
+  'economy.pet.equipped_msg': "✅ {pet} je sada vaš aktivan ljubimac!",
+  'economy.pet.not_owned': "❌ Ne posjedujete ovog ljubimca.",
+  'economy.pet.usage': "Uporaba: `#pet` za pregled, `#pet equip <pet>` za opremanje.",
+  'economy.pet.buy_hint': "Kupite ljubimce u trgovini nadzorne ploče."
 } };

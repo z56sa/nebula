@@ -1392,4 +1392,11 @@ module.exports = { vi: {
   'events.transcript.meta': "Máy chủ: {guild} | Tin nhắn: {n}",
   'events.transcript.empty': "Không có tin nhắn trong vé này.",
   'events.transcript.footer': "Bản ghi này được tạo tự động bởi bot Nebula • Bảo lưu mọi quyền ©",
+  'economy.pet.title': "🐾 Thú cưng của bạn",
+  'economy.pet.no_pets': "Bạn chưa sở hữu thú cưng nào. Hãy mua một con từ cửa hàng trên bảng điều khiển!",
+  'economy.pet.current': "Thú cưng hiện tại",
+  'economy.pet.equipped_msg': "✅ {pet} giờ là thú cưng đang hoạt động của bạn!",
+  'economy.pet.not_owned': "❌ Bạn không sở hữu thú cưng này.",
+  'economy.pet.usage': "Cách dùng: `#pet` để xem, `#pet equip <pet>` để trang bị.",
+  'economy.pet.buy_hint': "Mua thú cưng từ cửa hàng trên bảng điều khiển."
 } };

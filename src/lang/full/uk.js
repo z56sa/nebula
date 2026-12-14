@@ -1391,5 +1391,12 @@ module.exports = { uk: {
   'events.transcript.header': "🎫 Транскрипт тікету: #{channel}",
   'events.transcript.meta': "Сервер: {guild} | Повідомлень: {n}",
   'events.transcript.empty': "У цьому тікеті немає повідомлень.",
-  'events.transcript.footer': "Цей транскрипт згенеровано автоматично ботом Nebula • Усі права захищено ©"
+  'events.transcript.footer': "Цей транскрипт згенеровано автоматично ботом Nebula • Усі права захищено ©",
+  'economy.pet.title': "🐾 Ваші домашні тварини",
+  'economy.pet.no_pets': "У вас ще немає домашніх тварин. Купіть одну в магазині панелі!",
+  'economy.pet.current': "Поточна домашня тварина",
+  'economy.pet.equipped_msg': "✅ {pet} тепер ваша активна домашня тварина!",
+  'economy.pet.not_owned': "❌ Ви не володієте цією домашньою твариною.",
+  'economy.pet.usage': "Використання: `#pet` — перегляд, `#pet equip <pet>` — спорядити.",
+  'economy.pet.buy_hint': "Купуйте домашніх тварин у магазині панелі!"
 } };

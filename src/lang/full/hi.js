@@ -1391,6 +1391,12 @@ module.exports = { hi: {
   'events.transcript.header': "🎫 टिकट ट्रांसक्रिप्ट: #{channel}",
   'events.transcript.meta': "सर्वर: {guild} | संदेश: {n}",
   'events.transcript.empty': "इस टिकट में कोई संदेश नहीं है।",
-  'events.transcript.footer': "यह ट्रांसक्रिप्ट Nebula बॉट द्वारा अपने आप बनाई गई • सर्वाधिकार सुरक्षित ©"
-
+  'events.transcript.footer': "यह ट्रांसक्रिप्ट Nebula बॉट द्वारा अपने आप बनाई गई • सर्वाधिकार सुरक्षित ©",
+  'economy.pet.title': "🐾 आपके पालतू जानवर",
+  'economy.pet.no_pets': "आपके पास अभी कोई पालतू जानवर नहीं है। डैशबोर्ड शॉप से एक खरीदें!",
+  'economy.pet.current': "मौजूदा पालतू जानवर",
+  'economy.pet.equipped_msg': "✅ {pet} अब आपका सक्रिय पालतू जानवर है!",
+  'economy.pet.not_owned': "❌ आप इस पालतू जानवर के मालिक नहीं हैं।",
+  'economy.pet.usage': "उपयोग: देखने के लिए `#pet`, लगाने के लिए `#pet equip <pet>`।",
+  'economy.pet.buy_hint': "डैशबोर्ड शॉप से पालतू जानवर खरीदें।"
 } };

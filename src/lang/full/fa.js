@@ -1391,5 +1391,12 @@ module.exports = { 'fa': {
   "events.transcript.header": "🎫 نسخه تیکت: #{channel}",
   "events.transcript.meta": "سرور: {guild} | پیام‌ها: {n}",
   "events.transcript.empty": "در این تیکت هیچ پیامی وجود ندارد.",
-  "events.transcript.footer": "این نسخه به‌طور خودکار توسط ربات Nebula ساخته شد • همه حقوق محفوظ است ©"
+  "events.transcript.footer": "این نسخه به‌طور خودکار توسط ربات Nebula ساخته شد • همه حقوق محفوظ است ©",
+  'economy.pet.title': "🐾 حیوانات خانگی شما",
+  'economy.pet.no_pets': "هنوز هیچ حیوان خانگی‌ای ندارید. از فروشگاه داشبورد یکی بخرید!",
+  'economy.pet.current': "حیوان خانگی فعلی",
+  'economy.pet.equipped_msg': "✅ {pet} اکنون حیوان خانگی فعال شماست!",
+  'economy.pet.not_owned': "❌ شما مالک این حیوان خانگی نیستید.",
+  'economy.pet.usage': "نحوه استفاده: `#pet` برای مشاهده، `#pet equip <pet>` برای نصب.",
+  'economy.pet.buy_hint': "حیوانات خانگی را از فروشگاه داشبورد بخرید."
 } };

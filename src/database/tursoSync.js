@@ -208,6 +208,16 @@ class TursoSync {
         );
       `);
 
+      await this.client.execute(`
+        CREATE TABLE IF NOT EXISTS user_pets (
+          user_id TEXT NOT NULL,
+          pet_id TEXT NOT NULL,
+          equipped INTEGER DEFAULT 0,
+          acquired_at INTEGER DEFAULT 0,
+          PRIMARY KEY (user_id, pet_id)
+        );
+      `);
+
       // 🪙 1.5b سجل حركات العملات الموحّد + جداول المتجر — تنشأ بTurso بعدّه حتى النسخة الجديدة تعمل بطبق
       await this.client.execute(`
         CREATE TABLE IF NOT EXISTS coin_transactions (
@@ -715,6 +725,8 @@ class TursoSync {
       try { await this.backupTable(localDb, 'user_backgrounds', ['user_id', 'background_id']); } catch (e) {}
       try { await this.restoreTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
       try { await this.backupTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
+      try { await this.restoreTable(localDb, 'user_pets', ['user_id', 'pet_id']); } catch (e) {}
+      try { await this.backupTable(localDb, 'user_pets', ['user_id', 'pet_id']); } catch (e) {}
 
       // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
       try {
@@ -1066,6 +1078,31 @@ class TursoSync {
             }
           });
           bdTx(bdRes.rows);
+        }
+      } catch (e) {}
+
+      // أيضا سحب user_pets (ملكية الحيوانات وحالة التفعيل)
+      try {
+        const petRes = await this.client.execute('SELECT user_id, pet_id, equipped, acquired_at FROM user_pets');
+        if (petRes?.rows?.length > 0) {
+          const petStmt = localDb.prepare(`
+            INSERT INTO user_pets (user_id, pet_id, equipped, acquired_at)
+            VALUES (@user_id, @pet_id, @equipped, @acquired_at)
+            ON CONFLICT(user_id, pet_id) DO UPDATE SET
+              equipped = excluded.equipped,
+              acquired_at = MIN(user_pets.acquired_at, excluded.acquired_at);
+          `);
+          const petTx = localDb.transaction((rows) => {
+            for (const r of rows) {
+              petStmt.run({
+                user_id: String(r.user_id),
+                pet_id: String(r.pet_id),
+                equipped: Number(r.equipped || 0),
+                acquired_at: Number(r.acquired_at || 0)
+              });
+            }
+          });
+          petTx(petRes.rows);
         }
       } catch (e) {}
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };

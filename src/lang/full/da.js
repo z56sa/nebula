@@ -1392,4 +1392,11 @@ module.exports = { da: {
   'events.transcript.meta': "Server: {guild} | Beskeder: {n}",
   'events.transcript.empty': "Der er ingen beskeder i denne ticket.",
   'events.transcript.footer': "Dette transkript blev genereret automatisk af Nebula-botten • Alle rettigheder forbeholdes ©",
+  'economy.pet.title': "🐾 Dine kæledyr",
+  'economy.pet.no_pets': "Du ejer ingen kæledyr endnu. Køb et i dashboard-butikken!",
+  'economy.pet.current': "Aktuelt kæledyr",
+  'economy.pet.equipped_msg': "✅ {pet} er nu dit aktive kæledyr!",
+  'economy.pet.not_owned': "❌ Du ejer ikke dette kæledyr.",
+  'economy.pet.usage': "Brug: `#pet` til at se, `#pet equip <pet>` til at udstyre.",
+  'economy.pet.buy_hint': "Køb kæledyr i dashboard-butikken."
 } };

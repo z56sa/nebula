@@ -1392,4 +1392,11 @@ module.exports = { pl: {
   'events.transcript.meta': "Serwer: {guild} | Wiadomości: {n}",
   'events.transcript.empty': "W tym zgłoszeniu nie ma żadnych wiadomości.",
   'events.transcript.footer': "Ten zapis został wygenerowany automatycznie przez bota Nebula. • Wszelkie prawa zastrzeżone ©",
+  'economy.pet.title': "🐾 Twoje zwierzęta domowe",
+  'economy.pet.no_pets': "Nie masz jeszcze żadnych zwierząt domowych. Kup jedno w sklepie w panelu!",
+  'economy.pet.current': "Bieżące zwierzę domowe",
+  'economy.pet.equipped_msg': "✅ {pet} jest teraz Twoim aktywnym zwierzęciem!",
+  'economy.pet.not_owned': "❌ Nie posiadasz tego zwierzaka.",
+  'economy.pet.usage': "Użycie: `#pet`, aby wyświetlić, `#pet equip <pet>`, aby założyć.",
+  'economy.pet.buy_hint': "Kup zwierzęta domowe w sklepie w panelu."
 } };

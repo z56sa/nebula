@@ -1392,4 +1392,11 @@ module.exports = { th: {
   'events.transcript.meta': "เซิร์ฟเวอร์: {guild} | ข้อความ: {n}",
   'events.transcript.empty': "ไม่มีข้อความในตั๋วนี้",
   'events.transcript.footer': "บันทึกนี้สร้างขึ้นโดยอัตโนมัติโดยบอท Nebula • สงวนลิขสิทธิ์ ©",
+  'economy.pet.title': "🐾 สัตว์เลี้ยงของคุณ",
+  'economy.pet.no_pets': "คุณยังไม่มีสัตว์เลี้ยงเลย ซื้อได้จากร้านค้าในแดชบอร์ด!",
+  'economy.pet.current': "สัตว์เลี้ยงปัจจุบัน",
+  'economy.pet.equipped_msg': "✅ {pet} เป็นสัตว์เลี้ยงที่ใช้งานของคุณแล้ว!",
+  'economy.pet.not_owned': "❌ คุณไม่ได้เป็นเจ้าของสัตว์เลี้ยงตัวนี้",
+  'economy.pet.usage': "วิธีใช้: `#pet` เพื่อดู, `#pet equip <pet>` เพื่อติดตั้ง",
+  'economy.pet.buy_hint': "ซื้อสัตว์เลี้ยงได้จากร้านค้าในแดชบอร์ด"
 } };

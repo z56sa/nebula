@@ -1391,5 +1391,12 @@ module.exports = { bg: {
   'events.transcript.header': "🎫 Запис на тикет: #{channel}",
   'events.transcript.meta': "Сървър: {guild} | Съобщения: {n}",
   'events.transcript.empty': "В този тикет няма съобщения.",
-  'events.transcript.footer': "Този запис беше генериран автоматично от бота Nebula • Всички права запазени ©"
+  'events.transcript.footer': "Този запис беше генериран автоматично от бота Nebula • Всички права запазени ©",
+  'economy.pet.title': "🐾 Вашите домашни любимци",
+  'economy.pet.no_pets': "Все още нямате домашни любимци. Купете един от магазина в таблото за управление!",
+  'economy.pet.current': "Текущ домашен любимец",
+  'economy.pet.equipped_msg': "✅ {pet} вече е вашият активен домашен любимец!",
+  'economy.pet.not_owned': "❌ Не притежавате този домашен любимец.",
+  'economy.pet.usage': "Употреба: `#pet` за преглед, `#pet equip <pet>` за екипиране.",
+  'economy.pet.buy_hint': "Купете домашни любимци от магазина в таблото за управление."
 } };
