@@ -63,6 +63,12 @@ class TursoSync {
     if (!this.enabled || !this.client) return;
 
     try {
+      // 🔍 فحص مصادقة صريح عند الإقلاع: توكن غائب/خاطئ على هذه النسخة يعني أن كل مزامنة الشراء ستفشل
+      try {
+        await this.client.execute('SELECT 1');
+      } catch (authErr) {
+        console.error('[TURSO] ⛔ Auth/connection check FAILED on this service — TURSO_AUTH_TOKEN/TURSO_DATABASE_URL are missing or wrong here; purchases cannot be confirmed durable until fixed:', authErr && authErr.message);
+      }
       // 1. Create essential persistent tables in Turso
       await this.client.execute(`
         CREATE TABLE IF NOT EXISTS users (
@@ -1157,15 +1163,18 @@ class TursoSync {
     const built = this._buildRowUpsert(table, pkCol, row);
     if (!built) return false;
     let delay = 300;
+    let lastErr = null;
     for (let i = 0; i < attempts; i++) {
       try {
         await this.client.execute(built);
         return true;
       } catch (e) {
+        lastErr = e;
         if (i < attempts - 1) await new Promise(r => setTimeout(r, delay));
         delay = Math.min(4000, delay * 2);
       }
     }
+    console.error('[TURSO] ⛔ upsertRowNow failed for', table, 'after', attempts, 'attempts:', lastErr && lastErr.message);
     return false;
   }
 
@@ -1181,6 +1190,7 @@ class TursoSync {
       const affected = r && (r.rowsAffected !== undefined ? r.rowsAffected : (r.changes !== undefined ? r.changes : 1));
       return Number(affected) > 0;
     } catch (e) {
+      console.error('[TURSO] ⚠️ claimOnce unavailable, allowing send (in-process guard still applies):', e && e.message);
       return true; // عند تعذر Turso: لا نمنع الرسالة (الحارس داخل العملية يبقى)
     }
   }

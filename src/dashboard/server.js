@@ -3411,13 +3411,13 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
         await ts.flushWithReport(9000).catch(() => {});
         let landed = false;
-        try { landed = await verifyFn(ts); } catch (e) { landed = false; }
+        try { landed = await verifyFn(ts); } catch (e) { landed = false; console.error('[SHOP SYNC] verify against Turso failed:', e?.message); }
         if (!landed) {
             for (const j of jobs) {
                 const ok = await ts.upsertRowNow(j.table, j.pk, j.row).catch(() => false);
                 if (!ok) return false;
             }
-            try { landed = await verifyFn(ts); } catch (e) { landed = false; }
+            try { landed = await verifyFn(ts); } catch (e) { landed = false; console.error('[SHOP SYNC] verify after direct upsert failed:', e?.message); }
         }
         return !!landed;
     }
