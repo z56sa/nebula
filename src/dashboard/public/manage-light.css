@@ -1,0 +1,32 @@
+/* الوضع الفاتح لصفحات إدارة السيرفر (تجاوزات على كلاسات Tailwind الداكنة الشائعة) */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-main: #f5f0fc;
+  --bg-sidebar: #efe7fa;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f3ecfd;
+  --text-primary: #26124a;
+  --text-secondary: #66528f;
+}
+:root[data-theme="light"] body { background: #f5f0fc !important; color: #26124a !important; }
+:root[data-theme="light"] [class*="bg-[#070d1d]"] { background-color: #f3ecfd !important; }
+:root[data-theme="light"] [class*="bg-[#0b1322]"] { background-color: #ffffff !important; }
+:root[data-theme="light"] [class*="bg-[#14233c]"] { background-color: #ede4fb !important; }
+:root[data-theme="light"] [class*="bg-[#151724]"] { background-color: #ffffff !important; }
+:root[data-theme="light"] [class*="bg-[#05050a]"] { background-color: #f8f5ff !important; }
+:root[data-theme="light"] [class*="bg-[#0c1526]"] { background-color: #ffffff !important; }
+:root[data-theme="light"] [class*="bg-[#0c0b14]"] { background-color: #ffffff !important; }
+:root[data-theme="light"] [class*="bg-[#080714]"] { background-color: #f3ecfd !important; }
+:root[data-theme="light"] [class*="bg-[#0d0b1a]"] { background-color: #f3ecfd !important; }
+:root[data-theme="light"] [class*="bg-[#080e1c]"] { background-color: #ffffff !important; }
+:root[data-theme="light"] .text-white { color: #26124a !important; }
+:root[data-theme="light"] .text-gray-300 { color: #66528f !important; }
+:root[data-theme="light"] .text-gray-400 { color: #7a68a6 !important; }
+:root[data-theme="light"] .text-gray-500 { color: #9783bd !important; }
+:root[data-theme="light"] input,
+:root[data-theme="light"] select,
+:root[data-theme="light"] textarea {
+  background-color: #ffffff !important;
+  color: #26124a !important;
+  border-color: rgba(114, 28, 244, .25) !important;
+}

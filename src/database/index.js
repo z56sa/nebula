@@ -586,6 +586,7 @@ try {
     );
   `);
 } catch(e) { console.error('[DB] ledger/store tables create error:', e.message); }
+try { db.exec("ALTER TABLE store_items ADD COLUMN name_en TEXT DEFAULT '';"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN boost_enabled INTEGER DEFAULT 1;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN boost_channel TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN boost_message TEXT;"); } catch(e) {}

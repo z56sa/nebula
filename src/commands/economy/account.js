@@ -39,7 +39,7 @@ function buildInventoryEmbed(guildId, userId) {
   let rows = [];
   try {
     rows = rawDb().prepare(`
-      SELECT ui.id, ui.item_id, ui.quantity, ui.is_active, ui.expires_at, ui.created_at, si.name AS item_name, si.item_type
+      SELECT ui.id, ui.item_id, ui.quantity, ui.is_active, ui.expires_at, ui.created_at, si.name AS item_name, si.name_en, si.item_type
       FROM user_inventory ui
       LEFT JOIN store_items si ON si.id = ui.item_id
       WHERE ui.user_id = ? AND ui.guild_id = ?
@@ -59,7 +59,7 @@ function buildInventoryEmbed(guildId, userId) {
 
   const nowSec = Math.floor(Date.now() / 1000);
   const lines = rows.slice(0, 20).map(r => {
-    const name = r.item_name || ('#' + r.item_id);
+    const name = (lang === 'EN' && r.name_en) ? r.name_en : (r.item_name || ('#' + r.item_id));
     const active = Number(r.is_active || 0) === 1 && (!r.expires_at || Number(r.expires_at) > nowSec);
     let line = '• **' + name + '** (`#' + r.id + '`)';
     if (Number(r.quantity || 1) > 1) line += ' ×' + r.quantity;

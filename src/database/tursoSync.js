@@ -87,6 +87,7 @@ const GENERIC_SYNC_TABLES = [
   { table: 'user_2fa', pk: ['user_id'] },
   { table: 'user_passkeys', pk: ['id'] },
   { table: 'sessions', pk: ['sid'] },
+  { table: 'store_items', pk: ['id'] },
 ];
 
 class TursoSync {
@@ -1283,6 +1284,15 @@ class TursoSync {
       console.error('[TURSO] ⚠️ claimOnce unavailable, allowing send (in-process guard still applies):', e && e.message);
       return true; // عند تعذر Turso: لا نمنع الرسالة (الحارس داخل العملية يبقى)
     }
+  }
+
+  // تحرير مطالبة (عند فشل الشراء/التعويض حتى لا يُحظر المستخدم نهائياً من العنصر)
+  async releaseClaim(key) {
+    if (!this.enabled || !this.client) return false;
+    try {
+      await this.client.execute({ sql: 'DELETE FROM bot_online_claims WHERE claim_key = ?', args: [String(key)] });
+      return true;
+    } catch (e) { return false; }
   }
 
   /**

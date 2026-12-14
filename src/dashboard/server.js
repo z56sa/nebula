@@ -3599,6 +3599,9 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 WHERE guild_id = ? AND is_active = 1
                 ORDER BY is_featured DESC, total_sold DESC, created_at DESC
             `).all(guildId);
+            if (_uiLangOf(req) === 'EN') {
+                for (const it of items) { if (it.name_en) it.name = it.name_en; }
+            }
             res.json({ success: true, items });
         } catch (e) {
             res.status(500).json({ success: false, error: 'حدث خطأ داخلي — جرّب لاحقاً وراقب السجلات.' });
@@ -3617,13 +3620,16 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             }
             const now = Math.floor(Date.now() / 1000);
             const inventory = rawDb.prepare(`
-                SELECT ui.*, si.name, si.icon, si.item_type, si.description
+                SELECT ui.*, si.name, si.name_en, si.icon, si.item_type, si.description
                 FROM user_inventory ui
                 JOIN store_items si ON ui.item_id = si.id
                 WHERE ui.user_id = ? AND ui.guild_id = ?
                   AND (ui.expires_at = 0 OR ui.expires_at > ?)
                 ORDER BY ui.purchased_at DESC
             `).all(userId, guildId, now);
+            if (_uiLangOf(req) === 'EN') {
+                for (const it of inventory) { if (it.name_en) it.name = it.name_en; }
+            }
             res.json({ success: true, inventory });
         } catch (e) {
             res.status(500).json({ success: false, error: 'حدث خطأ داخلي — جرّب لاحقاً وراقب السجلات.' });
@@ -3832,7 +3838,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     app.post('/api/guild/:guildId/store/admin/items', requireGuildPermission, sensitiveActionLimiter, (req, res) => {
         try {
             const { guildId } = req.params;
-            const { name, description, item_type, icon, image_url, price, original_price, stock, role_id, booster_multiplier, booster_duration, cooldown_seconds, is_featured, badge_label } = req.body;
+            const { name, name_en, description, item_type, icon, image_url, price, original_price, stock, role_id, booster_multiplier, booster_duration, cooldown_seconds, is_featured, badge_label } = req.body;
             if (!name || !price) return res.status(400).json({ success: false, error: 'الاسم والسعر مطلوبان' });
             // 🔒 سقوف الحقول: منع حقن قيم عملاقة بسجلات المتجر (تبدو مكسورة بالإيمبدات والداشبورد)
             const _sName = String(name).slice(0, 100);
@@ -3843,9 +3849,9 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const _newPrice = Number(price);
             if (!Number.isFinite(_newPrice) || _newPrice < 0) return res.status(400).json({ success: false, error: 'السعر يجب أن يكون رقماً 0 أو أكثر' });
             const result = rawDb.prepare(`
-                INSERT INTO store_items (guild_id, name, description, item_type, icon, image_url, price, original_price, stock, role_id, booster_multiplier, booster_duration, cooldown_seconds, is_featured, badge_label)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(guildId, _sName, _sDesc, item_type || 'role', _sIcon, image_url || '', Number(price), Number(original_price || 0), Number(stock ?? -1), role_id || '', Number(booster_multiplier || 1.5), Number(booster_duration || 3600), Number(cooldown_seconds || 0), is_featured ? 1 : 0, _sBadge);
+                INSERT INTO store_items (guild_id, name, name_en, description, item_type, icon, image_url, price, original_price, stock, role_id, booster_multiplier, booster_duration, cooldown_seconds, is_featured, badge_label)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `).run(guildId, _sName, String(name_en || '').slice(0, 100), _sDesc, item_type || 'role', _sIcon, image_url || '', Number(price), Number(original_price || 0), Number(stock ?? -1), role_id || '', Number(booster_multiplier || 1.5), Number(booster_duration || 3600), Number(cooldown_seconds || 0), is_featured ? 1 : 0, _sBadge);
             res.json({ success: true, id: result.lastInsertRowid });
         } catch (e) {
             res.status(500).json({ success: false, error: 'حدث خطأ داخلي — جرّب لاحقاً وراقب السجلات.' });
@@ -3867,7 +3873,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 const _upPrice = Number(fields.price);
                 if (!Number.isFinite(_upPrice) || _upPrice < 0) return res.status(400).json({ success: false, error: 'السعر يجب أن يكون رقماً 0 أو أكثر' });
             }
-            const allowed = ['name','description','item_type','icon','image_url','price','original_price','stock','role_id','booster_multiplier','booster_duration','cooldown_seconds','is_featured','is_active','badge_label'];
+            const allowed = ['name','name_en','description','item_type','icon','image_url','price','original_price','stock','role_id','booster_multiplier','booster_duration','cooldown_seconds','is_featured','is_active','badge_label'];
             const sets = allowed.filter(k => fields[k] !== undefined).map(k => `${k} = @${k}`).join(', ');
             if (!sets) return res.status(400).json({ success: false, error: 'لا توجد بيانات للتعديل' });
             const values = {};
@@ -4287,8 +4293,15 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!item) return res.status(404).json({ success: false, error: 'الخلفية غير موجودة' });
         if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
         _shopLocks.add(user.id);
+        let _claimKey = null;
         try {
             try { await require('../database/tursoSync').ensureFreshPull(rawDb); } catch (e) {}
+            // 🔒 مطالبة Turso عبر النسخ: نسخة واحدة فقط تكمل الشراء (منع الصرف المزدوج عبر النسخ)
+            try {
+                _claimKey = 'buy:bg:' + user.id + ':' + item.id;
+                const _won = await require('../database/tursoSync').claimOnce(_claimKey);
+                if (!_won) return res.status(409).json({ success: false, error: 'أنت تملك هذه الخلفية بالفعل' });
+            } catch (e) { _claimKey = null; }
             const result = rawDb.transaction(() => {
                 const ownedRow = rawDb.prepare('SELECT 1 FROM user_backgrounds WHERE user_id = ? AND background_id = ?').get(String(user.id), item.id);
                 if (ownedRow) return { ok: false, status: 409, error: 'أنت تملك هذه الخلفية بالفعل' };
@@ -4312,7 +4325,10 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 rawDb.prepare('INSERT INTO user_backgrounds (user_id, background_id, purchased_at) VALUES (?, ?, ?)').run(String(user.id), item.id, purchasedAt);
                 return { ok: true, newBalance: balance - item.price, purchasedAt, updatedRow };
             })();
-            if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
+            if (!result.ok) {
+                if (_claimKey) { try { await require('../database/tursoSync').releaseClaim(_claimKey); } catch (e) {} }
+                return res.status(result.status || 400).json({ success: false, error: result.error });
+            }
             let _durable = true;
             try {
                 const ts = require('../database/tursoSync');
@@ -4332,11 +4348,13 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     try { rawDb.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, result.updatedRow.guild_id); } catch (e) {}
                     try { const ts2 = require('../database/tursoSync'); const rr = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, result.updatedRow.guild_id); if (rr) ts2.queueUserSync(rr); } catch (e) {}
                 }
+                if (_claimKey) { try { await require('../database/tursoSync').releaseClaim(_claimKey); } catch (e) {} }
                 console.error('[SHOP BG BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
                 return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
             }
             return res.json({ success: true, message: 'تم شراء خلفية "' + _catBg(item, req).name + '" بنجاح', backgroundId: item.id, newBalance: result.newBalance });
         } catch (e) {
+            if (_claimKey) { try { await require('../database/tursoSync').releaseClaim(_claimKey); } catch (e2) {} }
             console.error('[SHOP BG BUY]', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
         } finally {
@@ -4400,8 +4418,14 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!item) return res.status(404).json({ success: false, error: 'الشارة غير موجودة' });
         if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
         _shopLocks.add(user.id);
+        let _claimKey = null;
         try {
             try { await require('../database/tursoSync').ensureFreshPull(rawDb); } catch (e) {}
+            try {
+                _claimKey = 'buy:badge:' + user.id + ':' + item.id;
+                const _won = await require('../database/tursoSync').claimOnce(_claimKey);
+                if (!_won) return res.status(409).json({ success: false, error: 'أنت تملك هذه الشارة بالفعل' });
+            } catch (e) { _claimKey = null; }
             const unlimited = database.isUnlimitedGold(user.id);
             const result = rawDb.transaction(() => {
                 const ownedRow = rawDb.prepare('SELECT 1 FROM user_badges WHERE user_id = ? AND badge_id = ?').get(String(user.id), item.id);
@@ -4421,7 +4445,10 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 rawDb.prepare('INSERT INTO user_badges (user_id, badge_id, equipped, acquired_at) VALUES (?, ?, 0, ?)').run(String(user.id), item.id, acquiredAt);
                 return { ok: true, newBalance: unlimited ? 999999999999999 : balance - item.price, acquiredAt, updatedRow };
             })();
-            if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
+            if (!result.ok) {
+                if (_claimKey) { try { await require('../database/tursoSync').releaseClaim(_claimKey); } catch (e) {} }
+                return res.status(result.status || 400).json({ success: false, error: result.error });
+            }
             let _durable = true;
             try {
                 const ts = require('../database/tursoSync');
@@ -4441,11 +4468,13 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     try { rawDb.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, result.updatedRow.guild_id); } catch (e) {}
                     try { const ts2 = require('../database/tursoSync'); const rr = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, result.updatedRow.guild_id); if (rr) ts2.queueUserSync(rr); } catch (e) {}
                 }
+                if (_claimKey) { try { await require('../database/tursoSync').releaseClaim(_claimKey); } catch (e) {} }
                 console.error('[SHOP BADGE BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
                 return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
             }
             return res.json({ success: true, message: 'تم شراء شارة "' + _catBadgeName(item, req) + '" بنجاح', badgeId: item.id, newBalance: result.newBalance });
         } catch (e) {
+            if (_claimKey) { try { await require('../database/tursoSync').releaseClaim(_claimKey); } catch (e2) {} }
             console.error('[SHOP BADGE BUY]', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
         } finally {
@@ -4487,7 +4516,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             try {
                 items = rawDb.prepare(`
                     SELECT ui.id, ui.item_id, ui.quantity, ui.is_active, ui.expires_at, ui.created_at,
-                           ui.guild_id, si.name AS item_name, si.item_type
+                           ui.guild_id, si.name AS item_name, si.name_en, si.item_type
                     FROM user_inventory ui
                     LEFT JOIN store_items si ON si.id = ui.item_id
                     WHERE ui.user_id = ?
@@ -4495,7 +4524,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 `).all(String(user.id)).map(r => ({
                     id: r.id,
                     itemId: r.item_id,
-                    name: r.item_name || ('#' + r.item_id),
+                    name: (_uiLangOf(req) === 'EN' && r.name_en) ? r.name_en : (r.item_name || ('#' + r.item_id)),
                     itemType: r.item_type || '',
                     guildId: r.guild_id,
                     guildName: (client?.guilds?.cache?.get(String(r.guild_id))?.name) || String(r.guild_id),
@@ -8520,6 +8549,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="button" onclick="addShopRole()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة للمتجر</button>
                                 <input type="number" id="shopRolePrice" placeholder="السعر بـOrbit" min="1" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="text" id="shopRoleNameEn" placeholder="الاسم الإنجليزي (اختياري)" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 ${renderRoleSelect('shop_role_id', '')}
                             </div>
                             <div class="space-y-2">${shopRowsHtml}</div>
@@ -8529,6 +8559,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="button" onclick="addCosmeticItem()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة عنصر تجميلي</button>
                                 <input type="text" id="cosItemName" placeholder="اسم العنصر" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="text" id="cosItemNameEn" placeholder="الاسم الإنجليزي (اختياري)" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <input type="number" id="cosItemPrice" placeholder="السعر بـOrbit" min="0" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <select id="cosItemType" class="bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                     <option value="avatar_frame">إطار صورة (avatar_frame)</option>
@@ -8587,10 +8618,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 const price = Number(document.getElementById('cosItemPrice')?.value || 0);
                                 const item_type = document.getElementById('cosItemType')?.value;
                                 if (!name || price < 0) return alert('أدخل اسم العنصر وسعراً صحيحاً');
+                                const nameEn = document.getElementById('cosItemNameEn')?.value?.trim() || '';
                                 const res = await fetch('/api/guild/${guildId}/store/admin/items', {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ name, price, item_type })
+                                    body: JSON.stringify({ name, name_en: nameEn, price, item_type })
                                 });
                                 const d = await res.json().catch(() => ({}));
                                 if (!d.success) return alert(d.error || 'حدث خطأ');
@@ -8603,11 +8635,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             async function addShopRole() {
                                 const roleId = document.querySelector('[name="shop_role_id"]')?.value;
                                 const price = Number(document.getElementById('shopRolePrice')?.value || 0);
+                                const nameEn = document.getElementById('shopRoleNameEn')?.value?.trim() || '';
                                 if (!roleId || price < 1) return alert('اختر الرتبة وأدخل سعراً صحيحاً');
                                 const res = await fetch('/api/guild/${guildId}/roleshop/add', {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ roleId, price })
+                                    body: JSON.stringify({ roleId, price, nameEn })
                                 });
                                 const d = await res.json();
                                 if (!d.success) return alert(d.error || 'حدث خطأ');
@@ -16469,7 +16502,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>${escHtml(guild.name || "Nebula'BOT")} | Nebula Dashboard</title>
+                <script>try{if(localStorage.getItem('nebula_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
                 <script src="https://cdn.tailwindcss.com"></script>
+                <link rel="stylesheet" href="/manage-light.css">
 
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -16677,6 +16712,28 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span>EN / AR</span>
                         </button>
+                        <button type="button" id="manageThemeToggle" class="h-9 px-2.5 rounded-xl flex items-center" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="الوضع الفاتح / Dark mode" aria-label="الوضع الفاتح / الداكن"><svg id="manageThemeIcon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+                        <script>
+                        (function () {
+                          var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+                          var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+                          function apply(t) {
+                            if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+                            else document.documentElement.removeAttribute('data-theme');
+                            try { localStorage.setItem('nebula_theme', t); } catch (e) {}
+                            var ic = document.getElementById('manageThemeIcon');
+                            if (ic) ic.innerHTML = t === 'light' ? MOON : SUN;
+                          }
+                          var saved = 'dark';
+                          try { saved = localStorage.getItem('nebula_theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+                          apply(saved);
+                          var btn = document.getElementById('manageThemeToggle');
+                          if (btn) btn.addEventListener('click', function () {
+                            var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+                            apply(cur === 'light' ? 'dark' : 'light');
+                          });
+                        })();
+                        </script>
                         <a href="/dashboard" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
                     </div>
                 </header>
@@ -17885,12 +17942,12 @@ ${embedScriptHtml}
             const _dbMod = require('../database');
             const db = _dbMod.db || _dbMod;
             const { guildId } = req.params;
-            const { roleId, price } = req.body;
+            const { roleId, price, nameEn } = req.body;
             if (!roleId || !price || Number(price) < 1) return res.status(400).json({ success: false, error: 'بيانات غير صالحة' });
             const guild = client.guilds.cache.get(guildId);
             const roleName = guild?.roles?.cache?.get(roleId)?.name || roleId;
             db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, roleId);
-            db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, roleName, roleId, Number(price));
+            db.prepare('INSERT INTO store_items (guild_id, name, name_en, role_id, price) VALUES (?, ?, ?, ?, ?)').run(guildId, roleName, String(nameEn || '').slice(0, 100), roleId, Number(price));
             try { db.prepare('ALTER TABLE guild_settings ADD COLUMN roleshop_enabled INTEGER DEFAULT 0').run(); } catch {}
             try { db.prepare('UPDATE guild_settings SET roleshop_enabled = 1 WHERE guild_id = ?').run(guildId); } catch {}
             res.json({ success: true });

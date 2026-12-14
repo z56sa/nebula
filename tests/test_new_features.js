@@ -284,6 +284,38 @@ require.cache[langPath].loaded = true;
     console.error(e);
   }
 
+  /* ── Merged hide/lock command pairs ── */
+  try {
+    const hideCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'hide.js'));
+    const lockCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'lock.js'));
+    const unhideShim = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unhide.js'));
+    const unlockShim = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unlock.js'));
+    ok(hideCmd.data.toJSON().options.map(o => o.name).join(',') === 'hide,unhide', 'hide slash subs hide+unhide');
+    ok(lockCmd.data.toJSON().options.map(o => o.name).join(',') === 'lock,unlock', 'lock slash subs lock+unlock');
+    ok(!unhideShim.data && !unlockShim.data, 'unhide/unlock shims are prefix-only (no global slot)');
+    let editVal = null, sent = null;
+    const fakeModMsg = {
+      guild: { id: 'g1', roles: { everyone: { id: 'everyone' } }, members: { me: { permissions: { has: () => true } } } },
+      member: { permissions: { has: () => true } },
+      channel: {
+        permissionOverwrites: { edit: async (role, val) => { editVal = val; } },
+        send: async (x) => { sent = x; },
+      },
+      reply: async () => {},
+    };
+    await hideCmd.executePrefix(fakeModMsg, ['unhide']);
+    ok(editVal && editVal.ViewChannel === null, 'prefix #hide unhide clears ViewChannel');
+    editVal = null;
+    await unhideShim.executePrefix(fakeModMsg, []);
+    ok(editVal && editVal.ViewChannel === null, 'prefix #unhide shim routes to unhide');
+    editVal = null;
+    await lockCmd.executePrefix(fakeModMsg, ['unlock']);
+    ok(editVal && editVal.SendMessages === null, 'prefix #lock unlock clears SendMessages');
+  } catch (e) {
+    ok(false, 'merged pairs test crashed: ' + (e && e.message));
+    console.error(e);
+  }
+
   console.log('RESULT pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });
