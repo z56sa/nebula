@@ -1173,6 +1173,16 @@ module.exports = function (app, client) {
 
                 <div class="panel priv-logout">
                     <div>
+                        <b>مفاتيح المرور</b>
+                        <small>سجّل دخولك ببصمة أو وجه جهازك بدل رمز التحقق.</small>
+                        <div id="spaPkList" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
+                        <p class="spa-msg hidden" id="spaPkMsg" role="status"></p>
+                    </div>
+                    <button type="button" class="btn btn-soft" id="spaPkAddBtn"><span>إضافة مفتاح مرور</span></button>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
                         <b>الأمان</b>
                         <small>رمز PIN، النسخ الاحتياطي، والاستعادة بالبريد الإلكتروني.</small>
                     </div>
@@ -2333,6 +2343,104 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     });
 })();
 
+/* مفاتيح المرور (Passkeys): قائمة + إضافة + حذف من قسم الخصوصية */
+(function () {
+    var listEl = document.getElementById('spaPkList');
+    var addBtn = document.getElementById('spaPkAddBtn');
+    var msgEl = document.getElementById('spaPkMsg');
+    if (!listEl || !addBtn) return;
+    function setMsg(txt, ok) {
+        if (!msgEl) return;
+        msgEl.textContent = txt;
+        msgEl.className = 'spa-msg ' + (ok ? 'ok' : 'err');
+    }
+    function post(path, bodyObj) {
+        return fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
+            body: JSON.stringify(Object.assign({ csrfToken: SPA_CSRF }, bodyObj || {}))
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); });
+    }
+    function b64u(buf) {
+        var bytes = new Uint8Array(buf);
+        var bin = '';
+        bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        return btoa(bin).split('+').join('-').split('/').join('_').split('=').join('');
+    }
+    function fromB64u(s) {
+        var bin = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(bin, function (c) { return c.charCodeAt(0); }).buffer;
+    }
+    function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    }
+    function renderList(items) {
+        if (!items.length) {
+            listEl.innerHTML = '<small>' + esc(_spaTr('لا توجد مفاتيح مرور مسجلة بعد.')) + '</small>';
+            return;
+        }
+        listEl.innerHTML = items.map(function (it) {
+            return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>' + esc(it.label || 'Passkey') + '</span><small style="opacity:.7">' + esc(String(it.id || '').slice(0, 10)) + '…</small><button type="button" class="btn btn-danger btn-sm" data-pk-del="' + esc(it.id) + '">×</button></div>';
+        }).join('');
+    }
+    function loadList() {
+        return fetch('/api/account/passkeys', { headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (d && d.success) renderList(d.passkeys || []); })
+            .catch(function () {});
+    }
+    loadList();
+    listEl.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-pk-del]') : null;
+        if (!b) return;
+        post('/api/account/passkeys/delete', { id: b.getAttribute('data-pk-del') }).then(function (res) {
+            if (res.ok && res.data && res.data.success) { setMsg(_spaTr('حُذف مفتاح المرور'), true); loadList(); }
+            else setMsg((res.data && res.data.error) || 'تعذر إكمال الطلب', false);
+        }).catch(function () { setMsg('تعذر الاتصال بالسيرفر', false); });
+    });
+    addBtn.addEventListener('click', function () {
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+            setMsg(_spaTr('المتصفح لا يدعم مفاتيح المرور'), false);
+            return;
+        }
+        post('/api/account/passkeys/register/options', {}).then(async function (res) {
+            if (!(res.ok && res.data && res.data.success)) {
+                setMsg((res.data && res.data.error) || 'تعذر إكمال الطلب', false);
+                return;
+            }
+            var d = res.data;
+            var cred;
+            try {
+                cred = await navigator.credentials.create({ publicKey: {
+                    challenge: fromB64u(d.challenge),
+                    rp: { id: d.rpId, name: d.rpName || 'Nebula' },
+                    user: { id: fromB64u(d.userIdB64), name: d.userName || 'Nebula', displayName: d.displayName || d.userName || 'Nebula' },
+                    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                    authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },
+                    timeout: 60000,
+                    attestation: 'none'
+                } });
+            } catch (e) {
+                setMsg('تم إلغاء الإنشاء أو فشل', false);
+                return;
+            }
+            var payload = {
+                credentialId: cred.id,
+                attestationObject: b64u(cred.response.attestationObject),
+                clientDataJSON: b64u(cred.response.clientDataJSON),
+                transports: (cred.response.getTransports ? cred.response.getTransports() : [])
+            };
+            var vr = await post('/api/account/passkeys/register/verify', payload);
+            if (vr.ok && vr.data && vr.data.success) {
+                setMsg(_spaTr('تمت إضافة مفتاح المرور'), true);
+                loadList();
+            } else {
+                setMsg((vr.data && vr.data.error) || 'تعذر إكمال الطلب', false);
+            }
+        }).catch(function () { setMsg('تعذر الاتصال بالسيرفر', false); });
+    });
+})();
+
 </script>
 <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
 </body>
@@ -2647,6 +2755,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             // 🔐 إن كانت الحماية بخطوتين مفعّلة: جلسة معلّقة بانتظار الرمز بدل جلسة كاملة
             let _needs2fa = false;
             try { _needs2fa = require('../services/twoFactor').isEnabled(userData.id); } catch (e) {}
+            if (!_needs2fa) { try { _needs2fa = require('../services/passkeys').hasAnyPasskey(userData.id); } catch (e) {} }
             if (_needs2fa) {
                 req.session.pending2fa = Object.assign({}, _sessionUser, { attempts: 0 });
             } else {
@@ -2675,6 +2784,30 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             res.status(500).send('حدث خطأ أثناء تسجيل الدخول: ' + escHtml(String((err && err.message) || err)));
         }
     });
+
+    // 🔐 إكمال تسجيل الدخول من جلسة معلّقة (TOTP أو Passkey): تجديد معرف الجلسة ثم الترقية
+    function _completePendingLogin(req, res, pending) {
+        const guilds = req.session.guilds;
+        const lastActive = req.session.lastActive;
+        const userObj = { id: pending.id, username: pending.username, discriminator: pending.discriminator, avatar: pending.avatar };
+        const finish = () => {
+            try {
+                req.session.user = userObj;
+                req.session.guilds = guilds;
+                req.session.lastActive = lastActive || Date.now();
+                req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
+            } catch (e) {}
+            return res.json({ success: true });
+        };
+        try { req.session.regenerate(() => finish()); } catch (e) { finish(); }
+    }
+
+    function _rpIdOf(req) {
+        try {
+            const host = String(req.headers['x-forwarded-host'] || req.hostname || '').split(':')[0].trim();
+            return host || 'localhost';
+        } catch (e) { return 'localhost'; }
+    }
 
     // 🔐 صفحة إدخال رمز التحقق بخطوتين بعد OAuth (جلسة معلّقة pending2fa فقط)
     app.get('/auth/2fa', (req, res) => {
@@ -2707,6 +2840,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
       <button type="submit" id="btn">تأكيد</button>
       <div class="err" id="err" role="alert"></div>
     </form>
+    <button type="button" id="pkBtn" style="display:none;margin-top:10px;background:#491da8">استخدم مفتاح المرور</button>
   </div>
   <script>
     document.getElementById('f').addEventListener('submit', function (ev) {
@@ -2730,6 +2864,58 @@ if (location.hash === '#privacy') _spaInitPrivacy();
       });
     });
   </script>
+  <script>
+    (function () {
+      if (!window.PublicKeyCredential || !navigator.credentials) return;
+      var pkBtn = document.getElementById('pkBtn');
+      var err = document.getElementById('err');
+      function b64u(buf) {
+        var bytes = new Uint8Array(buf); var bin = '';
+        bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        return btoa(bin).split('+').join('-').split('/').join('_').split('=').join('');
+      }
+      function fromB64u(s) {
+        var bin = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(bin, function (c) { return c.charCodeAt(0); }).buffer;
+      }
+      fetch('/auth/passkey/options', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.success) return;
+          pkBtn.style.display = 'block';
+          pkBtn.addEventListener('click', async function () {
+            try {
+              pkBtn.disabled = true;
+              var cred = await navigator.credentials.get({ publicKey: {
+                challenge: fromB64u(d.challenge),
+                rpId: d.rpId,
+                allowCredentials: (d.allowCredentials || []).map(function (c) { return { type: c.type, id: fromB64u(c.id), transports: c.transports || [] }; }),
+                userVerification: 'preferred',
+                timeout: 60000
+              } });
+              var vr = await fetch('/auth/passkey/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  credentialId: cred.id,
+                  authenticatorData: b64u(cred.response.authenticatorData),
+                  clientDataJSON: b64u(cred.response.clientDataJSON),
+                  signature: b64u(cred.response.signature)
+                })
+              });
+              var vd = await vr.json().catch(function () { return null; });
+              if (vr.ok && vd && vd.success) { window.location.href = '/dashboard'; return; }
+              err.textContent = (vd && vd.error) || 'رمز غير صحيح';
+              pkBtn.disabled = false;
+            } catch (e) {
+              err.textContent = 'تم إلغاء التحقق أو فشل';
+              pkBtn.disabled = false;
+            }
+          });
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>`);
     });
@@ -2745,21 +2931,61 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         let ok = false;
         try { ok = require('../services/twoFactor').verifyLogin(p.id, (req.body && req.body.code) || ''); } catch (e) {}
         if (!ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
-        const guilds = req.session.guilds;
-        const lastActive = req.session.lastActive;
-        const userObj = { id: p.id, username: p.username, discriminator: p.discriminator, avatar: p.avatar };
-        const finish = () => {
-            try {
-                req.session.user = userObj;
-                req.session.guilds = guilds;
-                req.session.lastActive = lastActive || Date.now();
-                req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
-            } catch (e) {}
-            return res.json({ success: true });
-        };
+        return _completePendingLogin(req, res, p);
+    });
+
+    // 🔑 مصادقة بمفتاح مرور للجلسة المعلّقة (بعد OAuth)
+    app.post('/auth/passkey/options', express.json(), authLimiter, (req, res) => {
+        const p = req.session?.pending2fa;
+        if (!p) return res.status(401).json({ success: false, error: 'انتهت الجلسة، سجّل من جديد' });
         try {
-            req.session.regenerate(() => finish());
-        } catch (e) { finish(); }
+            const pk = require('../services/passkeys');
+            const creds = pk.listPasskeys(p.id);
+            if (!creds.length) return res.status(404).json({ success: false, error: 'لا توجد مفاتيح مرور مسجلة' });
+            const challenge = pk.generateChallenge();
+            const rpId = _rpIdOf(req);
+            req.session.webauthn = { challenge, userId: String(p.id), mode: 'auth', rpId };
+            return res.json({
+                success: true, challenge, rpId,
+                allowCredentials: creds.map(c => ({ type: 'public-key', id: c.id, transports: c.transports || [] })),
+            });
+        } catch (e) {
+            console.error('[PASSKEY OPTIONS]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تجهيز التحقق' });
+        }
+    });
+
+    app.post('/auth/passkey/verify', express.json(), authLimiter, (req, res) => {
+        const p = req.session?.pending2fa;
+        const wa = req.session?.webauthn;
+        if (!p || !wa || wa.mode !== 'auth') return res.status(401).json({ success: false, error: 'انتهت الجلسة، سجّل من جديد' });
+        p.attempts = (p.attempts || 0) + 1;
+        if (p.attempts > 5) {
+            delete req.session.pending2fa;
+            delete req.session.webauthn;
+            return res.status(429).json({ success: false, error: 'محاولات كثيرة، سجّل من جديد' });
+        }
+        try {
+            const pk = require('../services/passkeys');
+            const stored = pk.getPasskey((req.body && req.body.credentialId) || '');
+            if (!stored || String(stored.user_id) !== String(p.id)) {
+                return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
+            }
+            const out = pk.verifyAssertion({
+                authenticatorDataB64: (req.body && req.body.authenticatorData) || '',
+                clientDataJSONB64: (req.body && req.body.clientDataJSON) || '',
+                signatureB64: (req.body && req.body.signature) || '',
+                expectedChallengeB64: wa.challenge,
+                rpId: wa.rpId,
+                storedPublicKey: JSON.parse(stored.public_key),
+                storedCounter: Number(stored.counter || 0),
+            });
+            pk.touchPasskey(stored.id, out.newCounter);
+        } catch (e) {
+            return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
+        }
+        delete req.session.webauthn;
+        return _completePendingLogin(req, res, p);
     });
 
     app.get('/logout', (req, res) => {
@@ -4384,6 +4610,76 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         } catch (e) {
             console.error('[2FA DISABLE]', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء الإيقاف' });
+        }
+    });
+
+    // 🔑 إدارة مفاتيح المرور (مسجّل الدخول): خيارات إنشاء/تحقق/قائمة/حذف
+    app.post('/api/account/passkeys/register/options', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        try {
+            const pk = require('../services/passkeys');
+            const rpId = _rpIdOf(req);
+            const challenge = pk.generateChallenge();
+            req.session.webauthn = { challenge, userId: String(user.id), mode: 'register', rpId };
+            return res.json({
+                success: true, challenge, rpId, rpName: 'Nebula',
+                userIdB64: pk.b64urlEncode(Buffer.from(String(user.id))),
+                userName: user.username || String(user.id),
+                displayName: user.username || String(user.id),
+            });
+        } catch (e) {
+            console.error('[PASSKEY REGISTER OPTIONS]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تجهيز التسجيل' });
+        }
+    });
+    app.post('/api/account/passkeys/register/verify', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        const wa = req.session?.webauthn;
+        if (!wa || wa.mode !== 'register' || String(wa.userId) !== String(user.id)) {
+            return res.status(400).json({ success: false, error: 'انتهت جلسة التسجيل، حاول مجدداً' });
+        }
+        try {
+            const pk = require('../services/passkeys');
+            const out = pk.verifyRegistration({
+                attestationObjectB64: (req.body && req.body.attestationObject) || '',
+                clientDataJSONB64: (req.body && req.body.clientDataJSON) || '',
+                expectedChallengeB64: wa.challenge,
+                rpId: wa.rpId,
+            });
+            if ((req.body && req.body.credentialId) && String(req.body.credentialId) !== out.credentialId) {
+                return res.status(400).json({ success: false, error: 'معرّف الاعتماد غير متطابق' });
+            }
+            pk.savePasskey(user.id, out.credentialId, out.publicKey, (req.body && req.body.label) || 'Passkey', (req.body && req.body.transports) || []);
+            delete req.session.webauthn;
+            return res.json({ success: true, id: out.credentialId });
+        } catch (e) {
+            return res.status(400).json({ success: false, error: 'فشل التحقق من مفتاح المرور: ' + (e && e.message ? e.message : 'غير صالح') });
+        }
+    });
+    app.get('/api/account/passkeys', apiLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        try {
+            return res.json({ success: true, passkeys: require('../services/passkeys').listPasskeys(user.id) });
+        } catch (e) {
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء قراءة المفاتيح' });
+        }
+    });
+    app.post('/api/account/passkeys/delete', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        try {
+            const ok = require('../services/passkeys').deletePasskey(user.id, (req.body && req.body.id) || '');
+            if (!ok) return res.status(404).json({ success: false, error: 'المفتاح غير موجود' });
+            return res.json({ success: true });
+        } catch (e) {
+            console.error('[PASSKEY DELETE]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء حذف المفتاح' });
         }
     });
 

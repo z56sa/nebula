@@ -212,6 +212,78 @@ require.cache[langPath].loaded = true;
   ok(!!(rReply && /Reminder set for/.test(String(rReply))), 'remind set via prefix');
   ok(fakeReminders.length === 1 && fakeReminders[0].message.includes('اجتماع'), 'reminder stored with text');
 
+  /* ── Passkeys: software authenticator simulation ── */
+  try {
+    const pk = require(path.join(ROOT, 'src', 'services', 'passkeys.js'));
+    const crypto2 = require('crypto');
+    function encHead(major, arg) {
+      if (arg < 24) return Buffer.from([(major << 5) | arg]);
+      if (arg < 256) return Buffer.from([(major << 5) | 24, arg]);
+      if (arg < 65536) { const b = Buffer.alloc(3); b[0] = (major << 5) | 25; b.writeUInt16BE(arg, 1); return b; }
+      const b = Buffer.alloc(5); b[0] = (major << 5) | 26; b.writeUInt32BE(arg >>> 0, 1); return b;
+    }
+    const encInt = (n) => (n >= 0 ? encHead(0, n) : encHead(1, -1 - n));
+    const encBytes = (buf) => Buffer.concat([encHead(2, buf.length), buf]);
+    const encText = (s) => { const b = Buffer.from(s, 'utf8'); return Buffer.concat([encHead(3, b.length), b]); };
+    const encMapInt = (entries) => Buffer.concat([encHead(5, entries.length), ...entries.flatMap(([k, v]) => [encInt(k), v])]);
+
+    const kp = crypto2.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const jwk = kp.publicKey.export({ format: 'jwk' });
+    const x = Buffer.from(jwk.x, 'base64url'), y = Buffer.from(jwk.y, 'base64url');
+    const credIdRaw = crypto2.randomBytes(32);
+    const cose = encMapInt([[1, encInt(2)], [3, encInt(-7)], [-1, encInt(1)], [-2, encBytes(x)], [-3, encBytes(y)]]);
+    const rpIdHash = crypto2.createHash('sha256').update('localhost').digest();
+    const head = Buffer.alloc(37);
+    rpIdHash.copy(head, 0); head[32] = 0x41; head.writeUInt32BE(1, 33);
+    const credLen = Buffer.alloc(2); credLen.writeUInt16BE(credIdRaw.length, 0);
+    const authDataReg = Buffer.concat([head, credLen, credIdRaw, cose]);
+    const attObj = Buffer.concat([
+      encHead(5, 3), encText('fmt'), encText('none'),
+      encText('attStmt'), encHead(5, 0),
+      encText('authData'), encBytes(authDataReg),
+    ]);
+    const challenge = pk.generateChallenge();
+    const cdReg = Buffer.from(JSON.stringify({ type: 'webauthn.create', challenge, origin: 'http://localhost:8099', crossOrigin: false }));
+    const reg = pk.verifyRegistration({
+      attestationObjectB64: pk.b64urlEncode(attObj),
+      clientDataJSONB64: pk.b64urlEncode(cdReg),
+      expectedChallengeB64: challenge,
+      rpId: 'localhost',
+    });
+    ok(reg.credentialId === pk.b64urlEncode(credIdRaw), 'passkey registration parses credential id');
+    ok(reg.publicKey.jwk.x === jwk.x && reg.publicKey.jwk.y === jwk.y, 'passkey COSE→JWK matches generated key');
+
+    const head2 = Buffer.alloc(37);
+    rpIdHash.copy(head2, 0); head2[32] = 0x05; head2.writeUInt32BE(2, 33);
+    const challenge2 = pk.generateChallenge();
+    const cdGet = Buffer.from(JSON.stringify({ type: 'webauthn.get', challenge: challenge2, origin: 'http://localhost:8099', crossOrigin: false }));
+    const signed = Buffer.concat([head2, crypto2.createHash('sha256').update(cdGet).digest()]);
+    const sig = crypto2.sign('sha256', signed, { key: kp.privateKey, dsaEncoding: 'ieee-p1363' });
+    const assertArgs = {
+      authenticatorDataB64: pk.b64urlEncode(head2),
+      clientDataJSONB64: pk.b64urlEncode(cdGet),
+      signatureB64: pk.b64urlEncode(sig),
+      expectedChallengeB64: challenge2,
+      rpId: 'localhost',
+      storedPublicKey: reg.publicKey,
+      storedCounter: 1,
+    };
+    const assertOut = pk.verifyAssertion(assertArgs);
+    ok(assertOut.newCounter === 2, 'passkey assertion verifies signature + counter');
+    let cloneRejected = false;
+    try { pk.verifyAssertion({ ...assertArgs, storedCounter: 2 }); } catch (e) { cloneRejected = true; }
+    ok(cloneRejected, 'passkey assertion rejects non-advancing counter');
+    let badSig = false;
+    try {
+      const bad = Buffer.from(sig); bad[0] ^= 0xff;
+      pk.verifyAssertion({ ...assertArgs, signatureB64: pk.b64urlEncode(bad) });
+    } catch (e) { badSig = true; }
+    ok(badSig, 'passkey assertion rejects bad signature');
+  } catch (e) {
+    ok(false, 'passkey test crashed: ' + (e && e.message));
+    console.error(e);
+  }
+
   console.log('RESULT pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });

@@ -85,6 +85,7 @@ const GENERIC_SYNC_TABLES = [
   { table: 'reminders', pk: ['id'] },
   { table: 'command_stats', pk: ['command'] },
   { table: 'user_2fa', pk: ['user_id'] },
+  { table: 'user_passkeys', pk: ['id'] },
 ];
 
 class TursoSync {
