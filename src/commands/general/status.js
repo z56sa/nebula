@@ -28,6 +28,25 @@ module.exports = {
       )
       .setTimestamp();
 
+    // 🔐 تشخيص مالك فقط: حلّ هوية المالك كما تراها هذه النسخة + نية الاتصال
+    try {
+      const cfg = require('../../../config.json');
+      const envOwner = process.env.OWNER_ID || '';
+      const cfgOwner = cfg.ownerId || cfg.owner_id || '';
+      const appOwner = interaction.client.application?.owner?.id || '';
+      const resolved = String(envOwner || cfgOwner || appOwner || '');
+      const source = envOwner ? 'env OWNER_ID' : cfgOwner ? 'config.json' : appOwner ? 'app owner' : 'none';
+      if (resolved && String(interaction.user.id) === resolved) {
+        let intentsBits = '?';
+        try { intentsBits = String(interaction.client.ws.intents?.bitfield ?? interaction.client.options?.intents?.bitfield ?? '?'); } catch (e) {}
+        embed.addFields({
+          name: '🔐 Owner diag (هذه النسخة)',
+          value: 'resolved=`' + resolved + '` source=' + source + '\nenvPresent=' + (!!envOwner) + ' cfgPresent=' + (!!cfgOwner) + ' appOwner=`' + (appOwner || '-') + '`\nintents=' + intentsBits + ' readyUptime=' + Math.floor(process.uptime()) + 's',
+          inline: false,
+        });
+      }
+    } catch (e) {}
+
     return interaction.reply({ embeds: [embed] });
   }
 };

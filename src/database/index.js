@@ -992,6 +992,22 @@ try {
   `);
 } catch(e) {}
 
+// 🔍 سجل تشخيصي مؤقت: رسائل الخاص الواصلة للبوت (يُزال بعد حل مشكلة مساعد المالك)
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS dm_diag (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      author_id TEXT NOT NULL,
+      has_content INTEGER DEFAULT 0,
+      content_len INTEGER DEFAULT 0,
+      owner_resolved TEXT DEFAULT '',
+      is_owner INTEGER DEFAULT 0,
+      channel_type INTEGER DEFAULT -1,
+      created_at INTEGER DEFAULT (strftime('%s','now'))
+    );
+  `);
+} catch(e) {}
+
 // 📊 عدّاد استخدام الأوامر (للوحة المالك)
 try {
   db.exec(`

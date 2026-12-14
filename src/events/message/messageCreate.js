@@ -176,6 +176,12 @@ module.exports = {
   async execute(message, client) {
     // 📩 رسائل الخاص: مساعد المالك الشخصي فقط (DM من Owner ID) — غير المالك يُتجاهل صامتاً
     if (!message.guild) {
+      try {
+        const _rawDb = db.db || db;
+        const _resolved = String(process.env.OWNER_ID || config.ownerId || config.owner_id || '');
+        _rawDb.prepare('INSERT INTO dm_diag (author_id, has_content, content_len, owner_resolved, is_owner, channel_type) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(String(message.author?.id || ''), message.content ? 1 : 0, String(message.content || '').length, _resolved, _resolved && String(message.author?.id) === _resolved ? 1 : 0, Number(message.channel?.type ?? -1));
+      } catch (e) {}
       try { await handleOwnerDM(message, client); } catch (e) { console.error('[OwnerAssistant]', e?.message); }
       return;
     }
