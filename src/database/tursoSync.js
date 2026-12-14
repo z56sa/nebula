@@ -88,8 +88,6 @@ const GENERIC_SYNC_TABLES = [
   { table: 'user_passkeys', pk: ['id'] },
   { table: 'sessions', pk: ['sid'] },
   { table: 'store_items', pk: ['id'] },
-  { table: 'user_pin', pk: ['user_id'] },
-  { table: 'user_recovery', pk: ['user_id'] },
 ];
 
 class TursoSync {

@@ -150,12 +150,12 @@ async function executePending(message, ownerId, action) {
   if (action.type === 'reset2fa') {
     const { targetId } = action.payload;
     try {
-      const rec = require('./recovery');
+      const rec = require('./twoFactor');
       const dry = process.env.OWNER_ASSISTANT_DRY_RUN === '1';
       if (!dry) rec.resetUserFactors(targetId);
       await message.reply(dry
         ? '🧪 (وضع تجريبي) سيتم حذف كل عوامل التحقق للمستخدم `' + targetId + '` — لم يُنفَّذ فعلياً في الاختبار.'
-        : '✅ تم حذف كل عوامل التحقق (TOTP/PIN/بريد/مفاتيح مرور) للمستخدم `' + targetId + '`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.');
+        : '✅ تم حذف كل عوامل التحقق (TOTP/مفاتيح مرور) للمستخدم `' + targetId + '`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.');
     } catch (e) {
       console.error('[OwnerAssistant] reset2fa failed:', e && e.message);
       await message.reply('❌ فشل إعادة ضبط عوامل التحقق.');

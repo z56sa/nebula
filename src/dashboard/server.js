@@ -1215,153 +1215,13 @@ module.exports = function (app, client) {
                     <button type="button" class="btn btn-soft" id="spaPkAddBtn"><span>إضافة مفتاح مرور</span></button>
                 </div>
 
-                <div class="panel priv-logout" id="spaSecurityPanel">
-                    <div>
-                        <b>الأمان</b>
-                        <small>أضف رمز PIN رقمياً كطريقة دخول بديلة عند بوابة التحقق.</small>
-                        <small id="spaPinStatus"></small>
-                        <div id="spaPinBox" hidden style="margin-top:10px;flex-direction:column;gap:8px;max-width:460px">
-                            <input id="spaPinCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="رمز PIN الحالي" aria-label="رمز PIN الحالي" style="max-width:220px;padding:8px;border-radius:10px;border:1px solid var(--line,rgba(152,49,249,.25));background:transparent;color:inherit">
-                            <input id="spaPinNew" type="password" inputmode="numeric" autocomplete="new-password" placeholder="رمز PIN الجديد" aria-label="رمز PIN الجديد" style="max-width:220px;padding:8px;border-radius:10px;border:1px solid var(--line,rgba(152,49,249,.25));background:transparent;color:inherit">
-                            <input id="spaRecoveryEmail" type="email" autocomplete="email" placeholder="بريد الاسترداد" aria-label="بريد الاسترداد" style="max-width:320px;padding:8px;border-radius:10px;border:1px solid var(--line,rgba(152,49,249,.25));background:transparent;color:inherit">
-                        </div>
-                        <p class="spa-msg hidden" id="spaPinMsg" role="status"></p>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:8px">
-                        <button type="button" class="btn btn-soft" id="spaPinBtn"><span>تعيين رمز PIN</span></button>
-                        <button type="button" class="btn btn-soft" id="spaPinDisableBtn" hidden><span>إيقاف رمز PIN</span></button>
-                        <button type="button" class="btn btn-soft" id="spaRecoveryBtn"><span>إرسال رمز الاسترداد</span></button>
-                    </div>
-                </div>
 
-                <div class="spa-modal" id="spaLogoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaLogoutModalTitle">
-                    <div class="spa-modal-card">
-                        <h3 id="spaLogoutModalTitle">تسجيل الخروج من جميع الأجهزة</h3>
-                        <p>سيتم إنهاء جميع جلساتك النشطة على الموقع بما فيها هذا الجهاز، وستحتاج لتسجيل الدخول من جديد.</p>
-                        <p class="spa-msg hidden" id="spaLogoutMsg" role="status"></p>
-                        <div class="spa-modal-actions">
-                            <button type="button" class="btn btn-soft" id="spaLogoutCancelBtn">إلغاء</button>
-                            <button type="button" class="btn btn-danger" id="spaLogoutConfirmBtn">تسجيل الخروج</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="spa-modal" id="spaDataDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaDataDeleteModalTitle">
-                    <div class="spa-modal-card">
-                        <h3 id="spaDataDeleteModalTitle">حذف بياناتي نهائياً</h3>
-                        <p>حذف كل بياناتك نهائياً ولا يمكن التراجع. ستحتاج لتسجيل الدخول من جديد وستبدأ برصيد صفر.</p>
-                        <p class="spa-msg hidden" id="spaDataDeleteMsg" role="status"></p>
-                        <div class="spa-modal-actions">
-                            <button type="button" class="btn btn-soft" id="spaDataDeleteCancelBtn">إلغاء</button>
-                            <button type="button" class="btn btn-danger" id="spaDataDeleteConfirmBtn">حذف بياناتي نهائياً</button>
-                        </div>
-                    </div>
-                </div>
             </section>
         </main>
     </div>
 </div>
 
 <script>
-/* الأمان: PIN + بريد الاسترداد من قسم الخصوصية */
-(function () {
-    var btn = document.getElementById('spaPinBtn');
-    var disableBtn = document.getElementById('spaPinDisableBtn');
-    var recoveryBtn = document.getElementById('spaRecoveryBtn');
-    var box = document.getElementById('spaPinBox');
-    var msgEl = document.getElementById('spaPinMsg');
-    var statusEl = document.getElementById('spaPinStatus');
-    var curInput = document.getElementById('spaPinCurrent');
-    var newInput = document.getElementById('spaPinNew');
-    var emailInput = document.getElementById('spaRecoveryEmail');
-    if (!btn || !box) return;
-    var pinEnabled = false;
-    function setMsg(txt, ok) {
-        if (!msgEl) return;
-        msgEl.textContent = txt;
-        msgEl.className = 'spa-msg ' + (ok ? 'ok' : 'err');
-    }
-    function post(path, bodyObj) {
-        return fetch(path, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
-            body: JSON.stringify(Object.assign({ csrfToken: SPA_CSRF }, bodyObj || {}))
-        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); });
-    }
-    function refreshLabels() {
-        var span = btn.querySelector('span') || btn;
-        span.textContent = _spaTr(pinEnabled ? 'تغيير رمز PIN' : 'تعيين رمز PIN');
-        if (statusEl) statusEl.textContent = pinEnabled ? _spaTr('مفعّل حالياً') : '';
-        if (curInput) curInput.hidden = !pinEnabled;
-        if (disableBtn) disableBtn.hidden = !pinEnabled;
-    }
-    fetch('/api/account/2fa/status', { headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-            if (d && d.success) {
-                pinEnabled = !!d.pinEnabled;
-                refreshLabels();
-                if (emailInput && d.recoveryEmailSet) emailInput.placeholder = _spaTr('بريد الاسترداد') + ' ✓';
-            }
-        })
-        .catch(function () {});
-    refreshLabels();
-    btn.addEventListener('click', function () {
-        if (box.hidden) {
-            box.hidden = false;
-            box.style.display = 'flex';
-            if (newInput) newInput.focus();
-            return;
-        }
-        var pin = newInput ? newInput.value.trim() : '';
-        if (!pin) return;
-        post('/api/account/pin/set', { pin: pin, currentPin: curInput ? curInput.value.trim() : '' }).then(function (res) {
-            if (res.ok && res.data && res.data.success) {
-                pinEnabled = true;
-                refreshLabels();
-                box.hidden = true;
-                box.style.display = 'none';
-                if (newInput) newInput.value = '';
-                if (curInput) curInput.value = '';
-                setMsg(_spaTr('تم حفظ رمز PIN'), true);
-            } else {
-                setMsg((res.data && res.data.error) || _spaTr('رمز غير صحيح'), false);
-            }
-        }).catch(function () { setMsg('تعذر الاتصال بالسيرفر', false); });
-    });
-    if (disableBtn) disableBtn.addEventListener('click', function () {
-        var pin = curInput ? curInput.value.trim() : '';
-        if (!pin) {
-            box.hidden = false;
-            box.style.display = 'flex';
-            if (curInput) curInput.focus();
-            return;
-        }
-        post('/api/account/pin/disable', { pin: pin }).then(function (res) {
-            if (res.ok && res.data && res.data.success) {
-                pinEnabled = false;
-                refreshLabels();
-                box.hidden = true;
-                box.style.display = 'none';
-                if (curInput) curInput.value = '';
-                setMsg(_spaTr('تم إيقاف رمز PIN'), true);
-            } else {
-                setMsg((res.data && res.data.error) || _spaTr('رمز غير صحيح'), false);
-            }
-        }).catch(function () { setMsg('تعذر الاتصال بالسيرفر', false); });
-    });
-    if (recoveryBtn) recoveryBtn.addEventListener('click', function () {
-        var email = emailInput ? emailInput.value.trim() : '';
-        post('/api/account/recovery/email', { email: email }).then(function (res) {
-            if (res.ok && res.data && res.data.success) {
-                setMsg(_spaTr('تم إرسال رمز الاسترداد إلى بريدك'), true);
-            } else {
-                setMsg((res.data && res.data.error) || 'تعذر إكمال الطلب', false);
-            }
-        }).catch(function () { setMsg('تعذر الاتصال بالسيرفر', false); });
-    });
-})();
-
 function _spaApplyTheme(t) {
     var root = document.documentElement;
     if (t === 'light') root.setAttribute('data-theme', 'light');
@@ -2907,8 +2767,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             let _needs2fa = false;
             try { _needs2fa = require('../services/twoFactor').isEnabled(userData.id); } catch (e) {}
             if (!_needs2fa) { try { _needs2fa = require('../services/passkeys').hasAnyPasskey(userData.id); } catch (e) {} }
-            if (!_needs2fa) { try { _needs2fa = require('../services/twoFactor').hasPin(userData.id); } catch (e) {} }
-            if (!_needs2fa) { try { _needs2fa = require('../services/recovery').hasRecoveryEmail(userData.id); } catch (e) {} }
+
             if (_needs2fa) {
                 req.session.pending2fa = Object.assign({}, _sessionUser, { attempts: 0 });
             } else {
@@ -2962,42 +2821,6 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         } catch (e) { return 'localhost'; }
     }
 
-    // 🔐 عوامل الدخول المتاحة للجلسة المعلّقة (لإظهار زر بريد الاسترداد عند الحاجة)
-    app.get('/auth/2fa/factors', authLimiter, (req, res) => {
-        const p = req.session?.pending2fa;
-        if (!p) return res.status(401).json({ success: false });
-        try {
-            const tf = require('../services/twoFactor');
-            const pk = require('../services/passkeys');
-            const rec = require('../services/recovery');
-            return res.json({
-                success: true,
-                totpEnabled: tf.isEnabled(p.id),
-                hasPin: tf.hasPin(p.id),
-                hasPasskey: pk.hasAnyPasskey(p.id),
-                hasEmail: rec.hasRecoveryEmail(p.id),
-            });
-        } catch (e) {
-            return res.status(500).json({ success: false });
-        }
-    });
-
-    app.post('/auth/recovery/send', express.json(), authLimiter, async (req, res) => {
-        const p = req.session?.pending2fa;
-        if (!p) return res.status(401).json({ success: false, error: 'انتهت الجلسة، سجّل من جديد' });
-        try {
-            const rec = require('../services/recovery');
-            if (!rec.smtpConfigured()) return res.status(503).json({ success: false, error: 'البريد غير مهيأ على الخادم' });
-            const email = rec.getRecoveryEmail(p.id);
-            if (!email) return res.status(400).json({ success: false, error: 'بريد إلكتروني غير صالح' });
-            const out = await rec.sendRecoveryCode(p.id, email);
-            if (!out.ok) return res.status(503).json({ success: false, error: 'البريد غير مهيأ على الخادم' });
-            return res.json({ success: true });
-        } catch (e) {
-            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء إرسال الرمز' });
-        }
-    });
-
     // 🔐 صفحة إدخال رمز التحقق بخطوتين بعد OAuth (جلسة معلّقة pending2fa فقط)
     app.get('/auth/2fa', (req, res) => {
         if (req.session?.user) return res.redirect('/dashboard');
@@ -3030,35 +2853,6 @@ if (location.hash === '#privacy') _spaInitPrivacy();
       <div class="err" id="err" role="alert"></div>
     </form>
     <button type="button" id="pkBtn" style="display:none;margin-top:10px;background:#491da8">استخدم مفتاح المرور</button>
-    <button type="button" id="emailBtn" style="display:none;margin-top:10px;background:#491da8">أرسل رمز الاسترداد لبريدي</button>
-  <script>
-    (function () {
-      var btn = document.getElementById('emailBtn');
-      var err = document.getElementById('err');
-      if (!btn) return;
-      fetch('/auth/2fa/factors')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || !d.success || !d.hasEmail) return;
-          btn.style.display = 'block';
-          btn.addEventListener('click', function () {
-            btn.disabled = true;
-            if (err) err.textContent = '';
-            fetch('/auth/recovery/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
-              .then(function (r) { return r.json().then(function (x) { return { ok: r.ok, data: x }; }).catch(function () { return { ok: false, data: null }; }); })
-              .then(function (res) {
-                btn.disabled = false;
-                if (err) {
-                  err.textContent = (res.ok && res.data && res.data.success) ? 'تم إرسال رمز الاسترداد إلى بريدك' : ((res.data && res.data.error) || 'تعذر إرسال الرمز');
-                  err.style.color = (res.ok && res.data && res.data.success) ? '#08da6b' : '';
-                }
-              })
-              .catch(function () { btn.disabled = false; if (err) err.textContent = 'تعذر الاتصال بالسيرفر'; });
-          });
-        })
-        .catch(function () {});
-    })();
-  </script>
   </div>
   <script>
     document.getElementById('f').addEventListener('submit', function (ev) {
@@ -3148,7 +2942,6 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
         let ok = false;
         try { ok = require('../services/twoFactor').verifyLogin(p.id, (req.body && req.body.code) || ''); } catch (e) {}
-        if (!ok) { try { ok = require('../services/recovery').verifyRecoveryCode(p.id, (req.body && req.body.code) || ''); } catch (e) {} }
         if (!ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
         return _completePendingLogin(req, res, p);
     });
@@ -4855,15 +4648,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         const user = req.session?.user;
         if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
         try {
-            const tf = require('../services/twoFactor');
-            const rec = require('../services/recovery');
-            return res.json({
-                success: true,
-                enabled: tf.isEnabled(user.id),
-                pinEnabled: tf.hasPin(user.id),
-                recoveryEmailSet: rec.hasRecoveryEmail(user.id),
-                smtpConfigured: rec.smtpConfigured(),
-            });
+            return res.json({ success: true, enabled: require('../services/twoFactor').isEnabled(user.id) });
         } catch (e) {
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء قراءة الحالة' });
         }
@@ -4974,62 +4759,6 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         } catch (e) {
             console.error('[PASSKEY DELETE]', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء حذف المفتاح' });
-        }
-    });
-
-    // 🔐 رمز PIN للدخول: تعيين/تغيير/إيقاف
-    app.post('/api/account/pin/set', express.json(), writeLimiter, (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
-        try {
-            const out = require('../services/twoFactor').setPin(user.id, (req.body && req.body.pin) || '', (req.body && req.body.currentPin) || '');
-            if (!out.ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
-            return res.json({ success: true });
-        } catch (e) {
-            console.error('[PIN SET]', e);
-            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء حفظ الرمز' });
-        }
-    });
-    app.post('/api/account/pin/disable', express.json(), writeLimiter, (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
-        try {
-            const ok = require('../services/twoFactor').disablePin(user.id, (req.body && req.body.pin) || '');
-            if (!ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
-            return res.json({ success: true });
-        } catch (e) {
-            console.error('[PIN DISABLE]', e);
-            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء الإيقاف' });
-        }
-    });
-
-    // 📧 بريد الاسترداد: إرسال رمز تحقق لبريد المستخدم (أو المحفوظ)
-    app.post('/api/account/recovery/email', express.json(), writeLimiter, async (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
-        try {
-            const rec = require('../services/recovery');
-            if (!rec.smtpConfigured()) return res.status(503).json({ success: false, error: 'البريد غير مهيأ على الخادم' });
-            let email = String((req.body && req.body.email) || '').trim();
-            if (!email) {
-                try {
-                    const row = rawDb.prepare('SELECT email FROM user_recovery WHERE user_id = ?').get(String(user.id));
-                    email = (row && row.email) || '';
-                } catch (e) {}
-            }
-            if (!email) return res.status(400).json({ success: false, error: 'بريد إلكتروني غير صالح' });
-            const out = await rec.sendRecoveryCode(user.id, email);
-            if (!out.ok) {
-                if (out.error === 'not_configured') return res.status(503).json({ success: false, error: 'البريد غير مهيأ على الخادم' });
-                return res.status(400).json({ success: false, error: 'بريد إلكتروني غير صالح' });
-            }
-            return res.json({ success: true });
-        } catch (e) {
-            console.error('[RECOVERY EMAIL]', e);
-            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء إرسال الرمز' });
         }
     });
 

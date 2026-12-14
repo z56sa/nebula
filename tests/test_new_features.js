@@ -323,38 +323,6 @@ require.cache[langPath].loaded = true;
     console.error(e);
   }
 
-  /* ── PIN + recovery factors ── */
-  try {
-    ok(tf.hasPin(uid) === false, 'PIN initially unset');
-    ok(tf.setPin(uid, '12').ok === false, 'setPin rejects short PIN');
-    ok(tf.setPin(uid, '4821').ok === true, 'setPin accepts 4-digit PIN');
-    ok(tf.hasPin(uid) === true, 'hasPin after set');
-    ok(tf.verifyPin(uid, '4821') === true, 'verifyPin accepts correct');
-    ok(tf.verifyPin(uid, '0000') === false, 'verifyPin rejects wrong');
-    ok(tf.setPin(uid, '9999', '0000').ok === false, 'setPin change requires correct current');
-    ok(tf.setPin(uid, '9999', '4821').ok === true, 'setPin change with correct current');
-    ok(tf.verifyLogin(uid, '9999') === true, 'verifyLogin accepts PIN when TOTP off (PIN-only gate)');
-    ok(tf.disablePin(uid, '1111') === false, 'disablePin rejects wrong');
-    ok(tf.disablePin(uid, '9999') === true, 'disablePin accepts correct');
-    ok(tf.hasPin(uid) === false, 'PIN gone after disable');
-
-    const rec = require(path.join(ROOT, 'src', 'services', 'recovery.js'));
-    ok(rec.smtpConfigured() === false, 'recovery: SMTP not configured in test env');
-    const crypto3 = require('crypto');
-    const code = '424242';
-    const chash = crypto3.createHash('sha256').update(code).digest('hex');
-    fakeDb._tables.user_recovery = fakeDb._tables.user_recovery || [];
-    fakeDb._tables.user_recovery.push({ user_id: uid, email: 'a@b.com', code_hash: chash, expires_at: Date.now() + 60000 });
-    ok(rec.hasRecoveryEmail(uid) === true, 'recovery email present');
-    ok(rec.getRecoveryEmail(uid) === 'a@b.com', 'getRecoveryEmail returns stored email');
-    ok(rec.verifyRecoveryCode(uid, '000000') === false, 'recovery code rejects wrong');
-    ok(rec.verifyRecoveryCode(uid, code) === true, 'recovery code accepts correct');
-    ok(rec.verifyRecoveryCode(uid, code) === false, 'recovery code single-use');
-  } catch (e) {
-    ok(false, 'pin/recovery test crashed: ' + (e && e.message));
-    console.error(e);
-  }
-
   console.log('RESULT pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });
