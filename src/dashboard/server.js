@@ -480,7 +480,6 @@ module.exports = function (app, client) {
 
         <div class="side-foot">
             <span class="side-version">Nebula v3.2</span>
-            <button type="button" class="nebula-lang-toggle-btn icon-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><span>🌐</span></button>
             <a class="icon-btn" href="${logoutHref(req)}" aria-label="تسجيل الخروج" title="تسجيل الخروج">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-logout"></use></svg>
             </a>
