@@ -9,6 +9,52 @@
  */
 
 const { createClient } = require('@libsql/client');
+const crypto = require('crypto');
+
+function _hashRow(row) {
+  try {
+    const keys = Object.keys(row || {}).sort();
+    const norm = {};
+    for (const k of keys) {
+      let v = row[k];
+      if (typeof v === 'bigint') v = Number(v);
+      norm[k] = v === undefined ? null : v;
+    }
+    return crypto.createHash('sha1').update(JSON.stringify(norm)).digest('hex');
+  } catch (e) { return ''; }
+}
+
+/**
+ * تخطيط مزامنة جدول عام (نقي، قابل للاختبار):
+ * - deletions: مفاتيح كانت باللقطة وغابت محلياً ولم تُشهد حذفها بعد → تُنشأ شواهد حذف.
+ * - push: صفوف محلية جديدة/متغيرة عن اللقطة وغير مشهودة الحذف.
+ * - pull: صفوف بعيدة غائبة محلياً أو مختلفة التجزئة عن المحلي وغير مشهودة الحذف.
+ */
+function planGenericSync(localRows, remoteRows, snapshotHashes, tombstonedPks, pkCols) {
+  const pkOf = (r) => JSON.stringify(pkCols.map(pk => (r && r[pk] !== undefined ? r[pk] : null)));
+  const local = new Map();
+  for (const r of localRows || []) { try { local.set(pkOf(r), r); } catch (e) {} }
+  const remote = new Map();
+  for (const r of remoteRows || []) { try { remote.set(pkOf(r), r); } catch (e) {} }
+  const tomb = new Set(tombstonedPks || []);
+  const deletions = [];
+  for (const pk of Object.keys(snapshotHashes || {})) {
+    if (!local.has(pk) && !tomb.has(pk)) deletions.push(pk);
+  }
+  const delSet = new Set(deletions);
+  const push = [];
+  for (const [pk, row] of local) {
+    if (tomb.has(pk)) continue;
+    if (!snapshotHashes || snapshotHashes[pk] !== _hashRow(row)) push.push(row);
+  }
+  const pull = [];
+  for (const [pk, row] of remote) {
+    if (tomb.has(pk) || delSet.has(pk)) continue;
+    const lh = local.has(pk) ? _hashRow(local.get(pk)) : null;
+    if (lh === null || lh !== _hashRow(row)) pull.push(row);
+  }
+  return { push, pull, deletions };
+}
 
 // جداول عامة دائمة تُزامَن مع Turso (استعادة عند الإقلاع + دفع/سحب دوري).
 // تُستثنى الجداول المؤقتة/الكاش (temp_voices, recent_welcomes…) وسجل الأمان المتنامي (security_logs).
@@ -35,6 +81,10 @@ const GENERIC_SYNC_TABLES = [
   { table: 'stat_channels', pk: ['id'] },
   { table: 'tracked_guilds', pk: ['guild_id'] },
   { table: 'bot_presence', pk: ['id'] },
+  { table: 'security_logs', pk: ['id'] },
+  { table: 'reminders', pk: ['id'] },
+  { table: 'command_stats', pk: ['command'] },
+  { table: 'user_2fa', pk: ['user_id'] },
 ];
 
 class TursoSync {
@@ -744,12 +794,11 @@ class TursoSync {
       try { await this.restoreTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
       try { await this.backupTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
 
-      // جداول عامة دائمة: إنشاء بعيد من سكيمة المحلي + استعادة + دفع عند الإقلاع
+      // جداول عامة دائمة: إنشاء بعيد من سكيمة المحلي ثم مزامنة كاملة (لقطات + شواهد حذف)
       for (const g of GENERIC_SYNC_TABLES) {
         try { await this.ensureRemoteTable(localDb, g.table); } catch (e) {}
-        try { await this.restoreTable(localDb, g.table, g.pk); } catch (e) {}
-        try { await this.backupTable(localDb, g.table, g.pk); } catch (e) {}
       }
+      try { await this.syncGenericTables(localDb); } catch (e) {}
 
       // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
       try {
@@ -1104,21 +1153,8 @@ class TursoSync {
         }
       } catch (e) {}
 
-      // جداول عامة دائمة: دفع المحلي أولاً ثم سحب البعيد (تقارب آخر كاتب لكل صف)
-      try {
-        for (const g of GENERIC_SYNC_TABLES) {
-          try {
-            const rows = localDb.prepare(`SELECT * FROM ${g.table}`).all();
-            for (const r of rows) {
-              if (r && typeof r === 'object' && !Array.isArray(r)) this.queueTableRowSync(g.table, g.pk, r);
-            }
-          } catch (e) {}
-        }
-        await this.flush(6000).catch(() => {});
-        for (const g of GENERIC_SYNC_TABLES) {
-          try { await this.restoreTable(localDb, g.table, g.pk); } catch (e) {}
-        }
-      } catch (e) {}
+      // جداول عامة دائمة: مزامنة بلقطات تجزئة وشواهد حذف (لا بعث للصفوف المحذوفة)
+      try { await this.syncGenericTables(localDb); } catch (e) {}
 
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };
     } catch (e) {
@@ -1353,6 +1389,142 @@ class TursoSync {
         try { await this.client.execute(`ALTER TABLE ${table} ADD COLUMN ${c.name} ${type}`); } catch (e) {}
       }
     } catch (e) {}
+  }
+
+  _pkJsonOf(row, pks) {
+    return JSON.stringify(pks.map(pk => {
+      const v = row ? row[pk] : null;
+      return v === undefined ? null : v;
+    }));
+  }
+
+  _upsertLocalRow(localDb, table, pks, r) {
+    try {
+      const cols = Object.keys(r || {}).filter(c => /^[A-Za-z_][A-Za-z0-9_]*$/.test(c));
+      if (!pks.every(pk => cols.includes(pk))) return;
+      const vals = cols.map(c => {
+        const v = r[c];
+        if (typeof v === 'bigint') return Number(v);
+        return (typeof v === 'object' && v !== null) ? JSON.stringify(v) : v;
+      });
+      const ph = cols.map(() => '?').join(', ');
+      const upd = cols.filter(c => !pks.includes(c)).map(c => `${c} = excluded.${c}`).join(', ');
+      const sql = upd
+        ? `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${ph}) ON CONFLICT(${pks.join(', ')}) DO UPDATE SET ${upd}`
+        : `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${ph})`;
+      localDb.prepare(sql).run(...vals);
+    } catch (e) {}
+  }
+
+  _deleteLocalByPk(localDb, table, pks, pkJson) {
+    try {
+      const vals = JSON.parse(pkJson);
+      const whr = pks.map(pk => `${pk} = ?`).join(' AND ');
+      localDb.prepare(`DELETE FROM ${table} WHERE ${whr}`).run(...vals);
+    } catch (e) {}
+  }
+
+  async _recordTombstone(localDb, table, pkJson) {
+    const now = Date.now();
+    try {
+      localDb.prepare('INSERT INTO sync_tombstones (table_name, pk_json, deleted_at) VALUES (?, ?, ?) ON CONFLICT(table_name, pk_json) DO UPDATE SET deleted_at = excluded.deleted_at').run(table, pkJson, now);
+    } catch (e) {}
+    try {
+      await this.client.execute({ sql: 'INSERT INTO _sync_tombstones (table_name, pk_json, deleted_at) VALUES (?, ?, ?) ON CONFLICT(table_name, pk_json) DO UPDATE SET deleted_at = excluded.deleted_at', args: [table, pkJson, now] });
+    } catch (e) {}
+  }
+
+  /**
+   * مزامنة الجداول العامة: شواهد حذف تمنع البعث، لقطات تجزئة تمنع إعادة دفع الثابت،
+   * ودفع المتغير فقط ثم سحب البعيد. الحذف المحلي يُكتشف بمقارنة اللقطة السابقة.
+   */
+  async syncGenericTables(localDb) {
+    if (!this.enabled || !this.client || !localDb) return;
+    const genericNames = new Set(GENERIC_SYNC_TABLES.map(g => g.table));
+    const pkByTable = Object.fromEntries(GENERIC_SYNC_TABLES.map(g => [g.table, g.pk]));
+    try { await this.client.execute('CREATE TABLE IF NOT EXISTS _sync_tombstones (table_name TEXT NOT NULL, pk_json TEXT NOT NULL, deleted_at INTEGER NOT NULL, PRIMARY KEY(table_name, pk_json))'); } catch (e) {}
+    // أ) سحب شواهد الحذف البعيدة وتطبيقها محلياً
+    let remoteTombs = [];
+    try {
+      const res = await this.client.execute('SELECT table_name, pk_json, deleted_at FROM _sync_tombstones');
+      remoteTombs = (res && res.rows) || [];
+    } catch (e) {}
+    for (const t of remoteTombs) {
+      const table = String(t.table_name || '');
+      if (!genericNames.has(table)) continue;
+      const pkJson = String(t.pk_json || '');
+      this._deleteLocalByPk(localDb, table, pkByTable[table], pkJson);
+      try { localDb.prepare('INSERT OR IGNORE INTO sync_tombstones (table_name, pk_json, deleted_at) VALUES (?, ?, ?)').run(table, pkJson, Number(t.deleted_at || Date.now())); } catch (e) {}
+    }
+    // ب) دفع الشواهد المحلية + تقليم القديم (>30 يوم)
+    const cutoff = Date.now() - 30 * 864e5;
+    try {
+      const locals = localDb.prepare('SELECT * FROM sync_tombstones').all() || [];
+      for (const t of locals) {
+        if (Number(t.deleted_at) < cutoff) continue;
+        try { await this.client.execute({ sql: 'INSERT INTO _sync_tombstones (table_name, pk_json, deleted_at) VALUES (?,?,?) ON CONFLICT(table_name,pk_json) DO UPDATE SET deleted_at=excluded.deleted_at', args: [String(t.table_name), String(t.pk_json), Number(t.deleted_at)] }); } catch (e) {}
+      }
+      try { localDb.prepare('DELETE FROM sync_tombstones WHERE deleted_at < ?').run(cutoff); } catch (e) {}
+      try { await this.client.execute({ sql: 'DELETE FROM _sync_tombstones WHERE deleted_at < ?', args: [cutoff] }); } catch (e) {}
+    } catch (e) {}
+    const tombSetByTable = {};
+    try {
+      for (const t of localDb.prepare('SELECT table_name, pk_json FROM sync_tombstones').all() || []) {
+        (tombSetByTable[t.table_name] = tombSetByTable[t.table_name] || []).push(String(t.pk_json));
+      }
+    } catch (e) {}
+    // ج) لكل جدول: كشف الحذف المحلي باللقطة + دفع المتغير فقط
+    for (const g of GENERIC_SYNC_TABLES) {
+      try {
+        const snapshot = {};
+        try {
+          for (const s of localDb.prepare('SELECT pk_json, hash FROM sync_snapshot WHERE table_name = ?').all(g.table) || []) snapshot[String(s.pk_json)] = String(s.hash);
+        } catch (e) {}
+        let localRows = [], remoteRows = [];
+        try { localRows = localDb.prepare(`SELECT * FROM ${g.table}`).all() || []; } catch (e) {}
+        try { const rr = await this.client.execute(`SELECT * FROM ${g.table}`); remoteRows = (rr && rr.rows) || []; } catch (e) {}
+        const plan = planGenericSync(localRows, remoteRows, snapshot, tombSetByTable[g.table] || [], g.pk);
+        for (const pkJson of plan.deletions) {
+          await this._recordTombstone(localDb, g.table, pkJson);
+          try {
+            const vals = JSON.parse(pkJson);
+            const whr = g.pk.map(pk => `${pk} = ?`).join(' AND ');
+            await this.client.execute({ sql: `DELETE FROM ${g.table} WHERE ${whr}`, args: vals });
+          } catch (e) {}
+          (tombSetByTable[g.table] = tombSetByTable[g.table] || []).push(pkJson);
+        }
+        for (const row of plan.push) {
+          try { this.queueTableRowSync(g.table, g.pk, row); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+    await this.flush(6000).catch(() => {});
+    // د) سحب البعيد بعد الدفع ثم إعادة كتابة اللقطات من الحالة المحلية النهائية
+    for (const g of GENERIC_SYNC_TABLES) {
+      try {
+        let remoteRows = [];
+        try { const rr = await this.client.execute(`SELECT * FROM ${g.table}`); remoteRows = (rr && rr.rows) || []; } catch (e) { continue; }
+        const tombSet = new Set(tombSetByTable[g.table] || []);
+        let localNow = [];
+        try { localNow = localDb.prepare(`SELECT * FROM ${g.table}`).all() || []; } catch (e) {}
+        const localHashByPk = new Map(localNow.map(r => [this._pkJsonOf(r, g.pk), _hashRow(r)]));
+        for (const r of remoteRows) {
+          const pkJson = this._pkJsonOf(r, g.pk);
+          if (tombSet.has(pkJson)) continue;
+          if (localHashByPk.get(pkJson) === _hashRow(r)) continue;
+          this._upsertLocalRow(localDb, g.table, g.pk, r);
+        }
+        try { localNow = localDb.prepare(`SELECT * FROM ${g.table}`).all() || []; } catch (e) {}
+        try {
+          const del = localDb.prepare('DELETE FROM sync_snapshot WHERE table_name = ?');
+          const ins = localDb.prepare('INSERT INTO sync_snapshot (table_name, pk_json, hash) VALUES (?, ?, ?)');
+          localDb.transaction(() => {
+            del.run(g.table);
+            for (const r of localNow) ins.run(g.table, this._pkJsonOf(r, g.pk), _hashRow(r));
+          })();
+        } catch (e) {}
+      } catch (e) {}
+    }
   }
 
   /**
@@ -1651,3 +1823,5 @@ class TursoSync {
 }
 
 module.exports = new TursoSync();
+module.exports._planGenericSync = planGenericSync;
+module.exports._hashRow = _hashRow;

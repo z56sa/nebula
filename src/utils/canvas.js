@@ -23,6 +23,14 @@ try {
 } catch (e) {}
 
 const numFmt = new Intl.NumberFormat('en-US');
+
+function _canvasT(lang, key, fallback) {
+  try {
+    const { t } = require('./lang');
+    const v = t(lang || 'AR', key);
+    return v && v !== key ? v : fallback;
+  } catch (e) { return fallback; }
+}
 const _shopBadgeImgCache = new Map();
 
 // رسم شارة فيكتور دائرية احترافية ذات إطار نيون
@@ -579,7 +587,7 @@ const canvasUtil = {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#c2b5cc';
     ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('المستوى', cx, 334);
+    ctx.fillText(_canvasT(userData.guildLang, 'canvas.level', 'المستوى'), cx, 334);
     fitFont(numFmt.format(lvl), 150, 56, 28);
     ctx.fillStyle = '#eba066';
     ctx.fillText(numFmt.format(lvl), cx, 382);
@@ -684,7 +692,7 @@ const canvasUtil = {
   /**
    * إنشاء بطاقة لعبة أسرع كتابة (Fast Type Card)
    */
-  async createFastTypeCard(word, seconds = 20) {
+  async createFastTypeCard(word, seconds = 20, lang = 'AR') {
     const width = 800;
     const height = 260;
     const canvas = createCanvas(width, height);
@@ -718,7 +726,7 @@ const canvasUtil = {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c084fc';
     ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('⚡ تحدي أسرع كتابة | FAST TYPE ⚡', width / 2, 45);
+    ctx.fillText('⚡ ' + _canvasT(lang, 'canvas.game_fast', 'FAST TYPE') + ' ⚡', width / 2, 45);
 
     // 5. صندوق الكلمة النيون
     const boxW = 600;
@@ -750,7 +758,7 @@ const canvasUtil = {
   /**
    * إنشاء بطاقة سؤال وجواب (Trivia Card)
    */
-  async createTriviaCard(question, seconds = 20) {
+  async createTriviaCard(question, seconds = 20, lang = 'AR') {
     const width = 800;
     const height = 280;
     const canvas = createCanvas(width, height);
@@ -775,7 +783,7 @@ const canvasUtil = {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#818cf8';
     ctx.font = 'bold 22px MainFontBold, sans-serif';
-    ctx.fillText('❓ سؤال وجواب | TRIVIA QUIZ', width / 2, 55);
+    ctx.fillText('❓ ' + _canvasT(lang, 'canvas.game_trivia', 'TRIVIA QUIZ'), width / 2, 55);
 
     // صندوق السؤال
     const boxW = 680;

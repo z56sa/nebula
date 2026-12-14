@@ -46,22 +46,105 @@ function argsFor(spec, userId) {
   return Array.from({ length: n }, () => String(userId));
 }
 
-function collectUserData(db, userId) {
+function collectUserData(db, userId, opts = {}) {
+  const maxRows = Number(opts.maxRowsPerTable || 0) > 0 ? Number(opts.maxRowsPerTable) : Infinity;
   const out = {
     user_id: String(userId),
     exported_at: new Date().toISOString(),
     tables: {},
     skipped_tables: [],
+    truncated_tables: [],
+    notes: 'Discord message content and detailed voice history are not stored by Nebula, so they are not included. Giveaway entries you joined are listed under tables.giveaway_entries.',
   };
   for (const spec of USER_DATA_TABLES) {
     try {
-      const rows = db.prepare(`SELECT * FROM ${spec.table} WHERE ${spec.where}`).all(...argsFor(spec, userId));
+      let rows = db.prepare(`SELECT * FROM ${spec.table} WHERE ${spec.where}`).all(...argsFor(spec, userId));
+      if (rows.length > maxRows) {
+        out.truncated_tables.push(spec.table);
+        rows = rows.slice(0, maxRows);
+      }
       out.tables[spec.table] = rows;
     } catch (e) {
       out.skipped_tables.push(spec.table);
     }
   }
+  // 🎁 مشاركات القيفاوي: معرّفات المستخدم مخزنة داخل JSON عمود entries
+  try {
+    const all = db.prepare('SELECT * FROM giveaways').all();
+    out.tables.giveaway_entries = (all || []).filter(g => {
+      try {
+        const entries = JSON.parse(g.entries || '[]');
+        return Array.isArray(entries) && entries.some(e => String(e && e.user_id !== undefined ? e.user_id : e) === String(userId));
+      } catch (err) { return false; }
+    });
+  } catch (e) {
+    out.skipped_tables.push('giveaways');
+  }
   return out;
+}
+
+/**
+ * تنظيف كائنات Discord المرتبطة بالمستخدم قبل حذف بياناته:
+ * رتب مخصصة، قنوات مستأجرة، رتب متجر، رتب مؤقتة — بأفضل جهد (لا يوقف الحذف عند فشل عنصر).
+ */
+async function cleanupDiscordObjects(client, db, userId) {
+  const uid = String(userId);
+  const result = { removed: [], failed: [] };
+  if (!client || !client.guilds) return result;
+  const guildOf = (gid) => {
+    try { return client.guilds.cache.get(String(gid)) || null; } catch (e) { return null; }
+  };
+  async function removeRoleEverywhere(table, sql, pick) {
+    let rows = [];
+    try { rows = db.prepare(sql).all(uid) || []; } catch (e) { return; }
+    for (const r of rows) {
+      try {
+        const g = guildOf(r.guild_id);
+        if (!g) continue;
+        const roleId = pick(r);
+        if (!roleId) continue;
+        const role = g.roles.cache.get(String(roleId));
+        if (role) {
+          await role.delete('User data deletion').catch(() => {});
+          result.removed.push(table + ':role ' + roleId);
+        }
+      } catch (e) { result.failed.push(table + ': ' + (e.message || e)); }
+    }
+  }
+  // رتب مخصصة يملكها المستخدم
+  await removeRoleEverywhere('custom_roles', 'SELECT guild_id, role_id FROM custom_roles WHERE user_id = ?', r => r.role_id);
+  // رتب متجر ممنوحة له
+  await removeRoleEverywhere('user_inventory', `
+    SELECT ui.guild_id AS guild_id, si.role_id AS role_id
+    FROM user_inventory ui JOIN store_items si ON si.id = ui.item_id
+    WHERE ui.user_id = ? AND si.item_type = 'role' AND si.role_id IS NOT NULL AND si.role_id != ''
+  `, r => r.role_id);
+  // رتب مؤقتة ممنوحة له (إزالة من العضو فقط، الرتبة نفسها قد تُستخدم لغيره)
+  try {
+    const trows = db.prepare('SELECT guild_id, role_id FROM temp_roles WHERE user_id = ?').all(uid) || [];
+    for (const r of trows) {
+      try {
+        const g = guildOf(r.guild_id);
+        const member = g ? await g.members.fetch(uid).catch(() => null) : null;
+        if (member && member.roles.cache.has(String(r.role_id))) {
+          await member.roles.remove(String(r.role_id), 'User data deletion').catch(() => {});
+          result.removed.push('temp_roles:member-role ' + r.role_id);
+        }
+      } catch (e) { result.failed.push('temp_roles: ' + (e.message || e)); }
+    }
+  } catch (e) {}
+  // قنوات مستأجرة
+  try {
+    const crows = db.prepare('SELECT guild_id, channel_id FROM rented_channels WHERE user_id = ?').all(uid) || [];
+    for (const r of crows) {
+      try {
+        const g = guildOf(r.guild_id);
+        const ch = g ? (g.channels.cache.get(String(r.channel_id)) || await g.channels.fetch(String(r.channel_id)).catch(() => null)) : null;
+        if (ch) { await ch.delete('User data deletion').catch(() => {}); result.removed.push('rented_channels:channel ' + r.channel_id); }
+      } catch (e) { result.failed.push('rented_channels: ' + (e.message || e)); }
+    }
+  } catch (e) {}
+  return result;
 }
 
 async function deleteUserData(db, userId, tursoSync) {
@@ -102,4 +185,4 @@ async function deleteUserData(db, userId, tursoSync) {
   return { ok: true };
 }
 
-module.exports = { USER_DATA_TABLES, collectUserData, deleteUserData };
+module.exports = { USER_DATA_TABLES, collectUserData, deleteUserData, cleanupDiscordObjects };

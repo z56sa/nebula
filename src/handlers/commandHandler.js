@@ -47,6 +47,24 @@ module.exports = async (client) => {
     }
   }
 
+  // 📋 أوامر القائمة السياقية — تُسجَّل لكل سيرفر على حدة فلا تستهلك حد الـ100 العام
+  client.contextCommands = new Collection();
+  client.contextCommandsData = [];
+  try {
+    const ctxPath = path.join(__dirname, '../contextmenu');
+    for (const file of fs.readdirSync(ctxPath).filter(f => f.endsWith('.js'))) {
+      try {
+        const ctx = require(path.join(ctxPath, file));
+        if (ctx && ctx.data && ctx.data.name && typeof ctx.execute === 'function') {
+          client.contextCommands.set(ctx.data.name, ctx);
+          client.contextCommandsData.push(ctx.data.toJSON());
+        }
+      } catch (e) {
+        console.error(`[CommandHandler] فشل تحميل أمر سياقي: ${file} — ${e.message}`);
+      }
+    }
+  } catch (e) {}
+
   logger.info(`تم تحميل ${client.commands.size} أمر سلاش و ${client.prefixCommands.size} أمر نصي.`);
 
   client.slashCommandsData = slashCommandsArray;
@@ -67,12 +85,12 @@ module.exports = async (client) => {
       if (client.guilds?.cache?.size > 0) {
         for (const [guildId, guild] of client.guilds.cache) {
           try {
-            await rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: [] });
+            await rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: client.contextCommandsData || [] });
           } catch (e) {
             logger.warn(`[GUILD SLASH] تعذر تفريغ الأوامر القديمة لسيرفر ${guildId}: ${e.message}`);
           }
         }
-        logger.info(`[GUILD SLASH] 🧹 تم تفريغ أوامر السيرفرات القديمة (${client.guilds.cache.size} سيرفر) لمنع التكرار.`);
+        logger.info(`[GUILD SLASH] 📋 تم تسجيل أوامر القائمة السياقية للسيرفرات (${client.guilds.cache.size} سيرفر).`);
       }
 
       // 2. ✅ التسجيل العالمي الرسمي الموحد (Global) — المصدر الوحيد للأوامر، بلا تكرار

@@ -38,6 +38,41 @@ module.exports = {
         return;
       }
 
+      // 📋 أوامر القائمة السياقية (نقر يمين على رسالة/عضو)
+      if (interaction.isContextMenuCommand()) {
+        const ctxCommand = client.contextCommands ? client.contextCommands.get(interaction.commandName) : null;
+        if (!ctxCommand) {
+          return interaction.reply({ content: t(interaction.guildId, 'events.common.cmd_not_found'), flags: 64 }).catch(() => { });
+        }
+        try {
+          await ctxCommand.execute(interaction, client);
+          try { db.trackCommandUse(interaction.commandName); } catch (e) {}
+        } catch (error) {
+          logger.error(`خطأ أثناء تنفيذ أمر القائمة السياقية ${interaction.commandName}:`, error);
+          await interaction.reply({ content: t(interaction.guildId, 'events.common.slash_error_desc'), flags: 64 }).catch(() => { });
+        }
+        return;
+      }
+
+      // 🗑️ زر حذف الرسالة من أمر «فحص الرسالة» السياقي (إعادة فحص صلاحية)
+      if (interaction.isButton() && interaction.customId.startsWith('ctx_delmsg_')) {
+        if (!interaction.memberPermissions || !interaction.memberPermissions.has(PermissionFlagsBits.ManageMessages)) {
+          return interaction.reply({ content: t(interaction.guildId, 'ctx.message.no_permission'), flags: 64 }).catch(() => { });
+        }
+        const parts = interaction.customId.split('_');
+        const msgId = parts[2];
+        const chanId = parts[3];
+        try {
+          let ch = interaction.guild.channels.cache.get(chanId);
+          if (!ch) ch = await interaction.guild.channels.fetch(chanId).catch(() => null);
+          const m = ch ? (ch.messages.cache.get(msgId) || await ch.messages.fetch(msgId).catch(() => null)) : null;
+          if (m) await m.delete();
+          return interaction.reply({ content: t(interaction.guildId, 'ctx.message.deleted'), flags: 64 }).catch(() => { });
+        } catch (e) {
+          return interaction.reply({ content: t(interaction.guildId, 'ctx.message.no_permission'), flags: 64 }).catch(() => { });
+        }
+      }
+
       // 1. التعامل مع أوامر السلاش (Slash Commands)
       if (interaction.isChatInputCommand()) {
         const command = client.commands.get(interaction.commandName);
@@ -83,6 +118,7 @@ module.exports = {
           } catch(e) {}
         }
 
+        try { db.trackCommandUse(interaction.commandName); } catch (e) {}
         try {
           await command.execute(interaction, client);
         } catch (error) {

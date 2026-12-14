@@ -114,7 +114,7 @@ async function sendLong(message, text) {
 const OWNER_CONTEXT = `[أنت مساعد Nebula الشخصي للمالك — هذه محادثة خاصة عبر DM مع مالك البوت فقط، وقد تحقق النظام من هويته]
 - أجب بالعربية ما لم يكتب المالك بالإنجليزية فأجب بالإنجليزية.
 - قدراتك: الإجابة عن الأسئلة، تحليل الأخطاء وStack Traces، المساعدة في إصلاح المشاكل البرمجية ومراجعة الكود، اقتراح التحسينات.
-- أوامر تنفيذية متاحة للمالك هنا مباشرة اكتبها له عند الحاجة: !status (حالة البوت)، !logs [العدد] (آخر الأخطاء)، !guilds (قائمة السيرفرات)، !setlang <code> <guildId> (تغيير لغة سيرفر — يتطلب تأكيداً)، !restart (إعادة تشغيل البوت — يتطلب تأكيداً)، !clear (مسح ذاكرة المحادثة)، !help (القائمة).
+- أوامر تنفيذية متاحة للمالك هنا مباشرة اكتبها له عند الحاجة: !status (حالة البوت)، !logs [العدد] (آخر الأخطاء)، !guilds (قائمة السيرفرات)، !stats (إحصاءات الاستخدام)، !setlang <code> <guildId> (تغيير لغة سيرفر — يتطلب تأكيداً)، !restart (إعادة تشغيل البوت — يتطلب تأكيداً)، !clear (مسح ذاكرة المحادثة)، !help (القائمة).
 - لا تنفّذ عمليات حساسة بنفسك: إذا طلب المالك حذفاً أو تغيير إعدادات مهمة أو إيقاف/تشغيل خدمة، وجّهه للأمر التنفيذي المناسب واطلب تأكيده الصريح قبل أي تنفيذ.
 - لا تكشف أبداً أي مفاتيح API أو متغيرات بيئة أو معلومات حساسة.
 - إذا أرفق المالك ملفاً نصياً أو كودياً فحلّله وساعده بناءً عليه.`;
@@ -180,6 +180,34 @@ function buildStatusText(client) {
   ].join('\n');
 }
 
+function buildStatsText(client) {
+  const lines = ['📊 **Nebula — إحصاءات الاستخدام**'];
+  try {
+    const rawDb = db.db;
+    const one = (sql) => { try { const r = rawDb.prepare(sql).get(); return r ? (r.c ?? r.n ?? 0) : 0; } catch (e) { return 0; } };
+    lines.push('• إجمالي صفوف المستخدمين: ' + Number(one('SELECT COUNT(*) AS c FROM users')).toLocaleString('en-US'));
+    lines.push('• سيرفرات متتبعة: ' + Number(one('SELECT COUNT(*) AS c FROM tracked_guilds')).toLocaleString('en-US'));
+    lines.push('• تذاكر: ' + Number(one('SELECT COUNT(*) AS c FROM tickets')).toLocaleString('en-US'));
+    lines.push('• معاملات عملات: ' + Number(one('SELECT COUNT(*) AS c FROM coin_transactions')).toLocaleString('en-US'));
+    lines.push('• تذكيرات نشطة قادمة: ' + Number(one('SELECT COUNT(*) AS c FROM reminders WHERE remind_at > ' + Math.floor(Date.now() / 1000))).toLocaleString('en-US'));
+    lines.push('• عناصر مخزون: ' + Number(one('SELECT COUNT(*) AS c FROM user_inventory')).toLocaleString('en-US'));
+    let top = [];
+    try { top = rawDb.prepare('SELECT command, uses, last_at FROM command_stats ORDER BY uses DESC LIMIT 8').all() || []; } catch (e) {}
+    lines.push('', '**الأوامر الأكثر استخداماً:**');
+    if (top.length) {
+      for (const r of top) lines.push('• `' + r.command + '` — ' + Number(r.uses || 0).toLocaleString('en-US') + ' مرة');
+    } else {
+      lines.push('• لا توجد إحصاءات بعد (تُجمع من الآن).');
+    }
+    let totalUses = 0;
+    try { const t = rawDb.prepare('SELECT COALESCE(SUM(uses),0) AS c FROM command_stats').get(); totalUses = Number(t?.c || 0); } catch (e) {}
+    lines.push('', '• إجمالي تنفيذات الأوامر المسجلة: ' + totalUses.toLocaleString('en-US'));
+  } catch (e) {
+    lines.push('• تعذر قراءة الإحصاءات: ' + (e && e.message ? e.message : e));
+  }
+  return lines.join('\n');
+}
+
 const HELP_TEXT = [
   '🧠 **مساعد Nebula الشخصي (DM للمالك فقط)**',
   'تحدث معي بشكل طبيعي في أي موضوع — أتذكر سياق المحادثة، ويمكنك إرفاق ملفات نصية/كود لأحللها.',
@@ -188,6 +216,7 @@ const HELP_TEXT = [
   '• `!status` — حالة البوت والخدمات',
   '• `!logs [n]` — آخر الأخطاء المسجلة',
   '• `!guilds` — قائمة السيرفرات',
+  '• `!stats` — إحصاءات الاستخدام والأوامر الأكثر استخداماً',
   '• `!setlang <code> <guildId>` — تغيير لغة سيرفر (مثال: `!setlang FR 123456789012345678`) — يتطلب تأكيداً',
   '• `!restart` — إعادة تشغيل البوت — يتطلب تأكيداً',
   '• `!clear` — مسح ذاكرة المحادثة',
@@ -246,6 +275,8 @@ async function handleOwnerDM(message, client) {
           ? entries.map(e => '[' + e.t.slice(11, 19) + '] [' + e.level + '] ' + e.text).join('\n')
           : 'لا توجد أخطاء مسجلة حالياً.';
         await sendLong(message, '📋 **آخر الأخطاء:**\n' + text);
+      } else if (cmd === 'stats' || cmd === 'إحصاءات') {
+        await sendLong(message, buildStatsText(client));
       } else if (cmd === 'guilds') {
         const lines = [];
         client.guilds.cache.forEach(g => lines.push('• **' + g.name + '** (`' + g.id + '`) — ' + (g.memberCount || '?') + ' عضو'));

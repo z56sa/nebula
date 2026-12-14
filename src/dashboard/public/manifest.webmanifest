@@ -1,0 +1,14 @@
+{
+  "name": "Nebula Dashboard",
+  "short_name": "Nebula",
+  "description": "Nebula Discord bot dashboard",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#040210",
+  "theme_color": "#721cf4",
+  "icons": [
+    { "src": "/assets/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

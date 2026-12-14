@@ -97,6 +97,7 @@ module.exports = {
     }
 
     try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+    try { userData.guildLang = require('../../utils/lang').getGuildLang(member.guild.id); } catch (e) { userData.guildLang = 'AR'; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });
@@ -188,6 +189,7 @@ module.exports = {
     }
 
     try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+    try { userData.guildLang = require('../../utils/lang').getGuildLang(member.guild.id); } catch (e) { userData.guildLang = 'AR'; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
     const attachment = new AttachmentBuilder(cardBuffer, { name: 'profile.png' });

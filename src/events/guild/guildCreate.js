@@ -16,6 +16,17 @@ module.exports = {
       await serverTracker.trackGuild(guild).catch(() => {});
     } catch (e) {}
 
+    // 📋 تسجيل أوامر القائمة السياقية لهذا السيرفر فوراً
+    try {
+      const _botToken = (process.env.BOT_TOKEN || process.env.DISCORD_TOKEN || process.env.TOKEN || '').trim();
+      const _cli = client || guild.client;
+      if (_botToken && _cli && _cli.user && _cli.contextCommandsData && _cli.contextCommandsData.length) {
+        const { REST, Routes } = require('discord.js');
+        const _rest = new REST({ version: '10' }).setToken(_botToken);
+        await _rest.put(Routes.applicationGuildCommands(_cli.user.id, guild.id), { body: _cli.contextCommandsData }).catch(() => {});
+      }
+    } catch (e) {}
+
     // إرسال إشعار السيرفر الجديد إلى مالك البوت في الخاص (DM)
     try {
       const botClient = client || guild.client;

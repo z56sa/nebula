@@ -167,6 +167,15 @@ client.once('ready', async () => {
         }
     } catch (e) { console.error('[GiveawayService] start failed:', e.message); }
 
+    // ✅ بدء خدمة التذكيرات الشخصية
+    try {
+        const ReminderService = require('./services/reminderService');
+        if (!global._nebulaReminderSvc) {
+            global._nebulaReminderSvc = new ReminderService(client);
+            global._nebulaReminderSvc.start();
+        }
+    } catch (e) { console.error('[ReminderService] start failed:', e.message); }
+
     // ✅ بدء خدمة قنوات الإحصائيات (تحديث دوري كل 10 دقائق بدلاً من تحديث لحظة الحفظ فقط)
     try {
         const StatChannelsService = require('./services/statChannels');

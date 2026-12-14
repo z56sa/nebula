@@ -194,7 +194,12 @@ module.exports = function (app, client) {
         return '/logout';
     };
 
-    app.use(express.static(require('path').join(__dirname, 'public'), { index: false }));
+    app.use(express.static(require('path').join(__dirname, 'public'), {
+        index: false,
+        setHeaders(res, filePath) {
+            if (String(filePath).endsWith('.webmanifest')) res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        },
+    }));
     app.get('/favicon.ico', (req, res) => res.redirect(301, '/assets/favicon.ico'));
     // Never cache dashboard HTML in browsers (stale titles/content after deploys)
     app.use('/dashboard', function(req, res, next) {
@@ -346,6 +351,8 @@ module.exports = function (app, client) {
                 const _eqIds = _accDbMod.getEquippedBadgeIds(user.id) || [];
                 _invEquippedBadges = SHOP_BADGES.filter(b => _eqIds.includes(b.id)).slice(0, 3);
             } catch (e) {}
+            let _2faEnabled = false;
+            try { _2faEnabled = require('../services/twoFactor').isEnabled(user.id); } catch (e) {}
             let _txRows = [];
             try {
                 _txRows = rawDb.prepare('SELECT amount, source as type, note as description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 15').all(user.id) || [];
@@ -401,6 +408,12 @@ module.exports = function (app, client) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#721cf4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{if(localStorage.getItem('nebula_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="/dashboard-home.css">
 </head>
 <body>
@@ -412,6 +425,8 @@ module.exports = function (app, client) {
 <symbol id="d-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13h2"/></symbol>
 <symbol id="d-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.3 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L20.5 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
 <symbol id="d-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></symbol>
+<symbol id="d-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="d-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
 <symbol id="d-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M12 9v12"/><path d="M12 9C8 9 6 7 6 5.5 6 4 7.5 3 9 3c2 0 3 2 3 6z"/><path d="M12 9c4 0 6-2 6-3.5C18 4 16.5 3 15 3c-2 0-3 2-3 6z"/></symbol>
 <symbol id="d-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></symbol>
 <symbol id="d-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></symbol>
@@ -525,6 +540,7 @@ module.exports = function (app, client) {
             <div class="top-actions">
                 <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
                 <button type="button" class="btn btn-soft btn-sm nebula-lang-toggle-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
+                <button type="button" class="btn btn-soft btn-sm" id="spaThemeToggle" title="الوضع الفاتح" aria-label="الوضع الفاتح / الوضع الداكن"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><use id="spaThemeUse" href="#d-sun"></use></svg></button>
             </div>
         </header>
 
@@ -1135,6 +1151,26 @@ module.exports = function (app, client) {
                     </button>
                 </div>
 
+                <div class="panel priv-logout" id="spa2faPanel">
+                    <div>
+                        <b>حماية الدخول بخطوتين</b>
+                        <small>فعّل تطبيق مصادقة مثل Google Authenticator لحماية حسابك عند تسجيل الدخول.</small>
+                        <small id="spa2faStatus">${_2faEnabled ? 'مفعّل حالياً' : ''}</small>
+                        <div id="spa2faBox" hidden style="margin-top:10px;flex-direction:column;gap:8px;max-width:460px">
+                            <code id="spa2faSecret" style="word-break:break-all;font-size:12px"></code>
+                            <code id="spa2faUri" style="word-break:break-all;font-size:11px;opacity:.75"></code>
+                            <pre id="spa2faBackups" style="margin:0;font-size:12px;white-space:pre-wrap"></pre>
+                            <small>احفظ رموز الاسترداد في مكان آمن. كل رمز يُستخدم مرة واحدة.</small>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                                <input id="spa2faCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" aria-label="أدخل رمز التحقق المكون من 6 أرقام" style="max-width:150px;padding:8px;border-radius:10px;border:1px solid var(--line,rgba(152,49,249,.25));background:transparent;color:inherit">
+                                <button type="button" class="btn btn-primary btn-sm" id="spa2faConfirmBtn">تأكيد التفعيل</button>
+                            </div>
+                        </div>
+                        <p class="spa-msg hidden" id="spa2faMsg" role="status"></p>
+                    </div>
+                    <button type="button" class="btn btn-soft" id="spa2faBtn"><span>${_2faEnabled ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين'}</span></button>
+                </div>
+
                 <div class="panel priv-logout">
                     <div>
                         <b>الأمان</b>
@@ -1172,6 +1208,32 @@ module.exports = function (app, client) {
 </div>
 
 <script>
+function _spaApplyTheme(t) {
+    var root = document.documentElement;
+    if (t === 'light') root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+    try { localStorage.setItem('nebula_theme', t); } catch (e) {}
+    var use = document.getElementById('spaThemeUse');
+    if (use) use.setAttribute('href', t === 'light' ? '#d-moon' : '#d-sun');
+}
+(function () {
+    var btn = document.getElementById('spaThemeToggle');
+    try {
+        var saved = null;
+        try { saved = localStorage.getItem('nebula_theme'); } catch (e) {}
+        _spaApplyTheme(saved === 'light' ? 'light' : 'dark');
+    } catch (e) {}
+    if (btn) btn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        _spaApplyTheme(cur === 'light' ? 'dark' : 'light');
+    });
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+})();
+
 function toggleHomeNav(force) {
     var s = document.getElementById('homeSidebar');
     var b = document.getElementById('homeNavBackdrop');
@@ -2187,6 +2249,90 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     });
 })();
 
+/* حماية الدخول بخطوتين (TOTP): تفعيل/إيقاف من قسم الخصوصية */
+(function () {
+    var btn = document.getElementById('spa2faBtn');
+    var box = document.getElementById('spa2faBox');
+    var msgEl = document.getElementById('spa2faMsg');
+    var statusEl = document.getElementById('spa2faStatus');
+    var codeInput = document.getElementById('spa2faCode');
+    var confirmBtn = document.getElementById('spa2faConfirmBtn');
+    var secretEl = document.getElementById('spa2faSecret');
+    var uriEl = document.getElementById('spa2faUri');
+    var backupsEl = document.getElementById('spa2faBackups');
+    if (!btn || !box || !confirmBtn) return;
+    var mode = 'setup';
+    function setMsg(txt, ok) {
+        if (!msgEl) return;
+        msgEl.textContent = txt;
+        msgEl.className = 'spa-msg ' + (ok ? 'ok' : 'err');
+    }
+    function post(path, bodyObj) {
+        return fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
+            body: JSON.stringify(Object.assign({ csrfToken: SPA_CSRF }, bodyObj || {}))
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); });
+    }
+    btn.addEventListener('click', function () {
+        var isOn = statusEl && statusEl.textContent.trim() !== '';
+        if (isOn) {
+            mode = 'disable';
+            if (secretEl) secretEl.textContent = '';
+            if (uriEl) uriEl.textContent = '';
+            if (backupsEl) backupsEl.textContent = '';
+            confirmBtn.textContent = 'إيقاف التحقق بخطوتين';
+            box.hidden = false;
+            box.style.display = 'flex';
+            if (codeInput) codeInput.focus();
+            return;
+        }
+        mode = 'setup';
+        confirmBtn.textContent = 'تأكيد التفعيل';
+        post('/api/account/2fa/setup', {}).then(function (res) {
+            if (res.ok && res.data && res.data.success) {
+                if (secretEl) secretEl.textContent = res.data.secret || '';
+                if (uriEl) uriEl.textContent = res.data.otpauth || '';
+                if (backupsEl) backupsEl.textContent = (res.data.backupCodes || []).join(String.fromCharCode(10));
+                box.hidden = false;
+                box.style.display = 'flex';
+                if (codeInput) codeInput.focus();
+            } else {
+                setMsg((res.data && res.data.error) || 'تعذر إكمال الطلب', false);
+            }
+        }).catch(function () { setMsg('تعذر الاتصال بالسيرفر', false); });
+    });
+    confirmBtn.addEventListener('click', function () {
+        var code = codeInput ? codeInput.value.trim() : '';
+        if (!code) return;
+        var oldText = confirmBtn.textContent;
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'جارٍ التنفيذ...';
+        post(mode === 'disable' ? '/api/account/2fa/disable' : '/api/account/2fa/confirm', { code: code })
+            .then(function (res) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = oldText;
+                if (res.ok && res.data && res.data.success) {
+                    var enabledNow = mode === 'setup';
+                    if (statusEl) statusEl.textContent = enabledNow ? 'مفعّل حالياً' : '';
+                    var span = btn.querySelector('span') || btn;
+                    span.textContent = enabledNow ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين';
+                    box.hidden = true;
+                    box.style.display = 'none';
+                    if (codeInput) codeInput.value = '';
+                    setMsg(enabledNow ? 'تم تفعيل التحقق بخطوتين' : 'تم إيقاف التحقق بخطوتين', true);
+                } else {
+                    setMsg((res.data && res.data.error) || 'رمز غير صحيح', false);
+                }
+            })
+            .catch(function () {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = oldText;
+                setMsg('تعذر الاتصال بالسيرفر', false);
+            });
+    });
+})();
+
 </script>
 <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
 </body>
@@ -2492,12 +2638,20 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             });
 
             // Save to user session (identity only)
-            req.session.user = {
+            const _sessionUser = {
                 id: userData.id,
                 username: userData.global_name || userData.username,
                 discriminator: userData.discriminator,
                 avatar: userData.avatar
             };
+            // 🔐 إن كانت الحماية بخطوتين مفعّلة: جلسة معلّقة بانتظار الرمز بدل جلسة كاملة
+            let _needs2fa = false;
+            try { _needs2fa = require('../services/twoFactor').isEnabled(userData.id); } catch (e) {}
+            if (_needs2fa) {
+                req.session.pending2fa = Object.assign({}, _sessionUser, { attempts: 0 });
+            } else {
+                req.session.user = _sessionUser;
+            }
             // 🔒 (سد R9-2) ما نخزّن توكنات OAuth داخل الجلسة — access/refresh يستعملان حصراً داخل الكولباك ثم يهملان
             // (ولا مستدعي واحد للتوكن بعد اللوغن — جلسة مسرّبة كانت تعني تسريب توكن ديسكورد كامل بلا داعٍ)
             req.session.guilds = manageableGuilds;
@@ -2514,12 +2668,98 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 });
             }
 
-            // Redirect directly to dashboard
-            res.redirect('/dashboard');
+            // Redirect directly to dashboard (أو لصفحة رمز التحقق عند الـ2FA — نفس الـregenerate أعلاه يحفظ pending2fa)
+            res.redirect(_needs2fa ? '/auth/2fa' : '/dashboard');
         } catch (err) {
             console.error('[OAUTH ERROR] OAuth callback error:', err);
             res.status(500).send('حدث خطأ أثناء تسجيل الدخول: ' + escHtml(String((err && err.message) || err)));
         }
+    });
+
+    // 🔐 صفحة إدخال رمز التحقق بخطوتين بعد OAuth (جلسة معلّقة pending2fa فقط)
+    app.get('/auth/2fa', (req, res) => {
+        if (req.session?.user) return res.redirect('/dashboard');
+        if (!req.session?.pending2fa) return res.redirect('/auth/discord');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التحقق بخطوتين | Nebula</title>
+<style>
+  body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#040210;color:#f5f0ff;font-family:'Cairo',system-ui,sans-serif;padding:16px}
+  .card{background:#13092e;border:1px solid rgba(152,49,249,.25);border-radius:20px;padding:28px;max-width:380px;width:100%;text-align:center}
+  h1{font-size:19px;margin:0 0 8px}
+  p{color:#a99bbf;font-size:13px;margin:0 0 18px}
+  input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(152,49,249,.35);background:#0f0725;color:#fff;font-size:18px;text-align:center;letter-spacing:4px;box-sizing:border-box}
+  button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#721cf4;color:#fff;font-weight:800;cursor:pointer;font-size:15px}
+  button:disabled{opacity:.6;cursor:wait}
+  .err{color:#ff8fa3;font-size:13px;min-height:18px;margin-top:10px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>التحقق بخطوتين</h1>
+    <p>أدخل رمز التحقق المكون من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد.</p>
+    <form id="f">
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" required>
+      <button type="submit" id="btn">تأكيد</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+  </div>
+  <script>
+    document.getElementById('f').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var btn = document.getElementById('btn');
+      var err = document.getElementById('err');
+      btn.disabled = true;
+      fetch('/auth/2fa/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: document.getElementById('code').value.trim() })
+      }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; });
+      }).then(function (res) {
+        if (res.ok && res.data && res.data.success) { window.location.href = '/dashboard'; return; }
+        err.textContent = (res.data && res.data.error) || 'رمز غير صحيح';
+        btn.disabled = false;
+      }).catch(function () {
+        err.textContent = 'تعذر الاتصال بالسيرفر';
+        btn.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>`);
+    });
+
+    app.post('/auth/2fa/verify', express.json(), authLimiter, (req, res) => {
+        const p = req.session?.pending2fa;
+        if (!p) return res.status(401).json({ success: false, error: 'انتهت الجلسة، سجّل من جديد' });
+        p.attempts = (p.attempts || 0) + 1;
+        if (p.attempts > 5) {
+            delete req.session.pending2fa;
+            return res.status(429).json({ success: false, error: 'محاولات كثيرة، سجّل من جديد' });
+        }
+        let ok = false;
+        try { ok = require('../services/twoFactor').verifyLogin(p.id, (req.body && req.body.code) || ''); } catch (e) {}
+        if (!ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
+        const guilds = req.session.guilds;
+        const lastActive = req.session.lastActive;
+        const userObj = { id: p.id, username: p.username, discriminator: p.discriminator, avatar: p.avatar };
+        const finish = () => {
+            try {
+                req.session.user = userObj;
+                req.session.guilds = guilds;
+                req.session.lastActive = lastActive || Date.now();
+                req.session.csrfToken = require('crypto').randomBytes(24).toString('hex');
+            } catch (e) {}
+            return res.json({ success: true });
+        };
+        try {
+            req.session.regenerate(() => finish());
+        } catch (e) { finish(); }
     });
 
     app.get('/logout', (req, res) => {
@@ -3225,6 +3465,17 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     VALUES (?, ?, ?, 1, 1, ?)
                 `).run(userId, guildId, item.id, expiresAt);
 
+                // 🎨 عناصر التجميلات تدخل مخزون التجميلات أيضاً (تفعيلها عبر /account cosmetics)
+                if (['avatar_frame', 'badge', 'profile_title'].includes(String(item.item_type || ''))) {
+                    try {
+                        rawDb.prepare(`
+                            INSERT INTO user_cosmetics (user_id, item_type, item_id, item_name, is_equipped)
+                            VALUES (?, ?, ?, ?, 0)
+                            ON CONFLICT(user_id, item_type, item_id) DO NOTHING
+                        `).run(String(userId), String(item.item_type), String(item.id), String(item.name || item.id));
+                    } catch (e) {}
+                }
+
                 // تسجيل المعاملة
                 rawDb.prepare(`
                     INSERT INTO store_transactions (guild_id, user_id, item_id, item_name, amount, price_paid, status)
@@ -3258,11 +3509,16 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 const invRow = rawDb.prepare(`SELECT * FROM user_inventory WHERE user_id = ? AND guild_id = ? AND item_id = ? ORDER BY id DESC LIMIT 1`).get(userId, guildId, item.id);
                 const txRow = rawDb.prepare(`SELECT * FROM store_transactions WHERE guild_id = ? AND user_id = ? AND item_id = ? ORDER BY id DESC LIMIT 1`).get(guildId, userId, item.id);
                 const ownRow = rawDb.prepare(`SELECT * FROM user_backgrounds WHERE user_id = ? AND background_id = ?`).get(String(userId), item.id);
+                let cosRow = null;
+                if (['avatar_frame', 'badge', 'profile_title'].includes(String(item.item_type || ''))) {
+                    try { cosRow = rawDb.prepare(`SELECT * FROM user_cosmetics WHERE user_id = ? AND item_type = ? AND item_id = ?`).get(String(userId), String(item.item_type), String(item.id)); } catch (e) {}
+                }
                 if (tursoSync.enabled) {
                     const _jobs = [];
                     if (invRow) _jobs.push({ table: 'user_inventory', pk: 'id', row: invRow });
                     if (txRow) _jobs.push({ table: 'store_transactions', pk: 'id', row: txRow });
                     if (ownRow) _jobs.push({ table: 'user_backgrounds', pk: ['user_id', 'background_id'], row: ownRow });
+                    if (cosRow) _jobs.push({ table: 'user_cosmetics', pk: 'id', row: cosRow });
                     const _durable = await _durableSyncPurchase(tursoSync, _jobs, async (t) => {
                         const chk = await t.client.execute({ sql: 'SELECT id FROM user_inventory WHERE user_id = ? AND guild_id = ? AND item_id = ?', args: [String(userId), String(guildId), Number(item.id)] });
                         return !!(chk && chk.rows && chk.rows.length);
@@ -3272,6 +3528,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         try { if (invRow) rawDb.prepare('DELETE FROM user_inventory WHERE id = ?').run(invRow.id); } catch (e) {}
                         try { if (txRow) rawDb.prepare('DELETE FROM store_transactions WHERE id = ?').run(txRow.id); } catch (e) {}
                         try { rawDb.prepare('DELETE FROM user_backgrounds WHERE user_id = ? AND background_id = ?').run(String(userId), item.id); } catch (e) {}
+                        try { if (cosRow) rawDb.prepare('DELETE FROM user_cosmetics WHERE id = ?').run(cosRow.id); } catch (e) {}
                         try { rawDb.prepare(`UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?`).run(item.price, userId, guildId); } catch (e) {}
                         try { if (item.stock > 0) rawDb.prepare(`UPDATE store_items SET stock = stock + 1, total_sold = total_sold - 1, updated_at = strftime('%s','now') WHERE id = ?`).run(item.id); else rawDb.prepare(`UPDATE store_items SET total_sold = total_sold - 1, updated_at = strftime('%s','now') WHERE id = ?`).run(item.id); } catch (e) {}
                         try { const rr = rawDb.prepare(`SELECT * FROM users WHERE user_id = ? AND guild_id = ?`).get(userId, guildId); if (rr) tursoSync.queueUserSync(rr); } catch (e) {}
@@ -3571,39 +3828,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!user) return res.redirect('/auth/discord');
         return res.redirect('/dashboard#profile');
     });
-    const _SHOP_CATALOG = [
-        { id: 'wp_sky_birds', name: 'خلفية سماء الطيور', desc: 'غيوم هادئة وطيور مهاجرة', price: 2500, image: '/backgrounds/bg-001.jpg', wallpaper: '/backgrounds/bg-001.jpg' },
-        { id: 'wp_lake_paint', name: 'خلفية البحيرة الانطباعية', desc: 'لمسات زرقاء على ضفاف بحيرة', price: 2000, image: '/backgrounds/bg-002.jpg', wallpaper: '/backgrounds/bg-002.jpg' },
-        { id: 'wp_dark_depth', name: 'خلفية العمق المظلم', desc: 'ظلال غامضة في أعماق مظلمة', price: 4000, image: '/backgrounds/bg-003.jpg', wallpaper: '/backgrounds/bg-003.jpg' },
-        { id: 'wp_fleet', name: 'خلفية الأسطول الشراعي', desc: 'سفن شراعية عملاقة في الضباب', price: 3500, image: '/backgrounds/bg-004.jpg', wallpaper: '/backgrounds/bg-004.jpg' },
-        { id: 'wp_purple_peaks', name: 'خلفية جبال بنفسجية', desc: 'قمم ثلجية تحت قمر بنفسجي', price: 3000, image: '/backgrounds/bg-005.jpg', wallpaper: '/backgrounds/bg-005.jpg' },
-        { id: 'wp_frozen_castle', name: 'قلعة جليدية', desc: 'قلعة مهجورة تحت قمر أحمر', price: 5000, image: '/backgrounds/bg-006.jpg', wallpaper: '/backgrounds/bg-006.jpg' },
-        { id: 'wp_cosmic_cloud', name: 'سحابة كونية', desc: 'سديم ملوّن في الفضاء', price: 8000, image: '/backgrounds/bg-007.jpg', wallpaper: '/backgrounds/bg-007.jpg' },
-        { id: 'wp_red_warrior', name: 'خلفية محارب الجبال', desc: 'محارب وحيد أمام قمم حمراء', price: 4000, image: '/backgrounds/bg-008.jpg', wallpaper: '/backgrounds/bg-008.jpg' },
-        { id: 'wp_crow_fog', name: 'خلفية ضباب الغربان', desc: 'غربان فوق أرض مهجورة ضبابية', price: 4000, image: '/backgrounds/bg-009.jpg', wallpaper: '/backgrounds/bg-009.jpg' },
-        { id: 'wp_teal_florals', name: 'زهور فيروزية', desc: 'زخارف زهرية هادئة', price: 2000, image: '/backgrounds/bg-010.jpg', wallpaper: '/backgrounds/bg-010.jpg' },
-        { id: 'wp_mist_bridge', name: 'خلفية جسر الضباب', desc: 'جسر وحيد في ضباب أزرق', price: 2500, image: '/backgrounds/bg-011.jpg', wallpaper: '/backgrounds/bg-011.jpg' },
-        { id: 'wp_pirate_isle', name: 'خلفية جزيرة القراصنة', desc: 'ميناء ليلي تحت القمر', price: 4500, image: '/backgrounds/bg-012.jpg', wallpaper: '/backgrounds/bg-012.jpg' },
-        { id: 'wp_ghost_ship', name: 'خلفية سفينة الأشباح', desc: 'سفينة شبحية في بحر مظلم', price: 4000, image: '/backgrounds/bg-013.jpg', wallpaper: '/backgrounds/bg-013.jpg' },
-        { id: 'wp_desert_road', name: 'خلفية طريق الصحراء', desc: 'رحلة برية بين الكثبان الحمراء', price: 2500, image: '/backgrounds/bg-014.jpg', wallpaper: '/backgrounds/bg-014.jpg' },
-        { id: 'wp_crimson_gaze', name: 'خلفية النظرة القرمزية', desc: 'عينان قرمزيتان وشعر بنفسجي', price: 3000, image: '/backgrounds/bg-015.jpg', wallpaper: '/backgrounds/bg-015.jpg' },
-        { id: 'wp_dusk_silhouette', name: 'خلفية ظل الغسق', desc: 'ظل وحيد في غسق أزرق', price: 2000, image: '/backgrounds/bg-016.jpg', wallpaper: '/backgrounds/bg-016.jpg' },
-        { id: 'wp_summit_trek', name: 'خلفية رحلة القمم', desc: 'مسافرون بين قمم وسحاب', price: 3500, image: '/backgrounds/bg-017.jpg', wallpaper: '/backgrounds/bg-017.jpg' },
-        { id: 'wp_pink_lake', name: 'خلفية بحيرة القمم الوردية', desc: 'جبال وردية تنعكس على مياه هادئة', price: 3000, image: '/backgrounds/bg-018.jpg', wallpaper: '/backgrounds/bg-018.jpg' },
-        { id: 'wp_autumn_forest', name: 'خلفية غابة الخريف', desc: 'أشجار خريفية وساموراي وحيد', price: 3000, image: '/backgrounds/bg-019.jpg', wallpaper: '/backgrounds/bg-019.jpg' },
-        { id: 'wp_red_cave', name: 'خلفية الكهف الأحمر', desc: 'ظل وحيد داخل كهف قرمزي', price: 4000, image: '/backgrounds/bg-020.jpg', wallpaper: '/backgrounds/bg-020.jpg' },
-        { id: 'wp_teal_forest', name: 'خلفية غابة الضباب الفيروزية', desc: 'ضباب فيروزي بين الأشجار', price: 2500, image: '/backgrounds/bg-021.jpg', wallpaper: '/backgrounds/bg-021.jpg' },
-        { id: 'wp_color_wave', name: 'خلفية الموجة الملونة', desc: 'فن مائي بألوان نابضة', price: 3000, image: '/backgrounds/bg-022.jpg', wallpaper: '/backgrounds/bg-022.jpg' },
-        { id: 'wp_blue_eye', name: 'خلفية العين السماوية', desc: 'عين زرقاء وسط نجوم', price: 1800, image: '/backgrounds/bg-023.jpg', wallpaper: '/backgrounds/bg-023.jpg' },
-        { id: 'wp_pixel_saturn', name: 'خلفية زحل البكسل', desc: 'كوكب بنفسجي بأسلوب البكسل', price: 1500, image: '/backgrounds/bg-024.jpg', wallpaper: '/backgrounds/bg-024.jpg' },
-        { id: 'wp_golden_skull', name: 'خلفية الجمجمة الذهبية', desc: 'جمجمة بقرون ذهبية على سواد', price: 4500, image: '/backgrounds/bg-025.jpg', wallpaper: '/backgrounds/bg-025.jpg' },
-        { id: 'wp_spiral_galaxy', name: 'خلفية المجرة الحلزونية', desc: 'دوامة نجوم بنفسجية', price: 5000, image: '/backgrounds/bg-026.jpg', wallpaper: '/backgrounds/bg-026.jpg' },
-        { id: 'wp_fog_ship', name: 'خلفية سفينة الضباب', desc: 'سفينة عملاقة في ضباب رمادي', price: 3500, image: '/backgrounds/bg-027.jpg', wallpaper: '/backgrounds/bg-027.jpg' },
-        { id: 'wp_sunken_castle', name: 'خلفية القلعة الغارقة', desc: 'أطلال قلعة تحت الماء', price: 4500, image: '/backgrounds/bg-028.jpg', wallpaper: '/backgrounds/bg-028.jpg' },
-        { id: 'wp_light_flight', name: 'خلفية طيران البرق', desc: 'شخص يشق السماء بالبرق', price: 3500, image: '/backgrounds/bg-029.jpg', wallpaper: '/backgrounds/bg-029.jpg' },
-        { id: 'wp_pixel_planet', name: 'خلفية كوكب الشهب', desc: 'كوكب بنفسجي وشهب عابرة', price: 1500, image: '/backgrounds/bg-030.jpg', wallpaper: '/backgrounds/bg-030.jpg' },
-        { id: 'wp_moon_cat', name: 'خلفية قط القمر', desc: 'قط على هلال بين النجوم', price: 1500, image: '/backgrounds/bg-031.jpg', wallpaper: '/backgrounds/bg-031.jpg' }
-    ];
+    const _SHOP_CATALOG = require('../data/shopBackgrounds');
     const SHOP_BADGES = (() => {
         try {
             const _raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'public', 'badges', 'badges.json'), 'utf8'));
@@ -4081,7 +4306,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
         const uid = String(user.id);
         try {
-            const { deleteUserData } = require('../services/userData');
+            const { deleteUserData, cleanupDiscordObjects } = require('../services/userData');
+            try { if (client) await cleanupDiscordObjects(client, rawDb, uid); } catch (e) {}
             const tursoSync = require('../database/tursoSync');
             const result = await deleteUserData(rawDb, uid, tursoSync);
             if (!result.ok) {
@@ -4106,6 +4332,59 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             if (req.session) req.session.destroy(() => {});
         } catch (e) {}
         return res.json({ success: true });
+    });
+
+    // 🔐 التحقق بخطوتين (TOTP): حالة/إعداد/تأكيد/إيقاف
+    function _2faCsrfOk(req) {
+        const token = req.headers['x-csrf-token'] || (req.body && req.body.csrfToken);
+        return !!token && token === req.session?.csrfToken;
+    }
+    app.get('/api/account/2fa/status', apiLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        try {
+            return res.json({ success: true, enabled: require('../services/twoFactor').isEnabled(user.id) });
+        } catch (e) {
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء قراءة الحالة' });
+        }
+    });
+    app.post('/api/account/2fa/setup', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        try {
+            const out = require('../services/twoFactor').beginSetup(user.id);
+            return res.json({ success: true, secret: out.secret, otpauth: out.otpauth, backupCodes: out.backupCodes });
+        } catch (e) {
+            console.error('[2FA SETUP]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تجهيز الإعداد' });
+        }
+    });
+    app.post('/api/account/2fa/confirm', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        try {
+            const ok = require('../services/twoFactor').confirmSetup(user.id, (req.body && req.body.code) || '');
+            if (!ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
+            return res.json({ success: true });
+        } catch (e) {
+            console.error('[2FA CONFIRM]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء التأكيد' });
+        }
+    });
+    app.post('/api/account/2fa/disable', express.json(), writeLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        if (!_2faCsrfOk(req)) return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        try {
+            const ok = require('../services/twoFactor').disable(user.id, (req.body && req.body.code) || '');
+            if (!ok) return res.status(400).json({ success: false, error: 'رمز غير صحيح' });
+            return res.json({ success: true });
+        } catch (e) {
+            console.error('[2FA DISABLE]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء الإيقاف' });
+        }
     });
 
     app.get('/dashboard/manage', async (req, res) => {

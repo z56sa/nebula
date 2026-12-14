@@ -69,6 +69,27 @@ const rest = new REST({ version: '10' }).setToken(token);
         );
 
         console.log(`Successfully reloaded ${data.length} application (/) commands.`);
+
+        // 📋 أوامر القائمة السياقية تُسجَّل لكل سيرفر (لا تستهلك حد الـ100 العام)
+        try {
+            const ctxCommands = [];
+            const ctxPath = path.join(__dirname, 'contextmenu');
+            for (const f of fs.readdirSync(ctxPath).filter(x => x.endsWith('.js'))) {
+                try {
+                    const c = require(path.join(ctxPath, f));
+                    if (c && c.data && typeof c.data.toJSON === 'function') ctxCommands.push(c.data.toJSON());
+                } catch (e) {}
+            }
+            if (ctxCommands.length) {
+                const guilds = await rest.get(Routes.userGuilds()).catch(() => []);
+                for (const g of guilds || []) {
+                    await rest.put(Routes.applicationGuildCommands(clientId, g.id), { body: ctxCommands }).catch(() => {});
+                }
+                console.log(`Registered ${ctxCommands.length} context commands in ${(guilds || []).length} guild(s).`);
+            }
+        } catch (e) {
+            console.error('❌ فشل تسجيل أوامر القائمة السياقية للسيرفرات:', e.message);
+        }
     } catch (error) {
         console.error('❌ حدث خطأ أثناء رفع الأوامر:', error);
     } finally {

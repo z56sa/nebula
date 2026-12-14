@@ -944,6 +944,66 @@ try { db.exec("ALTER TABLE guild_settings ADD COLUMN log_channel_integrations TE
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN log_channel_automod TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN log_channel_stage TEXT;"); } catch(e) {}
 
+// ⏰ تذكيرات شخصية مجدولة
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS reminders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      guild_id TEXT NOT NULL,
+      channel_id TEXT NOT NULL,
+      message TEXT NOT NULL,
+      remind_at INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_reminders_at ON reminders(remind_at);
+    CREATE INDEX IF NOT EXISTS idx_reminders_user ON reminders(user_id);
+  `);
+} catch(e) {}
+
+// 🔐 حماية الدخول بخطوتين (TOTP) لكل مستخدم
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_2fa (
+      user_id TEXT PRIMARY KEY,
+      secret TEXT NOT NULL DEFAULT '',
+      enabled INTEGER DEFAULT 0,
+      backup_hashes TEXT DEFAULT '[]',
+      created_at INTEGER DEFAULT (strftime('%s','now')),
+      updated_at INTEGER DEFAULT (strftime('%s','now'))
+    );
+  `);
+} catch(e) {}
+
+// 📊 عدّاد استخدام الأوامر (للوحة المالك)
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS command_stats (
+      command TEXT PRIMARY KEY,
+      uses INTEGER DEFAULT 0,
+      last_at INTEGER DEFAULT 0
+    );
+  `);
+} catch(e) {}
+
+// 🔄 جداول دعم مزامنة Turso العامة (لقطات + حذف موقوت)
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS sync_tombstones (
+      table_name TEXT NOT NULL,
+      pk_json TEXT NOT NULL,
+      deleted_at INTEGER NOT NULL,
+      PRIMARY KEY (table_name, pk_json)
+    );
+    CREATE TABLE IF NOT EXISTS sync_snapshot (
+      table_name TEXT NOT NULL,
+      pk_json TEXT NOT NULL,
+      hash TEXT NOT NULL,
+      PRIMARY KEY (table_name, pk_json)
+    );
+  `);
+} catch(e) {}
+
 // جدول حفظ بيانات السيرفرات لضمان عدم ضياع الاسم والأعضاء والأونر ورابط الدعوة
 try {
   db.exec(`
@@ -3097,6 +3157,61 @@ function getSystemStats() {
 // ==========================================
 // Export
 // ==========================================
+// ── ⏰ تذكيرات + 📊 عدّاد أوامر ──
+function createReminder(userId, guildId, channelId, message, remindAt) {
+  const info = db.prepare('INSERT INTO reminders (user_id, guild_id, channel_id, message, remind_at) VALUES (?, ?, ?, ?, ?)')
+    .run(String(userId), String(guildId), String(channelId), String(message), Number(remindAt));
+  try {
+    const row = db.prepare('SELECT * FROM reminders WHERE id = ?').get(info.lastInsertRowid);
+    if (row) syncRow('reminders', ['id'], row);
+  } catch (e) {}
+  return info.lastInsertRowid;
+}
+
+function getUserReminders(userId) {
+  try {
+    return db.prepare('SELECT * FROM reminders WHERE user_id = ? AND remind_at > ? ORDER BY remind_at ASC LIMIT 25')
+      .all(String(userId), Math.floor(Date.now() / 1000));
+  } catch (e) { return []; }
+}
+
+function deleteReminder(id, userId) {
+  try {
+    const row = db.prepare('SELECT * FROM reminders WHERE id = ? AND user_id = ?').get(Number(id), String(userId));
+    if (!row) return false;
+    db.prepare('DELETE FROM reminders WHERE id = ?').run(Number(id));
+    try { syncRowDelete('reminders', ['id'], row.id); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+
+function getDueReminders(nowSec) {
+  try {
+    return db.prepare('SELECT * FROM reminders WHERE remind_at <= ? ORDER BY remind_at ASC LIMIT 50').all(Number(nowSec));
+  } catch (e) { return []; }
+}
+
+function deleteReminderById(id) {
+  try {
+    const row = db.prepare('SELECT * FROM reminders WHERE id = ?').get(Number(id));
+    db.prepare('DELETE FROM reminders WHERE id = ?').run(Number(id));
+    if (row) { try { syncRowDelete('reminders', ['id'], row.id); } catch (e) {} }
+  } catch (e) {}
+}
+
+function trackCommandUse(commandName) {
+  try {
+    const name = String(commandName || '').trim().slice(0, 64);
+    if (!name) return;
+    db.prepare(`
+      INSERT INTO command_stats (command, uses, last_at) VALUES (?, 1, ?)
+      ON CONFLICT(command) DO UPDATE SET uses = uses + 1, last_at = excluded.last_at
+    `).run(name, Math.floor(Date.now() / 1000));
+    const row = db.prepare('SELECT * FROM command_stats WHERE command = ?').get(name);
+    if (row) syncRow('command_stats', ['command'], row);
+  } catch (e) {}
+}
+
 module.exports = {
   db,
   getGuildSettings,
@@ -3117,6 +3232,12 @@ module.exports = {
   getLeaderboard,
   getLeaderboardFromTurso,
   getCoinsLeaderboard,
+  createReminder,
+  getUserReminders,
+  deleteReminder,
+  getDueReminders,
+  deleteReminderById,
+  trackCommandUse,
   getUserPrivacy,
   setUserPrivacy,
   isHiddenFrom,

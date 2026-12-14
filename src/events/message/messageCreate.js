@@ -869,6 +869,7 @@ module.exports = {
             !activeCfg.allowedChannels.includes(message.channelId)) return;
       }
 
+      try { require('../../database').trackCommandUse(commandName); } catch (e) {}
       if (typeof command.executePrefix === 'function') {
         await command.executePrefix(message, args, client);
       } else if (typeof command.execute === 'function') {
