@@ -504,7 +504,7 @@ module.exports = function (app, client) {
             </div>
             <div class="top-actions">
                 <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
-                <button type="button" class="btn btn-soft btn-sm nebula-lang-toggle-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><span>🌐</span></button>
+                <button type="button" class="btn btn-soft btn-sm nebula-lang-toggle-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
             </div>
         </header>
 
@@ -15577,7 +15577,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             ${BOT_LANGS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
                         </select>
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
-                            <span>🌐</span><span>EN / AR</span>
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span>EN / AR</span>
                         </button>
                         <a href="/dashboard" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
                     </div>

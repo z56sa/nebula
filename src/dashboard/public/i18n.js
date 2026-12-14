@@ -1015,7 +1015,7 @@
         });
         document.querySelectorAll('.nebula-lang-toggle-btn').forEach((btn) => {
             const label = lang.toUpperCase();
-            btn.innerHTML = '<span class="text-sm">🌐</span><span class="font-black text-xs uppercase tracking-wider">' + label + '</span><span class="lang-caret" aria-hidden="true">▼</span>';
+            btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="font-black text-xs uppercase tracking-wider">' + label + '</span><span class="lang-caret" aria-hidden="true">▼</span>';
             // ربط حدث الضغط إذا لم يكن مربوطاً
             if (!btn._nebulaClickBound) {
                 btn._nebulaClickBound = true;
