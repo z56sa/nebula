@@ -219,6 +219,7 @@ const HELP_TEXT = [
   '• `!stats` — إحصاءات الاستخدام والأوامر الأكثر استخداماً',
   '• `!setlang <code> <guildId>` — تغيير لغة سيرفر (مثال: `!setlang FR 123456789012345678`) — يتطلب تأكيداً',
   '• `!restart` — إعادة تشغيل البوت — يتطلب تأكيداً',
+  '• `!sentrytest` — إرسال حدث اختبار إلى Sentry والتحقق من ضبط DSN',
   '• `!clear` — مسح ذاكرة المحادثة',
   '• `!help` — هذه القائمة',
 ].join('\n');
@@ -275,6 +276,13 @@ async function handleOwnerDM(message, client) {
           ? entries.map(e => '[' + e.t.slice(11, 19) + '] [' + e.level + '] ' + e.text).join('\n')
           : 'لا توجد أخطاء مسجلة حالياً.';
         await sendLong(message, '📋 **آخر الأخطاء:**\n' + text);
+      } else if (cmd === 'sentrytest') {
+        let queued = false;
+        const hasDsn = !!process.env.SENTRY_DSN;
+        try { queued = require('../utils/errorReporter').reportError(new Error('Sentry test event from Nebula owner DM'), 'owner-sentry-test'); } catch (e) {}
+        await message.reply(hasDsn
+          ? ('✅ تم إرسال حدث اختبار إلى Sentry (queued=' + queued + '). تحقق من لوحة Sentry خلال دقيقة.')
+          : '⚠️ SENTRY_DSN غير مضبوط في بيئة خدمة البوت هذه — الحدث لم يُرسل. أضفه من Render ثم أعد النشر.').catch(() => {});
       } else if (cmd === 'stats' || cmd === 'إحصاءات') {
         await sendLong(message, buildStatsText(client));
       } else if (cmd === 'guilds') {
