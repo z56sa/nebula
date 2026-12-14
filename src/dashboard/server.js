@@ -411,6 +411,7 @@ module.exports = function (app, client) {
 <symbol id="d-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-3.9 3.6-6.5 8-6.5s8 2.6 8 6.5"/></symbol>
 <symbol id="d-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13h2"/></symbol>
 <symbol id="d-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.3 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L20.5 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+<symbol id="d-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></symbol>
 <symbol id="d-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M12 9v12"/><path d="M12 9C8 9 6 7 6 5.5 6 4 7.5 3 9 3c2 0 3 2 3 6z"/><path d="M12 9c4 0 6-2 6-3.5C18 4 16.5 3 15 3c-2 0-3 2-3 6z"/></symbol>
 <symbol id="d-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></symbol>
 <symbol id="d-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></symbol>
@@ -471,6 +472,9 @@ module.exports = function (app, client) {
             </a>
             <a class="side-link" href="#shop" data-spa-link="shop">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg><span>المتجر</span>
+            </a>
+            <a class="side-link" href="#inventory" data-spa-link="inventory">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-box"></use></svg><span>المخزون</span>
             </a>
             <a class="side-link" href="#daily" data-spa-link="daily">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-gift"></use></svg><span>المكافأة اليومية</span>
@@ -822,7 +826,7 @@ module.exports = function (app, client) {
                         ${_invItems.length ? `<small>${_invItems.map(i => escHtml(i.item_name || ('#' + i.item_id))).join(' · ')}</small>` : ''}
                         ${_invEquippedBadges.length ? `<div style="display:flex;gap:6px;margin-top:6px">${_invEquippedBadges.map(b => `<span class="badge-disc" title="${escHtml(b.name)}"><img class="badge-thumb" src="${escHtml(b.image)}" alt="${escHtml(b.name)}" loading="lazy"></span>`).join('')}</div>` : ''}
                     </div>
-                    <a class="btn btn-primary btn-sm" href="#shop" id="spaProfileInvLink"><span>عرض المخزون</span></a>
+                    <a class="btn btn-primary btn-sm" href="#inventory" id="spaProfileInvLink"><span>عرض المخزون</span></a>
                 </div>
             </section>
 
@@ -890,7 +894,6 @@ module.exports = function (app, client) {
                 <div class="shop-tabs" role="tablist" aria-label="أقسام المتجر">
                     <button type="button" class="shop-tab active" id="spaShopTabBg" data-shop-tab="bg" role="tab" aria-selected="true">الخلفيات</button>
                     <button type="button" class="shop-tab" id="spaShopTabBadges" data-shop-tab="badges" role="tab" aria-selected="false">الشارات</button>
-                    <button type="button" class="shop-tab" id="spaShopTabInventory" data-shop-tab="inventory" role="tab" aria-selected="false">المخزون</button>
                 </div>
 
                 <div class="spa-alert hidden" id="spaShopAlert" role="status"></div>
@@ -952,8 +955,6 @@ module.exports = function (app, client) {
                     <p>جرّب تغيير الفلتر أو البحث بكلمة أخرى.</p>
                 </div>
 
-                <div id="spaInventoryGrid" hidden aria-label="المخزون"></div>
-
                 </div>
 
                 <aside class="panel badge-preview" id="spaBadgePreview" hidden aria-label="معاينة البروفايل">
@@ -998,6 +999,21 @@ module.exports = function (app, client) {
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <!-- ═══ SPA: INVENTORY ═══ -->
+            <section class="spa-section" data-spa-section="inventory" hidden aria-label="المخزون">
+                <div class="spa-head">
+                    <div class="spa-head-main">
+                        <span class="spa-head-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-box"></use></svg></span>
+                        <div>
+                            <h2>المخزون</h2>
+                            <p>كل مشترياتك من المتجر في مكان واحد.</p>
+                        </div>
+                    </div>
+                    <span class="spa-loading-note hidden" id="spaInventoryLoading"><span class="spa-spin" aria-hidden="true"></span>جارٍ التحميل</span>
+                </div>
+                <div id="spaInventoryGrid" hidden aria-label="المخزون"></div>
             </section>
 
             <!-- ═══ SPA: DAILY ═══ -->
@@ -1219,6 +1235,7 @@ var _spaTitles = {
     profile: 'ملفي الشخصي | Nebula',
     transactions: 'الرصيد والعمليات | Nebula',
     shop: 'المتجر | Nebula',
+    inventory: 'المخزون | Nebula',
     daily: 'المكافأة اليومية | Nebula',
     privacy: 'الخصوصية | Nebula'
 };
@@ -1227,6 +1244,7 @@ var _spaCrumbs = {
     profile: 'ملفي الشخصي',
     transactions: 'الرصيد والعمليات',
     shop: 'المتجر',
+    inventory: 'المخزون',
     daily: 'المكافأة اليومية',
     privacy: 'الخصوصية'
 };
@@ -1239,7 +1257,7 @@ function _spaSetCoins(v) {
 function _spaRoute() {
     var raw = (location.hash || '').replace('#', '');
     var isServers = raw === 'servers';
-    var h = ['home', 'profile', 'transactions', 'shop', 'daily', 'privacy'].indexOf(raw) >= 0 ? raw : 'home';
+    var h = ['home', 'profile', 'transactions', 'shop', 'inventory', 'daily', 'privacy'].indexOf(raw) >= 0 ? raw : 'home';
 
     document.querySelectorAll('[data-spa-section]').forEach(function (s) {
         s.hidden = s.getAttribute('data-spa-section') !== h;
@@ -1256,6 +1274,7 @@ function _spaRoute() {
     if (h === 'profile' && !_spaInit.profile) { _spaInit.profile = true; _spaRefreshMe(true); }
     if (h === 'daily' && !_spaInit.daily) { _spaInit.daily = true; _spaInitDaily(); }
     if (h === 'shop' && !_spaInit.shop) { _spaInit.shop = true; _spaInitShop(); }
+    if (h === 'inventory') _spaLoadInventory(_spaInvLoaded);
 
     if (window.innerWidth <= 1024 && typeof toggleHomeNav === 'function') toggleHomeNav(false);
 
@@ -1744,8 +1763,10 @@ function _spaRenderInventory(d) {
     grid.innerHTML = html;
 }
 
+var _spaInvLoaded = false;
+
 function _spaLoadInventory(keepGrid) {
-    var loading = document.getElementById('spaShopLoading');
+    var loading = document.getElementById('spaInventoryLoading');
     var grid = document.getElementById('spaInventoryGrid');
     if (!keepGrid) {
         if (loading) loading.classList.remove('hidden');
@@ -1754,16 +1775,13 @@ function _spaLoadInventory(keepGrid) {
     return fetch('/api/shop/inventory', { headers: { Accept: 'application/json' } })
         .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
         .then(function (d) {
-            if (d && d.success) { _spaRenderInventory(d); return true; }
+            if (d && d.success) { _spaInvLoaded = true; _spaRenderInventory(d); return true; }
             throw new Error('bad');
         })
         .catch(function () { return false; })
         .then(function (ok) {
             if (loading) loading.classList.add('hidden');
-            if (grid) {
-                var activeTab = document.querySelector('[data-shop-tab].active');
-                grid.hidden = !(activeTab && activeTab.getAttribute('data-shop-tab') === 'inventory');
-            }
+            if (grid) grid.hidden = !ok && !keepGrid ? grid.hidden : false;
             return ok;
         });
 }
@@ -1817,7 +1835,6 @@ function _spaUnequipBadge(id, btn) {
 
 function _spaSwitchShopTab(tab) {
     var isBadges = tab === 'badges';
-    var isInventory = tab === 'inventory';
     document.querySelectorAll('[data-shop-tab]').forEach(function (b) {
         var on = b.getAttribute('data-shop-tab') === tab;
         b.classList.toggle('active', on);
@@ -1827,27 +1844,14 @@ function _spaSwitchShopTab(tab) {
     var badgeGrid = document.getElementById('spaBadgesGrid');
     var tools = document.getElementById('spaBadgesTools');
     var preview = document.getElementById('spaBadgePreview');
-    var invGrid = document.getElementById('spaInventoryGrid');
     var layout = document.getElementById('spaShopLayout');
     if (bgGrid) bgGrid.hidden = tab !== 'bg';
     if (badgeGrid) badgeGrid.hidden = !isBadges;
     if (tools) tools.hidden = !isBadges;
     if (preview) preview.hidden = !isBadges;
-    if (invGrid) invGrid.hidden = !isInventory;
     if (layout) layout.classList.toggle('no-preview', !isBadges);
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
-    if (isInventory) _spaLoadInventory(false);
 }
-
-// زر «عرض المخزون» في البروفايل: انتقل للمتجر ثم فعّل تبويب المخزون
-document.addEventListener('click', function (ev) {
-    var a = ev.target.closest ? ev.target.closest('#spaProfileInvLink') : null;
-    if (!a) return;
-    setTimeout(function () {
-        var t = document.getElementById('spaShopTabInventory');
-        if (t) t.click();
-    }, 300);
-});
 
 function _spaOpenBadgePicker() {
     _spaRenderBadgePicker((document.getElementById('spaBadgePickerSearch') || {}).value || '');
