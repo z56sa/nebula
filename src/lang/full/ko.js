@@ -1392,4 +1392,18 @@ module.exports = { ko: {
   'events.transcript.meta': "서버: {guild} | 메시지: {n}",
   'events.transcript.empty': "이 티켓에는 메시지가 없습니다.",
   'events.transcript.footer': "이 기록은 Nebula 봇에 의해 자동으로 생성되었습니다. • 모든 권리 보유 ©",
+  'economy.inventory.title': "🎒 내 인벤토리",
+  'economy.inventory.empty': "인벤토리가 비어 있습니다. 대시보드 상점에서 아이템을 구입하세요!",
+  'economy.inventory.shop_items': "상점 아이템",
+  'economy.inventory.active': "활성",
+  'economy.inventory.inactive': "비활성",
+  'economy.inventory.footer': "아이템은 대시보드의 이 서버 상점에서 관리됩니다.",
+  'account.title': "👤 내 계정 데이터",
+  'account.export_title': "📥 데이터 내보내기가 준비되었습니다",
+  'account.export_desc': "첨부 파일에는 Nebula가 당신에 대해 저장한 모든 데이터가 들어 있습니다.",
+  'account.delete_warning': "⚠️ **경고:** 이 작업은 모든 Nebula 데이터(잔액, XP, 구매 항목 및 개인정보 설정)를 영구적으로 삭제합니다. 이는 되돌릴 수 없습니다!",
+  'account.delete_hint': "영구적으로 삭제하려면 `confirm: true` 옵션으로 `/account delete`를 다시 실행하세요.",
+  'account.delete_done': "✅ 모든 Nebula 데이터가 삭제되었습니다.",
+  'account.delete_failed': "❌ 모든 데이터를 삭제할 수 없었습니다. 나중에 다시 시도하거나 봇 소유자에게 문의하세요.",
+  'account.usage': "사용법: `/account inventory`, `/account export`, `/account delete`"
 } };

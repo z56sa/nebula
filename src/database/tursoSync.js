@@ -10,6 +10,33 @@
 
 const { createClient } = require('@libsql/client');
 
+// جداول عامة دائمة تُزامَن مع Turso (استعادة عند الإقلاع + دفع/سحب دوري).
+// تُستثنى الجداول المؤقتة/الكاش (temp_voices, recent_welcomes…) وسجل الأمان المتنامي (security_logs).
+const GENERIC_SYNC_TABLES = [
+  { table: 'warnings', pk: ['id'] },
+  { table: 'warn_punishments', pk: ['id'] },
+  { table: 'reaction_roles', pk: ['custom_id'] },
+  { table: 'level_rewards', pk: ['id'] },
+  { table: 'applications', pk: ['id'] },
+  { table: 'application_submissions', pk: ['id'] },
+  { table: 'application_points', pk: ['guild_id', 'user_id'] },
+  { table: 'stars', pk: ['id'] },
+  { table: 'staff_shift_logs', pk: ['id'] },
+  { table: 'staff_actions', pk: ['id'] },
+  { table: 'staff_goals', pk: ['id'] },
+  { table: 'staff_tasks', pk: ['id'] },
+  { table: 'invites', pk: ['guild_id', 'user_id'] },
+  { table: 'invite_members', pk: ['guild_id', 'member_id'] },
+  { table: 'protection_whitelist', pk: ['id'] },
+  { table: 'unban_appeals', pk: ['id'] },
+  { table: 'custom_roles', pk: ['id'] },
+  { table: 'rented_channels', pk: ['id'] },
+  { table: 'user_cosmetics', pk: ['id'] },
+  { table: 'stat_channels', pk: ['id'] },
+  { table: 'tracked_guilds', pk: ['guild_id'] },
+  { table: 'bot_presence', pk: ['id'] },
+];
+
 class TursoSync {
   constructor() {
     this.client = null;
@@ -717,6 +744,13 @@ class TursoSync {
       try { await this.restoreTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
       try { await this.backupTable(localDb, 'user_badges', ['user_id', 'badge_id']); } catch (e) {}
 
+      // جداول عامة دائمة: إنشاء بعيد من سكيمة المحلي + استعادة + دفع عند الإقلاع
+      for (const g of GENERIC_SYNC_TABLES) {
+        try { await this.ensureRemoteTable(localDb, g.table); } catch (e) {}
+        try { await this.restoreTable(localDb, g.table, g.pk); } catch (e) {}
+        try { await this.backupTable(localDb, g.table, g.pk); } catch (e) {}
+      }
+
       // 4.5 Restore guild banner bytes from Turso + rewrite local files so /uploads URLs keep working
       try {
         const bannerRes = await this.client.execute('SELECT guild_id, mime, data_b64 FROM guild_banners');
@@ -1070,6 +1104,22 @@ class TursoSync {
         }
       } catch (e) {}
 
+      // جداول عامة دائمة: دفع المحلي أولاً ثم سحب البعيد (تقارب آخر كاتب لكل صف)
+      try {
+        for (const g of GENERIC_SYNC_TABLES) {
+          try {
+            const rows = localDb.prepare(`SELECT * FROM ${g.table}`).all();
+            for (const r of rows) {
+              if (r && typeof r === 'object' && !Array.isArray(r)) this.queueTableRowSync(g.table, g.pk, r);
+            }
+          } catch (e) {}
+        }
+        await this.flush(6000).catch(() => {});
+        for (const g of GENERIC_SYNC_TABLES) {
+          try { await this.restoreTable(localDb, g.table, g.pk); } catch (e) {}
+        }
+      } catch (e) {}
+
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };
     } catch (e) {
       this.lastPull = { at: Date.now(), rows: 0, ok: false, err: e.message };
@@ -1279,6 +1329,30 @@ class TursoSync {
       if (n > 0) console.log(`[TURSO] ✅ Restored ${n} rows into ${table}.`);
       return n;
     } catch (e) { return 0; }
+  }
+
+  /**
+   * إنشاء الجدول عن بُعد من سكيمة SQLite المحلي (sqlite_master) + إضافة أي أعمدة
+   * ناقصة أُضيفت محلياً عبر ALTER لاحقاً (مثل applications.reviewer_role).
+   */
+  async ensureRemoteTable(localDb, table) {
+    if (!this.enabled || !this.client || !localDb) return;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return;
+    try {
+      const row = localDb.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name=?").get(table);
+      if (row && row.sql) {
+        try { await this.client.execute(row.sql); } catch (e) { /* موجود أصلاً عن بُعد */ }
+      }
+      const localCols = localDb.prepare(`PRAGMA table_info(${table})`).all();
+      const remote = await this.client.execute(`PRAGMA table_info(${table})`);
+      const remoteCols = new Set((remote.rows || []).map(r => String(r.name)));
+      for (const c of localCols) {
+        if (!c || !c.name || remoteCols.has(String(c.name))) continue;
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(String(c.name))) continue;
+        const type = /^[A-Za-z0-9_() ]*$/.test(String(c.type || 'TEXT')) && c.type ? String(c.type) : 'TEXT';
+        try { await this.client.execute(`ALTER TABLE ${table} ADD COLUMN ${c.name} ${type}`); } catch (e) {}
+      }
+    } catch (e) {}
   }
 
   /**

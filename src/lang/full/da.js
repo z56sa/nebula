@@ -1392,4 +1392,18 @@ module.exports = { da: {
   'events.transcript.meta': "Server: {guild} | Beskeder: {n}",
   'events.transcript.empty': "Der er ingen beskeder i denne ticket.",
   'events.transcript.footer': "Dette transkript blev genereret automatisk af Nebula-botten • Alle rettigheder forbeholdes ©",
+  'economy.inventory.title': "🎒 Dit lager",
+  'economy.inventory.empty': "Dit lager er tomt. Køb genstande i butikken på dashboardet!",
+  'economy.inventory.shop_items': "Butiksgenstande",
+  'economy.inventory.active': "Aktiv",
+  'economy.inventory.inactive': "Inaktiv",
+  'economy.inventory.footer': "Genstande administreres fra denne servers butik på dashboardet.",
+  'account.title': "👤 Dine kontodata",
+  'account.export_title': "📥 Din dataeksport er klar",
+  'account.export_desc': "Den vedhæftede fil indeholder alle Nebula-data, der er gemt om dig.",
+  'account.delete_warning': "⚠️ **Advarsel:** Dette sletter permanent ALLE dine Nebula-data (saldo, XP, køb og privatlivsindstillinger). Dette kan ikke fortrydes!",
+  'account.delete_hint': "Kør `/account delete` igen med `confirm: true` for at slette permanent.",
+  'account.delete_done': "✅ Alle dine Nebula-data er blevet slettet.",
+  'account.delete_failed': "❌ Kunne ikke slette alle dine data. Prøv igen senere eller kontakt bot-ejeren.",
+  'account.usage': "Brug: `/account inventory`, `/account export`, `/account delete`"
 } };

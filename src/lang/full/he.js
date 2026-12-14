@@ -1392,4 +1392,18 @@ module.exports = { 'he': {
   "events.transcript.meta": "שרת: {guild} | הודעות: {n}",
   "events.transcript.empty": "אין הודעות בכרטיס זה.",
   "events.transcript.footer": "תמליל זה נוצר אוטומטית על ידי בוט Nebula • כל הזכויות שמורות ©",
+  'economy.inventory.title': "🎒 המלאי שלך",
+  'economy.inventory.empty': "המלאי שלך ריק. קנה פריטים בחנות של לוח המחוונים!",
+  'economy.inventory.shop_items': "פריטי החנות",
+  'economy.inventory.active': "פעיל",
+  'economy.inventory.inactive': "לא פעיל",
+  'economy.inventory.footer': "פריטים מנוהלים מחנות השרת הזה בלוח המחוונים.",
+  'account.title': "👤 נתוני החשבון שלך",
+  'account.export_title': "📥 ייצוא הנתונים שלך מוכן",
+  'account.export_desc': "הקובץ המצורף מכיל את כל נתוני Nebula השמורים עליך.",
+  'account.delete_warning': "⚠️ **אזהרה:** פעולה זו תמחק לצמיתות את כל נתוני Nebula שלך (יתרה, XP, רכישות והגדרות פרטיות). לא ניתן לבטל פעולה זו!",
+  'account.delete_hint': "הפעל שוב את `/account delete` עם `confirm: true` כדי למחוק לצמיתות.",
+  'account.delete_done': "✅ כל נתוני Nebula שלך נמחקו.",
+  'account.delete_failed': "❌ לא ניתן היה למחוק את כל הנתונים שלך. נסה שוב מאוחר יותר או פנה לבעלי הבוט.",
+  'account.usage': "שימוש: `/account inventory`, `/account export`, `/account delete`"
 } };

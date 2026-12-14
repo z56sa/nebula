@@ -1392,4 +1392,18 @@ module.exports = { hr: {
   'events.transcript.meta': "Poslužitelj: {guild} | Poruke: {n}",
   'events.transcript.empty': "U ovoj karti nema poruka.",
   'events.transcript.footer': "Ovaj prijepis automatski je generirao Nebula bot • Sva prava pridržana ©",
+  'economy.inventory.title': "🎒 Tvoj inventar",
+  'economy.inventory.empty': "Tvoj je inventar prazan. Kupi predmete u trgovini na nadzornoj ploči!",
+  'economy.inventory.shop_items': "Predmeti iz trgovine",
+  'economy.inventory.active': "Aktivan",
+  'economy.inventory.inactive': "Neaktivan",
+  'economy.inventory.footer': "Predmetima se upravlja iz trgovine ovog poslužitelja na nadzornoj ploči.",
+  'account.title': "👤 Podaci tvog računa",
+  'account.export_title': "📥 Izvoz tvojih podataka je spreman",
+  'account.export_desc': "Priložena datoteka sadrži sve Nebula podatke pohranjene o tebi.",
+  'account.delete_warning': "⚠️ **Upozorenje:** Ovim se trajno brišu SVI tvoji Nebula podaci (stanje, XP, kupnje i postavke privatnosti). Ovo se ne može poništiti!",
+  'account.delete_hint': "Ponovno pokreni `/account delete` uz `confirm: true` za trajno brisanje.",
+  'account.delete_done': "✅ Svi tvoji Nebula podaci su izbrisani.",
+  'account.delete_failed': "❌ Nisu se mogli izbrisati svi tvoji podaci. Pokušaj ponovno kasnije ili kontaktiraj vlasnika bota.",
+  'account.usage': "Korištenje: `/account inventory`, `/account export`, `/account delete`"
 } };

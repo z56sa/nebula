@@ -1392,4 +1392,18 @@ module.exports = { vi: {
   'events.transcript.meta': "Máy chủ: {guild} | Tin nhắn: {n}",
   'events.transcript.empty': "Không có tin nhắn trong vé này.",
   'events.transcript.footer': "Bản ghi này được tạo tự động bởi bot Nebula • Bảo lưu mọi quyền ©",
+  'economy.inventory.title': "🎒 Kho đồ của bạn",
+  'economy.inventory.empty': "Kho đồ của bạn trống. Mua vật phẩm từ cửa hàng trong bảng điều khiển!",
+  'economy.inventory.shop_items': "Vật phẩm cửa hàng",
+  'economy.inventory.active': "Đang hoạt động",
+  'economy.inventory.inactive': "Không hoạt động",
+  'economy.inventory.footer': "Vật phẩm được quản lý từ cửa hàng của máy chủ này trong bảng điều khiển.",
+  'account.title': "👤 Dữ liệu tài khoản của bạn",
+  'account.export_title': "📥 Xuất dữ liệu của bạn đã sẵn sàng",
+  'account.export_desc': "Tệp đính kèm chứa mọi dữ liệu Nebula đã lưu về bạn.",
+  'account.delete_warning': "⚠️ **Cảnh báo:** Thao tác này sẽ xóa vĩnh viễn TOÀN BỘ dữ liệu Nebula của bạn (số dư, XP, giao dịch mua và cài đặt quyền riêng tư). Hành động này không thể hoàn tác!",
+  'account.delete_hint': "Chạy lại `/account delete` với `confirm: true` để xóa vĩnh viễn.",
+  'account.delete_done': "✅ Mọi dữ liệu Nebula của bạn đã bị xóa.",
+  'account.delete_failed': "❌ Không thể xóa toàn bộ dữ liệu của bạn. Vui lòng thử lại sau hoặc liên hệ chủ sở hữu bot.",
+  'account.usage': "Cách dùng: `/account inventory`, `/account export`, `/account delete`"
 } };

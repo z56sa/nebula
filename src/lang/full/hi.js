@@ -1392,4 +1392,18 @@ module.exports = { hi: {
   'events.transcript.meta': "सर्वर: {guild} | संदेश: {n}",
   'events.transcript.empty': "इस टिकट में कोई संदेश नहीं है।",
   'events.transcript.footer': "यह ट्रांसक्रिप्ट Nebula बॉट द्वारा अपने आप बनाई गई • सर्वाधिकार सुरक्षित ©",
+  'economy.inventory.title': "🎒 आपकी इन्वेंटरी",
+  'economy.inventory.empty': "आपकी इन्वेंटरी खाली है। डैशबोर्ड शॉप से आइटम खरीदें!",
+  'economy.inventory.shop_items': "शॉप आइटम",
+  'economy.inventory.active': "सक्रिय",
+  'economy.inventory.inactive': "निष्क्रिय",
+  'economy.inventory.footer': "आइटम इस सर्वर की डैशबोर्ड शॉप से प्रबंधित किए जाते हैं।",
+  'account.title': "👤 आपका खाता डेटा",
+  'account.export_title': "📥 आपका डेटा निर्यात तैयार है",
+  'account.export_desc': "संलग्न फ़ाइल में आपके बारे में Nebula में संग्रहीत सभी डेटा शामिल है।",
+  'account.delete_warning': "⚠️ **चेतावनी:** इससे आपका सभी Nebula डेटा (शेष राशि, XP, खरीदारी और गोपनीयता सेटिंग्स) स्थायी रूप से हट जाएगा। इसे पूर्ववत नहीं किया जा सकता!",
+  'account.delete_hint': "स्थायी रूप से हटाने के लिए `/account delete` को `confirm: true` के साथ फिर से चलाएँ।",
+  'account.delete_done': "✅ आपका सभी Nebula डेटा हटा दिया गया है।",
+  'account.delete_failed': "❌ आपका सभी डेटा नहीं हटाया जा सका। कृपया बाद में फिर से प्रयास करें या बॉट स्वामी से संपर्क करें।",
+  'account.usage': "उपयोग: `/account inventory`, `/account export`, `/account delete`"
 } };

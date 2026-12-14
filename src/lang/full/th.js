@@ -1392,4 +1392,18 @@ module.exports = { th: {
   'events.transcript.meta': "เซิร์ฟเวอร์: {guild} | ข้อความ: {n}",
   'events.transcript.empty': "ไม่มีข้อความในตั๋วนี้",
   'events.transcript.footer': "บันทึกนี้สร้างขึ้นโดยอัตโนมัติโดยบอท Nebula • สงวนลิขสิทธิ์ ©",
+  'economy.inventory.title': "🎒 คลังของคุณ",
+  'economy.inventory.empty': "คลังของคุณว่างเปล่า ซื้อไอเทมจากร้านค้าในแดชบอร์ดได้เลย!",
+  'economy.inventory.shop_items': "ไอเทมในร้านค้า",
+  'economy.inventory.active': "ใช้งานอยู่",
+  'economy.inventory.inactive': "ไม่ใช้งาน",
+  'economy.inventory.footer': "ไอเทมจะจัดการจากร้านค้าของเซิร์ฟเวอร์นี้ในแดชบอร์ด",
+  'account.title': "👤 ข้อมูลบัญชีของคุณ",
+  'account.export_title': "📥 การส่งออกข้อมูลของคุณพร้อมแล้ว",
+  'account.export_desc': "ไฟล์แนบประกอบด้วยข้อมูล Nebula ทั้งหมดที่จัดเก็บเกี่ยวกับคุณ",
+  'account.delete_warning': "⚠️ **คำเตือน:** การดำเนินการนี้จะลบข้อมูล Nebula ทั้งหมดของคุณ (ยอดคงเหลือ, XP, รายการซื้อ และการตั้งค่าความเป็นส่วนตัว) อย่างถาวร ไม่สามารถย้อนกลับได้!",
+  'account.delete_hint': "เรียกใช้ `/account delete` อีกครั้งด้วย `confirm: true` เพื่อลบอย่างถาวร",
+  'account.delete_done': "✅ ข้อมูล Nebula ทั้งหมดของคุณถูกลบแล้ว",
+  'account.delete_failed': "❌ ไม่สามารถลบข้อมูลทั้งหมดของคุณได้ โปรดลองอีกครั้งภายหลังหรือติดต่อเจ้าของบอท",
+  'account.usage': "วิธีใช้: `/account inventory`, `/account export`, `/account delete`"
 } };

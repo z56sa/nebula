@@ -1392,4 +1392,18 @@ module.exports = { 'fa': {
   "events.transcript.meta": "سرور: {guild} | پیام‌ها: {n}",
   "events.transcript.empty": "در این تیکت هیچ پیامی وجود ندارد.",
   "events.transcript.footer": "این نسخه به‌طور خودکار توسط ربات Nebula ساخته شد • همه حقوق محفوظ است ©",
+  'economy.inventory.title': "🎒 فهرست اقلام شما",
+  'economy.inventory.empty': "فهرست اقلام شما خالی است. از فروشگاه داشبورد اقلام بخرید!",
+  'economy.inventory.shop_items': "اقلام فروشگاه",
+  'economy.inventory.active': "فعال",
+  'economy.inventory.inactive': "غیرفعال",
+  'economy.inventory.footer': "اقلام از فروشگاه این سرور در داشبورد مدیریت می‌شوند.",
+  'account.title': "👤 داده‌های حساب شما",
+  'account.export_title': "📥 خروجی داده‌های شما آماده است",
+  'account.export_desc': "فایل پیوست‌شده شامل همه داده‌های Nebula ذخیره‌شده درباره شماست.",
+  'account.delete_warning': "⚠️ **هشدار:** این کار همه داده‌های Nebula شما (موجودی، XP، خریدها و تنظیمات حریم خصوصی) را برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست!",
+  'account.delete_hint': "برای حذف دائمی، `/account delete` را دوباره با `confirm: true` اجرا کنید.",
+  'account.delete_done': "✅ همه داده‌های Nebula شما حذف شده است.",
+  'account.delete_failed': "❌ حذف همه داده‌های شما ممکن نبود. لطفاً بعداً دوباره تلاش کنید یا با مالک بات تماس بگیرید.",
+  'account.usage': "نحوه استفاده: `/account inventory`, `/account export`, `/account delete`"
 } };

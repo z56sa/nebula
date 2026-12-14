@@ -1392,4 +1392,18 @@ module.exports = { lt: {
   'events.transcript.meta': "Serveris: {guild} | Žinutės: {n}",
   'events.transcript.empty': "Šiame biliete žinučių nėra.",
   'events.transcript.footer': "Šį nuorašą automatiškai sugeneravo Nebula botas • Visos teisės saugomos ©",
+  'economy.inventory.title': "🎒 Tavo inventorius",
+  'economy.inventory.empty': "Tavo inventorius tuščias. Pirk daiktus skydelio parduotuvėje!",
+  'economy.inventory.shop_items': "Parduotuvės daiktai",
+  'economy.inventory.active': "Aktyvus",
+  'economy.inventory.inactive': "Neaktyvus",
+  'economy.inventory.footer': "Daiktai valdomi iš šio serverio parduotuvės skydelyje.",
+  'account.title': "👤 Tavo paskyros duomenys",
+  'account.export_title': "📥 Tavo duomenų eksportas paruoštas",
+  'account.export_desc': "Pridėtame faile yra visi Nebula apie tave saugomi duomenys.",
+  'account.delete_warning': "⚠️ **Įspėjimas:** Taip visam laikui ištrinami VISI tavo Nebula duomenys (balansas, XP, pirkimai ir privatumo nustatymai). To negalima atšaukti!",
+  'account.delete_hint': "Kad ištrintum visam laikui, vėl paleisk `/account delete` su `confirm: true`.",
+  'account.delete_done': "✅ Visi tavo Nebula duomenys ištrinti.",
+  'account.delete_failed': "❌ Nepavyko ištrinti visų tavo duomenų. Bandyk dar kartą vėliau arba kreipkis į boto savininką.",
+  'account.usage': "Naudojimas: `/account inventory`, `/account export`, `/account delete`"
 } };

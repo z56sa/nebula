@@ -1392,4 +1392,18 @@ module.exports = { pt: {
   'events.transcript.meta': "Servidor: {guild} | Mensagens: {n}",
   'events.transcript.empty': "Não há mensagens neste ticket.",
   'events.transcript.footer': "Esta transcrição foi gerada automaticamente pelo bot Nebula • Todos os direitos reservados ©",
+  'economy.inventory.title': "🎒 O teu inventário",
+  'economy.inventory.empty': "O teu inventário está vazio. Compra itens na loja do painel!",
+  'economy.inventory.shop_items': "Itens da loja",
+  'economy.inventory.active': "Ativo",
+  'economy.inventory.inactive': "Inativo",
+  'economy.inventory.footer': "Os itens são geridos a partir da loja deste servidor no painel.",
+  'account.title': "👤 Os teus dados da conta",
+  'account.export_title': "📥 A exportação dos teus dados está pronta",
+  'account.export_desc': "O ficheiro anexo contém todos os dados da Nebula armazenados sobre ti.",
+  'account.delete_warning': "⚠️ **Aviso:** isto elimina permanentemente TODOS os teus dados da Nebula (saldo, XP, compras e definições de privacidade). Esta ação não pode ser anulada!",
+  'account.delete_hint': "Executa `/account delete` novamente com `confirm: true` para eliminar permanentemente.",
+  'account.delete_done': "✅ Todos os teus dados da Nebula foram eliminados.",
+  'account.delete_failed': "❌ Não foi possível eliminar todos os teus dados. Tenta novamente mais tarde ou contacta o proprietário do bot.",
+  'account.usage': "Utilização: `/account inventory`, `/account export`, `/account delete`"
 } };

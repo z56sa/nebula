@@ -1392,4 +1392,18 @@ module.exports = { uk: {
   'events.transcript.meta': "Сервер: {guild} | Повідомлень: {n}",
   'events.transcript.empty': "У цьому тікеті немає повідомлень.",
   'events.transcript.footer': "Цей транскрипт згенеровано автоматично ботом Nebula • Усі права захищено ©",
+  'economy.inventory.title': "🎒 Ваш інвентар",
+  'economy.inventory.empty': "Ваш інвентар порожній. Купуйте предмети в магазині на панелі керування!",
+  'economy.inventory.shop_items': "Предмети магазину",
+  'economy.inventory.active': "Активний",
+  'economy.inventory.inactive': "Неактивний",
+  'economy.inventory.footer': "Предметами керують із магазину цього сервера на панелі керування.",
+  'account.title': "👤 Дані вашого облікового запису",
+  'account.export_title': "📥 Експорт ваших даних готовий",
+  'account.export_desc': "Доданий файл містить усі дані про вас, що зберігаються в Nebula.",
+  'account.delete_warning': "⚠️ **Попередження:** Це назавжди видаляє ВСІ ваші дані Nebula (баланс, XP, покупки та налаштування конфіденційності). Це не можна скасувати!",
+  'account.delete_hint': "Запустіть `/account delete` ще раз із `confirm: true`, щоб видалити назавжди.",
+  'account.delete_done': "✅ Усі ваші дані Nebula видалено.",
+  'account.delete_failed': "❌ Не вдалося видалити всі ваші дані. Спробуйте ще раз пізніше або зверніться до власника бота.",
+  'account.usage': "Використання: `/account inventory`, `/account export`, `/account delete`"
 } };

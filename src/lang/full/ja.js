@@ -1392,4 +1392,18 @@ module.exports = { ja: {
   'events.transcript.meta': "サーバー: {guild} |メッセージ: {n}",
   'events.transcript.empty': "このチケットにはメッセージはありません。",
   'events.transcript.footer': "このトランスクリプトは Nebula ボットによって自動的に生成されました。 • 無断複写・転載を禁じます ©",
+  'economy.inventory.title': "🎒 あなたのインベントリ",
+  'economy.inventory.empty': "インベントリは空です。ダッシュボードのショップでアイテムを購入してください！",
+  'economy.inventory.shop_items': "ショップアイテム",
+  'economy.inventory.active': "有効",
+  'economy.inventory.inactive': "無効",
+  'economy.inventory.footer': "アイテムはダッシュボードにあるこのサーバーのショップから管理されます。",
+  'account.title': "👤 あなたのアカウントデータ",
+  'account.export_title': "📥 データのエクスポートの準備ができました",
+  'account.export_desc': "添付ファイルには、Nebula があなたについて保存しているすべてのデータが含まれています。",
+  'account.delete_warning': "⚠️ **警告:** これにより、Nebula のすべてのデータ（残高、XP、購入履歴、プライバシー設定）が完全に削除されます。この操作は元に戻せません！",
+  'account.delete_hint': "完全に削除するには、`confirm: true` を付けて `/account delete` をもう一度実行してください。",
+  'account.delete_done': "✅ Nebula のすべてのデータが削除されました。",
+  'account.delete_failed': "❌ すべてのデータを削除できませんでした。しばらくしてから再試行するか、ボットの所有者にお問い合わせください。",
+  'account.usage': "使い方: `/account inventory`, `/account export`, `/account delete`"
 } };

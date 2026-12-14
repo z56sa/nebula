@@ -1392,4 +1392,18 @@ module.exports = { ro: {
   'events.transcript.meta': "Server: {guild} | Mesaje: {n}",
   'events.transcript.empty': "Nu există mesaje în acest bilet.",
   'events.transcript.footer': "Această transcriere a fost generată automat de robotul Nebula • Toate drepturile rezervate ©",
+  'economy.inventory.title': "🎒 Inventarul tău",
+  'economy.inventory.empty': "Inventarul tău este gol. Cumpără articole din magazinul din panoul de control!",
+  'economy.inventory.shop_items': "Articole din magazin",
+  'economy.inventory.active': "Activ",
+  'economy.inventory.inactive': "Inactiv",
+  'economy.inventory.footer': "Articolele sunt gestionate din magazinul acestui server, din panoul de control.",
+  'account.title': "👤 Datele contului tău",
+  'account.export_title': "📥 Exportul datelor tale este gata",
+  'account.export_desc': "Fișierul atașat conține toate datele Nebula stocate despre tine.",
+  'account.delete_warning': "⚠️ **Avertisment:** Aceasta șterge permanent TOATE datele tale Nebula (sold, XP, achiziții și setări de confidențialitate). Acest lucru nu poate fi anulat!",
+  'account.delete_hint': "Rulează din nou `/account delete` cu `confirm: true` pentru a șterge definitiv.",
+  'account.delete_done': "✅ Toate datele tale Nebula au fost șterse.",
+  'account.delete_failed': "❌ Nu s-au putut șterge toate datele tale. Încearcă din nou mai târziu sau contactează proprietarul botului.",
+  'account.usage': "Utilizare: `/account inventory`, `/account export`, `/account delete`"
 } };

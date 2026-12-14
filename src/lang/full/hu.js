@@ -1392,4 +1392,18 @@ module.exports = { hu: {
   'events.transcript.meta': "Szerver: {guild} | Üzenetek: {n}",
   'events.transcript.empty': "Nincsenek üzenetek ebben a ticketben.",
   'events.transcript.footer': "Ez az átirat automatikusan generálta a Nebula bot • Minden jog fenntartva ©",
+  'economy.inventory.title': "🎒 Leltárad",
+  'economy.inventory.empty': "A leltárad üres. Vásárolj tárgyakat a vezérlőpult boltjából!",
+  'economy.inventory.shop_items': "Bolti tárgyak",
+  'economy.inventory.active': "Aktív",
+  'economy.inventory.inactive': "Inaktív",
+  'economy.inventory.footer': "A tárgyakat ennek a szervernek a vezérlőpultról elérhető boltjában kezelik.",
+  'account.title': "👤 A fiókadatáid",
+  'account.export_title': "📥 Az adataid exportálása kész",
+  'account.export_desc': "A mellékelt fájl tartalmazza az összes rólad tárolt Nebula-adatot.",
+  'account.delete_warning': "⚠️ **Figyelmeztetés:** Ez véglegesen törli az ÖSSZES Nebula-adatodat (egyenleg, XP, vásárlások és adatvédelmi beállítások). Ez nem vonható vissza!",
+  'account.delete_hint': "A végleges törléshez futtasd újra a `/account delete` parancsot a `confirm: true` beállítással.",
+  'account.delete_done': "✅ Minden Nebula-adatodat töröltük.",
+  'account.delete_failed': "❌ Nem sikerült törölni az összes adatodat. Próbáld újra később, vagy fordulj a bot tulajdonosához.",
+  'account.usage': "Használat: `/account inventory`, `/account export`, `/account delete`"
 } };

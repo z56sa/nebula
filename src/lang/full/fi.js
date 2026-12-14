@@ -1392,4 +1392,18 @@ module.exports = { fi: {
   'events.transcript.meta': "Palvelin: {guild} | Viestejä: {n}",
   'events.transcript.empty': "Tässä tiketissä ei ole viestejä.",
   'events.transcript.footer': "Tämän transkription loi Nebula-botti automaattisesti • Kaikki oikeudet pidätetään ©",
+  'economy.inventory.title': "🎒 Inventaariosi",
+  'economy.inventory.empty': "Inventaariosi on tyhjä. Osta esineitä kojelaudan kaupasta!",
+  'economy.inventory.shop_items': "Kaupan esineet",
+  'economy.inventory.active': "Aktiivinen",
+  'economy.inventory.inactive': "Ei aktiivinen",
+  'economy.inventory.footer': "Esineitä hallitaan tämän palvelimen kaupasta kojelaudalla.",
+  'account.title': "👤 Tilisi tiedot",
+  'account.export_title': "📥 Tietojesi vienti on valmis",
+  'account.export_desc': "Liitetty tiedosto sisältää kaikki sinusta tallennetut Nebula-tiedot.",
+  'account.delete_warning': "⚠️ **Varoitus:** Tämä poistaa pysyvästi KAIKKI Nebula-tietosi (saldo, XP, ostokset ja tietosuoja-asetukset). Tätä ei voi kumota!",
+  'account.delete_hint': "Suorita `/account delete` uudelleen parametrilla `confirm: true` poistaaksesi tiedot pysyvästi.",
+  'account.delete_done': "✅ Kaikki Nebula-tietosi on poistettu.",
+  'account.delete_failed': "❌ Kaikkia tietojasi ei voitu poistaa. Yritä myöhemmin uudelleen tai ota yhteyttä botin omistajaan.",
+  'account.usage': "Käyttö: `/account inventory`, `/account export`, `/account delete`"
 } };

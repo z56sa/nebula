@@ -1392,4 +1392,18 @@ module.exports = { sk: {
   'events.transcript.meta': "Server: {guild} | Správy: {n}",
   'events.transcript.empty': "V tomto lístku nie sú žiadne správy.",
   'events.transcript.footer': "Tento prepis bol vygenerovaný automaticky robotom Nebula • Všetky práva vyhradené ©",
+  'economy.inventory.title': "🎒 Tvoj inventár",
+  'economy.inventory.empty': "Tvoj inventár je prázdny. Kúp si predmety v obchode na ovládacom paneli!",
+  'economy.inventory.shop_items': "Predmety z obchodu",
+  'economy.inventory.active': "Aktívny",
+  'economy.inventory.inactive': "Neaktívny",
+  'economy.inventory.footer': "Predmety sa spravujú z obchodu tohto servera na ovládacom paneli.",
+  'account.title': "👤 Údaje tvojho účtu",
+  'account.export_title': "📥 Export tvojich údajov je pripravený",
+  'account.export_desc': "Priložený súbor obsahuje všetky údaje o tebe uložené v Nebula.",
+  'account.delete_warning': "⚠️ **Upozornenie:** Tým sa natrvalo odstránia VŠETKY tvoje údaje v Nebula (zostatok, XP, nákupy a nastavenia súkromia). Túto akciu nie je možné vrátiť späť!",
+  'account.delete_hint': "Ak ich chceš natrvalo odstrániť, znova spusť `/account delete` s `confirm: true`.",
+  'account.delete_done': "✅ Všetky tvoje údaje v Nebula boli odstránené.",
+  'account.delete_failed': "❌ Nepodarilo sa odstrániť všetky tvoje údaje. Skús to prosím neskôr znova alebo kontaktuj majiteľa bota.",
+  'account.usage': "Použitie: `/account inventory`, `/account export`, `/account delete`"
 } };

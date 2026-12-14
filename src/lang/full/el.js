@@ -1392,4 +1392,18 @@ module.exports = { el: {
   'events.transcript.meta': "Διακομιστής: {guild} | Μηνύματα: {n}",
   'events.transcript.empty': "Δεν υπάρχουν μηνύματα σε αυτό το εισιτήριο.",
   'events.transcript.footer': "Αυτή η απομαγνητοφώνηση δημιουργήθηκε αυτόματα από το Nebula bot • Με επιφύλαξη παντός δικαιώματος ©",
+  'economy.inventory.title': "🎒 Το απόθεμά σας",
+  'economy.inventory.empty': "Το απόθεμά σας είναι άδειο. Αγοράστε αντικείμενα από το κατάστημα του πίνακα ελέγχου!",
+  'economy.inventory.shop_items': "Αντικείμενα καταστήματος",
+  'economy.inventory.active': "Ενεργό",
+  'economy.inventory.inactive': "Ανενεργό",
+  'economy.inventory.footer': "Τα αντικείμενα διαχειρίζονται από το κατάστημα αυτού του διακομιστή στον πίνακα ελέγχου.",
+  'account.title': "👤 Τα δεδομένα του λογαριασμού σας",
+  'account.export_title': "📥 Η εξαγωγή των δεδομένων σας είναι έτοιμη",
+  'account.export_desc': "Το συνημμένο αρχείο περιέχει όλα τα δεδομένα της Nebula που είναι αποθηκευμένα για εσάς.",
+  'account.delete_warning': "⚠️ **Προειδοποίηση:** Αυτό διαγράφει μόνιμα ΟΛΑ τα δεδομένα σας στη Nebula (υπόλοιπο, XP, αγορές και ρυθμίσεις απορρήτου). Αυτό δεν μπορεί να αναιρεθεί!",
+  'account.delete_hint': "Εκτελέστε ξανά το `/account delete` με `confirm: true` για μόνιμη διαγραφή.",
+  'account.delete_done': "✅ Όλα τα δεδομένα σας στη Nebula διαγράφηκαν.",
+  'account.delete_failed': "❌ Δεν ήταν δυνατή η διαγραφή όλων των δεδομένων σας. Προσπαθήστε ξανά αργότερα ή επικοινωνήστε με τον κάτοχο του bot.",
+  'account.usage': "Χρήση: `/account inventory`, `/account export`, `/account delete`"
 } };

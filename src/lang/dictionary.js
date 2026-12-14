@@ -86,6 +86,20 @@ module.exports = {
     // ===== economy.setwallpaper =====
     'economy.setwallpaper.invalid_url': '❌ Please enter a valid image URL starting with `https://`',
     'economy.setwallpaper.success': '🖼️ **{name}**, your profile wallpaper has been set! 🎉\nType **`#profile`** to see your new card.',
+    'economy.inventory.title': '🎒 Your Inventory',
+    'economy.inventory.empty': 'Your inventory is empty. Buy items from the dashboard shop!',
+    'economy.inventory.shop_items': 'Shop items',
+    'economy.inventory.active': 'Active',
+    'economy.inventory.inactive': 'Inactive',
+    'economy.inventory.footer': "Items are managed from this server's shop in the dashboard.",
+    'account.title': '👤 Your Account Data',
+    'account.export_title': '📥 Your data export is ready',
+    'account.export_desc': 'The attached file contains all Nebula data stored about you.',
+    'account.delete_warning': '⚠️ **Warning:** this permanently deletes ALL your Nebula data (balance, XP, purchases and privacy settings). This cannot be undone!',
+    'account.delete_hint': 'Run `/account delete` again with `confirm: true` to delete permanently.',
+    'account.delete_done': '✅ All your Nebula data has been deleted.',
+    'account.delete_failed': '❌ Could not delete all your data. Please try again later or contact the bot owner.',
+    'account.usage': 'Usage: `/account inventory`, `/account export`, `/account delete`',
     'economy.setwallpaper.prefix_invalid': '❌ Please enter the image URL after the command or attach an image!\nExample: `#setwallpaper https://...`',
 
     // ===== economy.tax =====
@@ -336,6 +350,20 @@ module.exports = {
     // ===== economy.setwallpaper =====
     'economy.setwallpaper.invalid_url': '❌ يرجى إدخال رابط صورة صالح يبدأ بـ `https://`',
     'economy.setwallpaper.success': '🖼️️ **{name}**, تم تعيين خلفية بروفايلك بنجاح! 🎉\nاكتب **`#star`** أو **`#profile`** لمشاهدة بطاقتك الجديدة.',
+    'economy.inventory.title': '🎒 مخزونك',
+    'economy.inventory.empty': 'مخزونك فارغ. اشترِ عناصر من متجر الداشبورد!',
+    'economy.inventory.shop_items': 'عناصر المتجر',
+    'economy.inventory.active': 'مفعّل',
+    'economy.inventory.inactive': 'غير مفعّل',
+    'economy.inventory.footer': 'تُدار العناصر من متجر هذا السيرفر في الداشبورد.',
+    'account.title': '👤 بيانات حسابك',
+    'account.export_title': '📥 تصدير بياناتك جاهز',
+    'account.export_desc': 'الملف المرفق يحتوي كل بيانات Nebula المخزنة عنك.',
+    'account.delete_warning': '⚠️ **تحذير:** هذا يحذف نهائياً كل بيانات Nebula الخاصة بك (الرصيد والخبرة والمشتريات وإعدادات الخصوصية). لا يمكن التراجع!',
+    'account.delete_hint': 'شغّل `/account delete` مجدداً مع `confirm: true` للحذف النهائي.',
+    'account.delete_done': '✅ تم حذف كل بيانات Nebula الخاصة بك نهائياً.',
+    'account.delete_failed': '❌ تعذر حذف كل بياناتك. حاول مجدداً لاحقاً أو تواصل مع مالك البوت.',
+    'account.usage': 'الاستخدام: `/account inventory`، `/account export`، `/account delete`',
     'economy.setwallpaper.prefix_invalid': '❌ يرجى إدخال رابط الصورة بعد الأمر أو إرفاق صورة مع الرسالة!\nمثال: `#setwallpaper https://...`',
 
     // ===== economy.tax =====

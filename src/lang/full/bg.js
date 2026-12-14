@@ -1392,4 +1392,18 @@ module.exports = { bg: {
   'events.transcript.meta': "Сървър: {guild} | Съобщения: {n}",
   'events.transcript.empty': "В този тикет няма съобщения.",
   'events.transcript.footer': "Този запис беше генериран автоматично от бота Nebula • Всички права запазени ©",
+  'economy.inventory.title': "🎒 Вашият инвентар",
+  'economy.inventory.empty': "Инвентарът ви е празен. Купете предмети от магазина на таблото за управление!",
+  'economy.inventory.shop_items': "Предмети от магазина",
+  'economy.inventory.active': "Активен",
+  'economy.inventory.inactive': "Неактивен",
+  'economy.inventory.footer': "Предметите се управляват от магазина на този сървър в таблото за управление.",
+  'account.title': "👤 Данните за вашия акаунт",
+  'account.export_title': "📥 Експортът на данните ви е готов",
+  'account.export_desc': "Прикаченият файл съдържа всички данни за вас, съхранявани от Nebula.",
+  'account.delete_warning': "⚠️ **Предупреждение:** това завинаги изтрива ВСИЧКИ ви данни в Nebula (баланс, XP, покупки и настройки за поверителност). Това не може да бъде отменено!",
+  'account.delete_hint': "Изпълнете `/account delete` отново с `confirm: true`, за да изтриете завинаги.",
+  'account.delete_done': "✅ Всички ваши данни в Nebula бяха изтрити.",
+  'account.delete_failed': "❌ Не можаха да бъдат изтрити всички ваши данни. Опитайте отново по-късно или се свържете със собственика на бота.",
+  'account.usage': "Използване: `/account inventory`, `/account export`, `/account delete`"
 } };

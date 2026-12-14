@@ -1392,4 +1392,18 @@ module.exports = { nl: {
   'events.transcript.meta': "Server: {guild} | Berichten: {n}",
   'events.transcript.empty': "Er zijn geen berichten in dit ticket.",
   'events.transcript.footer': "Dit transcript is automatisch gegenereerd door de Nebula-bot • Alle rechten voorbehouden ©",
+  'economy.inventory.title': "🎒 Je inventaris",
+  'economy.inventory.empty': "Je inventaris is leeg. Koop items in de winkel van het dashboard!",
+  'economy.inventory.shop_items': "Winkelitems",
+  'economy.inventory.active': "Actief",
+  'economy.inventory.inactive': "Inactief",
+  'economy.inventory.footer': "Items worden beheerd vanuit de winkel van deze server in het dashboard.",
+  'account.title': "👤 Je accountgegevens",
+  'account.export_title': "📥 Je gegevensexport is klaar",
+  'account.export_desc': "Het bijgevoegde bestand bevat alle Nebula-gegevens die over je zijn opgeslagen.",
+  'account.delete_warning': "⚠️ **Waarschuwing:** hiermee worden ALLE Nebula-gegevens permanent verwijderd (saldo, XP, aankopen en privacyinstellingen). Dit kan niet ongedaan worden gemaakt!",
+  'account.delete_hint': "Voer `/account delete` opnieuw uit met `confirm: true` om permanent te verwijderen.",
+  'account.delete_done': "✅ Al je Nebula-gegevens zijn verwijderd.",
+  'account.delete_failed': "❌ Niet al je gegevens konden worden verwijderd. Probeer het later opnieuw of neem contact op met de eigenaar van de bot.",
+  'account.usage': "Gebruik: `/account inventory`, `/account export`, `/account delete`"
 } };

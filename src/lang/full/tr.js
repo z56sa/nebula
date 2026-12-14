@@ -1392,4 +1392,18 @@ module.exports = { tr: {
   'events.transcript.meta': "Sunucu: {guild} | Mesajlar: {n}",
   'events.transcript.empty': "Bu bilette mesaj yok.",
   'events.transcript.footer': "Bu döküm Nebula botu tarafından otomatik oluşturuldu • Tüm hakları saklıdır ©",
+  'economy.inventory.title': "🎒 Envanterin",
+  'economy.inventory.empty': "Envanterin boş. Paneldeki mağazadan eşya satın al!",
+  'economy.inventory.shop_items': "Mağaza eşyaları",
+  'economy.inventory.active': "Aktif",
+  'economy.inventory.inactive': "Pasif",
+  'economy.inventory.footer': "Eşyalar bu sunucunun paneldeki mağazasından yönetilir.",
+  'account.title': "👤 Hesap Verilerin",
+  'account.export_title': "📥 Veri dışa aktarman hazır",
+  'account.export_desc': "Ekli dosya, Nebula'da senin hakkında saklanan tüm verileri içerir.",
+  'account.delete_warning': "⚠️ **Uyarı:** Bu işlem tüm Nebula verilerini (bakiye, XP, satın alımlar ve gizlilik ayarları) kalıcı olarak siler. Bu işlem geri alınamaz!",
+  'account.delete_hint': "Kalıcı olarak silmek için `/account delete` komutunu `confirm: true` ile tekrar çalıştır.",
+  'account.delete_done': "✅ Tüm Nebula verilerin silindi.",
+  'account.delete_failed': "❌ Tüm verilerin silinemedi. Lütfen daha sonra tekrar dene veya bot sahibiyle iletişime geç.",
+  'account.usage': "Kullanım: `/account inventory`, `/account export`, `/account delete`"
 } };

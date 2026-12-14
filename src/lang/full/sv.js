@@ -1392,4 +1392,18 @@ module.exports = { sv: {
   'events.transcript.meta': "Server: {guild} | Meddelanden: {n}",
   'events.transcript.empty': "Det finns inga meddelanden i det här ärendet.",
   'events.transcript.footer': "Det här transkriptet genererades automatiskt av Nebula-botten • Alla rättigheter reserverade ©",
+  'economy.inventory.title': "🎒 Ditt lager",
+  'economy.inventory.empty': "Ditt lager är tomt. Köp föremål i butiken på instrumentpanelen!",
+  'economy.inventory.shop_items': "Butiksföremål",
+  'economy.inventory.active': "Aktiv",
+  'economy.inventory.inactive': "Inaktiv",
+  'economy.inventory.footer': "Föremål hanteras från den här serverns butik på instrumentpanelen.",
+  'account.title': "👤 Dina kontodata",
+  'account.export_title': "📥 Din dataexport är klar",
+  'account.export_desc': "Den bifogade filen innehåller alla Nebula-data som lagrats om dig.",
+  'account.delete_warning': "⚠️ **Varning:** Detta raderar permanent ALLA dina Nebula-data (saldo, XP, köp och sekretessinställningar). Detta kan inte ångras!",
+  'account.delete_hint': "Kör `/account delete` igen med `confirm: true` för att radera permanent.",
+  'account.delete_done': "✅ Alla dina Nebula-data har raderats.",
+  'account.delete_failed': "❌ Det gick inte att radera alla dina data. Försök igen senare eller kontakta botägaren.",
+  'account.usage': "Användning: `/account inventory`, `/account export`, `/account delete`"
 } };

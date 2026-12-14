@@ -1392,4 +1392,18 @@ module.exports = { 'zh-cn': {
   "events.transcript.meta": "服务器：{guild} | 消息：{n}",
   "events.transcript.empty": "此工单中暂无消息。",
   "events.transcript.footer": "此记录由Nebula机器人自动生成 • 版权所有 ©",
+  'economy.inventory.title': "🎒 你的物品栏",
+  'economy.inventory.empty': "你的物品栏是空的。从仪表板商店购买物品！",
+  'economy.inventory.shop_items': "商店物品",
+  'economy.inventory.active': "已激活",
+  'economy.inventory.inactive': "未激活",
+  'economy.inventory.footer': "物品通过仪表板中此服务器的商店进行管理。",
+  'account.title': "👤 你的帐户数据",
+  'account.export_title': "📥 数据导出已准备就绪",
+  'account.export_desc': "附件包含 Nebula 存储的关于你的全部数据。",
+  'account.delete_warning': "⚠️ **警告：** 这将会永久删除你的所有 Nebula 数据（余额、XP、购买记录和隐私设置）。此操作无法撤销！",
+  'account.delete_hint': "再次运行 `/account delete` 并附带 `confirm: true` 以永久删除。",
+  'account.delete_done': "✅ 你的所有 Nebula 数据已删除。",
+  'account.delete_failed': "❌ 无法删除你的所有数据。请稍后再试或联系机器人所有者。",
+  'account.usage': "用法：`/account inventory`, `/account export`, `/account delete`"
 } };

@@ -1067,6 +1067,26 @@ module.exports = function (app, client) {
 
                 <div class="panel priv-logout">
                     <div>
+                        <b>بياناتي</b>
+                        <small>حمّل نسخة JSON من كل بياناتك المخزنة لدى Nebula.</small>
+                    </div>
+                    <button type="button" class="btn btn-soft" id="spaDataExportBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-shield"></use></svg><span>تصدير بياناتي</span>
+                    </button>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
+                        <b>حذف بياناتي نهائياً</b>
+                        <small>حذف كل بياناتك نهائياً ولا يمكن التراجع. ستحتاج لتسجيل الدخول من جديد وستبدأ برصيد صفر.</small>
+                    </div>
+                    <button type="button" class="btn btn-danger" id="spaDataDeleteBtn">
+                        <span>حذف بياناتي نهائياً</span>
+                    </button>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
                         <b>الأمان</b>
                         <small>رمز PIN، النسخ الاحتياطي، والاستعادة بالبريد الإلكتروني.</small>
                     </div>
@@ -1081,6 +1101,18 @@ module.exports = function (app, client) {
                         <div class="spa-modal-actions">
                             <button type="button" class="btn btn-soft" id="spaLogoutCancelBtn">إلغاء</button>
                             <button type="button" class="btn btn-danger" id="spaLogoutConfirmBtn">تسجيل الخروج</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spa-modal" id="spaDataDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="spaDataDeleteModalTitle">
+                    <div class="spa-modal-card">
+                        <h3 id="spaDataDeleteModalTitle">حذف بياناتي نهائياً</h3>
+                        <p>حذف كل بياناتك نهائياً ولا يمكن التراجع. ستحتاج لتسجيل الدخول من جديد وستبدأ برصيد صفر.</p>
+                        <p class="spa-msg hidden" id="spaDataDeleteMsg" role="status"></p>
+                        <div class="spa-modal-actions">
+                            <button type="button" class="btn btn-soft" id="spaDataDeleteCancelBtn">إلغاء</button>
+                            <button type="button" class="btn btn-danger" id="spaDataDeleteConfirmBtn">حذف بياناتي نهائياً</button>
                         </div>
                     </div>
                 </div>
@@ -1383,14 +1415,21 @@ function _spaLoadBackgrounds(keepGrid) {
         });
 }
 
+function _spaTr(txt) {
+    try {
+        if (window.nebulaI18n && window.nebulaI18n.translateRuntime) return window.nebulaI18n.translateRuntime(txt);
+    } catch (e) {}
+    return txt;
+}
+
 function _spaOpenBuy(item, kind) {
     _spaPendingItem = item;
     _spaPendingItem.kind = kind || 'bg';
     var t = document.getElementById('spaShopModalText');
     if (t) {
-        t.textContent = item.price === 0
+        t.textContent = _spaTr(item.price === 0
             ? 'هل تريد تفعيل "' + item.name + '" مجاناً؟'
-            : 'هل تريد شراء "' + item.name + '" مقابل ' + Number(item.price).toLocaleString('en-US') + ' Orbit؟';
+            : 'هل تريد شراء "' + item.name + '" مقابل ' + Number(item.price).toLocaleString('en-US') + ' Orbit؟');
     }
     var m = document.getElementById('spaShopModal');
     if (m) m.hidden = false;
@@ -1958,6 +1997,67 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     window.location.href = '/auth/discord';
                 } else {
                     if (msgEl) { msgEl.textContent = (res.data && res.data.error) || 'تعذر إكمال الطلب'; msgEl.className = 'spa-msg err'; }
+                    confBtn.disabled = false;
+                    confBtn.textContent = oldText;
+                }
+            })
+            .catch(function () {
+                if (msgEl) { msgEl.textContent = 'تعذر الاتصال بالسيرفر'; msgEl.className = 'spa-msg err'; }
+                confBtn.disabled = false;
+                confBtn.textContent = oldText;
+            });
+    });
+})();
+
+/* بياناتي: تصدير JSON + حذف نهائي مع نافذة تأكيد */
+(function () {
+    var exportBtn = document.getElementById('spaDataExportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function () {
+            var msg = document.getElementById('spaPrivacyMsg');
+            if (msg) { msg.textContent = 'جارٍ تجهيز ملف بياناتك...'; msg.className = 'spa-msg'; }
+            fetch('/api/account/data-export', { headers: { Accept: 'application/json' } })
+                .then(function (r) { if (!r.ok) throw new Error('bad'); return r.blob(); })
+                .then(function (blob) {
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'nebula-my-data.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 2000);
+                    if (msg) msg.className = 'spa-msg hidden';
+                })
+                .catch(function () {
+                    if (msg) { msg.textContent = 'فشل تجهيز الملف'; msg.className = 'spa-msg err'; }
+                });
+        });
+    }
+    var openBtn = document.getElementById('spaDataDeleteBtn');
+    var modal = document.getElementById('spaDataDeleteModal');
+    var cancelBtn = document.getElementById('spaDataDeleteCancelBtn');
+    var confBtn = document.getElementById('spaDataDeleteConfirmBtn');
+    var msgEl = document.getElementById('spaDataDeleteMsg');
+    if (!openBtn || !modal || !confBtn) return;
+    openBtn.addEventListener('click', function () { modal.hidden = false; });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { modal.hidden = true; });
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.hidden = true; });
+    confBtn.addEventListener('click', function () {
+        var oldText = confBtn.textContent;
+        confBtn.disabled = true;
+        confBtn.textContent = 'جارٍ التنفيذ...';
+        fetch('/api/account/data-delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SPA_CSRF },
+            body: JSON.stringify({ csrfToken: SPA_CSRF })
+        })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
+            .then(function (res) {
+                if (res.ok && res.data && res.data.success) {
+                    if (msgEl) { msgEl.textContent = 'تم حذف بياناتك نهائياً'; msgEl.className = 'spa-msg ok'; }
+                    setTimeout(function () { window.location.href = '/auth/discord'; }, 900);
+                } else {
+                    if (msgEl) { msgEl.textContent = (res.data && res.data.error) || 'فشل حذف البيانات'; msgEl.className = 'spa-msg err'; }
                     confBtn.disabled = false;
                     confBtn.textContent = oldText;
                 }
@@ -3786,6 +3886,60 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             if (req.session) req.session.destroy(() => {});
         } catch (e) {}
         return res.json({ success: true, cleared });
+    });
+
+    // 📥 تصدير كل بيانات المستخدم الحالي (JSON للتنزيل)
+    app.get('/api/account/data-export', apiLimiter, (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        try {
+            const { collectUserData } = require('../services/userData');
+            const data = collectUserData(rawDb, user.id);
+            const json = JSON.stringify(data, null, 2);
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Content-Disposition', 'attachment; filename="nebula-my-data.json"');
+            return res.send(json);
+        } catch (e) {
+            console.error('[DATA-EXPORT]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تجهيز ملف البيانات' });
+        }
+    });
+
+    // 🗑️ حذف كل بيانات المستخدم الحالي نهائياً (محلي + Turso) ثم إنهاء الجلسات
+    app.post('/api/account/data-delete', express.json(), writeLimiter, async (req, res) => {
+        const user = req.session?.user;
+        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
+        const token = req.headers['x-csrf-token'] || (req.body && req.body.csrfToken);
+        if (!token || token !== req.session?.csrfToken) {
+            return res.status(403).json({ success: false, error: 'طلب غير صالح (CSRF)' });
+        }
+        const uid = String(user.id);
+        try {
+            const { deleteUserData } = require('../services/userData');
+            const tursoSync = require('../database/tursoSync');
+            const result = await deleteUserData(rawDb, uid, tursoSync);
+            if (!result.ok) {
+                console.error('[DATA-DELETE] failed:', result.stage, result.errors);
+                return res.status(503).json({ success: false, error: 'فشل حذف البيانات، لم يتم الحذف الكامل. حاول مجدداً بعد قليل' });
+            }
+        } catch (e) {
+            console.error('[DATA-DELETE]', e);
+            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء حذف البيانات' });
+        }
+        try {
+            const rows = rawDb.prepare('SELECT sid, sess FROM sessions').all();
+            const del = rawDb.prepare('DELETE FROM sessions WHERE sid = ?');
+            for (const r of rows) {
+                try {
+                    const s = JSON.parse(r.sess || '{}');
+                    if (s && s.user && String(s.user.id) === uid) del.run(r.sid);
+                } catch (e) {}
+            }
+        } catch (e) {}
+        try {
+            if (req.session) req.session.destroy(() => {});
+        } catch (e) {}
+        return res.json({ success: true });
     });
 
     app.get('/dashboard/manage', async (req, res) => {

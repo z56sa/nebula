@@ -1392,4 +1392,18 @@ module.exports = { fil: {
   'events.transcript.meta': "Server: {guild} | Mga Mensahe: {n}",
   'events.transcript.empty': "Walang mga mensahe sa ticket na ito.",
   'events.transcript.footer': "Ang transcript na ito ay awtomatikong nabuo ng Nebula bot • All rights reserved ©",
+  'economy.inventory.title': "🎒 Ang Iyong Imbentaryo",
+  'economy.inventory.empty': "Walang laman ang iyong imbentaryo. Bumili ng mga item mula sa shop sa dashboard!",
+  'economy.inventory.shop_items': "Mga item sa shop",
+  'economy.inventory.active': "Aktibo",
+  'economy.inventory.inactive': "Hindi aktibo",
+  'economy.inventory.footer': "Ang mga item ay pinamamahalaan mula sa shop ng server na ito sa dashboard.",
+  'account.title': "👤 Ang Iyong Data ng Account",
+  'account.export_title': "📥 Handa na ang iyong export ng data",
+  'account.export_desc': "Naglalaman ang nakalakip na file ng lahat ng data ng Nebula na naka-store tungkol sa iyo.",
+  'account.delete_warning': "⚠️ **Babala:** Permanenteng binubura nito ang LAHAT ng iyong data sa Nebula (balanse, XP, mga binili at mga setting ng privacy). Hindi ito maibabalik!",
+  'account.delete_hint': "Patakbuhin muli ang `/account delete` gamit ang `confirm: true` para permanenteng burahin.",
+  'account.delete_done': "✅ Nabura na ang lahat ng iyong data sa Nebula.",
+  'account.delete_failed': "❌ Hindi mabura ang lahat ng iyong data. Pakisubukan muli mamaya o makipag-ugnayan sa may-ari ng bot.",
+  'account.usage': "Paggamit: `/account inventory`, `/account export`, `/account delete`"
 } };

@@ -1392,4 +1392,18 @@ module.exports = { 'ku': {
   "events.transcript.meta": "سێرڤەر: {guild} | پەیامەکان: {n}",
   "events.transcript.empty": "هیچ پەیامێک لەم تیکتەدا نییە.",
   "events.transcript.footer": "ئەم ترانسکرایبتە بە خۆکار لەلایەن بۆتی Nebulaـەوە دروستکرا • هەموو مافەکان پارێزراوە ©",
+  'economy.inventory.title': "🎒 کاڵاکانت",
+  'economy.inventory.empty': "کاڵاکانت بەتاڵە. لە فرۆشگای داشبۆرد کاڵا بکڕە!",
+  'economy.inventory.shop_items': "کاڵاکانی فرۆشگا",
+  'economy.inventory.active': "چالاک",
+  'economy.inventory.inactive': "ناچالاک",
+  'economy.inventory.footer': "کاڵاکان لە فرۆشگای ئەم سێرڤەرە لە داشبۆردەوە بەڕێوەدەبرێن.",
+  'account.title': "👤 زانیارییەکانی هەژمارەکەت",
+  'account.export_title': "📥 هەناردەکردنی زانیارییەکانت ئامادەیە",
+  'account.export_desc': "فایلی هاوپێچکراو هەموو زانیارییەکانی Nebulaی لەبارەی تۆوە هەڵگیراو تێدایە.",
+  'account.delete_warning': "⚠️ **ئاگاداری:** ئەمە هەموو زانیارییەکانی Nebulaت (باڵانس، XP، کڕینەکان و ڕێکخستنەکانی تایبەتمەندی) بۆ هەمیشە دەسڕێتەوە. ئەمە ناتوانرێت هەڵبگەڕێندرێتەوە!",
+  'account.delete_hint': "بۆ سڕینەوەی هەمیشەیی، دووبارە `/account delete` بە `confirm: true` بەکاربهێنە.",
+  'account.delete_done': "✅ هەموو زانیارییەکانی Nebulaت سڕایەوە.",
+  'account.delete_failed': "❌ نەتوانرا هەموو زانیارییەکانت بسڕدرێنەوە. تکایە دواتر هەوڵبدەرەوە یان پەیوەندی بە خاوەنی بۆتەوە بکە.",
+  'account.usage': "بەکارھێنان: `/account inventory`, `/account export`, `/account delete`"
 } };
