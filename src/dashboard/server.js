@@ -1748,15 +1748,15 @@ function _spaRenderInventory(d) {
     var backgrounds = Array.isArray(d.backgrounds) ? d.backgrounds : [];
     var badges = Array.isArray(d.badges) ? d.badges : [];
     var html = '';
-    html += '<div class="badge-section-head"><h3>' + _spaEsc(_spaTr('عناصر المتجر')) + '</h3><span class="count-pill">' + items.length + '</span></div>';
+    html += '<div class="inv-head"><h3>' + _spaEsc(_spaTr('عناصر المتجر')) + '</h3><span class="count-pill">' + items.length + '</span></div>';
     html += items.length
         ? '<div class="shop-grid">' + items.map(_spaInvItemCardHtml).join('') + '</div>'
         : '<p class="side-empty">' + _spaEsc(_spaTr('مخزونك فارغ. كل مشترياتك ستظهر هنا.')) + '</p>';
-    html += '<div class="badge-section-head"><h3>' + _spaEsc(_spaTr('الخلفيات المملوكة')) + '</h3><span class="count-pill">' + backgrounds.length + '</span></div>';
+    html += '<div class="inv-head"><h3>' + _spaEsc(_spaTr('الخلفيات المملوكة')) + '</h3><span class="count-pill">' + backgrounds.length + '</span></div>';
     html += backgrounds.length
         ? '<div class="shop-grid">' + backgrounds.map(_spaInvBgCardHtml).join('') + '</div>'
         : '<p class="side-empty">' + _spaEsc(_spaTr('مخزونك فارغ. كل مشترياتك ستظهر هنا.')) + '</p>';
-    html += '<div class="badge-section-head"><h3>' + _spaEsc(_spaTr('الشارات المملوكة')) + '</h3><span class="count-pill">' + badges.length + '</span></div>';
+    html += '<div class="inv-head"><h3>' + _spaEsc(_spaTr('الشارات المملوكة')) + '</h3><span class="count-pill">' + badges.length + '</span></div>';
     html += badges.length
         ? '<div class="badge-grid">' + badges.map(_spaInvBadgeCardHtml).join('') + '</div>'
         : '<p class="side-empty">' + _spaEsc(_spaTr('مخزونك فارغ. كل مشترياتك ستظهر هنا.')) + '</p>';
