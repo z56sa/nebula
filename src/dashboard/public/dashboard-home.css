@@ -1222,6 +1222,7 @@ h1, h2, h3, p { margin: 0; }
 .inv-head { display: flex; align-items: center; gap: 8px; margin: 28px 0 12px; line-height: 1.5; }
 .inv-head:first-child { margin-top: 0; }
 .inv-head h3 { font-size: 15px; font-weight: 900; margin: 0; line-height: 1.5; }
+.shop-card img, .badge-card img, .badge-thumb, #spaInventoryGrid img, .wp-thumb { -webkit-user-drag: none; user-drag: none; user-select: none; }
 
 /* badges container: sections stacked full-width */
 #spaBadgesGrid { display: flex; flex-direction: column; gap: 24px; }

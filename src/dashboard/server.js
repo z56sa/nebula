@@ -194,12 +194,6 @@ module.exports = function (app, client) {
         return '/logout';
     };
 
-    app.use(express.static(require('path').join(__dirname, 'public'), {
-        index: false,
-        setHeaders(res, filePath) {
-            if (String(filePath).endsWith('.webmanifest')) res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-        },
-    }));
     app.get('/favicon.ico', (req, res) => res.redirect(301, '/assets/favicon.ico'));
     // Never cache dashboard HTML in browsers (stale titles/content after deploys)
     app.use('/dashboard', function(req, res, next) {
@@ -218,6 +212,43 @@ module.exports = function (app, client) {
             secure: 'auto', // secure تلقائياً على HTTPS (يعمل مع trust proxy في index.js، ويعمل محلياً على http)
             sameSite: 'lax'
         }
+    }));
+
+    // 🔒 حماية صور المحتوى المدفوع: الخلفيات والشارات والرفوعات تتطلب جلسة دخول وتمنع الربط الخارجي
+    const _protectedImgRoots = ['/backgrounds/', '/badges/', '/uploads/'];
+    app.use((req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        const p = String(req.path || '');
+        if (!_protectedImgRoots.some(r => p.startsWith(r))) return next();
+        const user = req.session && req.session.user;
+        if (!user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+        const ref = String(req.headers.referer || '');
+        if (ref) {
+            try {
+                const ru = new URL(ref);
+                const host = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(':')[0];
+                if (host && ru.hostname !== host) return res.status(403).json({ success: false, error: 'Forbidden' });
+            } catch (e) {}
+        }
+        let rel;
+        try { rel = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
+        const rootDir = require('path').join(__dirname, 'public');
+        const filePath = require('path').join(rootDir, rel);
+        if (!require('path').resolve(filePath).startsWith(require('path').resolve(rootDir) + require('path').sep)) {
+            return res.status(400).end();
+        }
+        res.setHeader('Cache-Control', 'private, max-age=3600');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Referrer-Policy', 'same-origin');
+        res.setHeader('Content-Disposition', 'inline');
+        return res.sendFile(filePath, (err) => { if (err && !res.headersSent) res.status(404).end(); });
+    });
+
+    app.use(express.static(require('path').join(__dirname, 'public'), {
+        index: false,
+        setHeaders(res, filePath) {
+            if (String(filePath).endsWith('.webmanifest')) res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        },
     }));
 
     // Apply API rate limiter to all API endpoints
@@ -1927,6 +1958,12 @@ function _spaSwitchShopTab(tab) {
     if (layout) layout.classList.toggle('no-preview', !isBadges);
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
 }
+
+// 🔒 منع القائمة السياقية على صور المتجر/المخزون (ردع إضافي فوق بوابة الجلسة الخادمية)
+document.addEventListener('contextmenu', function (ev) {
+    var t = ev.target;
+    if (t && t.closest && t.closest('.shop-card, .badge-card, #spaInventoryGrid, .wp-thumb')) ev.preventDefault();
+});
 
 function _spaOpenBadgePicker() {
     _spaRenderBadgePicker((document.getElementById('spaBadgePickerSearch') || {}).value || '');
