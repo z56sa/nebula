@@ -349,7 +349,8 @@ module.exports = function (app, client) {
             try { _invBadgeCount = _accDbMod.getOwnedBadgeIds(user.id).size; } catch (e) {}
             try {
                 const _eqIds = _accDbMod.getEquippedBadgeIds(user.id) || [];
-                _invEquippedBadges = SHOP_BADGES.filter(b => _eqIds.includes(b.id)).slice(0, 3);
+                _invEquippedBadges = SHOP_BADGES.filter(b => _eqIds.includes(b.id)).slice(0, 3)
+                    .map(b => Object.assign({}, b, { name: _catBadgeName(b, req) }));
             } catch (e) {}
             let _2faEnabled = false;
             try { _2faEnabled = require('../services/twoFactor').isEnabled(user.id); } catch (e) {}
@@ -396,6 +397,8 @@ module.exports = function (app, client) {
             ];
             if (database.isUnlimitedGold(user.id)) { _myCoins = 999999999999999; _accCoins = 999999999999999; }
 
+            const _SHOP_CATALOG_UI = _SHOP_CATALOG.map(i => _catBg(i, req));
+            const SHOP_BADGES_UI = SHOP_BADGES.map(b => ({ ...b, name: _catBadgeName(b, req) }));
             res.send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -922,7 +925,7 @@ module.exports = function (app, client) {
                 </div>
 
                 <div class="shop-grid" id="spaShopGrid">
-                    ${_SHOP_CATALOG.map(item => `
+                    ${_SHOP_CATALOG_UI.map(item => `
                     <article class="shop-card">
                         <img src="${escHtml(item.image)}" alt="${escHtml(item.name)}" loading="lazy">
                         <div class="shop-body">
@@ -938,8 +941,8 @@ module.exports = function (app, client) {
 
                                 <div class="badge-filters" id="spaBadgesTools" hidden>
                     <div class="badge-chips" role="group" aria-label="أقسام الشارات">
-                        <button type="button" class="badge-chip active" data-cat="all">الكل <span class="chip-count">${SHOP_BADGES.length}</span></button>
-                        ${_badgeCats.map(cat => `<button type="button" class="badge-chip" data-cat="${cat.id}">${cat.label} <span class="chip-count">${SHOP_BADGES.filter(b => b.category === cat.id).length}</span></button>`).join('')}
+                        <button type="button" class="badge-chip active" data-cat="all">الكل <span class="chip-count">${SHOP_BADGES_UI.length}</span></button>
+                        ${_badgeCats.map(cat => `<button type="button" class="badge-chip" data-cat="${cat.id}">${cat.label} <span class="chip-count">${SHOP_BADGES_UI.filter(b => b.category === cat.id).length}</span></button>`).join('')}
                     </div>
                     <label class="search badge-search">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-search"></use></svg>
@@ -950,9 +953,9 @@ module.exports = function (app, client) {
                 <div id="spaBadgesGrid" hidden aria-label="شارات المتجر">
                     ${_badgeCats.map(cat => `
                     <div class="badge-section" data-badge-section="${cat.id}">
-                        <div class="badge-section-head"><h3>${cat.label}</h3><span class="count-pill">${SHOP_BADGES.filter(b => b.category === cat.id).length}</span></div>
+                        <div class="badge-section-head"><h3>${cat.label}</h3><span class="count-pill">${SHOP_BADGES_UI.filter(b => b.category === cat.id).length}</span></div>
                         <div class="badge-grid">
-                            ${SHOP_BADGES.filter(b => b.category === cat.id).sort((a, b) => a.price - b.price).map(item => `
+                            ${SHOP_BADGES_UI.filter(b => b.category === cat.id).sort((a, b) => a.price - b.price).map(item => `
                             <article class="badge-card" data-badge-cat="${escHtml(item.category)}">
                                 <span class="badge-disc"><img class="badge-thumb" src="${escHtml(item.image)}" alt="${escHtml(item.name)}" loading="lazy"></span>
                                 <div class="badge-info">
@@ -4072,6 +4075,44 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
     })();
 
+    // 🌍 أسماء الكتالوج المترجمة (شارات/خلفيات) حسب لغة واجهة المستخدم (كوكيز nebula_lang)
+    const CATALOG_NAMES = (() => { try { return require('../data/catalog-names.json'); } catch (e) { return { badges: {}, backgrounds: {} }; } })();
+
+    function _uiLangOf(req) {
+        try {
+            const parts = String((req && req.headers && req.headers.cookie) || '').split(';');
+            for (const part of parts) {
+                const t = part.trim();
+                if (t.startsWith('nebula_dashboard_lang=') || t.startsWith('nebula_lang=')) {
+                    return normalizeBotLanguage(decodeURIComponent(t.split('=').slice(1).join('=')));
+                }
+            }
+        } catch (e) {}
+        return 'AR';
+    }
+
+    function _catBadgeName(item, req) {
+        try {
+            const lang = _uiLangOf(req).toLowerCase();
+            if (lang === 'ar') return item.name;
+            const t = CATALOG_NAMES.badges && CATALOG_NAMES.badges[item.id] && CATALOG_NAMES.badges[item.id][lang];
+            return t || item.name;
+        } catch (e) { return item.name; }
+    }
+
+    function _catBg(item, req) {
+        try {
+            const lang = _uiLangOf(req).toLowerCase();
+            if (lang === 'ar') return item;
+            const t = CATALOG_NAMES.backgrounds && CATALOG_NAMES.backgrounds[item.id];
+            if (!t) return item;
+            return Object.assign({}, item, {
+                name: (t.name && t.name[lang]) || item.name,
+                desc: (t.desc && t.desc[lang]) || item.desc,
+            });
+        } catch (e) { return item; }
+    }
+
     // 🛡️ مزامنة شراء دائمة: دفع للطابور + انتظار التصريف + تحقق مباشر من Turso + إعادة كتابة عند الحاجة
     async function _durableSyncPurchase(ts, jobs, verifyFn) {
         if (!ts || !ts.enabled) return true;
@@ -4188,7 +4229,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         const owned = database.getOwnedBackgroundIds(user.id);
         let activeWp = 'default';
         try { activeWp = database.getWallpaper(user.id) || 'default'; } catch (e) {}
-        const backgrounds = _SHOP_CATALOG.map(item => ({
+        const backgrounds = _SHOP_CATALOG.map(_rawItem => { const item = _catBg(_rawItem, req); return ({
             id: item.id,
             name: item.name,
             desc: item.desc,
@@ -4196,7 +4237,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             image: item.image,
             owned: owned.has(item.id),
             equipped: activeWp === item.wallpaper || (item.wallpaper.startsWith('/') && activeWp.endsWith(item.wallpaper))
-        }));
+        }); });
         const active = backgrounds.find(b => b.equipped) || null;
         return res.json({ success: true, backgrounds, activeBackgroundId: active ? active.id : null, balance });
     });
@@ -4256,7 +4297,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 console.error('[SHOP BG BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
                 return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
             }
-            return res.json({ success: true, message: 'تم شراء خلفية "' + item.name + '" بنجاح', backgroundId: item.id, newBalance: result.newBalance });
+            return res.json({ success: true, message: 'تم شراء خلفية "' + _catBg(item, req).name + '" بنجاح', backgroundId: item.id, newBalance: result.newBalance });
         } catch (e) {
             console.error('[SHOP BG BUY]', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
@@ -4301,7 +4342,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (database.isUnlimitedGold(user.id)) balance = 999999999999999;
         const owned = database.getOwnedBadgeIds(user.id);
         const equippedIds = new Set(database.getEquippedBadgeIds(user.id));
-        const badges = SHOP_BADGES.map(item => ({
+        const badges = SHOP_BADGES.map(_rawItem => { const item = Object.assign({}, _rawItem, { name: _catBadgeName(_rawItem, req) }); return ({
             id: item.id,
             name: item.name,
             desc: item.desc,
@@ -4310,7 +4351,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             image: item.image,
             owned: owned.has(item.id),
             equipped: equippedIds.has(item.id)
-        }));
+        }); });
         return res.json({ success: true, badges, equippedIds: database.getEquippedBadgeIds(user.id), balance });
     });
 
@@ -4365,7 +4406,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 console.error('[SHOP BADGE BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
                 return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
             }
-            return res.json({ success: true, message: 'تم شراء شارة "' + item.name + '" بنجاح', badgeId: item.id, newBalance: result.newBalance });
+            return res.json({ success: true, message: 'تم شراء شارة "' + _catBadgeName(item, req) + '" بنجاح', badgeId: item.id, newBalance: result.newBalance });
         } catch (e) {
             console.error('[SHOP BADGE BUY]', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
@@ -4434,12 +4475,12 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             } catch (e) {}
             const backgrounds = (typeof _SHOP_CATALOG !== 'undefined' ? _SHOP_CATALOG : [])
                 .filter(b => ownedBgIds.has(b.id))
-                .map(b => ({ id: b.id, name: b.name, image: b.image, equipped: currentWallpaper === b.id }));
+                .map(b => ({ id: b.id, name: _catBg(b, req).name, image: b.image, equipped: currentWallpaper === b.id }));
             const ownedBadgeIds = database.getOwnedBadgeIds(user.id);
             const equippedIds = database.getEquippedBadgeIds(user.id);
             const badges = SHOP_BADGES
                 .filter(b => ownedBadgeIds.has(b.id))
-                .map(b => ({ id: b.id, name: b.name, image: b.image, equipped: equippedIds.includes(b.id) }));
+                .map(b => ({ id: b.id, name: _catBadgeName(b, req), image: b.image, equipped: equippedIds.includes(b.id) }));
             return res.json({ success: true, items, backgrounds, badges });
         } catch (e) {
             console.error('[SHOP INVENTORY]', e);

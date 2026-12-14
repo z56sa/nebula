@@ -5,6 +5,25 @@ const { collectUserData, deleteUserData, cleanupDiscordObjects } = require('../.
 
 const SHOP_BACKGROUNDS = (() => { try { return require('../../data/shopBackgrounds'); } catch (e) { return []; } })();
 const BADGES_CATALOG = (() => { try { return require('../../dashboard/public/badges/badges.json'); } catch (e) { return []; } })();
+const CATALOG_NAMES = (() => { try { return require('../../data/catalog-names.json'); } catch (e) { return { badges: {}, backgrounds: {} }; } })();
+
+function badgeNameFor(id, fallback, langCode) {
+  try {
+    const lang = String(langCode || 'AR').toLowerCase();
+    if (lang === 'ar') return fallback;
+    const t = CATALOG_NAMES.badges && CATALOG_NAMES.badges[id] && CATALOG_NAMES.badges[id][lang];
+    return t || fallback;
+  } catch (e) { return fallback; }
+}
+
+function bgNameFor(bg, langCode) {
+  try {
+    const lang = String(langCode || 'AR').toLowerCase();
+    if (lang === 'ar') return bg.name;
+    const t = CATALOG_NAMES.backgrounds && CATALOG_NAMES.backgrounds[bg.id] && CATALOG_NAMES.backgrounds[bg.id].name && CATALOG_NAMES.backgrounds[bg.id].name[lang];
+    return t || bg.name;
+  } catch (e) { return bg.name; }
+}
 
 function rawDb() { return database.db; }
 
@@ -67,7 +86,7 @@ function buildBadgesEmbed(guildId, userId) {
   }
   const lines = owned.slice(0, 30).map(b => {
     const star = equipped.includes(String(b.id)) ? ' ⭐' : '';
-    return '• ' + String(b.name || b.id) + ' (`' + b.id + '`)' + star;
+    return '• ' + badgeNameFor(String(b.id), String(b.name || b.id), lang) + ' (`' + b.id + '`)' + star;
   });
   embed.setDescription(t(lang, 'account.badges_owned') + ' (' + owned.length + ')\n' + lines.join('\n'));
   return embed;
@@ -94,12 +113,12 @@ function buildCosmeticsEmbed(guildId, userId, typeFilter) {
   return embed;
 }
 
-function doEquipBadgeOrBg(userId, itemId) {
+function doEquipBadgeOrBg(userId, itemId, langCode) {
   const item = String(itemId || '').trim();
   try {
     if (database.hasBadge(userId, item)) {
       const meta = BADGES_CATALOG.find(b => String(b.id) === item);
-      const label = meta ? String(meta.name || item) : item;
+      const label = meta ? badgeNameFor(item, String(meta.name || item), langCode) : item;
       const eq = database.getEquippedBadgeIds(userId) || [];
       if (!eq.includes(item) && eq.length >= 3) return { ok: false, key: 'account.equip_max3', params: {} };
       database.setBadgeEquipped(userId, item, true);
@@ -111,19 +130,19 @@ function doEquipBadgeOrBg(userId, itemId) {
     if (bg && database.getOwnedBackgroundIds(userId).has(item)) {
       if (typeof database.setWallpaper === 'function') database.setWallpaper(userId, bg.wallpaper);
       else rawDb().prepare('UPDATE users SET wallpaper = ? WHERE user_id = ?').run(bg.wallpaper, String(userId));
-      return { ok: true, key: 'account.equip_done', params: { item: bg.name } };
+      return { ok: true, key: 'account.equip_done', params: { item: bgNameFor(bg, langCode) } };
     }
   } catch (e) {}
   return { ok: false, key: 'account.equip_unknown', params: {} };
 }
 
-function doUnequipBadgeOrBg(userId, itemId) {
+function doUnequipBadgeOrBg(userId, itemId, langCode) {
   const item = String(itemId || '').trim();
   try {
     if (database.hasBadge(userId, item)) {
       const meta = BADGES_CATALOG.find(b => String(b.id) === item);
       database.setBadgeEquipped(userId, item, false);
-      return { ok: true, key: 'account.unequip_done', params: { item: meta ? String(meta.name || item) : item } };
+      return { ok: true, key: 'account.unequip_done', params: { item: meta ? badgeNameFor(item, String(meta.name || item), langCode) : item } };
     }
   } catch (e) {}
   try {
@@ -131,7 +150,7 @@ function doUnequipBadgeOrBg(userId, itemId) {
     if (bg && database.getOwnedBackgroundIds(userId).has(item)) {
       if (typeof database.setWallpaper === 'function') database.setWallpaper(userId, 'default');
       else rawDb().prepare('UPDATE users SET wallpaper = ? WHERE user_id = ?').run('default', String(userId));
-      return { ok: true, key: 'account.unequip_done', params: { item: bg.name } };
+      return { ok: true, key: 'account.unequip_done', params: { item: bgNameFor(bg, langCode) } };
     }
   } catch (e) {}
   return { ok: false, key: 'account.equip_unknown', params: {} };
@@ -226,10 +245,12 @@ module.exports = {
       let typeFilter = null;
       try { typeFilter = interaction.options.getString('type'); } catch (e) {}
       const choices = [];
+      let guildLangCode = 'AR';
+      try { guildLangCode = getGuildLang(interaction.guildId); } catch (e) {}
       try {
         for (const b of BADGES_CATALOG) {
           if (database.hasBadge(interaction.user.id, String(b.id))) {
-            choices.push({ name: String(b.name || b.id).slice(0, 100), value: String(b.id) });
+            choices.push({ name: badgeNameFor(String(b.id), String(b.name || b.id), guildLangCode).slice(0, 100), value: String(b.id) });
             if (choices.length >= 25) break;
           }
         }
@@ -239,7 +260,7 @@ module.exports = {
           const ownedBg = database.getOwnedBackgroundIds(interaction.user.id);
           for (const bg of SHOP_BACKGROUNDS) {
             if (ownedBg.has(bg.id)) {
-              choices.push({ name: String(bg.name).slice(0, 100), value: bg.id });
+              choices.push({ name: String(bgNameFor(bg, guildLangCode)).slice(0, 100), value: bg.id });
               if (choices.length >= 25) break;
             }
           }
@@ -318,8 +339,8 @@ module.exports = {
     if (sub === 'equip' || sub === 'unequip') {
       const item = String(interaction.options.getString('item') || '');
       const res = sub === 'equip'
-        ? doEquipBadgeOrBg(interaction.user.id, item)
-        : doUnequipBadgeOrBg(interaction.user.id, item);
+        ? doEquipBadgeOrBg(interaction.user.id, item, lang)
+        : doUnequipBadgeOrBg(interaction.user.id, item, lang);
       return interaction.reply({ content: t(lang, res.key, res.params || {}), flags: 64 });
     }
     if (sub === 'badges') {
@@ -392,8 +413,8 @@ module.exports = {
     }
     if (action === 'equip' || action === 'unequip') {
       const res = action === 'equip'
-        ? doEquipBadgeOrBg(message.author.id, args[1] || '')
-        : doUnequipBadgeOrBg(message.author.id, args[1] || '');
+        ? doEquipBadgeOrBg(message.author.id, args[1] || '', lang)
+        : doUnequipBadgeOrBg(message.author.id, args[1] || '', lang);
       return message.reply(t(lang, res.key, res.params || {}));
     }
     if (action === 'badges') {
