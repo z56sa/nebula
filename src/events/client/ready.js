@@ -1,6 +1,7 @@
 const { ActivityType, Events } = require('discord.js');
 const logger = require('../../utils/logger');
 const inviteTracker = require('../../utils/inviteTracker');
+const { getGuildLang } = require('../../utils/lang');
 
 module.exports = {
   name: 'clientReady', // استبدلناه بالنص الصريح عشان يتوافق مع الإصدارات الحديثة
@@ -72,21 +73,38 @@ module.exports = {
       status: String((savedPresence && savedPresence.status) || 'online')
     });
 
-    // إشعار حالة البوت عند التشغيل (Status Webhook / #bot-status)
+    // إشعار حالة البوت عند التشغيل (مرة واحدة لكل تشغيل فعلي — حارس داخل العملية + مطالبة Turso عبر النسخ)
     try {
-      const statusChannel = client.channels.cache.find(
-        c => c.isTextBased && c.isTextBased() && c.name && c.name.toLowerCase().replace(/[^a-z]/g, '').includes('botstatus')
-      );
-      if (statusChannel) {
-        await statusChannel.send({
-          content: '<@&1561349486695948309>',
-          embeds: [{
-            color: 0x8b5cf6,
-            title: `🟢 ${client.user.username} is now Online!`,
-            description: `Bot is up and running across **${client.guilds.cache.size}** server(s).`,
-            timestamp: new Date().toISOString()
-          }]
-        }).catch(() => {});
+      if (!client._onlineStatusSent) {
+        client._onlineStatusSent = true;
+        const statusChannel = client.channels.cache.find(
+          c => c.isTextBased && c.isTextBased() && c.name && c.name.toLowerCase().replace(/[^a-z]/g, '').includes('botstatus')
+        );
+        if (statusChannel) {
+          let claimed = true;
+          try {
+            const ts = require('../../database/tursoSync');
+            const bucket = Math.floor(Date.now() / 120000);
+            claimed = await ts.claimOnce(statusChannel.id + ':' + bucket);
+          } catch (e) { claimed = true; }
+          if (claimed) {
+            const lang = statusChannel.guild ? getGuildLang(statusChannel.guild.id) : 'EN';
+            const isAr = lang === 'AR';
+            const timeStr = new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+            await statusChannel.send({
+              content: '<@&1561349486695948309>',
+              embeds: [{
+                color: 0x8b5cf6,
+                title: isAr ? `🟢 ${client.user.username} متصل الآن!` : `🟢 ${client.user.username} is now Online!`,
+                description: isAr
+                  ? `البوت يعمل حاليًا وبكامل كفاءته عبر **${client.guilds.cache.size}** سيرفر.`
+                  : `Bot is up and running across **${client.guilds.cache.size}** server(s).`,
+                footer: { text: isAr ? `اليوم في ${timeStr}` : `Today at ${timeStr}` },
+                timestamp: new Date().toISOString()
+              }]
+            }).catch(() => {});
+          }
+        }
       }
     } catch {}
   }

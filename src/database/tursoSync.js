@@ -1125,11 +1125,17 @@ class TursoSync {
   queueTableRowSync(table, pkCol, row) {
     if (!this.enabled || !this.client || !table || !pkCol || !row) return;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return;
+    const built = this._buildRowUpsert(table, pkCol, row);
+    if (!built) return;
+    this.enqueue(built);
+  }
+
+  _buildRowUpsert(table, pkCol, row) {
     const pks = this._normPks(pkCol);
-    if (!pks) return;
+    if (!pks) return null;
     try {
       const cols = Object.keys(row).filter(c => /^[A-Za-z_][A-Za-z0-9_]*$/.test(c) && row[c] !== undefined);
-      if (!pks.every(pk => cols.includes(pk))) return;
+      if (!pks.every(pk => cols.includes(pk))) return null;
       const args = cols.map(c => {
         const v = row[c];
         if (typeof v === 'bigint') return Number(v);
@@ -1140,8 +1146,43 @@ class TursoSync {
       const sql = upd
         ? `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${ph}) ON CONFLICT(${pks.join(', ')}) DO UPDATE SET ${upd};`
         : `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${ph});`;
-      this.enqueue({ sql, args });
-    } catch (e) {}
+      return { sql, args };
+    } catch (e) { return null; }
+  }
+
+  // كتابة مباشرة مؤكدة لصف واحد في Turso مع إعادة محاولة بتراجع أسي (مسار الشراء الحرج)
+  async upsertRowNow(table, pkCol, row, attempts = 5) {
+    if (!this.enabled || !this.client) return false;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return false;
+    const built = this._buildRowUpsert(table, pkCol, row);
+    if (!built) return false;
+    let delay = 300;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        await this.client.execute(built);
+        return true;
+      } catch (e) {
+        if (i < attempts - 1) await new Promise(r => setTimeout(r, delay));
+        delay = Math.min(4000, delay * 2);
+      }
+    }
+    return false;
+  }
+
+  // مطالبة Turso لرسالة الحالة: مفتاح فريد لكل نافذة زمنية — عملية واحدة فقط تفوز عبر كل النسخ
+  async claimOnce(key) {
+    if (!this.enabled || !this.client) return true;
+    try {
+      await this.client.execute(`CREATE TABLE IF NOT EXISTS bot_online_claims (claim_key TEXT PRIMARY KEY, claimed_at INTEGER NOT NULL)`);
+      const r = await this.client.execute({
+        sql: 'INSERT OR IGNORE INTO bot_online_claims (claim_key, claimed_at) VALUES (?, ?)',
+        args: [String(key), Date.now()],
+      });
+      const affected = r && (r.rowsAffected !== undefined ? r.rowsAffected : (r.changes !== undefined ? r.changes : 1));
+      return Number(affected) > 0;
+    } catch (e) {
+      return true; // عند تعذر Turso: لا نمنع الرسالة (الحارس داخل العملية يبقى)
+    }
   }
 
   /**
@@ -1484,6 +1525,13 @@ class TursoSync {
     } catch (e) {}
   }
 
+  // تصريف مع تقرير الجمل المسقَطة أثناء النافذة (يستخدمه مسار الشراء الحرج للتحقق)
+  async flushWithReport(timeoutMs = 10000) {
+    const before = this._droppedStatements || 0;
+    await this.flush(timeoutMs);
+    return { dropped: (this._droppedStatements || 0) - before };
+  }
+
   async processQueue() {
     if (this.isProcessingQueue || this.syncQueue.length === 0) return;
     this.isProcessingQueue = true;
@@ -1501,10 +1549,13 @@ class TursoSync {
         const _retryItems = [];
         for (const st of batch) {
           const _atm = (st._tAttempts || 0) + 1;
-          if (_atm <= 3) { st._tAttempts = _atm; _retryItems.push(st); }
+          if (_atm <= 6) { st._tAttempts = _atm; _retryItems.push(st); }
+          else this._droppedStatements = (this._droppedStatements || 0) + 1;
         }
         if (_retryItems.length > 0) this.syncQueue.push(..._retryItems);
-        else console.error('[TURSO] ❌ سقطت جمل مزامنة نهائياً بعد ٣ محاولات (تم تسربها):', err.message);
+        else console.error('[TURSO] ❌ سقطت جمل مزامنة نهائياً بعد ٦ محاولات (تم تسربها):', err.message);
+        // تراجع أسي بسيط بين الدفعات الفاشلة حتى لا تحرق المحاولات أثناء انقطاع عابر
+        await new Promise(r => setTimeout(r, 700));
       }
     }
 

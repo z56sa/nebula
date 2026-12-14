@@ -3033,12 +3033,35 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 discordNote = 'سيتم تطبيق الفائدة قريباً';
             }
 
-            // مزامنة مع Turso
+            // مزامنة دائمة مع Turso: مخزون + معاملة + ملكية + رصيد، مع تحقق وتعويض عند الفشل
             try {
                 const tursoSync = require('../database/tursoSync');
                 const updatedUser = rawDb.prepare(`SELECT * FROM users WHERE user_id = ? AND guild_id = ?`).get(userId, guildId);
-                if (updatedUser) tursoSync.queueUserSync(updatedUser);
-            } catch (e) {}
+                const invRow = rawDb.prepare(`SELECT * FROM user_inventory WHERE user_id = ? AND guild_id = ? AND item_id = ? ORDER BY id DESC LIMIT 1`).get(userId, guildId, item.id);
+                const txRow = rawDb.prepare(`SELECT * FROM store_transactions WHERE guild_id = ? AND user_id = ? AND item_id = ? ORDER BY id DESC LIMIT 1`).get(guildId, userId, item.id);
+                const ownRow = rawDb.prepare(`SELECT * FROM user_backgrounds WHERE user_id = ? AND background_id = ?`).get(String(userId), item.id);
+                if (tursoSync.enabled) {
+                    const _jobs = [];
+                    if (invRow) _jobs.push({ table: 'user_inventory', pk: 'id', row: invRow });
+                    if (txRow) _jobs.push({ table: 'store_transactions', pk: 'id', row: txRow });
+                    if (ownRow) _jobs.push({ table: 'user_backgrounds', pk: ['user_id', 'background_id'], row: ownRow });
+                    const _durable = await _durableSyncPurchase(tursoSync, _jobs, async (t) => {
+                        const chk = await t.client.execute({ sql: 'SELECT id FROM user_inventory WHERE user_id = ? AND guild_id = ? AND item_id = ?', args: [String(userId), String(guildId), Number(item.id)] });
+                        return !!(chk && chk.rows && chk.rows.length);
+                    });
+                    if (updatedUser) { tursoSync.queueUserSync(updatedUser); await tursoSync.flush(6000).catch(() => {}); }
+                    if (!_durable) {
+                        try { if (invRow) rawDb.prepare('DELETE FROM user_inventory WHERE id = ?').run(invRow.id); } catch (e) {}
+                        try { if (txRow) rawDb.prepare('DELETE FROM store_transactions WHERE id = ?').run(txRow.id); } catch (e) {}
+                        try { rawDb.prepare('DELETE FROM user_backgrounds WHERE user_id = ? AND background_id = ?').run(String(userId), item.id); } catch (e) {}
+                        try { rawDb.prepare(`UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?`).run(item.price, userId, guildId); } catch (e) {}
+                        try { if (item.stock > 0) rawDb.prepare(`UPDATE store_items SET stock = stock + 1, total_sold = total_sold - 1, updated_at = strftime('%s','now') WHERE id = ?`).run(item.id); else rawDb.prepare(`UPDATE store_items SET total_sold = total_sold - 1, updated_at = strftime('%s','now') WHERE id = ?`).run(item.id); } catch (e) {}
+                        try { const rr = rawDb.prepare(`SELECT * FROM users WHERE user_id = ? AND guild_id = ?`).get(userId, guildId); if (rr) tursoSync.queueUserSync(rr); } catch (e) {}
+                        console.error('[STORE] Turso durability failed — compensated (refunded):', userId, item.id);
+                        return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
+                    }
+                } else if (updatedUser) tursoSync.queueUserSync(updatedUser);
+            } catch (e) { console.error('[STORE] durable sync error:', e?.message); }
 
             // مسح page cache للمستخدم
             if (typeof global._nebulaDashboardClearCaches === 'function') {
@@ -3380,6 +3403,25 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
     })();
 
+    // 🛡️ مزامنة شراء دائمة: دفع للطابور + انتظار التصريف + تحقق مباشر من Turso + إعادة كتابة عند الحاجة
+    async function _durableSyncPurchase(ts, jobs, verifyFn) {
+        if (!ts || !ts.enabled) return true;
+        for (const j of jobs) {
+            try { ts.queueTableRowSync(j.table, j.pk, j.row); } catch (e) {}
+        }
+        await ts.flushWithReport(9000).catch(() => {});
+        let landed = false;
+        try { landed = await verifyFn(ts); } catch (e) { landed = false; }
+        if (!landed) {
+            for (const j of jobs) {
+                const ok = await ts.upsertRowNow(j.table, j.pk, j.row).catch(() => false);
+                if (!ok) return false;
+            }
+            try { landed = await verifyFn(ts); } catch (e) { landed = false; }
+        }
+        return !!landed;
+    }
+
     const _shopLocks = new Set();
 
     app.get('/dashboard/shop', async (req, res) => {
@@ -3408,10 +3450,15 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const _dbMod = require('../database');
             const db = _dbMod.db || _dbMod;
 
+            try { await require('../database/tursoSync').ensureFreshPull(rawDb); } catch (e) {}
             const result = db.transaction(() => {
                 const row = db.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
                 const balance = Number(row?.total || 0);
                 const _unlimited = database.isUnlimitedGold(user.id);
+                {
+                    const _owned = db.prepare('SELECT 1 FROM user_backgrounds WHERE user_id = ? AND background_id = ?').get(String(user.id), item.id);
+                    if (_owned) return { ok: false, error: 'أنت تملك هذه الخلفية بالفعل' };
+                }
                 if (!_unlimited && balance < item.price) {
                     return { ok: false, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
                 }
@@ -3427,6 +3474,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 
                 db.prepare('CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, wallpaper_url TEXT)').run();
                 db.prepare('INSERT INTO user_profiles (user_id, wallpaper_url) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET wallpaper_url = excluded.wallpaper_url').run(user.id, item.wallpaper);
+                db.prepare('INSERT INTO user_backgrounds (user_id, background_id, purchased_at) VALUES (?, ?, ?)').run(String(user.id), item.id, Date.now());
                 return { ok: true, newBalance: _unlimited ? 999999999999999 : balance - item.price };
             })();
 
@@ -3492,6 +3540,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
         _shopLocks.add(user.id);
         try {
+            try { await require('../database/tursoSync').ensureFreshPull(rawDb); } catch (e) {}
             const result = rawDb.transaction(() => {
                 const ownedRow = rawDb.prepare('SELECT 1 FROM user_backgrounds WHERE user_id = ? AND background_id = ?').get(String(user.id), item.id);
                 if (ownedRow) return { ok: false, status: 409, error: 'أنت تملك هذه الخلفية بالفعل' };
@@ -3516,11 +3565,28 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 return { ok: true, newBalance: balance - item.price, purchasedAt, updatedRow };
             })();
             if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
+            let _durable = true;
             try {
                 const ts = require('../database/tursoSync');
-                ts.queueTableRowSync('user_backgrounds', ['user_id', 'background_id'], { user_id: String(user.id), background_id: item.id, purchased_at: result.purchasedAt });
-                if (result.updatedRow) ts.queueUserSync(result.updatedRow);
-            } catch (e) {}
+                if (ts.enabled) {
+                    _durable = await _durableSyncPurchase(ts, [{ table: 'user_backgrounds', pk: ['user_id', 'background_id'], row: { user_id: String(user.id), background_id: item.id, purchased_at: result.purchasedAt } }], async (t) => {
+                        const chk = await t.client.execute({ sql: 'SELECT purchased_at FROM user_backgrounds WHERE user_id = ? AND background_id = ?', args: [String(user.id), item.id] });
+                        return !!(chk && chk.rows && chk.rows.length);
+                    });
+                    if (result.updatedRow) { ts.queueUserSync(result.updatedRow); await ts.flush(6000).catch(() => {}); }
+                } else if (result.updatedRow) {
+                    ts.queueUserSync(result.updatedRow);
+                }
+            } catch (e) { _durable = false; console.error('[SHOP BG BUY] durable sync error:', e?.message); }
+            if (!_durable) {
+                try { rawDb.prepare('DELETE FROM user_backgrounds WHERE user_id = ? AND background_id = ?').run(String(user.id), item.id); } catch (e) {}
+                if (result.updatedRow && item.price > 0) {
+                    try { rawDb.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, result.updatedRow.guild_id); } catch (e) {}
+                    try { const ts2 = require('../database/tursoSync'); const rr = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, result.updatedRow.guild_id); if (rr) ts2.queueUserSync(rr); } catch (e) {}
+                }
+                console.error('[SHOP BG BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
+                return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
+            }
             return res.json({ success: true, message: 'تم شراء خلفية "' + item.name + '" بنجاح', backgroundId: item.id, newBalance: result.newBalance });
         } catch (e) {
             console.error('[SHOP BG BUY]', e);
@@ -3587,6 +3653,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
         _shopLocks.add(user.id);
         try {
+            try { await require('../database/tursoSync').ensureFreshPull(rawDb); } catch (e) {}
             const unlimited = database.isUnlimitedGold(user.id);
             const result = rawDb.transaction(() => {
                 const ownedRow = rawDb.prepare('SELECT 1 FROM user_badges WHERE user_id = ? AND badge_id = ?').get(String(user.id), item.id);
@@ -3607,11 +3674,28 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 return { ok: true, newBalance: unlimited ? 999999999999999 : balance - item.price, acquiredAt, updatedRow };
             })();
             if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
+            let _durable = true;
             try {
                 const ts = require('../database/tursoSync');
-                ts.queueTableRowSync('user_badges', ['user_id', 'badge_id'], { user_id: String(user.id), badge_id: item.id, equipped: 0, acquired_at: result.acquiredAt });
-                if (result.updatedRow) ts.queueUserSync(result.updatedRow);
-            } catch (e) {}
+                if (ts.enabled) {
+                    _durable = await _durableSyncPurchase(ts, [{ table: 'user_badges', pk: ['user_id', 'badge_id'], row: { user_id: String(user.id), badge_id: item.id, equipped: 0, acquired_at: result.acquiredAt } }], async (t) => {
+                        const chk = await t.client.execute({ sql: 'SELECT badge_id FROM user_badges WHERE user_id = ? AND badge_id = ?', args: [String(user.id), item.id] });
+                        return !!(chk && chk.rows && chk.rows.length);
+                    });
+                    if (result.updatedRow) { ts.queueUserSync(result.updatedRow); await ts.flush(6000).catch(() => {}); }
+                } else if (result.updatedRow) {
+                    ts.queueUserSync(result.updatedRow);
+                }
+            } catch (e) { _durable = false; console.error('[SHOP BADGE BUY] durable sync error:', e?.message); }
+            if (!_durable) {
+                try { rawDb.prepare('DELETE FROM user_badges WHERE user_id = ? AND badge_id = ?').run(String(user.id), item.id); } catch (e) {}
+                if (result.updatedRow && item.price > 0) {
+                    try { rawDb.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, result.updatedRow.guild_id); } catch (e) {}
+                    try { const ts2 = require('../database/tursoSync'); const rr = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, result.updatedRow.guild_id); if (rr) ts2.queueUserSync(rr); } catch (e) {}
+                }
+                console.error('[SHOP BADGE BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
+                return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
+            }
             return res.json({ success: true, message: 'تم شراء شارة "' + item.name + '" بنجاح', badgeId: item.id, newBalance: result.newBalance });
         } catch (e) {
             console.error('[SHOP BADGE BUY]', e);
