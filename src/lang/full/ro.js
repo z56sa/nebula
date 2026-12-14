@@ -1392,11 +1392,4 @@ module.exports = { ro: {
   'events.transcript.meta': "Server: {guild} | Mesaje: {n}",
   'events.transcript.empty': "Nu există mesaje în acest bilet.",
   'events.transcript.footer': "Această transcriere a fost generată automat de robotul Nebula • Toate drepturile rezervate ©",
-  'economy.pet.title': "🐾 Animalele tale de companie",
-  'economy.pet.no_pets': "Nu deții încă niciun animal de companie. Cumpără unul din magazinul din bord!",
-  'economy.pet.current': "Animal de companie curent",
-  'economy.pet.equipped_msg': "✅ {pet} este acum animalul tău activ de companie!",
-  'economy.pet.not_owned': "❌ Nu deții acest animal de companie.",
-  'economy.pet.usage': "Utilizare: `#pet` pentru vizualizare, `#pet equip <pet>` pentru echipare.",
-  'economy.pet.buy_hint': "Cumpără animale de companie din magazinul din bord."
 } };

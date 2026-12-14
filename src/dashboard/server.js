@@ -859,7 +859,6 @@ module.exports = function (app, client) {
                 <div class="shop-tabs" role="tablist" aria-label="أقسام المتجر">
                     <button type="button" class="shop-tab active" id="spaShopTabBg" data-shop-tab="bg" role="tab" aria-selected="true">الخلفيات</button>
                     <button type="button" class="shop-tab" id="spaShopTabBadges" data-shop-tab="badges" role="tab" aria-selected="false">الشارات</button>
-                    <button type="button" class="shop-tab" id="spaShopTabPets" data-shop-tab="pets" role="tab" aria-selected="false">الحيوانات</button>
                 </div>
 
                 <div class="spa-alert hidden" id="spaShopAlert" role="status"></div>
@@ -921,7 +920,6 @@ module.exports = function (app, client) {
                     <p>جرّب تغيير الفلتر أو البحث بكلمة أخرى.</p>
                 </div>
 
-                <div class="shop-grid" id="spaPetsGrid" hidden aria-label="حيوانات المتجر"></div>
                 </div>
 
                 <aside class="panel badge-preview" id="spaBadgePreview" hidden aria-label="معاينة البروفايل">
@@ -1410,7 +1408,7 @@ function _spaConfirmBuy() {
     _spaBuying = true;
     var btn = document.getElementById('spaShopConfirmBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التنفيذ...'; }
-    fetch((_kind === 'badge' ? '/api/shop/badges/' : _kind === 'pet' ? '/api/shop/pets/' : '/api/shop/backgrounds/') + encodeURIComponent(_spaPendingItem.id) + '/buy', {
+    fetch((_kind === 'badge' ? '/api/shop/badges/' : '/api/shop/backgrounds/') + encodeURIComponent(_spaPendingItem.id) + '/buy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}'
@@ -1421,7 +1419,7 @@ function _spaConfirmBuy() {
             if (res.ok && res.data && res.data.success) {
                 _spaShopAlert(res.data.message || 'تم الشراء بنجاح', true);
                 if (typeof res.data.newBalance === 'number') _spaSetCoins(res.data.newBalance);
-                if (_kind === 'badge') _spaLoadBadges(true); else if (_kind === 'pet') _spaLoadPets(true); else _spaLoadBackgrounds(true);
+                if (_kind === 'badge') _spaLoadBadges(true); else _spaLoadBackgrounds(true);
             } else {
                 _spaShopAlert((res.data && res.data.error) || 'فشل الشراء', false);
             }
@@ -1632,110 +1630,6 @@ function _spaLoadBadges(keepGrid) {
         });
 }
 
-var _spaPetsAll = [];
-
-function _spaPetLabel(txt) {
-    try {
-        if (window.nebulaI18n && window.nebulaI18n.translateRuntime) return window.nebulaI18n.translateRuntime(txt);
-    } catch (e) {}
-    return txt;
-}
-
-function _spaPetCardHtml(item) {
-    var lang = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase();
-    var nm = lang.indexOf('ar') === 0 ? item.nameAr : item.nameEn;
-    var foot;
-    if (item.equipped) {
-        foot = '<button type="button" class="btn btn-soft btn-sm" data-unequip-pet="' + _spaEsc(item.id) + '">' + _spaEsc(_spaPetLabel('إلغاء التفعيل')) + '</button><span class="owned-badge">' + _spaEsc(_spaPetLabel('مفعّل')) + '</span>';
-    } else if (item.owned) {
-        foot = '<button type="button" class="btn btn-primary btn-sm" data-equip-pet="' + _spaEsc(item.id) + '">' + _spaEsc(_spaPetLabel('تفعيل')) + '</button><span class="owned-badge">' + _spaEsc(_spaPetLabel('مملوكة')) + '</span>';
-    } else {
-        foot = '<button type="button" class="btn btn-primary btn-sm" data-buy-pet-id="' + _spaEsc(item.id) + '" data-buy-pet-name="' + _spaEsc(nm) + '" data-buy-pet-price="' + item.price + '">' + _spaEsc(_spaPetLabel('شراء')) + '</button>';
-    }
-    return '<article class="shop-card"><div style="display:flex;align-items:center;justify-content:center;height:150px;font-size:64px;background:radial-gradient(closest-side,rgba(152,49,249,.28),rgba(10,4,32,.4))">' + item.emoji + '</div><div class="shop-body"><h3>' + _spaEsc(nm) + '</h3><p>' + _spaEsc(item.nameEn) + '</p><div class="shop-foot"><span class="shop-price">' + (item.price === 0 ? _spaEsc(_spaPetLabel('مجاني')) : '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-coins"></use></svg>' + Number(item.price).toLocaleString('en-US')) + '</span>' + foot + '</div></div></article>';
-}
-
-function _spaRenderPets() {
-    var grid = document.getElementById('spaPetsGrid');
-    if (!grid) return;
-    grid.innerHTML = _spaPetsAll.map(_spaPetCardHtml).join('') || '<p class="side-empty">لا توجد حيوانات</p>';
-}
-
-function _spaLoadPets(keepGrid) {
-    var loading = document.getElementById('spaShopLoading');
-    var grid = document.getElementById('spaPetsGrid');
-    if (!keepGrid) {
-        if (loading) loading.classList.remove('hidden');
-        if (grid) grid.hidden = true;
-    }
-    return fetch('/api/shop/pets', { headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
-        .then(function (d) {
-            if (d && d.success && Array.isArray(d.pets)) {
-                _spaPetsAll = d.pets;
-                if (typeof d.balance === 'number') _spaSetCoins(d.balance);
-                _spaRenderPets();
-                return true;
-            }
-            throw new Error('bad');
-        })
-        .catch(function () { return false; })
-        .then(function (ok) {
-            if (loading) loading.classList.add('hidden');
-            if (grid) {
-                var activeTab = document.querySelector('[data-shop-tab].active');
-                grid.hidden = !(activeTab && activeTab.getAttribute('data-shop-tab') === 'pets');
-            }
-            return ok;
-        });
-}
-
-function _spaEquipPet(id, btn) {
-    if (btn) btn.disabled = true;
-    fetch('/api/shop/pets/' + encodeURIComponent(id) + '/equip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}'
-    })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
-        .then(function (res) {
-            if (res.ok && res.data && res.data.success) {
-                _spaShopAlert(res.data.message || 'تم تفعيل الحيوان', true);
-                _spaLoadPets(true);
-            } else {
-                _spaShopAlert((res.data && res.data.error) || 'فشل التفعيل', false);
-                if (btn) btn.disabled = false;
-            }
-        })
-        .catch(function () {
-            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
-            if (btn) btn.disabled = false;
-        });
-}
-
-function _spaUnequipPet(id, btn) {
-    if (btn) btn.disabled = true;
-    fetch('/api/shop/pets/' + encodeURIComponent(id) + '/unequip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}'
-    })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }).catch(function () { return { ok: false, data: null }; }); })
-        .then(function (res) {
-            if (res.ok && res.data && res.data.success) {
-                _spaShopAlert(res.data.message || 'تم إلغاء التفعيل', true);
-                _spaLoadPets(true);
-            } else {
-                _spaShopAlert((res.data && res.data.error) || 'فشل إلغاء التفعيل', false);
-                if (btn) btn.disabled = false;
-            }
-        })
-        .catch(function () {
-            _spaShopAlert('تعذر الاتصال بالسيرفر', false);
-            if (btn) btn.disabled = false;
-        });
-}
-
 function _spaEquipBadge(id, btn) {
     if (btn) btn.disabled = true;
     fetch('/api/shop/badges/' + encodeURIComponent(id) + '/equip', {
@@ -1785,7 +1679,6 @@ function _spaUnequipBadge(id, btn) {
 
 function _spaSwitchShopTab(tab) {
     var isBadges = tab === 'badges';
-    var isPets = tab === 'pets';
     document.querySelectorAll('[data-shop-tab]').forEach(function (b) {
         var on = b.getAttribute('data-shop-tab') === tab;
         b.classList.toggle('active', on);
@@ -1795,16 +1688,13 @@ function _spaSwitchShopTab(tab) {
     var badgeGrid = document.getElementById('spaBadgesGrid');
     var tools = document.getElementById('spaBadgesTools');
     var preview = document.getElementById('spaBadgePreview');
-    var petGrid = document.getElementById('spaPetsGrid');
     var layout = document.getElementById('spaShopLayout');
     if (bgGrid) bgGrid.hidden = tab !== 'bg';
     if (badgeGrid) badgeGrid.hidden = !isBadges;
     if (tools) tools.hidden = !isBadges;
     if (preview) preview.hidden = !isBadges;
-    if (petGrid) petGrid.hidden = !isPets;
     if (layout) layout.classList.toggle('no-preview', !isBadges);
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
-    if (isPets) _spaLoadPets(false);
 }
 
 function _spaOpenBadgePicker() {
@@ -1859,19 +1749,6 @@ function _spaInitShop() {
             var b = t.closest ? t.closest('[data-buy-badge-id]') : null;
             if (!b) return;
             _spaOpenBuy({ id: b.getAttribute('data-buy-badge-id'), name: b.getAttribute('data-buy-badge-name'), price: Number(b.getAttribute('data-buy-badge-price') || 0) }, 'badge');
-        });
-    }
-    var pgrid = document.getElementById('spaPetsGrid');
-    if (pgrid) {
-        pgrid.addEventListener('click', function (ev) {
-            var t = ev.target;
-            var unequip = t.closest ? t.closest('[data-unequip-pet]') : null;
-            if (unequip) { _spaUnequipPet(unequip.getAttribute('data-unequip-pet'), unequip); return; }
-            var equip = t.closest ? t.closest('[data-equip-pet]') : null;
-            if (equip) { _spaEquipPet(equip.getAttribute('data-equip-pet'), equip); return; }
-            var b = t.closest ? t.closest('[data-buy-pet-id]') : null;
-            if (!b) return;
-            _spaOpenBuy({ id: b.getAttribute('data-buy-pet-id'), name: b.getAttribute('data-buy-pet-name'), price: Number(b.getAttribute('data-buy-pet-price') || 0) }, 'pet');
         });
     }
     var previewPanel = document.getElementById('spaBadgePreview');
@@ -3851,113 +3728,6 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         if (!database.hasBadge(user.id, item.id)) return res.status(400).json({ success: false, error: 'الشارة غير مملوكة' });
         database.setBadgeEquipped(user.id, item.id, false);
         return res.json({ success: true, message: 'تم إلغاء تفعيل شارة "' + item.name + '"' });
-    });
-
-    // 🐾 حيوانات المتجر: ملكية + تفعيل حيوان واحد (تُزامَن مع Turso كجدول مستقل)
-    const { PETS } = require('../data/pets');
-
-    app.get('/api/shop/pets', apiLimiter, async (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        let balance = 0;
-        try {
-            const r = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
-            balance = Number(r?.total || 0);
-        } catch (e) {}
-        try {
-            if (typeof database.getTursoUser === 'function') {
-                const tu = await database.getTursoUser(user.id);
-                if (tu && tu.coins !== null && tu.coins !== undefined && Number(tu.coins) > balance) balance = Number(tu.coins);
-            }
-        } catch (e) {}
-        if (database.isUnlimitedGold(user.id)) balance = 999999999999999;
-        const owned = database.getOwnedPetIds(user.id);
-        const equippedId = database.getEquippedPetId(user.id);
-        const pets = PETS.map(item => ({
-            id: item.id, nameAr: item.nameAr, nameEn: item.nameEn, emoji: item.emoji, price: item.price,
-            owned: owned.has(item.id), equipped: equippedId === item.id,
-        }));
-        return res.json({ success: true, pets, equippedId, balance });
-    });
-
-    app.post('/api/shop/pets/:id/buy', express.json(), async (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        const item = PETS.find(i => i.id === String(req.params.id || ''));
-        if (!item) return res.status(404).json({ success: false, error: 'الحيوان غير موجود' });
-        if (_shopLocks.has(user.id)) return res.status(429).json({ success: false, error: 'عملية شراء جارية بالفعل، انتظر لحظة' });
-        _shopLocks.add(user.id);
-        try {
-            try { await require('../database/tursoSync').ensureFreshPull(rawDb); } catch (e) {}
-            const unlimited = database.isUnlimitedGold(user.id);
-            const result = rawDb.transaction(() => {
-                const ownedRow = rawDb.prepare('SELECT 1 FROM user_pets WHERE user_id = ? AND pet_id = ?').get(String(user.id), item.id);
-                if (ownedRow) return { ok: false, status: 409, error: 'أنت تملك هذا الحيوان بالفعل' };
-                const row = rawDb.prepare('SELECT SUM(coins) as total FROM users WHERE user_id = ?').get(user.id);
-                const balance = unlimited ? 999999999999999 : Number(row?.total || 0);
-                if (!unlimited && balance < item.price) return { ok: false, status: 400, error: 'رصيدك لا يكفي لإتمام عملية الشراء' };
-                let updatedRow = null;
-                if (!unlimited && item.price > 0) {
-                    const guildRow = rawDb.prepare('SELECT guild_id, coins FROM users WHERE user_id = ? AND coins > 0 ORDER BY coins DESC LIMIT 1').get(user.id);
-                    if (!guildRow) return { ok: false, status: 400, error: 'رصيدك لا يكفي' };
-                    rawDb.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, guildRow.guild_id);
-                    updatedRow = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, guildRow.guild_id);
-                    try { rawDb.prepare('INSERT INTO coin_transactions (user_id, guild_id, amount, type, description) VALUES (?, ?, ?, ?, ?)').run(user.id, guildRow.guild_id, -item.price, 'shop_buy', 'شراء حيوان: ' + item.nameAr); } catch (e) {}
-                }
-                const acquiredAt = Date.now();
-                rawDb.prepare('INSERT INTO user_pets (user_id, pet_id, equipped, acquired_at) VALUES (?, ?, 0, ?)').run(String(user.id), item.id, acquiredAt);
-                return { ok: true, newBalance: unlimited ? 999999999999999 : balance - item.price, acquiredAt, updatedRow };
-            })();
-            if (!result.ok) return res.status(result.status || 400).json({ success: false, error: result.error });
-            let _durable = true;
-            try {
-                const ts = require('../database/tursoSync');
-                if (ts.enabled) {
-                    _durable = await _durableSyncPurchase(ts, [{ table: 'user_pets', pk: ['user_id', 'pet_id'], row: { user_id: String(user.id), pet_id: item.id, equipped: 0, acquired_at: result.acquiredAt } }], async (t) => {
-                        const chk = await t.client.execute({ sql: 'SELECT pet_id FROM user_pets WHERE user_id = ? AND pet_id = ?', args: [String(user.id), item.id] });
-                        return !!(chk && chk.rows && chk.rows.length);
-                    });
-                    if (result.updatedRow) { ts.queueUserSync(result.updatedRow); await ts.flush(6000).catch(() => {}); }
-                } else if (result.updatedRow) {
-                    ts.queueUserSync(result.updatedRow);
-                }
-            } catch (e) { _durable = false; console.error('[SHOP PET BUY] durable sync error:', e?.message); }
-            if (!_durable) {
-                try { rawDb.prepare('DELETE FROM user_pets WHERE user_id = ? AND pet_id = ?').run(String(user.id), item.id); } catch (e) {}
-                if (result.updatedRow && item.price > 0) {
-                    try { rawDb.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?').run(item.price, user.id, result.updatedRow.guild_id); } catch (e) {}
-                    try { const ts2 = require('../database/tursoSync'); const rr = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(user.id, result.updatedRow.guild_id); if (rr) ts2.queueUserSync(rr); } catch (e) {}
-                }
-                console.error('[SHOP PET BUY] Turso durability failed — compensated (refunded):', user.id, item.id);
-                return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
-            }
-            return res.json({ success: true, message: 'تم شراء حيوان "' + item.nameAr + '" بنجاح', petId: item.id, newBalance: result.newBalance });
-        } catch (e) {
-            console.error('[SHOP PET BUY]', e);
-            return res.status(500).json({ success: false, error: 'حدث خطأ أثناء تنفيذ الشراء' });
-        } finally {
-            _shopLocks.delete(user.id);
-        }
-    });
-
-    app.post('/api/shop/pets/:id/equip', express.json(), async (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        const item = PETS.find(i => i.id === String(req.params.id || ''));
-        if (!item) return res.status(404).json({ success: false, error: 'الحيوان غير موجود' });
-        if (!database.hasPet(user.id, item.id)) return res.status(400).json({ success: false, error: 'يجب شراء الحيوان أولاً' });
-        database.setPetEquipped(user.id, item.id, true);
-        return res.json({ success: true, equippedId: item.id, message: 'تم تفعيل حيوان "' + item.nameAr + '"' });
-    });
-
-    app.post('/api/shop/pets/:id/unequip', express.json(), async (req, res) => {
-        const user = req.session?.user;
-        if (!user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
-        const item = PETS.find(i => i.id === String(req.params.id || ''));
-        if (!item) return res.status(404).json({ success: false, error: 'الحيوان غير موجود' });
-        if (!database.hasPet(user.id, item.id)) return res.status(400).json({ success: false, error: 'الحيوان غير مملوك' });
-        database.setPetEquipped(user.id, item.id, false);
-        return res.json({ success: true, message: 'تم إلغاء تفعيل حيوان "' + item.nameAr + '"' });
     });
 
     // 🔒 إعدادات الخصوصية (SPA) — قراءة وحفظ مفاتيح التشغيل/الإيقاف للمستخدم الحالي

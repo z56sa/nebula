@@ -1392,11 +1392,4 @@ module.exports = { tr: {
   'events.transcript.meta': "Sunucu: {guild} | Mesajlar: {n}",
   'events.transcript.empty': "Bu bilette mesaj yok.",
   'events.transcript.footer': "Bu döküm Nebula botu tarafından otomatik oluşturuldu • Tüm hakları saklıdır ©",
-  'economy.pet.title': "🐾 Evcil Hayvanların",
-  'economy.pet.no_pets': "Henüz hiç evcil hayvanın yok. Panel mağazasından bir tane satın al!",
-  'economy.pet.current': "Mevcut evcil hayvan",
-  'economy.pet.equipped_msg': "✅ {pet} artık etkin evcil hayvanın!",
-  'economy.pet.not_owned': "❌ Bu evcil hayvana sahip değilsin.",
-  'economy.pet.usage': "Kullanım: görüntülemek için `#pet`, donatmak için `#pet equip <pet>`.",
-  'economy.pet.buy_hint': "Evcil hayvanları panel mağazasından satın al."
 } };

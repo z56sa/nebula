@@ -607,15 +607,6 @@ const canvasUtil = {
       ctx.restore();
     }
 
-    if (userData.petEmoji) {
-      ctx.save();
-      ctx.font = '36px serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(userData.petEmoji, rightEdge - 16 - shopBadges.length * 40 - 28, 74);
-      ctx.restore();
-    }
-
     const displayName = member.displayName || member.user.globalName || member.user.username;
     const nameMaxW = Math.max(60, rightEdge - tx - shopBadges.length * 40 - 10);
     ctx.textAlign = 'left';

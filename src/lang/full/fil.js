@@ -1392,11 +1392,4 @@ module.exports = { fil: {
   'events.transcript.meta': "Server: {guild} | Mga Mensahe: {n}",
   'events.transcript.empty': "Walang mga mensahe sa ticket na ito.",
   'events.transcript.footer': "Ang transcript na ito ay awtomatikong nabuo ng Nebula bot • All rights reserved ©",
-  'economy.pet.title': "🐾 Ang iyong mga alaga",
-  'economy.pet.no_pets': "Wala ka pang anumang alaga. Bumili ng isa sa dashboard shop!",
-  'economy.pet.current': "Kasalukuyang alaga",
-  'economy.pet.equipped_msg': "✅ {pet} ang aktibo mong alaga ngayon!",
-  'economy.pet.not_owned': "❌ Hindi mo pag-aari ang alagang ito.",
-  'economy.pet.usage': "Paggamit: `#pet` para matingnan, `#pet equip <pet>` para mailagay.",
-  'economy.pet.buy_hint': "Bumili ng mga alaga sa dashboard shop."
 } };

@@ -1392,11 +1392,4 @@ module.exports = { 'zh-cn': {
   "events.transcript.meta": "服务器：{guild} | 消息：{n}",
   "events.transcript.empty": "此工单中暂无消息。",
   "events.transcript.footer": "此记录由Nebula机器人自动生成 • 版权所有 ©",
-  'economy.pet.title': "🐾 您的宠物",
-  'economy.pet.no_pets': "您还没有任何宠物。快去仪表盘商店购买一只吧！",
-  'economy.pet.current': "当前宠物",
-  'economy.pet.equipped_msg': "✅ {pet} 现在成为您的当前宠物了！",
-  'economy.pet.not_owned': "❌ 您尚未拥有这只宠物。",
-  'economy.pet.usage': "用法：使用 `#pet` 查看，使用 `#pet equip <pet>` 装备。",
-  'economy.pet.buy_hint': "在仪表盘商店购买宠物。"
 } };

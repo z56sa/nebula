@@ -1392,11 +1392,4 @@ module.exports = { fi: {
   'events.transcript.meta': "Palvelin: {guild} | Viestejä: {n}",
   'events.transcript.empty': "Tässä tiketissä ei ole viestejä.",
   'events.transcript.footer': "Tämän transkription loi Nebula-botti automaattisesti • Kaikki oikeudet pidätetään ©",
-  'economy.pet.title': "🐾 Lemmikkit",
-  'economy.pet.no_pets': "Sinulla ei ole vielä lemmikkejä. Osta yksi kojelaudan kaupasta!",
-  'economy.pet.current': "Nykyinen lemmikki",
-  'economy.pet.equipped_msg': "✅ {pet} on nyt aktiivinen lemmikkisi!",
-  'economy.pet.not_owned': "❌ Sinulla ei ole tätä lemmikkiä.",
-  'economy.pet.usage': "Käyttö: `#pet` katseluun, `#pet equip <pet>` varustamiseen.",
-  'economy.pet.buy_hint': "Osta lemmikkejä kojelaudan kaupasta."
 } };

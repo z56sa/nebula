@@ -1392,11 +1392,4 @@ module.exports = { cs: {
   'events.transcript.meta': "Server: {guild} | Zprávy: {n}",
   'events.transcript.empty': "V tomto tiketu nejsou žádné zprávy.",
   'events.transcript.footer': "Tento přepis byl vygenerován automaticky robotem Nebula • Všechna práva vyhrazena ©",
-  'economy.pet.title': "🐾 Vaši domácí mazlíčci",
-  'economy.pet.no_pets': "Zatím nevlastníte žádné domácí mazlíčky. Kupte si jednoho v obchodě na řídicím panelu!",
-  'economy.pet.current': "Aktuální domácí mazlíček",
-  'economy.pet.equipped_msg': "✅ {pet} je nyní váš aktivní mazlíček!",
-  'economy.pet.not_owned': "❌ Nevlastníte tohoto mazlíčka.",
-  'economy.pet.usage': "Použití: `#pet` pro zobrazení, `#pet equip <pet>` pro vybavení.",
-  'economy.pet.buy_hint': "Kupte si domácí mazlíčky v obchodě na řídicím panelu."
 } };

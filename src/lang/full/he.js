@@ -1392,11 +1392,4 @@ module.exports = { 'he': {
   "events.transcript.meta": "שרת: {guild} | הודעות: {n}",
   "events.transcript.empty": "אין הודעות בכרטיס זה.",
   "events.transcript.footer": "תמליל זה נוצר אוטומטית על ידי בוט Nebula • כל הזכויות שמורות ©",
-  'economy.pet.title': "🐾 חיות המחמד שלכם",
-  'economy.pet.no_pets': "עדיין אין לכם חיות מחמד. קנו אחת מחנות לוח המחוונים!",
-  'economy.pet.current': "חיית המחמד הנוכחית",
-  'economy.pet.equipped_msg': "✅ {pet} היא כעת חיית המחמד הפעילה שלכם!",
-  'economy.pet.not_owned': "❌ אינכם בעלים של חיית המחמד הזו.",
-  'economy.pet.usage': "שימוש: `#pet` לצפייה, `#pet equip <pet>` לציוד.",
-  'economy.pet.buy_hint': "קנו חיות מחמד מחנות לוח המחוונים."
 } };

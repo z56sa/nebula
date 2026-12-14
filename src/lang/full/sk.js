@@ -1392,11 +1392,4 @@ module.exports = { sk: {
   'events.transcript.meta': "Server: {guild} | Správy: {n}",
   'events.transcript.empty': "V tomto lístku nie sú žiadne správy.",
   'events.transcript.footer': "Tento prepis bol vygenerovaný automaticky robotom Nebula • Všetky práva vyhradené ©",
-  'economy.pet.title': "🐾 Vaše domáce zvieratá",
-  'economy.pet.no_pets': "Zatiaľ nevlastníte žiadne domáce zvieratá. Kúpte si jedno v obchode na ovládacom paneli!",
-  'economy.pet.current': "Aktuálne domáce zviera",
-  'economy.pet.equipped_msg': "✅ {pet} je teraz vaše aktívne domáce zviera!",
-  'economy.pet.not_owned': "❌ Nevlastníte toto domáce zviera.",
-  'economy.pet.usage': "Použitie: `#pet` na zobrazenie, `#pet equip <pet>` na vybavenie.",
-  'economy.pet.buy_hint': "Kúpte si domáce zvieratá v obchode na ovládacom paneli."
 } };

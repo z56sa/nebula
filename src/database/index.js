@@ -1176,19 +1176,6 @@ try {
   `);
 } catch(e) {}
 
-// جدول ملكية حيوانات المتجر لكل مستخدم (يُزامَن مع Turso كجدول مستقل)
-try {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS user_pets (
-      user_id TEXT NOT NULL,
-      pet_id TEXT NOT NULL,
-      equipped INTEGER DEFAULT 0,
-      acquired_at INTEGER DEFAULT 0,
-      PRIMARY KEY (user_id, pet_id)
-    );
-  `);
-} catch(e) {}
-
 function getOwnedBadgeIds(userId) {
   if (!userId) return new Set();
   try {
@@ -1215,40 +1202,6 @@ function setBadgeEquipped(userId, badgeId, equipped) {
     db.prepare('UPDATE user_badges SET equipped = ? WHERE user_id = ? AND badge_id = ?').run(equipped ? 1 : 0, String(userId), String(badgeId));
     const row = db.prepare('SELECT * FROM user_badges WHERE user_id = ? AND badge_id = ?').get(String(userId), String(badgeId));
     if (row) { try { syncRow('user_badges', ['user_id', 'badge_id'], row); } catch (e) {} }
-  } catch (e) {}
-}
-
-function getOwnedPetIds(userId) {
-  if (!userId) return new Set();
-  try {
-    return new Set(db.prepare('SELECT pet_id FROM user_pets WHERE user_id = ?').all(String(userId)).map(r => String(r.pet_id)));
-  } catch (e) { return new Set(); }
-}
-
-function hasPet(userId, petId) {
-  if (!userId || !petId) return false;
-  try {
-    return !!db.prepare('SELECT 1 FROM user_pets WHERE user_id = ? AND pet_id = ?').get(String(userId), String(petId));
-  } catch (e) { return false; }
-}
-
-function getEquippedPetId(userId) {
-  if (!userId) return null;
-  try {
-    const row = db.prepare('SELECT pet_id FROM user_pets WHERE user_id = ? AND equipped = 1 ORDER BY acquired_at DESC LIMIT 1').get(String(userId));
-    return row ? String(row.pet_id) : null;
-  } catch (e) { return null; }
-}
-
-function setPetEquipped(userId, petId, equipped) {
-  try {
-    const tx = db.transaction(() => {
-      if (equipped) db.prepare('UPDATE user_pets SET equipped = 0 WHERE user_id = ?').run(String(userId));
-      db.prepare('UPDATE user_pets SET equipped = ? WHERE user_id = ? AND pet_id = ?').run(equipped ? 1 : 0, String(userId), String(petId));
-    });
-    tx();
-    const rows = db.prepare('SELECT * FROM user_pets WHERE user_id = ?').all(String(userId));
-    rows.forEach(r => { try { syncRow('user_pets', ['user_id', 'pet_id'], r); } catch (e) {} });
   } catch (e) {}
 }
 
@@ -3172,10 +3125,6 @@ module.exports = {
   getOwnedBadgeIds,
   hasBadge,
   getEquippedBadgeIds,
-  getOwnedPetIds,
-  hasPet,
-  getEquippedPetId,
-  setPetEquipped,
   setBadgeEquipped,
   isUnlimitedGold,
   UNLIMITED_GOLD_VALUE,

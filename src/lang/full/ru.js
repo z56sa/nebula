@@ -1392,11 +1392,4 @@ module.exports = { ru: {
   'events.transcript.meta': "Сервер: {guild} | Сообщений: {n}",
   'events.transcript.empty': "В этом тикете нет сообщений.",
   'events.transcript.footer': "Этот транскрипт сгенерирован автоматически ботом Nebula • Все права защищены ©",
-  'economy.pet.title': "🐾 Ваши питомцы",
-  'economy.pet.no_pets': "У вас пока нет питомцев. Купите одного в магазине панели!",
-  'economy.pet.current': "Текущий питомец",
-  'economy.pet.equipped_msg': "✅ {pet} теперь ваш активный питомец!",
-  'economy.pet.not_owned': "❌ У вас нет этого питомца.",
-  'economy.pet.usage': "Использование: `#pet` — просмотр, `#pet equip <pet>` — надеть.",
-  'economy.pet.buy_hint': "Покупайте питомцев в магазине панели!"
 } };

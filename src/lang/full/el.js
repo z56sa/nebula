@@ -1392,11 +1392,4 @@ module.exports = { el: {
   'events.transcript.meta': "Διακομιστής: {guild} | Μηνύματα: {n}",
   'events.transcript.empty': "Δεν υπάρχουν μηνύματα σε αυτό το εισιτήριο.",
   'events.transcript.footer': "Αυτή η απομαγνητοφώνηση δημιουργήθηκε αυτόματα από το Nebula bot • Με επιφύλαξη παντός δικαιώματος ©",
-  'economy.pet.title': "🐾 Τα κατοικίδιά σας",
-  'economy.pet.no_pets': "Δεν έχετε ακόμη κατοικίδια. Αγοράστε ένα από το κατάστημα του πίνακα ελέγχου!",
-  'economy.pet.current': "Τρέχον κατοικίδιο",
-  'economy.pet.equipped_msg': "✅ {pet} είναι πλέον το ενεργό κατοικίδιό σας!",
-  'economy.pet.not_owned': "❌ Δεν κατέχετε αυτό το κατοικίδιο.",
-  'economy.pet.usage': "Χρήση: `#pet` για προβολή, `#pet equip <pet>` για εξοπλισμό.",
-  'economy.pet.buy_hint': "Αγοράστε κατοικίδια από το κατάστημα του πίνακα ελέγχου."
 } };

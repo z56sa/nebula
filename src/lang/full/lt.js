@@ -1392,11 +1392,4 @@ module.exports = { lt: {
   'events.transcript.meta': "Serveris: {guild} | Žinutės: {n}",
   'events.transcript.empty': "Šiame biliete žinučių nėra.",
   'events.transcript.footer': "Šį nuorašą automatiškai sugeneravo Nebula botas • Visos teisės saugomos ©",
-  'economy.pet.title': "🐾 Tavo augintiniai",
-  'economy.pet.no_pets': "Dar neturi augintinių. Nusipirk vieną prietaisų skydelio parduotuvėje!",
-  'economy.pet.current': "Dabartinis augintinis",
-  'economy.pet.equipped_msg': "✅ {pet} dabar yra tavo aktyvus augintinis!",
-  'economy.pet.not_owned': "❌ Tu neturi šio augintinio.",
-  'economy.pet.usage': "Naudojimas: `#pet` – peržiūra, `#pet equip <pet>` – įrengimas.",
-  'economy.pet.buy_hint': "Pirk augintinius prietaisų skydelio parduotuvėje."
 } };

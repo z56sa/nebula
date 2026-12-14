@@ -1392,11 +1392,4 @@ module.exports = { sv: {
   'events.transcript.meta': "Server: {guild} | Meddelanden: {n}",
   'events.transcript.empty': "Det finns inga meddelanden i det här ärendet.",
   'events.transcript.footer': "Det här transkriptet genererades automatiskt av Nebula-botten • Alla rättigheter reserverade ©",
-  'economy.pet.title': "🐾 Dina husdjur",
-  'economy.pet.no_pets': "Du äger inga husdjur ännu. Köp ett i instrumentpanelens butik!",
-  'economy.pet.current': "Aktuellt husdjur",
-  'economy.pet.equipped_msg': "✅ {pet} är nu ditt aktiva husdjur!",
-  'economy.pet.not_owned': "❌ Du äger inte det här husdjuret.",
-  'economy.pet.usage': "Användning: `#pet` för att visa, `#pet equip <pet>` för att utrusta.",
-  'economy.pet.buy_hint': "Köp husdjur i instrumentpanelens butik."
 } };

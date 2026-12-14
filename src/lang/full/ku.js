@@ -1392,11 +1392,4 @@ module.exports = { 'ku': {
   "events.transcript.meta": "سێرڤەر: {guild} | پەیامەکان: {n}",
   "events.transcript.empty": "هیچ پەیامێک لەم تیکتەدا نییە.",
   "events.transcript.footer": "ئەم ترانسکرایبتە بە خۆکار لەلایەن بۆتی Nebulaـەوە دروستکرا • هەموو مافەکان پارێزراوە ©",
-  'economy.pet.title': "🐾 ئاژەڵە ماڵییەکانت",
-  'economy.pet.no_pets': "هێشتا هیچ ئاژەڵێکی ماڵییت نییە. یەکێک لە فرۆشگای داشبۆرد بکڕە!",
-  'economy.pet.current': "ئاژەڵە ماڵییە ئێستاکە",
-  'economy.pet.equipped_msg': "✅ {pet} ئێستا ئاژەڵە ماڵییە چالاکەکەتە!",
-  'economy.pet.not_owned': "❌ تۆ خاوەنی ئەم ئاژەڵە ماڵییە نیت.",
-  'economy.pet.usage': "بەکارهێنان: `#pet` بۆ بینین، `#pet equip <pet>` بۆ دانان.",
-  'economy.pet.buy_hint': "ئاژەڵە ماڵییەکان لە فرۆشگای داشبۆرد بکڕە."
 } };

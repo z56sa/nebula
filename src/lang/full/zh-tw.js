@@ -1392,11 +1392,4 @@ module.exports = { 'zh-tw': {
   "events.transcript.meta": "伺服器：{guild} | 訊息：{n}",
   "events.transcript.empty": "這張工單裡面沒有任何訊息。",
   "events.transcript.footer": "這份紀錄是由 Nebula 機器人自動產生的 • 版權所有 ©",
-  'economy.pet.title': "🐾 您的寵物",
-  'economy.pet.no_pets': "您還沒有任何寵物。快去儀表板商店購買一隻吧！",
-  'economy.pet.current': "目前的寵物",
-  'economy.pet.equipped_msg': "✅ {pet} 現在成為您的目前寵物了！",
-  'economy.pet.not_owned': "❌ 您尚未擁有這隻寵物。",
-  'economy.pet.usage': "用法：使用 `#pet` 查看，使用 `#pet equip <pet>` 裝備。",
-  'economy.pet.buy_hint': "在儀表板商店購買寵物。"
 } };

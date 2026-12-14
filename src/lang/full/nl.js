@@ -1392,11 +1392,4 @@ module.exports = { nl: {
   'events.transcript.meta': "Server: {guild} | Berichten: {n}",
   'events.transcript.empty': "Er zijn geen berichten in dit ticket.",
   'events.transcript.footer': "Dit transcript is automatisch gegenereerd door de Nebula-bot • Alle rechten voorbehouden ©",
-  'economy.pet.title': "🐾 Je huisdieren",
-  'economy.pet.no_pets': "Je hebt nog geen huisdieren. Koop er een in de dashboardwinkel!",
-  'economy.pet.current': "Huidig huisdier",
-  'economy.pet.equipped_msg': "✅ {pet} is nu je actieve huisdier!",
-  'economy.pet.not_owned': "❌ Je bezit dit huisdier niet.",
-  'economy.pet.usage': "Gebruik: `#pet` om te bekijken, `#pet equip <pet>` om uit te rusten.",
-  'economy.pet.buy_hint': "Koop huisdieren in de dashboardwinkel."
 } };

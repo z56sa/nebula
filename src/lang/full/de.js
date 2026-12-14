@@ -1392,11 +1392,4 @@ module.exports = { de: {
   'events.transcript.meta': "Server: {guild} | Nachrichten: {n}",
   'events.transcript.empty': "Es gibt keine Nachrichten in diesem Ticket.",
   'events.transcript.footer': "Dieses Transkript wurde automatisch vom Nebula-Bot generiert • Alle Rechte vorbehalten ©",
-  'economy.pet.title': "🐾 Deine Haustiere",
-  'economy.pet.no_pets': "Du besitzt noch keine Haustiere. Kaufe eins im Dashboard-Shop!",
-  'economy.pet.current': "Aktuelles Haustier",
-  'economy.pet.equipped_msg': "✅ {pet} ist jetzt dein aktives Haustier!",
-  'economy.pet.not_owned': "❌ Du besitzt dieses Haustier nicht.",
-  'economy.pet.usage': "Verwendung: `#pet` anzeigen, `#pet equip <pet>` ausrüsten.",
-  'economy.pet.buy_hint': "Kaufe Haustiere im Dashboard-Shop."
 } };

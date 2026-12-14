@@ -86,13 +86,6 @@ module.exports = {
     // ===== economy.setwallpaper =====
     'economy.setwallpaper.invalid_url': '❌ Please enter a valid image URL starting with `https://`',
     'economy.setwallpaper.success': '🖼️ **{name}**, your profile wallpaper has been set! 🎉\nType **`#profile`** to see your new card.',
-    'economy.pet.title': '🐾 Your Pets',
-    'economy.pet.no_pets': 'You do not own any pets yet. Buy one from the dashboard shop!',
-    'economy.pet.buy_hint': 'Buy pets from the dashboard shop.',
-    'economy.pet.current': 'Current pet',
-    'economy.pet.equipped_msg': '✅ {pet} is now your active pet!',
-    'economy.pet.not_owned': '❌ You do not own this pet.',
-    'economy.pet.usage': 'Usage: `#pet` to view, `#pet equip <pet>` to equip.',
     'economy.setwallpaper.prefix_invalid': '❌ Please enter the image URL after the command or attach an image!\nExample: `#setwallpaper https://...`',
 
     // ===== economy.tax =====
@@ -343,13 +336,6 @@ module.exports = {
     // ===== economy.setwallpaper =====
     'economy.setwallpaper.invalid_url': '❌ يرجى إدخال رابط صورة صالح يبدأ بـ `https://`',
     'economy.setwallpaper.success': '🖼️️ **{name}**, تم تعيين خلفية بروفايلك بنجاح! 🎉\nاكتب **`#star`** أو **`#profile`** لمشاهدة بطاقتك الجديدة.',
-    'economy.pet.title': '🐾 حيواناتك الأليفة',
-    'economy.pet.no_pets': 'لا تملك أي حيوانات بعد. اشترِ واحداً من متجر الداشبورد!',
-    'economy.pet.buy_hint': 'اشترِ الحيوانات من متجر الداشبورد.',
-    'economy.pet.current': 'الحيوان الحالي',
-    'economy.pet.equipped_msg': '✅ {pet} صار حيوانك النشط الآن!',
-    'economy.pet.not_owned': '❌ أنت لا تملك هذا الحيوان.',
-    'economy.pet.usage': 'الاستخدام: `#pet` للعرض، `#pet equip <pet>` للتفعيل.',
     'economy.setwallpaper.prefix_invalid': '❌ يرجى إدخال رابط الصورة بعد الأمر أو إرفاق صورة مع الرسالة!\nمثال: `#setwallpaper https://...`',
 
     // ===== economy.tax =====
