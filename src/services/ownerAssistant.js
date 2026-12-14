@@ -249,13 +249,7 @@ async function handleOwnerDM(message, client) {
     await message.reply('🚫 أُلغي الطلب المعلّق لعدم التأكيد.').catch(() => {});
   }
 
-  if (!content && !attachment) {
-    // 🔍 تشخيص: رسالة خاص من المالك وصلت بمحتوى فارغ — غالباً Message Content Intent معطّل من Dev Portal
-    try {
-      await message.reply('🔍 وصلتني رسالة خاصة منك لكن **بمحتوى فارغ** — هذا يعني أن صلاحية **Message Content Intent** معطّلة من بوابة مطوّري Discord (Bot ← Privileged Gateway Intents). فعّلها ثم أعد إرسال الأمر بعد إعادة تشغيل الخدمة.').catch(() => {});
-    } catch (e) {}
-    return true;
-  }
+  if (!content && !attachment) return true;
   if (busyOwners.has(ownerId)) {
     await message.reply('⏳ ما زلت أعالج طلبك السابق...').catch(() => {});
     return true;
