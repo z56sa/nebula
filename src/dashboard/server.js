@@ -330,6 +330,22 @@ module.exports = function (app, client) {
                 const _wr = rawDb.prepare('SELECT wallpaper_url FROM user_profiles WHERE user_id = ?').get(user.id);
                 if (_wr?.wallpaper_url && _wr.wallpaper_url !== 'default') _currentWp = _wr.wallpaper_url;
             } catch (e) {}
+            // 🎒 ملخص المخزون لقسم البروفايل (عناصر حديثة + عدادات + شارات مفعّلة)
+            let _invItems = [], _invItemsTotal = 0, _invBgCount = 0, _invBadgeCount = 0, _invEquippedBadges = [];
+            try {
+                _invItemsTotal = Number(rawDb.prepare('SELECT COUNT(*) AS c FROM user_inventory WHERE user_id = ?').get(String(user.id))?.c || 0);
+                _invItems = rawDb.prepare(`
+                    SELECT ui.item_id, si.name AS item_name
+                    FROM user_inventory ui LEFT JOIN store_items si ON si.id = ui.item_id
+                    WHERE ui.user_id = ? ORDER BY ui.created_at DESC, ui.id DESC LIMIT 5
+                `).all(String(user.id)) || [];
+            } catch (e) {}
+            try { _invBgCount = _accDbMod.getOwnedBackgroundIds(user.id).size; } catch (e) {}
+            try { _invBadgeCount = _accDbMod.getOwnedBadgeIds(user.id).size; } catch (e) {}
+            try {
+                const _eqIds = _accDbMod.getEquippedBadgeIds(user.id) || [];
+                _invEquippedBadges = SHOP_BADGES.filter(b => _eqIds.includes(b.id)).slice(0, 3);
+            } catch (e) {}
             let _txRows = [];
             try {
                 _txRows = rawDb.prepare('SELECT amount, source as type, note as description, created_at FROM coin_transactions WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 15').all(user.id) || [];
@@ -792,6 +808,21 @@ module.exports = function (app, client) {
                     </div>
                     ${_currentWp ? `<img class="wp-thumb" src="${escHtml(_currentWp)}" alt="" loading="lazy">` : ''}
                     <a class="btn btn-soft btn-sm" href="#shop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#d-cart"></use></svg><span>تغيير الخلفية</span></a>
+                </div>
+
+                <div class="panel priv-logout">
+                    <div>
+                        <b>المخزون</b>
+                        <small>${(_invItemsTotal || _invBgCount || _invBadgeCount) ? '' : 'مخزونك فارغ. كل مشترياتك ستظهر هنا.'}</small>
+                        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px">
+                            <span>عناصر المتجر: ${_invItemsTotal}</span>
+                            <span>الخلفيات المملوكة: ${_invBgCount}</span>
+                            <span>الشارات المملوكة: ${_invBadgeCount}</span>
+                        </div>
+                        ${_invItems.length ? `<small>${_invItems.map(i => escHtml(i.item_name || ('#' + i.item_id))).join(' · ')}</small>` : ''}
+                        ${_invEquippedBadges.length ? `<div style="display:flex;gap:6px;margin-top:6px">${_invEquippedBadges.map(b => `<span class="badge-disc" title="${escHtml(b.name)}"><img class="badge-thumb" src="${escHtml(b.image)}" alt="${escHtml(b.name)}" loading="lazy"></span>`).join('')}</div>` : ''}
+                    </div>
+                    <a class="btn btn-primary btn-sm" href="#shop" id="spaProfileInvLink"><span>عرض المخزون</span></a>
                 </div>
             </section>
 
@@ -1807,6 +1838,16 @@ function _spaSwitchShopTab(tab) {
     if (isBadges && !_spaBadgesLoaded) { _spaBadgesLoaded = true; _spaLoadBadges(false); }
     if (isInventory) _spaLoadInventory(false);
 }
+
+// زر «عرض المخزون» في البروفايل: انتقل للمتجر ثم فعّل تبويب المخزون
+document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('#spaProfileInvLink') : null;
+    if (!a) return;
+    setTimeout(function () {
+        var t = document.getElementById('spaShopTabInventory');
+        if (t) t.click();
+    }, 300);
+});
 
 function _spaOpenBadgePicker() {
     _spaRenderBadgePicker((document.getElementById('spaBadgePickerSearch') || {}).value || '');
