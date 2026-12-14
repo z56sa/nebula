@@ -7,7 +7,7 @@
     "start": "node src/index.js",
     "deploy-commands": "node src/deploy-commands.js",
     "dev": "nodemon src/index.js",
-    "test": "node tests/dashboard.test.js"
+    "test": "node tests/dashboard.test.js && node tests/validate_i18n.js && node tests/validate_ui.js"
   },
   "keywords": [
     "discord",

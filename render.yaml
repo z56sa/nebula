@@ -55,4 +55,7 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      # نسخة ويب للداشبورد فقط: البوت (Gateway) يعمل على خدمة nebula-bot وحدها لمنع الجلسات المتنافسة ورسائل الحالة المكررة
+      - key: DISABLE_BOT_GATEWAY
+        value: '1'
 

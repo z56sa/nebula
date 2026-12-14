@@ -227,6 +227,11 @@ const server = app.listen(PORT, '0.0.0.0', () => {
 });
 
 async function loginDashboardClient() {
+    // 🏭 نسخة داشبورد فقط (DISABLE_BOT_GATEWAY=1): لا تسجيل دخول Gateway — نسخة رئيسية واحدة تشغّل البوت
+    if (process.env.DISABLE_BOT_GATEWAY === '1') {
+        console.log('[Dashboard] Bot gateway disabled on this instance (DISABLE_BOT_GATEWAY=1) — dashboard-only mode.');
+        return;
+    }
     const token = process.env.DISCORD_TOKEN || process.env.BOT_TOKEN || process.env.DASHBOARD_BOT_TOKEN;
 
     if (!token) {

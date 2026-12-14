@@ -903,6 +903,20 @@
         return keys;
     }
 
+    // نصوص العناصر الثنائية (.lang-en) في الصفحات المستقلة والرئيسية: استبدل من قاموس __landing عند توفره
+    function applySpanTexts(lang) {
+        try {
+            const dict = (window.NebulaI18nFull && window.NebulaI18nFull.__landing) || {};
+            const loc = dict[lang] || {};
+            document.querySelectorAll('.lang-en').forEach(function(el) {
+                if (!el.hasAttribute('data-en-text')) el.setAttribute('data-en-text', el.textContent.trim());
+                const en = el.getAttribute('data-en-text');
+                if (lang === 'en') { el.textContent = en; }
+                else if (lang !== 'ar' && loc[en]) { el.textContent = loc[en]; }
+            });
+        } catch (e) {}
+    }
+
     function translateStringWithLocale(text, lang) {
         const d = getLocaleDict(lang);
         if (!d) return text;
@@ -1130,6 +1144,7 @@
             } else {
                 translateNodeWithDict(document.body, getLocaleDict(lang), getLocaleKeys(lang));
             }
+            applySpanTexts(lang);
         };
         if (getLocaleDict(lang)) applyOther(); else ensureLocaleDict(lang, applyOther);
         return lang;
