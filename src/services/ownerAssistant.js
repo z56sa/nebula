@@ -147,6 +147,21 @@ async function executePending(message, ownerId, action) {
     setTimeout(() => process.exit(0), 800);
     return;
   }
+  if (action.type === 'reset2fa') {
+    const { targetId } = action.payload;
+    try {
+      const rec = require('./recovery');
+      const dry = process.env.OWNER_ASSISTANT_DRY_RUN === '1';
+      if (!dry) rec.resetUserFactors(targetId);
+      await message.reply(dry
+        ? '🧪 (وضع تجريبي) سيتم حذف كل عوامل التحقق للمستخدم `' + targetId + '` — لم يُنفَّذ فعلياً في الاختبار.'
+        : '✅ تم حذف كل عوامل التحقق (TOTP/PIN/بريد/مفاتيح مرور) للمستخدم `' + targetId + '`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.');
+    } catch (e) {
+      console.error('[OwnerAssistant] reset2fa failed:', e && e.message);
+      await message.reply('❌ فشل إعادة ضبط عوامل التحقق.');
+    }
+    return;
+  }
   if (action.type === 'setlang') {
     const { code, guildId } = action.payload;
     try {
@@ -220,6 +235,7 @@ const HELP_TEXT = [
   '• `!setlang <code> <guildId>` — تغيير لغة سيرفر (مثال: `!setlang FR 123456789012345678`) — يتطلب تأكيداً',
   '• `!restart` — إعادة تشغيل البوت — يتطلب تأكيداً',
   '• `!sentrytest` — إرسال حدث اختبار إلى Sentry والتحقق من ضبط DSN',
+  '• `!reset2fa <userId>` — حذف عوامل التحقق بخطوتين لمستخدم (يتطلب تأكيداً)',
   '• `!clear` — مسح ذاكرة المحادثة',
   '• `!help` — هذه القائمة',
 ].join('\n');
@@ -289,6 +305,14 @@ async function handleOwnerDM(message, client) {
         const lines = [];
         client.guilds.cache.forEach(g => lines.push('• **' + g.name + '** (`' + g.id + '`) — ' + (g.memberCount || '?') + ' عضو'));
         await sendLong(message, '🗂️ **السيرفرات:**\n' + (lines.join('\n') || 'لا يوجد'));
+      } else if (cmd === 'reset2fa') {
+        const targetId = String(rest || '').trim();
+        if (!/^\d{15,22}$/.test(targetId)) {
+          await message.reply('❌ الصيغة الصحيحة: `!reset2fa <userId>`').catch(() => {});
+        } else {
+          pending.set(ownerId, { type: 'reset2fa', payload: { targetId }, expires: Date.now() + 120000 });
+          await message.reply('⚠️ **تأكيد مطلوب:** حذف كل عوامل التحقق بخطوتين للمستخدم `' + targetId + '`. اكتب «تأكيد» خلال 120 ثانية للتنفيذ.').catch(() => {});
+        }
       } else if (cmd === 'restart') {
         pending.set(ownerId, { type: 'restart', payload: {}, expires: Date.now() + 120000 });
         await message.reply('⚠️ **تأكيد مطلوب:** سيتم إعادة تشغيل البوت بالكامل. اكتب «تأكيد» خلال 120 ثانية للتنفيذ، أو أي رسالة أخرى للإلغاء.').catch(() => {});

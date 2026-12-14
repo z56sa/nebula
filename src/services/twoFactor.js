@@ -123,7 +123,12 @@ function parseBackupHashes(r) {
 
 function verifyLogin(userId, code) {
   const r = dbRow(userId);
-  if (!r || Number(r.enabled) !== 1 || !r.secret) return true; // غير مفعّل: مرّر
+  const totpOn = !!(r && Number(r.enabled) === 1 && r.secret);
+  if (!totpOn) {
+    // بدون TOTP: PIN وحده قد يكون العامل الثاني المطلوب عند البوابة
+    if (hasPin(userId)) return verifyPin(userId, code);
+    return true; // غير مفعّل أي عامل: مرّر
+  }
   if (verifyTotp(r.secret, code)) return true;
   const h = hashCode(code);
   const hashes = parseBackupHashes(r);
@@ -133,7 +138,64 @@ function verifyLogin(userId, code) {
     sync2faRow(userId);
     return true;
   }
+  if (verifyPin(userId, code)) return true;
   return false;
+}
+
+/* ── رمز PIN الرقمي (عامل دخول بديل) ── */
+function _pinHash(salt, pin) {
+  return crypto.createHash('sha256').update(String(salt) + ':' + String(pin)).digest('hex');
+}
+
+function _pinRow(userId) {
+  try { return rawDb().prepare('SELECT * FROM user_pin WHERE user_id = ?').get(String(userId)) || null; }
+  catch (e) { return null; }
+}
+
+function hasPin(userId) {
+  const r = _pinRow(userId);
+  return !!(r && r.pin_hash);
+}
+
+function verifyPin(userId, pin) {
+  try {
+    const r = _pinRow(userId);
+    if (!r || !r.pin_hash) return false;
+    const clean = String(pin || '').trim();
+    if (!/^\d{4,8}$/.test(clean)) return false;
+    return _pinHash(r.salt, clean) === r.pin_hash;
+  } catch (e) { return false; }
+}
+
+function setPin(userId, pin, currentPin) {
+  const clean = String(pin || '').trim();
+  if (!/^\d{4,8}$/.test(clean)) return { ok: false, error: 'pin_format' };
+  if (hasPin(userId) && !verifyPin(userId, currentPin || '')) return { ok: false, error: 'bad_current' };
+  const salt = crypto.randomBytes(16).toString('hex');
+  rawDb().prepare(`
+    INSERT INTO user_pin (user_id, pin_hash, salt, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET pin_hash = excluded.pin_hash, salt = excluded.salt, updated_at = excluded.updated_at
+  `).run(String(userId), _pinHash(salt, clean), salt, Date.now());
+  syncPinRow(userId);
+  return { ok: true };
+}
+
+function disablePin(userId, pin) {
+  if (!verifyPin(userId, pin)) return false;
+  try { rawDb().prepare('DELETE FROM user_pin WHERE user_id = ?').run(String(userId)); } catch (e) { return false; }
+  try {
+    const ts = require('../database/tursoSync');
+    if (ts && ts.enabled) ts.queueTableRowDelete('user_pin', ['user_id'], String(userId));
+  } catch (e) {}
+  return true;
+}
+
+function syncPinRow(userId) {
+  try {
+    const ts = require('../database/tursoSync');
+    const row = _pinRow(userId);
+    if (ts && ts.enabled && row) ts.queueTableRowSync('user_pin', ['user_id'], row);
+  } catch (e) {}
 }
 
 function disable(userId, code) {
@@ -164,4 +226,5 @@ module.exports = {
   base32Encode, base32Decode, hotp, totp, verifyTotp,
   generateSecret, generateBackupCodes, hashCode,
   isEnabled, beginSetup, confirmSetup, verifyLogin, disable,
+  hasPin, verifyPin, setPin, disablePin,
 };

@@ -42,6 +42,14 @@ function makeFakeDb(seedTables) {
       if (/SELECT coins, level FROM users/i.test(sql)) {
         return { get: () => ({ coins: 500, level: 3 }) };
       }
+      if (/user_pin|user_recovery/.test(sql)) {
+        const table = /user_pin/.test(sql) ? 'user_pin' : 'user_recovery';
+        const rows = rowsOf(table);
+        if (/SELECT/.test(sql)) return { get: (uid) => rows.find(r => String(r.user_id) === String(uid)) || null, all: () => rows };
+        if (/INSERT INTO/.test(sql)) return { run: (...args) => { const colsM = sql.match(/\(([^)]+)\)\s*VALUES/i); const cols = colsM ? colsM[1].split(',').map(s => s.trim()) : []; const obj = {}; cols.forEach((c, i) => { obj[c] = args[i]; }); const ex = rows.find(r => String(r.user_id) === String(obj.user_id)); if (ex) Object.assign(ex, obj); else rows.push(obj); return { changes: 1 }; } };
+        if (/UPDATE user_recovery SET code_hash/.test(sql)) return { run: (ts, uid) => { const r = rows.find(x => String(x.user_id) === String(uid)); if (r) { r.code_hash = ''; r.expires_at = 0; } } };
+        if (/DELETE FROM/.test(sql)) return { run: (uid) => { const i = rows.findIndex(r => String(r.user_id) === String(uid)); if (i >= 0) rows.splice(i, 1); return { changes: 1 }; } };
+      }
       return { get: () => null, all: () => [], run: () => ({ changes: 0 }) };
       void table;
     },
@@ -288,11 +296,10 @@ require.cache[langPath].loaded = true;
   try {
     const hideCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'hide.js'));
     const lockCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'lock.js'));
-    const unhideShim = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unhide.js'));
-    const unlockShim = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unlock.js'));
-    ok(hideCmd.data.toJSON().options.map(o => o.name).join(',') === 'hide,unhide', 'hide slash subs hide+unhide');
-    ok(lockCmd.data.toJSON().options.map(o => o.name).join(',') === 'lock,unlock', 'lock slash subs lock+unlock');
-    ok(!unhideShim.data && !unlockShim.data, 'unhide/unlock shims are prefix-only (no global slot)');
+    const unhideCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unhide.js'));
+    const unlockCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unlock.js'));
+    ok(hideCmd.data.toJSON().name === 'hide' && unhideCmd.data.toJSON().name === 'unhide', 'hide/unhide standalone slash commands');
+    ok(lockCmd.data.toJSON().name === 'lock' && unlockCmd.data.toJSON().name === 'unlock', 'lock/unlock standalone slash commands');
     let editVal = null, sent = null;
     const fakeModMsg = {
       guild: { id: 'g1', roles: { everyone: { id: 'everyone' } }, members: { me: { permissions: { has: () => true } } } },
@@ -303,16 +310,48 @@ require.cache[langPath].loaded = true;
       },
       reply: async () => {},
     };
-    await hideCmd.executePrefix(fakeModMsg, ['unhide']);
-    ok(editVal && editVal.ViewChannel === null, 'prefix #hide unhide clears ViewChannel');
+    await hideCmd.executePrefix(fakeModMsg, []);
+    ok(editVal && editVal.ViewChannel === false, 'prefix #hide sets ViewChannel false');
     editVal = null;
-    await unhideShim.executePrefix(fakeModMsg, []);
-    ok(editVal && editVal.ViewChannel === null, 'prefix #unhide shim routes to unhide');
+    await unhideCmd.executePrefix(fakeModMsg, []);
+    ok(editVal && editVal.ViewChannel === null, 'prefix #unhide clears ViewChannel');
     editVal = null;
-    await lockCmd.executePrefix(fakeModMsg, ['unlock']);
+    await unlockCmd.executePrefix(fakeModMsg, []);
     ok(editVal && editVal.SendMessages === null, 'prefix #lock unlock clears SendMessages');
   } catch (e) {
     ok(false, 'merged pairs test crashed: ' + (e && e.message));
+    console.error(e);
+  }
+
+  /* ── PIN + recovery factors ── */
+  try {
+    ok(tf.hasPin(uid) === false, 'PIN initially unset');
+    ok(tf.setPin(uid, '12').ok === false, 'setPin rejects short PIN');
+    ok(tf.setPin(uid, '4821').ok === true, 'setPin accepts 4-digit PIN');
+    ok(tf.hasPin(uid) === true, 'hasPin after set');
+    ok(tf.verifyPin(uid, '4821') === true, 'verifyPin accepts correct');
+    ok(tf.verifyPin(uid, '0000') === false, 'verifyPin rejects wrong');
+    ok(tf.setPin(uid, '9999', '0000').ok === false, 'setPin change requires correct current');
+    ok(tf.setPin(uid, '9999', '4821').ok === true, 'setPin change with correct current');
+    ok(tf.verifyLogin(uid, '9999') === true, 'verifyLogin accepts PIN when TOTP off (PIN-only gate)');
+    ok(tf.disablePin(uid, '1111') === false, 'disablePin rejects wrong');
+    ok(tf.disablePin(uid, '9999') === true, 'disablePin accepts correct');
+    ok(tf.hasPin(uid) === false, 'PIN gone after disable');
+
+    const rec = require(path.join(ROOT, 'src', 'services', 'recovery.js'));
+    ok(rec.smtpConfigured() === false, 'recovery: SMTP not configured in test env');
+    const crypto3 = require('crypto');
+    const code = '424242';
+    const chash = crypto3.createHash('sha256').update(code).digest('hex');
+    fakeDb._tables.user_recovery = fakeDb._tables.user_recovery || [];
+    fakeDb._tables.user_recovery.push({ user_id: uid, email: 'a@b.com', code_hash: chash, expires_at: Date.now() + 60000 });
+    ok(rec.hasRecoveryEmail(uid) === true, 'recovery email present');
+    ok(rec.getRecoveryEmail(uid) === 'a@b.com', 'getRecoveryEmail returns stored email');
+    ok(rec.verifyRecoveryCode(uid, '000000') === false, 'recovery code rejects wrong');
+    ok(rec.verifyRecoveryCode(uid, code) === true, 'recovery code accepts correct');
+    ok(rec.verifyRecoveryCode(uid, code) === false, 'recovery code single-use');
+  } catch (e) {
+    ok(false, 'pin/recovery test crashed: ' + (e && e.message));
     console.error(e);
   }
 
