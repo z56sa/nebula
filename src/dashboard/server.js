@@ -6932,8 +6932,6 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         general: { title: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0639\u0627\u0645\u0629', desc: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0648\u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0627\u0644\u0633\u064a\u0631\u0641\u0631', icon: '\u2699\ufe0f', items: [
             { name: '/add-autoline-channel', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u062e\u0637 \u062a\u0644\u0642\u0627\u0626\u064a', badge: '', icon: '\ud83d\udce2' },
             { name: '/add-nadeko-room', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u0644\u062a\u0641\u0639\u064a\u0644 \u062e\u0627\u0635\u064a\u0629 \u0646\u0627\u062f\u064a\u0643\u0648', badge: '', icon: '\ud83e\udd16' },
-            { name: '/ai', desc: '\u0627\u0644\u062a\u062d\u062f\u062b \u0645\u0639 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a (Nebula AI)', badge: '', icon: '\ud83e\udd16' },
-            { name: '/ask', desc: '\u0627\u0633\u0623\u0644 \u0630\u0643\u0627\u0621 Nebula \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u0623\u064a \u0633\u0624\u0627\u0644!', badge: '', icon: '\ud83e\udd16' },
             { name: '/avatar', desc: '\u0639\u0631\u0636 \u0635\u0648\u0631\u0629 \u062d\u0633\u0627\u0628\u0643 \u0623\u0648 \u062d\u0633\u0627\u0628 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '\ud83d\uddbc\ufe0f' },
             { name: '/banner', desc: '\u0639\u0631\u0636 \u0628\u0646\u0631 \u062d\u0633\u0627\u0628\u0643 \u0623\u0648 \u062d\u0633\u0627\u0628 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '\ud83c\udfa8' },
             { name: '/come', desc: '\u0637\u0644\u0628 \u0642\u062f\u0648\u0645 \u0639\u0636\u0648 \u0644\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a', badge: '', icon: '\ud83d\udc4b' },
@@ -6963,24 +6961,18 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/role', desc: '\u0625\u062f\u0627\u0631\u0629 \u0623\u062f\u0648\u0627\u0631 \u0627\u0644\u0623\u0639\u0636\u0627\u0621', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udf96\ufe0f' },
             { name: '/role-all', desc: '\u0625\u0639\u0637\u0627\u0621 \u0631\u062a\u0628\u0629 \u0644\u062c\u0645\u064a\u0639 \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0623\u0648 \u0625\u0632\u0627\u0644\u062a\u0647\u0627 \u0645\u0646\u0647\u0645', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc65' },
 
-            { name: '/unbanall', desc: 'Bulk unban members (up to 1000)', badge: 'Admin', icon: '??' },
-            { name: '/selfrole', desc: 'Create one-click self-role button panel', badge: 'Admin', icon: '???' },
-            { name: '/addemoji', desc: 'Add custom emojis in bulk or from URL', badge: 'Admin', icon: '??' },
-            { name: '/anti-new-accounts', desc: 'Filter and block freshly created accounts', badge: 'Protection', icon: '??' },
-            { name: '/auto-protection', desc: 'Auto server lockdown on staff sabotage', badge: 'Protection', icon: '??' },
-            { name: '/invites', desc: 'Check invite tracking stats for members', badge: 'General', icon: '??' },
-            { name: '/ticket-form', desc: 'Configure pre-ticket intake form questions', badge: 'Tickets', icon: '??' },
-            { name: '/customcmd', desc: 'Create custom commands & event triggers', badge: 'Automation', icon: '?' },
+            { name: '/selfrole', desc: 'Create one-click self-role button panel', badge: 'Admin', icon: '🎭' },
+            { name: '/addemoji', desc: 'Add custom emojis in bulk or from URL', badge: 'Admin', icon: '😀' },
+            { name: '/anti-new-accounts', desc: 'Filter and block freshly created accounts', badge: 'Protection', icon: '🆕' },
+            { name: '/auto-protection', desc: 'Auto server lockdown on staff sabotage', badge: 'Protection', icon: '🛡️' },
+            { name: '/ticket-form', desc: 'Configure pre-ticket intake form questions', badge: 'Tickets', icon: '🎫' },
+            { name: '/customcmd', desc: 'Create custom commands & event triggers', badge: 'Automation', icon: '🛠️' },
             { name: '/slowmode', desc: '\u062a\u062d\u062f\u064a\u062f \u0633\u0631\u0639\u0629 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0628\u0627\u0644\u062b\u0648\u0627\u0646\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc0c' },
             { name: '/timeout', desc: '\u0639\u0632\u0644 / \u0625\u0633\u0643\u0627\u062a \u0639\u0636\u0648 \u0645\u0624\u0642\u062a\u0627\u064b \u0641\u064a \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u23f3' },
             { name: '/unban', desc: '\u0625\u0644\u063a\u0627\u0621 \u062d\u0638\u0631 \u0639\u0636\u0648 \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/unhide', desc: '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a \u0648\u0625\u0644\u063a\u0627\u0621 \u0625\u062e\u0641\u0627\u0626\u0647', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc41\ufe0f' },
             { name: '/unlock', desc: '\u0641\u062a\u062d \u0627\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udd13' },
-            { name: '/untimeout', desc: '\u0641\u0643 \u0627\u0644\u0639\u0632\u0644 \u0639\u0646 \u0639\u0636\u0648 \u0641\u064a \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/warn', desc: '\u0625\u062f\u0627\u0631\u0629 \u062a\u062d\u0630\u064a\u0631\u0627\u062a \u0627\u0644\u0623\u0639\u0636\u0627\u0621', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u26a0\ufe0f' },
-            { name: '/unbanall', desc: '�� ����� ������� �� �������', badge: '������� ������', icon: '??' },
-            { name: '/selfrole', desc: '����� ���� ����� ����� ���������', badge: '������� ������', icon: '???' },
-            { name: '/addemoji', desc: '����� ������ ����� ���� �����', badge: '������� ������', icon: '??' }
         ]},
         protection: { title: '\u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0648\u0627\u0644\u0623\u0645\u0627\u0646', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u062a\u062e\u0631\u064a\u0628 \u0648\u0627\u0644\u0628\u0648\u062a\u0627\u062a \u0648\u0627\u0644\u0646\u0648\u0643', icon: '\ud83d\udee1\ufe0f', items: [
             { name: '/anti-ban', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u0628\u0627\u0646\u062f', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
@@ -6988,7 +6980,6 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/anti-delete-roles', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u062d\u0630\u0641 \u0627\u0644\u0631\u062a\u0628', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/anti-delete-rooms', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u062d\u0630\u0641 \u0627\u0644\u0631\u0648\u0645\u0627\u062a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/protection-status', desc: '\u0639\u0631\u0636 \u062d\u0627\u0644\u0629 \u0623\u0646\u0638\u0645\u0629 \u0627\u0644\u062d\u0645\u0627\u064a\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
-            { name: '/set-protect-logs', desc: '\u062a\u0639\u064a\u064a\u0646 \u0631\u0648\u0645 \u0644\u0633\u062c\u0644\u0627\u062a \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0648\u0627\u0644\u0646\u0648\u0643', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' }
         ]},
         welcome: { title: '\u0627\u0644\u062a\u0631\u062d\u064a\u0628 \u0648\u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0631\u0633\u0627\u0626\u0644 \u0648\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0644\u062a\u0631\u062d\u064a\u0628 \u0648\u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629', icon: '\ud83d\udc4b', items: [
             { name: '/set-welcome', desc: '\u0625\u0639\u062f\u0627\u062f \u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0631\u062d\u064a\u0628', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udf89' }
@@ -7006,7 +6997,6 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/delete', desc: '\u062d\u0630\u0641 \u0627\u0644\u062a\u0630\u0643\u0631\u0629 \u0641\u0648\u0631\u0627\u064b', badge: '', icon: '\ud83d\uddd1\ufe0f' },
             { name: '/remove-user', desc: '\u0625\u0632\u0627\u0644\u0629 \u0639\u0636\u0648 \u0645\u0646 \u0627\u0644\u062a\u0630\u0643\u0631\u0629', badge: '', icon: '\u2796' },
             { name: '/rename', desc: '\u0625\u0639\u0627\u062f\u0629 \u062a\u0633\u0645\u064a\u0629 \u0627\u0644\u062a\u0630\u0643\u0631\u0629', badge: '', icon: '\u270f\ufe0f' },
-            { name: '/set-ticket-log', desc: '\u062a\u062d\u062f\u064a\u062f \u0631\u0648\u0645 \u0633\u062c\u0644\u0627\u062a \u0627\u0644\u062a\u0630\u0627\u0643\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udcdc' },
             { name: '/setup-rating', desc: '\u062a\u0641\u0639\u064a\u0644 \u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0642\u064a\u064a\u0645 \u0641\u064a \u0627\u0644\u062a\u0630\u0627\u0643\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2b50' },
             { name: '/ticket', desc: '\u0623\u0648\u0627\u0645\u0631 \u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u062a\u0630\u0627\u0643\u0631 \u0627\u0644\u0645\u062a\u0642\u062f\u0645\u0629', badge: '', icon: '\ud83c\udfab' },
             { name: '/ticket-setup', desc: '\u0625\u0639\u062f\u0627\u062f \u0644\u0648\u062d\u0629 \u062a\u0630\u0627\u0643\u0631 \u0645\u062e\u0635\u0635\u0629 \u0628\u0627\u0644\u0643\u0627\u0645\u0644', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' }
@@ -7022,10 +7012,9 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/bank', desc: '\u0646\u0638\u0627\u0645 \u0627\u0644\u0628\u0646\u0643', badge: '', icon: '\ud83c\udfe6' },
             { name: '/daily', desc: '\u0627\u062d\u0635\u0644 \u0639\u0644\u0649 \u0645\u0643\u0627\u0641\u0623\u062a\u0643 \u0627\u0644\u064a\u0648\u0645\u064a\u0629', badge: '', icon: '\ud83d\udcb5' },
             { name: '/pay', desc: '\u062a\u062d\u0648\u064a\u0644 \u0639\u0645\u0644\u0627\u062a \u0627\u0644\u0630\u0647\u0628 \u0625\u0644\u0649 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '\ud83d\udcb8' },
-            { name: '/set-tax-line', desc: '\u062a\u062d\u062f\u064a\u062f \u062e\u0637 \u0644\u0631\u0648\u0645 \u0627\u0644\u0636\u0631\u064a\u0628\u0629', badge: '', icon: '\ud83e\ude99' },
-            { name: '/set-tax-room', desc: '\u062a\u062d\u062f\u064a\u062f \u0631\u0648\u0645 \u062d\u0633\u0627\u0628 \u0627\u0644\u0636\u0631\u064a\u0628\u0629', badge: '', icon: '\ud83e\ude99' },
             { name: '/tax', desc: '\u062d\u0633\u0627\u0628 \u0636\u0631\u064a\u0628\u0629 \u0628\u0631\u0648\u0628\u0648\u062a', badge: '', icon: '\ud83e\ude99' },
-            { name: '/tax-mode', desc: '\u062a\u062d\u062f\u064a\u062f \u0646\u0645\u0637 \u0627\u0644\u0636\u0631\u064a\u0628\u0629', badge: '', icon: '\u2699\ufe0f' },
+            { name: '/account', desc: 'مخزونك وبياناتك — عرض وتصدير وحذف', badge: 'Economy', icon: '🎒' },
+            { name: '/remind', desc: 'تذكير شخصي مجدول بعد دقائق', badge: 'Economy', icon: '⏰' },
             { name: '/work', desc: '\u0627\u0639\u0645\u0644 \u0644\u062a\u0643\u0633\u0628 Star Coin', badge: '', icon: '\ud83d\udcbc' }
         ]},
         autoroles: { title: '\u0627\u0644\u0631\u062a\u0628 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0625\u0639\u0637\u0627\u0621 \u0627\u0644\u0631\u062a\u0628 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0623\u0648 \u0627\u0644\u062a\u0641\u0627\u0639\u0644', icon: '\ud83c\udf96\ufe0f', items: [
@@ -7072,7 +7061,6 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         admin: { title: '\u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0648\u0645\u062a\u0627\u0628\u0639\u0629 \u0637\u0627\u0642\u0645 \u0627\u0644\u0625\u062f\u0627\u0631\u0629', icon: '\u2699\ufe0f', items: [
             { name: '/set', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u062a\u062e\u0635\u064a\u0635 \u0627\u0644\u0628\u0648\u062a \u0648\u0644\u0648\u062d\u0627\u062a \u0627\u0644\u0625\u062f\u0627\u0631\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/set-jail', desc: '\u0625\u0639\u062f\u0627\u062f \u0648\u062a\u062e\u0635\u064a\u0635 \u0631\u062a\u0628\u0629 \u0648\u0631\u0648\u0645 \u0627\u0644\u0633\u062c\u0646', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u26d3\ufe0f' },
-            { name: '/set-logs', desc: '\u062a\u062d\u062f\u064a\u062f \u0631\u0648\u0645 \u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0627\u0644\u0634\u062a\u0645\u0644\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udcdc' },
             { name: '/set-prefix', desc: '\u062a\u063a\u064a\u064a\u0631 \u0631\u0645\u0632 \u0627\u0644\u0628\u0631\u0641\u0643\u0633 \u0627\u0644\u062e\u0627\u0635 \u0628\u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/set-shortcut', desc: '\u0648\u0636\u0639 \u0627\u062e\u062a\u0635\u0627\u0631 \u0644\u0623\u0645\u0631 \u0645\u0639\u064a\u0646', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/set-verification', desc: '\u0625\u0639\u062f\u0627\u062f \u0648\u062a\u0641\u0639\u064a\u0644 \u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u062d\u0642\u0642 \u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a \u0641\u064a \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2705' },
@@ -7174,19 +7162,19 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         for (var i = 0; i < filtered.length; i++) {
             var item = filtered[i];
             var en = isEn(item.name);
-            var bh = item.badge ? '<span class="px-2.5 py-0.5 bg-blue-800/60 text-white border border-blue-500/20 rounded-lg text-[10px] font-bold flex items-center gap-1"><span>' + escH(_t(item.badge)) + '</span><span>&#128737;</span></span>' : '';
+            var bh = item.badge ? '<span class="px-2.5 py-0.5 bg-blue-800/60 text-white border border-blue-500/20 rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap"><span>' + escH(_t(item.badge)) + '</span><span>&#128737;</span></span>' : '';
             html += '<div class="cmd-card-wrap border border-blue-500/20 rounded-2xl bg-[#0b1322] overflow-hidden transition hover:border-blue-500/20' + (en ? '' : ' opacity-50') + '" data-cmd="' + escH(item.name) + '">' +
                 '<div class="cmd-card-header p-4 flex items-center justify-between cursor-pointer select-none" data-cmd="' + escH(item.name) + '" onclick="window.toggleCmdAccordion(this, event)">' +
-                  '<div class="flex items-center gap-3">' +
+                  '<div class="flex items-center gap-3 shrink-0">' +
                     '<label class="toggle" onclick="event.stopPropagation();"><input type="checkbox" data-cmd="' + escH(item.name) + '"' + (en ? ' checked' : '') + '><span class="slider"></span></label>' +
                     '<button type="button" class="cmd-expand-btn text-gray-500 hover:text-blue-400 p-1 text-xs transition cursor-pointer" data-cmd="' + escH(item.name) + '" onclick="event.stopPropagation(); window.toggleCmdAccordion(this, event);">&#9660;</button>' +
                   '</div>' +
-                  '<div class="flex items-center gap-3">' +
-                    '<div class="text-right">' +
-                      '<div class="flex items-center justify-end gap-2">' + bh + '<span class="font-black text-white text-xs font-mono inline-block" dir="ltr">' + escH(item.name) + '</span></div>' +
-                      '<p class="text-[11px] text-white mt-0.5">' + escH(_t(item.desc)) + '</p>' +
+                  '<div class="flex items-center gap-3 min-w-0 flex-1 justify-end">' +
+                    '<div class="text-right min-w-0 flex-1">' +
+                      '<div class="flex items-center justify-end gap-2 min-w-0">' + bh + '<span class="font-black text-white text-xs font-mono inline-block truncate min-w-0 max-w-[220px]" dir="ltr" title="' + escH(item.name) + '">' + escH(item.name) + '</span></div>' +
+                      '<p class="text-[11px] text-white mt-0.5 leading-relaxed line-clamp-2">' + escH(_t(item.desc)) + '</p>' +
                     '</div>' +
-                    '<div class="w-9 h-9 rounded-xl bg-[#070d1d] border border-blue-500/20 flex items-center justify-center text-sm shadow-inner">' + (item.icon || '&#9881;') + '</div>' +
+                    '<div class="w-9 h-9 shrink-0 rounded-xl bg-[#070d1d] border border-blue-500/20 flex items-center justify-center text-sm shadow-inner">' + (item.icon || '&#9881;') + '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="cmd-accordion border-t border-blue-500/20 bg-[#070d1d] rounded-b-2xl text-right" data-cmd="' + escH(item.name) + '" data-no-i18n style="display:none;"></div>' +
@@ -14046,12 +14034,10 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     { name: 'slowmode',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'تحديد سرعة إرسال الرسائل بالثواني' },
                     { name: 'timeout',       cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'عزل / إسكات عضو مؤقتاً في السيرفر' },
                     { name: 'unban',         cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إلغاء حظر عضو من السيرفر' },
-                    { name: 'unbanall',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'فك الحظر الجماعي عن الأعضاء (حتى 1000)' },
                     { name: 'selfrole',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إنشاء لوحة أزرار اختيار الرتب التلقائية' },
                     { name: 'addemoji',      cat: 'general',    catLabel: '⚙️ عام',              desc: 'إضافة إيموجي مخصصة للسيرفر دفعة واحدة' },
                     { name: 'unhide',        cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إظهار الروم الحالي وإلغاء إخفائه' },
                     { name: 'unlock',        cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'فتح الروم الحالي' },
-                    { name: 'untimeout',     cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'فك العزل عن عضو في السيرفر' },
                     { name: 'warn',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إدارة تحذيرات الأعضاء' },
                     // 🔐 الحماية والأمان
                     { name: 'anti-ban',          cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من الباند' },
@@ -14059,7 +14045,6 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     { name: 'anti-delete-roles', cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من حذف الرتب' },
                     { name: 'anti-delete-rooms', cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من حذف الرومات' },
                     { name: 'protection-status', cat: 'protection', catLabel: '🔐 الحماية',   desc: 'عرض حالة أنظمة الحماية' },
-                    { name: 'set-protect-logs',  cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تعيين روم لسجلات الحماية والنوك' },
                     // 👋 الترحيب والمغادرة
                     { name: 'set-welcome', cat: 'welcome', catLabel: '👋 الترحيب', desc: 'إعداد نظام الترحيب' },
                     // 💬 الرد التلقائي
@@ -14074,7 +14059,6 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     { name: 'delete',            cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'حذف التذكرة فوراً' },
                     { name: 'remove-user',       cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إزالة عضو من التذكرة' },
                     { name: 'rename',            cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إعادة تسمية التذكرة' },
-                    { name: 'set-ticket-log',    cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'تحديد روم سجلات التذاكر' },
                     { name: 'setup-rating',      cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'تفعيل نظام التقييم في التذاكر' },
                     { name: 'ticket',            cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'أوامر إدارة التذاكر المتقدمة' },
                     { name: 'ticket-setup',      cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إعداد لوحة تذاكر مخصصة بالكامل' },
@@ -14088,10 +14072,9 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     { name: 'bank',         cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'نظام البنك' },
                     { name: 'daily',        cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'احصل على مكافأتك اليومية' },
                     { name: 'pay',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحويل عملات Orbit إلى عضو آخر' },
-                    { name: 'set-tax-line', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحديد خط لروم الضريبة' },
-                    { name: 'set-tax-room', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحديد روم حساب الضريبة' },
                     { name: 'tax',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'حساب ضريبة بروبوت' },
-                    { name: 'tax-mode',     cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحديد نمط الضريبة' },
+                    { name: 'account', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'مخزونك وبياناتك: عرض وتصدير وحذف' },
+                    { name: 'remind', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تذكير شخصي مجدول بعد دقائق' },
                     { name: 'work',         cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'اعمل لتكسب Star Coin' },
                     // 🎖️ الرتب التلقائية
                     { name: 'set-autorole',  cat: 'autoroles', catLabel: '🎖️ الرتب التلقائية', desc: 'تعيين الرتبة التلقائية للأعضاء الجدد' },
@@ -14121,7 +14104,6 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     // ⚙️ الإدارة والسجلات
                     { name: 'set',              cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'إعدادات وتخصيص البوت ولوحات الإدارة' },
                     { name: 'set-jail',         cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'إعداد وتخصيص رتبة وروم السجن' },
-                    { name: 'set-logs',         cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'تحديد روم السجلات الشتملة' },
                     { name: 'set-prefix',       cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'تغيير رمز البرفكس الخاص بالسيرفر' },
                     { name: 'set-shortcut',     cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'وضع اختصار لأمر معين' },
                     { name: 'set-verification', cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'إعداد وتفعيل نظام التحقق التفاعلي في السيرفر' },
@@ -14131,8 +14113,6 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     // ⚙️ الأوامر العامة
                     { name: 'add-autoline-channel',    cat: 'general', catLabel: '⚙️ عام', desc: 'اضافة روم خط تلقائي' },
                     { name: 'add-nadeko-room',         cat: 'general', catLabel: '⚙️ عام', desc: 'اضافة روم لتفعيل خاصية ناديكو' },
-                    { name: 'ai',                      cat: 'general', catLabel: '⚙️ عام', desc: 'التحدث مع الذكاء الاصطناعي (Nebula AI)' },
-                    { name: 'ask',                     cat: 'general', catLabel: '⚙️ عام', desc: 'اسأل ذكاء Nebula الاصطناعي أي سؤال!' },
                     { name: 'avatar',                  cat: 'general', catLabel: '⚙️ عام', desc: 'عرض صورة حسابك أو حساب عضو آخر' },
                     { name: 'banner',                  cat: 'general', catLabel: '⚙️ عام', desc: 'عرض بنر حسابك أو حساب عضو آخر' },
                     { name: 'copy-emoji',              cat: 'general', catLabel: '⚙️ عام', desc: 'نسخ إيموجي وإضافته للسيرفر' },
@@ -14171,12 +14151,12 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
 
                 const cmdCards = helpCommands.map(cmd => {
                     const c = catColors[cmd.cat] || catColors.general;
-                    return '<div class="help-card border ' + c.border + ' ' + c.bg + ' rounded-2xl p-4 flex flex-col gap-2 hover:scale-[1.02] transition-transform cursor-default" data-cat="' + cmd.cat + '" data-name="' + cmd.name + '" data-desc="' + cmd.desc.replace(/"/g, '&quot;') + '">'
-                        + '<div class="flex items-center justify-between gap-2">'
-                        + '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + c.badge + '">' + cmd.catLabel + '</span>'
-                        + '<code class="' + c.text + ' font-bold text-sm font-mono">/' + cmd.name + '</code>'
+                    return '<div class="help-card border ' + c.border + ' ' + c.bg + ' rounded-2xl p-4 flex flex-col gap-2 hover:scale-[1.02] transition-transform cursor-default min-w-0" data-cat="' + cmd.cat + '" data-name="' + cmd.name + '" data-desc="' + cmd.desc.replace(/"/g, '&quot;') + '">'
+                        + '<div class="flex items-center justify-between gap-2 min-w-0">'
+                        + '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ' + c.badge + '">' + cmd.catLabel + '</span>'
+                        + '<code class="' + c.text + ' font-bold text-sm font-mono truncate min-w-0" dir="ltr" title="/' + cmd.name + '">/' + cmd.name + '</code>'
                         + '</div>'
-                        + '<p class="text-gray-300 text-xs leading-relaxed text-right">' + cmd.desc + '</p>'
+                        + '<p class="text-gray-300 text-xs leading-relaxed text-right line-clamp-2">' + cmd.desc + '</p>'
                         + '</div>';
                 }).join('');
 
