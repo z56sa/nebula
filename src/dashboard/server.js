@@ -6804,6 +6804,15 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         </div>
     </div>
 
+    <style>
+    .commands-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;max-width:1100px;margin-inline:auto}
+    .commands-main{min-width:0}
+    .commands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+    .command-card{min-width:0}
+    .categories-panel{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden}
+    html,body{overflow-x:hidden}
+    @media (max-width:900px){.commands-layout{grid-template-columns:minmax(0,1fr)} .categories-panel{position:static;max-height:none;overflow-x:auto;overflow-y:hidden}}
+    </style>
     <!-- Search & Filter Bar -->
     <div class="flex items-center justify-between gap-4 sticky top-3 z-20 rounded-2xl p-2 -mx-1" style="background:rgba(7,13,29,.94);backdrop-filter:blur(8px)">
         <div class="flex items-center gap-1.5 bg-[#0b1322] border border-blue-500/20 p-1 rounded-xl">
@@ -6818,10 +6827,10 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     </div>
 
     <!-- Main Grid -->
-    <div class="flex flex-col lg:flex-row gap-5 items-start w-full" style="max-width:1100px;margin-inline:auto">
+    <div class="commands-layout">
 
         <!-- Sidebar: Categories -->
-        <div class="w-full lg:w-[280px] lg:shrink-0 flex lg:flex-col flex-row gap-1.5 bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl lg:sticky lg:top-4 lg:max-h-[calc(100vh-130px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto [scrollbar-width:none]">
+        <div class="categories-panel flex flex-row lg:flex-col gap-1.5 bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl [scrollbar-width:none]">
             <div class="hidden lg:flex items-center justify-end gap-1.5 text-xs font-black text-white px-2 py-1.5 border-b border-blue-500/20 mb-1 sticky top-0 bg-[#0b1322] z-10">
                 <span>الأقسام والأنظمة</span><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg></span>
             </div>
@@ -6903,7 +6912,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         </div>
 
         <!-- Commands Display Area -->
-        <div class="flex-1 min-w-0 w-full space-y-4">
+        <div class="commands-main space-y-4">
             <!-- Active Category Header -->
             <div class="bg-[#0b1322] border border-blue-500/20 p-4 rounded-2xl flex items-center justify-between shadow-xl">
                 <div class="flex items-center gap-2">
@@ -7205,18 +7214,18 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                     '<span class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono shrink-0" data-sec-count="' + escH(cat) + '">' + enCount + '/' + cdata.items.length + '</span>' +
                   '</div>' +
                   '<div class="flex items-center gap-1.5 shrink-0">' +
-                    '<button type="button" onclick="window.toggleSectionCmds(\'' + cat + '\',true)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تفعيل الكل</button>' +
-                    '<button type="button" onclick="window.toggleSectionCmds(\'' + cat + '\',false)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تعطيل الكل</button>' +
+                    '<button type="button" onclick="window.toggleSectionCmds(\\'' + cat + '\\',true)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تفعيل الكل</button>' +
+                    '<button type="button" onclick="window.toggleSectionCmds(\\'' + cat + '\\',false)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تعطيل الكل</button>' +
                   '</div>' +
                 '</div>' +
-                '<div class="grid gap-3" style="grid-template-columns:repeat(auto-fill,minmax(380px,1fr))">';
+                '<div class="commands-grid">';
             var usedIcons = {};
             for (var i = 0; i < items.length; i++) {
                 var item = items[i];
                 var en = isEn(item.name);
                 var bh = item.badge ? '<span class="px-2 py-0.5 bg-blue-800/60 text-white border border-blue-500/20 rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap">' + ICON_SVG('shield', 12) + '<span>' + escH(_t(item.badge)) + '</span></span>' : '';
                 var iconId = cmdIconFor(item.name, cat, usedIcons);
-                html += '<div class="cmd-card-wrap border border-blue-500/20 rounded-2xl bg-[#0b1322] overflow-hidden transition hover:border-blue-500/40' + (en ? '' : ' opacity-50') + '" data-cmd="' + escH(item.name) + '">' +
+                html += '<div class="cmd-card-wrap command-card border border-blue-500/20 rounded-2xl bg-[#0b1322] overflow-hidden transition hover:border-blue-500/40' + (en ? '' : ' opacity-50') + '" data-cmd="' + escH(item.name) + '">' +
                     '<div class="cmd-card-header px-3 py-2.5 flex items-center gap-3 cursor-pointer select-none min-h-[64px]" data-cmd="' + escH(item.name) + '" onclick="window.toggleCmdAccordion(this, event)">' +
                       '<div class="w-10 h-10 shrink-0 rounded-xl bg-[#070d1d] border border-blue-500/25 flex items-center justify-center text-white shadow-inner">' + ICON_SVG(iconId, 20) + '</div>' +
                       '<div class="text-right min-w-0 flex-1">' +
