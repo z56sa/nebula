@@ -447,7 +447,6 @@ module.exports = function (app, client) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{if(localStorage.getItem('nebula_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="/dashboard-home.css">
 </head>
 <body>
@@ -574,7 +573,6 @@ module.exports = function (app, client) {
             <div class="top-actions">
                 <span class="updated">آخر تحديث <b>${_nowLabel}</b></span>
                 <button type="button" class="btn btn-soft btn-sm nebula-lang-toggle-btn" title="لغة الواجهة / Interface language" aria-label="تغيير لغة الواجهة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
-                <button type="button" class="btn btn-soft btn-sm" id="spaThemeToggle" title="الوضع الفاتح" aria-label="الوضع الفاتح / الوضع الداكن"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><use id="spaThemeUse" href="#d-sun"></use></svg></button>
             </div>
         </header>
 
@@ -1222,25 +1220,7 @@ module.exports = function (app, client) {
 </div>
 
 <script>
-function _spaApplyTheme(t) {
-    var root = document.documentElement;
-    if (t === 'light') root.setAttribute('data-theme', 'light');
-    else root.removeAttribute('data-theme');
-    try { localStorage.setItem('nebula_theme', t); } catch (e) {}
-    var use = document.getElementById('spaThemeUse');
-    if (use) use.setAttribute('href', t === 'light' ? '#d-moon' : '#d-sun');
-}
 (function () {
-    var btn = document.getElementById('spaThemeToggle');
-    try {
-        var saved = null;
-        try { saved = localStorage.getItem('nebula_theme'); } catch (e) {}
-        _spaApplyTheme(saved === 'light' ? 'light' : 'dark');
-    } catch (e) {}
-    if (btn) btn.addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        _spaApplyTheme(cur === 'light' ? 'dark' : 'light');
-    });
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('/sw.js').catch(function () {});
@@ -16491,9 +16471,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>${escHtml(guild.name || "Nebula'BOT")} | Nebula Dashboard</title>
-                <script>try{if(localStorage.getItem('nebula_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
                 <script src="https://cdn.tailwindcss.com"></script>
-                <link rel="stylesheet" href="/manage-light.css">
 
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -16701,28 +16679,6 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span>EN / AR</span>
                         </button>
-                        <button type="button" id="manageThemeToggle" class="h-9 px-2.5 rounded-xl flex items-center" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="الوضع الفاتح / Dark mode" aria-label="الوضع الفاتح / الداكن"><svg id="manageThemeIcon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
-                        <script>
-                        (function () {
-                          var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
-                          var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-                          function apply(t) {
-                            if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
-                            else document.documentElement.removeAttribute('data-theme');
-                            try { localStorage.setItem('nebula_theme', t); } catch (e) {}
-                            var ic = document.getElementById('manageThemeIcon');
-                            if (ic) ic.innerHTML = t === 'light' ? MOON : SUN;
-                          }
-                          var saved = 'dark';
-                          try { saved = localStorage.getItem('nebula_theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
-                          apply(saved);
-                          var btn = document.getElementById('manageThemeToggle');
-                          if (btn) btn.addEventListener('click', function () {
-                            var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-                            apply(cur === 'light' ? 'dark' : 'light');
-                          });
-                        })();
-                        </script>
                         <a href="/dashboard" class="hidden sm:inline-flex h-9 px-3 items-center rounded-xl text-[10.5px] font-bold" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.35)">السيرفرات</a>
                     </div>
                 </header>
