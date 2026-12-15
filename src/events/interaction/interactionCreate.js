@@ -27,6 +27,10 @@ module.exports = {
   name: 'interactionCreate',
   async execute(interaction, client) {
     try {
+      // 🩺 حساس دخول التحقق: يثبت وصول الحدث للمعالج قبل أي انتظار
+      if (interaction.isButton() && ['btn_start_verification', 'btn_quick_verify', 'verify_button', 'verify_member'].includes(interaction.customId) && interaction.guildId) {
+        try { caseService.logVerificationAttempt(db.db, interaction.guildId, interaction.user.id, 'started', 'button', interaction.customId); } catch (e) {}
+      }
       if (await autoHealer.handleInteraction(interaction)) return;
 
       // Autocomplete (اختيارات اللغة في set-language / set language)
