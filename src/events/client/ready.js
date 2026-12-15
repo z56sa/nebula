@@ -96,7 +96,7 @@ module.exports = {
               content: '<@&1561349486695948309>',
               embeds: [{
                 color: 0x8b5cf6,
-                title: isAr ? `${E.levelup} ${E.online} ${client.user.username} متصل الآن!` : `${E.levelup} ${E.online} ${client.user.username} is now Online!`,
+                title: isAr ? `${E.levelup} ${client.user.username} متصل الآن!` : `${E.levelup} ${client.user.username} is now Online!`,
                 description: isAr
                   ? `البوت يعمل حاليًا وبكامل كفاءته عبر **${client.guilds.cache.size}** سيرفر.`
                   : `Bot is up and running across **${client.guilds.cache.size}** server(s).`,
