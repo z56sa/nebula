@@ -22,7 +22,7 @@ const FALLBACKS = {
   rocket: '🚀', fun: '🎮', dice: '🎲', refresh: '🔄', pin: '📌',
   copy: '📋', language: '🌐', speed: '⚡', heart: '❤️', calendar: '📅',
   folder: '📁', target: '🎯', point: '👉', edit: '✏️', roleshop: '🛒',
-  download: '⬇️', upload: '⬆️', save: '💾',
+  download: '⬇️', upload: '⬆️', save: '💾', levelup: '🔼',
 };
 
 function loadRaw() {
