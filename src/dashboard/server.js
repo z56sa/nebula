@@ -6805,7 +6805,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     </div>
 
     <!-- Search & Filter Bar -->
-    <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4 sticky top-3 z-20 rounded-2xl p-2 -mx-1" style="background:rgba(7,13,29,.94);backdrop-filter:blur(8px)">
         <div class="flex items-center gap-1.5 bg-[#0b1322] border border-blue-500/20 p-1 rounded-xl">
             <button type="button" id="btnFilterDisabled" onclick="window.filterCmdStatus('disabled')" class="px-3 py-1 rounded-lg text-xs font-bold text-white hover:text-gray-300 transition cursor-pointer">معطل</button>
             <button type="button" id="btnFilterEnabled" onclick="window.filterCmdStatus('enabled')" class="px-3 py-1 rounded-lg text-xs font-bold text-white hover:text-gray-300 transition cursor-pointer">مفعل</button>
@@ -6818,101 +6818,101 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     </div>
 
     <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div class="flex flex-col lg:flex-row gap-5 items-start w-full" style="max-width:1100px;margin-inline:auto">
 
         <!-- Sidebar: Categories -->
-        <div class="lg:col-span-1 space-y-1.5 bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl h-fit max-h-[750px] overflow-y-auto">
-            <div class="flex items-center justify-end gap-1.5 text-xs font-black text-white px-2 py-1.5 border-b border-blue-500/20 mb-1 sticky top-0 bg-[#0b1322] z-10">
+        <div class="w-full lg:w-[280px] lg:shrink-0 flex lg:flex-col flex-row gap-1.5 bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl lg:sticky lg:top-4 lg:max-h-[calc(100vh-130px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto [scrollbar-width:none]">
+            <div class="hidden lg:flex items-center justify-end gap-1.5 text-xs font-black text-white px-2 py-1.5 border-b border-blue-500/20 mb-1 sticky top-0 bg-[#0b1322] z-10">
                 <span>الأقسام والأنظمة</span><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg></span>
             </div>
-            <button type="button" id="btnCatAll" onclick="window.switchCmdCategory('all')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer">
+            <button type="button" id="btnCatAll" onclick="window.switchCmdCategory('all')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer">
                 <span id="badgeCatAll" class="px-2 py-0.5 bg-white/20 text-white rounded-lg text-[10px] font-mono">98/98</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg></span><span>جميع الأوامر</span></span>
             </button>
-            <button type="button" id="btnCatGeneral" onclick="window.switchCmdCategory('general')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatGeneral" onclick="window.switchCmdCategory('general')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatGeneral" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">20/20</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الأوامر العامة</span></span>
             </button>
-            <button type="button" id="btnCatModeration" onclick="window.switchCmdCategory('moderation')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatModeration" onclick="window.switchCmdCategory('moderation')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatModeration" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">17/17</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span><span>الإشراف والعقوبات</span></span>
             </button>
-            <button type="button" id="btnCatProtection" onclick="window.switchCmdCategory('protection')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatProtection" onclick="window.switchCmdCategory('protection')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatProtection" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">6/6</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>الحماية والأمان</span></span>
             </button>
-            <button type="button" id="btnCatWelcome" onclick="window.switchCmdCategory('welcome')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatWelcome" onclick="window.switchCmdCategory('welcome')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatWelcome" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg></span><span>الترحيب والمغادرة</span></span>
             </button>
-            <button type="button" id="btnCatAutoresponder" onclick="window.switchCmdCategory('autoresponder')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatAutoresponder" onclick="window.switchCmdCategory('autoresponder')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutoresponder" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoreply"/></svg></span><span>الرد التلقائي</span></span>
             </button>
-            <button type="button" id="btnCatTickets" onclick="window.switchCmdCategory('tickets')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatTickets" onclick="window.switchCmdCategory('tickets')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatTickets" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">10/10</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></span><span>نظام التذاكر</span></span>
             </button>
-            <button type="button" id="btnCatLevels" onclick="window.switchCmdCategory('levels')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatLevels" onclick="window.switchCmdCategory('levels')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatLevels" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg></span><span>المستويات & XP</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg></span><span>المستويات & XP</span></span>
             </button>
-            <button type="button" id="btnCatEconomy" onclick="window.switchCmdCategory('economy')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatEconomy" onclick="window.switchCmdCategory('economy')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatEconomy" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
-                <span class="flex items-center gap-1.5"><span>الاقتصاد والمال</span><span>Orbit </span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-economy"/></svg></span><span>الاقتصاد والمال</span></span>
             </button>
-            <button type="button" id="btnCatAutoroles" onclick="window.switchCmdCategory('autoroles')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatAutoroles" onclick="window.switchCmdCategory('autoroles')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutoroles" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span><span>الرتب التلقائية</span></span>
             </button>
-            <button type="button" id="btnCatGiveaways" onclick="window.switchCmdCategory('giveaways')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatGiveaways" onclick="window.switchCmdCategory('giveaways')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatGiveaways" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></span><span>قيف اواي</span></span>
             </button>
-            <button type="button" id="btnCatGames" onclick="window.switchCmdCategory('games')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatGames" onclick="window.switchCmdCategory('games')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatGames" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span><span>الألعاب والتحديات</span></span>
             </button>
-            <button type="button" id="btnCatInvites" onclick="window.switchCmdCategory('invites')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatInvites" onclick="window.switchCmdCategory('invites')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatInvites" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg></span><span>Invite Tracker</span></span>
             </a>
-            <a href="/dashboard/${guildId}/roleshop" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
+            <a href="/dashboard/${guildId}/roleshop" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg></span><span>متجر الرتب والأوسمة</span></span>
             </button>
-            <button type="button" id="btnCatApplications" onclick="window.switchCmdCategory('applications')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatApplications" onclick="window.switchCmdCategory('applications')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatApplications" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">3/3</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></span><span>التقديمات</span></span>
             </button>
-            <button type="button" id="btnCatSuggestions" onclick="window.switchCmdCategory('suggestions')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatSuggestions" onclick="window.switchCmdCategory('suggestions')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatSuggestions" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">7/7</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>الاقتراحات والشكاوي</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-suggestions"/></svg></span><span>الاقتراحات والشكاوي</span></span>
             </button>
-            <button type="button" id="btnCatAutomod" onclick="window.switchCmdCategory('automod')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatAutomod" onclick="window.switchCmdCategory('automod')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutomod" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-automod"/></svg></span><span>الرقابة التلقائية</span></span>
             </button>
-            <button type="button" id="btnCatTempvoice" onclick="window.switchCmdCategory('tempvoice')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatTempvoice" onclick="window.switchCmdCategory('tempvoice')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatTempvoice" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg></span><span>الرومات المؤقتة</span></span>
             </button>
-            <button type="button" id="btnCatAdmin" onclick="window.switchCmdCategory('admin')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+            <button type="button" id="btnCatAdmin" onclick="window.switchCmdCategory('admin')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAdmin" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
                 <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الإدارة والسجلات</span></span>
             </button>
         </div>
 
         <!-- Commands Display Area -->
-        <div class="lg:col-span-3 space-y-4">
+        <div class="flex-1 min-w-0 w-full space-y-4">
             <!-- Active Category Header -->
             <div class="bg-[#0b1322] border border-blue-500/20 p-4 rounded-2xl flex items-center justify-between shadow-xl">
                 <div class="flex items-center gap-2">
-                    <span id="cmdSaveIndicator" class="text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-1 rounded-lg opacity-0 transition-opacity duration-300">✓ حُفظ</span>
+                    <span id="cmdSaveIndicator" class="text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-1 rounded-lg opacity-0 transition-opacity duration-300"><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> حُفظ</span>
                     <button type="button" onclick="window.toggleAllCategoryCmds(false)" class="px-3.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                        <span>✕</span><span>تعطيل الكل</span>
+                        <span><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg></span><span>تعطيل الكل</span>
                     </button>
                     <button type="button" onclick="window.toggleAllCategoryCmds(true)" class="px-3.5 py-1.5 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                        <span>✓</span><span>تفعيل الكل</span>
+                        <span><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg></span><span>تفعيل الكل</span>
                     </button>
                 </div>
                 <div class="flex items-center gap-3">
@@ -6924,7 +6924,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 </div>
             </div>
             <!-- Commands List -->
-            <div id="cmdsListContainer" data-nebula-manual-lang="true" class="space-y-3"></div>
+            <div id="cmdsListContainer" data-nebula-manual-lang="true" class="space-y-8"></div>
         </div>
     </div>
 </div>
@@ -6932,7 +6932,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
 <script>
 (function() {
     var DB = {
-        general: { title: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0639\u0627\u0645\u0629', desc: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0648\u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0627\u0644\u0633\u064a\u0631\u0641\u0631', icon: '\u2699\ufe0f', items: [
+        general: { title: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0639\u0627\u0645\u0629', desc: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0648\u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0627\u0644\u0633\u064a\u0631\u0641\u0631', icon: '', items: [
             { name: '/add-autoline-channel', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u062e\u0637 \u062a\u0644\u0642\u0627\u0626\u064a', badge: '', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg>' },
             { name: '/add-nadeko-room', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u0644\u062a\u0641\u0639\u064a\u0644 \u062e\u0627\u0635\u064a\u0629 \u0646\u0627\u062f\u064a\u0643\u0648', badge: '', icon: '\ud83e\udd16' },
             { name: '/avatar', desc: '\u0639\u0631\u0636 \u0635\u0648\u0631\u0629 \u062d\u0633\u0627\u0628\u0643 \u0623\u0648 \u062d\u0633\u0627\u0628 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg>' },
@@ -6952,7 +6952,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/set-autoline-line', desc: '\u062a\u062d\u062f\u064a\u062f \u062e\u0637 \u0644\u0631\u0648\u0645', badge: '', icon: '\ud83d\udcdd' },
             { name: '/user', desc: '\u0639\u0631\u0636 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0644\u0639\u0636\u0648', badge: '', icon: '\ud83d\udc64' }
         ]},
-        moderation: { title: '\u0627\u0644\u0625\u0634\u0631\u0627\u0641 \u0648\u0627\u0644\u0639\u0642\u0648\u0628\u0627\u062a', desc: '\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0639\u0642\u0648\u0628\u0627\u062a \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u0629 \u0648\u0627\u0644\u0625\u0634\u0631\u0627\u0641 \u0648\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0623\u0639\u0636\u0627\u0621', icon: '\ud83d\udd28', items: [
+        moderation: { title: '\u0627\u0644\u0625\u0634\u0631\u0627\u0641 \u0648\u0627\u0644\u0639\u0642\u0648\u0628\u0627\u062a', desc: '\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0639\u0642\u0648\u0628\u0627\u062a \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u0629 \u0648\u0627\u0644\u0625\u0634\u0631\u0627\u0641 \u0648\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0623\u0639\u0636\u0627\u0621', icon: '', items: [
             { name: '/ban', desc: '\u062d\u0638\u0631 \u0639\u0636\u0648 \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83e\ude93' },
             { name: '/clear', desc: '\u062d\u0630\u0641 \u0631\u0633\u0627\u0626\u0644 \u0645\u0646 \u0627\u0644\u0642\u0646\u0627\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\uddd1\ufe0f' },
             { name: '/hide', desc: '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a \u0639\u0646 \u0627\u0644\u0623\u0639\u0636\u0627\u0621', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc41\ufe0f' },
@@ -6977,23 +6977,23 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/unlock', desc: '\u0641\u062a\u062d \u0627\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udd13' },
             { name: '/warn', desc: '\u0625\u062f\u0627\u0631\u0629 \u062a\u062d\u0630\u064a\u0631\u0627\u062a \u0627\u0644\u0623\u0639\u0636\u0627\u0621', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u26a0\ufe0f' },
         ]},
-        protection: { title: '\u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0648\u0627\u0644\u0623\u0645\u0627\u0646', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u062a\u062e\u0631\u064a\u0628 \u0648\u0627\u0644\u0628\u0648\u062a\u0627\u062a \u0648\u0627\u0644\u0646\u0648\u0643', icon: '\ud83d\udee1\ufe0f', items: [
+        protection: { title: '\u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0648\u0627\u0644\u0623\u0645\u0627\u0646', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u062a\u062e\u0631\u064a\u0628 \u0648\u0627\u0644\u0628\u0648\u062a\u0627\u062a \u0648\u0627\u0644\u0646\u0648\u0643', icon: '', items: [
             { name: '/anti-ban', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u0628\u0627\u0646\u062f', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/anti-bots', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u0628\u0648\u062a\u0627\u062a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83e\udd16' },
             { name: '/anti-delete-roles', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u062d\u0630\u0641 \u0627\u0644\u0631\u062a\u0628', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/anti-delete-rooms', desc: '\u062a\u0633\u0637\u064a\u0628 \u0646\u0638\u0627\u0645 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u062d\u0630\u0641 \u0627\u0644\u0631\u0648\u0645\u0627\u062a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/protection-status', desc: '\u0639\u0631\u0636 \u062d\u0627\u0644\u0629 \u0623\u0646\u0638\u0645\u0629 \u0627\u0644\u062d\u0645\u0627\u064a\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
         ]},
-        welcome: { title: '\u0627\u0644\u062a\u0631\u062d\u064a\u0628 \u0648\u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0631\u0633\u0627\u0626\u0644 \u0648\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0644\u062a\u0631\u062d\u064a\u0628 \u0648\u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629', icon: '\ud83d\udc4b', items: [
+        welcome: { title: '\u0627\u0644\u062a\u0631\u062d\u064a\u0628 \u0648\u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0631\u0633\u0627\u0626\u0644 \u0648\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0644\u062a\u0631\u062d\u064a\u0628 \u0648\u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629', icon: '', items: [
             { name: '/set-welcome', desc: '\u0625\u0639\u062f\u0627\u062f \u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0631\u062d\u064a\u0628', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udf89' }
         ]},
-        autoresponder: { title: '\u0627\u0644\u0631\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a', desc: '\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0631\u062f\u0648\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0648\u0627\u0644\u062c\u0645\u0644', icon: '\ud83d\udcac', items: [
+        autoresponder: { title: '\u0627\u0644\u0631\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a', desc: '\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0631\u062f\u0648\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0648\u0627\u0644\u062c\u0645\u0644', icon: '', items: [
             { name: '/auto-responder', desc: '\u0625\u062f\u0627\u0631\u0629 \u0646\u0638\u0627\u0645 \u0627\u0644\u0631\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/autoreply-add', desc: '\u0644\u0627\u0636\u0627\u0641\u0629 \u0631\u062f \u062a\u0644\u0642\u0627\u0626\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/autoreply-list', desc: '\u0644\u0631\u0624\u064a\u0629 \u062c\u0645\u064a\u0639 \u0627\u0644\u0631\u062f\u0648\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udcdc' },
             { name: '/autoreply-remove', desc: '\u0644\u0627\u0632\u0627\u0644\u0629 \u0631\u062f \u062a\u0644\u0642\u0627\u0626\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u062f\u064a\u0629', icon: '\u2699\ufe0f' }
         ]},
-        tickets: { title: '\u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0630\u0627\u0643\u0631', desc: '\u0625\u0639\u062f\u0627\u062f \u0648\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u062a\u0630\u0627\u0643\u0631 \u0648\u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0641\u0646\u064a', icon: '\ud83c\udfab', items: [
+        tickets: { title: '\u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0630\u0627\u0643\u0631', desc: '\u0625\u0639\u062f\u0627\u062f \u0648\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u062a\u0630\u0627\u0643\u0631 \u0648\u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0641\u0646\u064a', icon: '', items: [
             { name: '/add-ticket-button', desc: '\u0625\u0631\u0633\u0627\u0644 \u0632\u0631 \u0627\u0644\u062a\u0630\u0643\u0631\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udfab' },
             { name: '/add-user', desc: '\u0625\u0636\u0627\u0641\u0629 \u0639\u0636\u0648 \u0644\u0644\u062a\u0630\u0643\u0631\u0629', badge: '', icon: '\u2795' },
             { name: '/close', desc: '\u0627\u063a\u0644\u0627\u0642 \u0627\u0644\u062a\u0630\u0643\u0631\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629', badge: '', icon: '\ud83d\udd12' },
@@ -7004,13 +7004,13 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/ticket', desc: '\u0623\u0648\u0627\u0645\u0631 \u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u062a\u0630\u0627\u0643\u0631 \u0627\u0644\u0645\u062a\u0642\u062f\u0645\u0629', badge: '', icon: '\ud83c\udfab' },
             { name: '/ticket-setup', desc: '\u0625\u0639\u062f\u0627\u062f \u0644\u0648\u062d\u0629 \u062a\u0630\u0627\u0643\u0631 \u0645\u062e\u0635\u0635\u0629 \u0628\u0627\u0644\u0643\u0627\u0645\u0644', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' }
         ]},
-        levels: { title: '\u0627\u0644\u0645\u0633\u062a\u0648\u064a\u0627\u062a & XP', desc: '\u0646\u0638\u0627\u0645 \u0646\u0642\u0627\u0637 \u0627\u0644\u062e\u0628\u0631\u0629 \u0648\u0627\u0644\u0645\u0633\u062a\u0648\u064a\u0627\u062a \u0648\u0627\u0644\u062a\u0631\u062a\u064a\u0628', icon: '\ud83c\udfc6', items: [
+        levels: { title: '\u0627\u0644\u0645\u0633\u062a\u0648\u064a\u0627\u062a & XP', desc: '\u0646\u0638\u0627\u0645 \u0646\u0642\u0627\u0637 \u0627\u0644\u062e\u0628\u0631\u0629 \u0648\u0627\u0644\u0645\u0633\u062a\u0648\u064a\u0627\u062a \u0648\u0627\u0644\u062a\u0631\u062a\u064a\u0628', icon: '', items: [
             { name: '/leaderboard', desc: '\u0639\u0631\u0636 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u062a\u0635\u062f\u0631\u064a\u0646', badge: '', icon: '\ud83c\udfc6' },
             { name: '/profile', desc: '\u0639\u0631\u0636 \u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0628\u0631\u0648\u0641\u0627\u064a\u0644 \u0648\u0627\u0644\u0647\u0648\u064a\u0629 \u0627\u0644\u0634\u062e\u0635\u064a\u0629', badge: '', icon: '\ud83d\udcb3' },
             { name: '/rank', desc: '\u0639\u0631\u0636 \u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0633\u062a\u0648\u0649 \u0648\u0646\u0642\u0627\u0637 \u0627\u0644\u062e\u0628\u0631\u0629', badge: '', icon: '\u2b50' },
             { name: '/setwallpaper', desc: '\u062a\u0639\u064a\u064a\u0646 \u062e\u0644\u0641\u064a\u0629 \u0645\u062e\u0635\u0635\u0629 \u0644\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0628\u0631\u0648\u0641\u0627\u064a\u0644', badge: '', icon: '\ud83d\uddbc\ufe0f' }
         ]},
-        economy: { title: '\u0627\u0644\u0627\u0642\u062a\u0635\u0627\u062f \u0648\u0627\u0644\u0645\u0627\u0644', desc: '\u0646\u0638\u0627\u0645 \u0627\u0644\u0631\u0635\u064a\u062f\u060c \u0627\u0644\u0628\u0646\u0643\u060c \u0627\u0644\u062a\u062d\u0648\u064a\u0644 \u0648\u0627\u0644\u0636\u0631\u0627\u0626\u0628', icon: '\ud83e\ude99', items: [
+        economy: { title: '\u0627\u0644\u0627\u0642\u062a\u0635\u0627\u062f \u0648\u0627\u0644\u0645\u0627\u0644', desc: '\u0646\u0638\u0627\u0645 \u0627\u0644\u0631\u0635\u064a\u062f\u060c \u0627\u0644\u0628\u0646\u0643\u060c \u0627\u0644\u062a\u062d\u0648\u064a\u0644 \u0648\u0627\u0644\u0636\u0631\u0627\u0626\u0628', icon: '', items: [
             { name: '/balance', desc: '\u0639\u0631\u0636 \u0631\u0635\u064a\u062f\u0643 \u0627\u0644\u062d\u0627\u0644\u064a \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u0627\u062a', badge: '', icon: '\ud83d\udcb0' },
             { name: '/bank', desc: '\u0646\u0638\u0627\u0645 \u0627\u0644\u0628\u0646\u0643', badge: '', icon: '\ud83c\udfe6' },
             { name: '/daily', desc: '\u0627\u062d\u0635\u0644 \u0639\u0644\u0649 \u0645\u0643\u0627\u0641\u0623\u062a\u0643 \u0627\u0644\u064a\u0648\u0645\u064a\u0629', badge: '', icon: '\ud83d\udcb5' },
@@ -7020,16 +7020,16 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/remind', desc: 'تذكير شخصي مجدول بعد دقائق', badge: 'Economy', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg>' },
             { name: '/work', desc: '\u0627\u0639\u0645\u0644 \u0644\u062a\u0643\u0633\u0628 Star Coin', badge: '', icon: '\ud83d\udcbc' }
         ]},
-        autoroles: { title: '\u0627\u0644\u0631\u062a\u0628 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0625\u0639\u0637\u0627\u0621 \u0627\u0644\u0631\u062a\u0628 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0623\u0648 \u0627\u0644\u062a\u0641\u0627\u0639\u0644', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>', items: [
+        autoroles: { title: '\u0627\u0644\u0631\u062a\u0628 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0625\u0639\u0637\u0627\u0621 \u0627\u0644\u0631\u062a\u0628 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0623\u0648 \u0627\u0644\u062a\u0641\u0627\u0639\u0644', icon: '', items: [
             { name: '/set-autorole', desc: '\u062a\u0639\u064a\u064a\u0646 \u0627\u0644\u0631\u062a\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621 \u0627\u0644\u062c\u062f\u062f', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/reaction-role', desc: '\u0625\u0646\u0634\u0627\u0621 \u0631\u0633\u0627\u0644\u0629 \u0625\u0639\u0637\u0627\u0621 \u0631\u062a\u0628\u0629 \u0628\u0632\u0631 \u062a\u0641\u0627\u0639\u0644\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udf96\ufe0f' },
             { name: '/new-panel', desc: '\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0646\u0644 \u0631\u062a\u0628 \u062c\u062f\u064a\u062f', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udd18' },
             { name: '/add-button', desc: '\u0625\u0636\u0627\u0641\u0629 \u0632\u0631 (\u0631\u062a\u0628\u0629 \u0623\u0648 \u0645\u0639\u0644\u0648\u0645\u0627\u062a) \u0644\u0631\u0633\u0627\u0644\u0629 \u0645\u062d\u062f\u062f\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udd18' }
         ]},
-        giveaways: { title: '\u0642\u064a\u0641 \u0627\u0648\u0627\u064a', desc: '\u0625\u062f\u0627\u0631\u0629 \u0645\u0633\u0627\u0628\u0642\u0627\u062a \u0648\u0633\u062d\u0648\u0628\u0627\u062a \u0627\u0644\u0642\u064a\u0641 \u0623\u0648\u0627\u064a', icon: '\ud83c\udf89', items: [
+        giveaways: { title: '\u0642\u064a\u0641 \u0627\u0648\u0627\u064a', desc: '\u0625\u062f\u0627\u0631\u0629 \u0645\u0633\u0627\u0628\u0642\u0627\u062a \u0648\u0633\u062d\u0648\u0628\u0627\u062a \u0627\u0644\u0642\u064a\u0641 \u0623\u0648\u0627\u064a', icon: '', items: [
             { name: '/giveaway', desc: '\u0625\u062f\u0627\u0631\u0629 \u0633\u062d\u0648\u0628\u0627\u062a \u0627\u0644\u0642\u064a\u0641 \u0623\u0648\u0627\u064a \u0627\u0644\u0645\u062a\u0642\u062f\u0645\u0629', badge: '', icon: '\ud83c\udf89' }
         ]},
-        games: { title: 'الألعاب والتحديات', desc: 'ألعاب التحدي والذكاء الجماعية في الشات', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg>', items: [
+        games: { title: 'الألعاب والتحديات', desc: 'ألعاب التحدي والذكاء الجماعية في الشات', icon: '', items: [
             { name: '/game', desc: 'ألعاب التحدي الجماعية (لعبة عشوائية)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-dice"/></svg>' },
             { name: '/game-capitals', desc: 'لعبة عواصم ودول (Capitals)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-capitals"/></svg>' },
             { name: '/game-words', desc: 'لعبة تفكيك وتركيب الكلمات (Words)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shuffle"/></svg>' },
@@ -7038,15 +7038,15 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/game-roulette', desc: 'لعبة الروليت الدوارة: العجلة تنتقل بين الأعضاء واللي تنط عليه يختار من يطرده — آخر ناجٍ يفوز', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-roulette"/></svg>' },
             { name: '/mafia', desc: 'لعبة المافيا الجماعية: أدوار سرية بالخاص ونقاش وتصويت (Mafia)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-mafia"/></svg>' }
         ]},
-        invites: { title: 'Invite Tracker', desc: '\u0645\u062a\u062a\u0628\u0639 \u062f\u0639\u0648\u0627\u062a \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0625\u062d\u0635\u0627\u0626\u064a\u0627\u062a \u0627\u0644\u062f\u0639\u0648\u0627\u062a', icon: '\ud83d\udd17', items: [
+        invites: { title: 'Invite Tracker', desc: '\u0645\u062a\u062a\u0628\u0639 \u062f\u0639\u0648\u0627\u062a \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0625\u062d\u0635\u0627\u0626\u064a\u0627\u062a \u0627\u0644\u062f\u0639\u0648\u0627\u062a', icon: '', items: [
             { name: '/invites', desc: '\u0623\u0648\u0627\u0645\u0631 \u0646\u0638\u0627\u0645 \u0645\u062a\u062a\u0628\u0639 \u0627\u0644\u062f\u0639\u0648\u0627\u062a (Invite Tracker)', badge: '', icon: '\ud83d\udd17' }
         ]},
-        applications: { title: '\u0627\u0644\u062a\u0642\u062f\u064a\u0645\u0627\u062a', desc: '\u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0642\u062f\u064a\u0645 \u0639\u0644\u0649 \u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062a', icon: '\ud83d\udcdd', items: [
+        applications: { title: '\u0627\u0644\u062a\u0642\u062f\u064a\u0645\u0627\u062a', desc: '\u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0642\u062f\u064a\u0645 \u0639\u0644\u0649 \u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062a', icon: '', items: [
             { name: '/apply', desc: '\u0641\u062a\u062d \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062a\u0642\u062f\u064a\u0645\u0627\u062a \u0623\u0648 \u0625\u0631\u0633\u0627\u0644 \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u062a\u0642\u062f\u064a\u0645\u0627\u062a \u0641\u064a \u0627\u0644\u0642\u0646\u0627\u0629', badge: '', icon: '\ud83d\udcdd' },
             { name: '/applications', desc: '\u0625\u062f\u0627\u0631\u0629 \u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0642\u062f\u064a\u0645\u0627\u062a \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udcdd' },
             { name: '/dm-mode', desc: '\u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062a\u0642\u062f\u064a\u0645 \u0628\u0627\u0644\u062e\u0627\u0635', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udcec' }
         ]},
-        suggestions: { title: '\u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d\u0627\u062a \u0648\u0627\u0644\u0634\u0643\u0627\u0648\u064a', desc: '\u0646\u0638\u0627\u0645 \u0627\u0633\u062a\u0642\u0628\u0627\u0644 \u0648\u062a\u0646\u0633\u064a\u0642 \u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d\u0627\u062a \u0648\u0627\u0644\u0622\u0631\u0627\u0621', icon: '\ud83d\udca1', items: [
+        suggestions: { title: '\u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d\u0627\u062a \u0648\u0627\u0644\u0634\u0643\u0627\u0648\u064a', desc: '\u0646\u0638\u0627\u0645 \u0627\u0633\u062a\u0642\u0628\u0627\u0644 \u0648\u062a\u0646\u0633\u064a\u0642 \u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d\u0627\u062a \u0648\u0627\u0644\u0622\u0631\u0627\u0621', icon: '', items: [
             { name: '/feedback-mode', desc: '\u062a\u062d\u062f\u064a\u062f \u0646\u0645\u0637 \u0627\u0644\u0622\u0631\u0627\u0621', badge: '', icon: '\ud83d\udca1' },
             { name: '/set-feedback-line', desc: '\u062a\u062d\u062f\u064a\u062f \u062e\u0637 \u0644\u0631\u0648\u0645 \u0627\u0644\u0622\u0631\u0627\u0621', badge: '', icon: '\ud83d\udca1' },
             { name: '/set-feedback-room', desc: '\u062a\u062d\u062f\u064a\u062f \u0631\u0648\u0645 \u0627\u0644\u0622\u0631\u0627\u0621', badge: '', icon: '\ud83d\udca1' },
@@ -7055,13 +7055,13 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/suggest', desc: '\u062a\u0642\u062f\u064a\u0645 \u0627\u0642\u062a\u0631\u0627\u062d \u0623\u0648 \u0641\u0643\u0631\u0629 \u0644\u062a\u0637\u0648\u064a\u0631 \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '', icon: '\ud83d\udca1' },
             { name: '/suggestion-mode', desc: '\u062a\u062d\u062f\u064a\u062f \u0646\u0645\u0637 \u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d\u0627\u062a', badge: '', icon: '\ud83d\udca1' }
         ]},
-        automod: { title: '\u0627\u0644\u0631\u0642\u0627\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 AutoMod \u0644\u0645\u0646\u0639 \u0627\u0644\u0633\u0628 \u0648\u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u0633\u0628\u0627\u0645', icon: '\ud83e\udd16', items: [
+        automod: { title: '\u0627\u0644\u0631\u0642\u0627\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 AutoMod \u0644\u0645\u0646\u0639 \u0627\u0644\u0633\u0628 \u0648\u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u0633\u0628\u0627\u0645', icon: '', items: [
             { name: '/automod', desc: '\u0625\u062f\u0627\u0631\u0629 \u0648\u062a\u062e\u0635\u064a\u0635 \u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u0631\u0642\u0627\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0627\u0644\u0630\u0643\u064a\u0629 (Auto-Mod)', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' }
         ]},
-        tempvoice: { title: '\u0627\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0645\u0624\u0642\u062a\u0629', desc: '\u0625\u0646\u0634\u0627\u0621 \u0648\u062a\u062e\u0635\u064a\u0635 \u0631\u0648\u0645\u0627\u062a \u0635\u0648\u062a\u064a\u0629 \u0645\u0624\u0642\u062a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voicechannels"/></svg>', items: [
+        tempvoice: { title: '\u0627\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0645\u0624\u0642\u062a\u0629', desc: '\u0625\u0646\u0634\u0627\u0621 \u0648\u062a\u062e\u0635\u064a\u0635 \u0631\u0648\u0645\u0627\u062a \u0635\u0648\u062a\u064a\u0629 \u0645\u0624\u0642\u062a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621', icon: '', items: [
             { name: '/set-tempvoice', desc: '\u062a\u0639\u064a\u064a\u0646 \u0631\u0648\u0645 \u0627\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0635\u0648\u062a\u064a\u0629 \u0627\u0644\u0645\u0624\u0642\u062a\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udfa4' }
         ]},
-        admin: { title: '\u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0648\u0645\u062a\u0627\u0628\u0639\u0629 \u0637\u0627\u0642\u0645 \u0627\u0644\u0625\u062f\u0627\u0631\u0629', icon: '\u2699\ufe0f', items: [
+        admin: { title: '\u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0648\u0645\u062a\u0627\u0628\u0639\u0629 \u0637\u0627\u0642\u0645 \u0627\u0644\u0625\u062f\u0627\u0631\u0629', icon: '', items: [
             { name: '/set', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u062a\u062e\u0635\u064a\u0635 \u0627\u0644\u0628\u0648\u062a \u0648\u0644\u0648\u062d\u0627\u062a \u0627\u0644\u0625\u062f\u0627\u0631\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/set-jail', desc: '\u0625\u0639\u062f\u0627\u062f \u0648\u062a\u062e\u0635\u064a\u0635 \u0631\u062a\u0628\u0629 \u0648\u0631\u0648\u0645 \u0627\u0644\u0633\u062c\u0646', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u26d3\ufe0f' },
             { name: '/set-prefix', desc: '\u062a\u063a\u064a\u064a\u0631 \u0631\u0645\u0632 \u0627\u0644\u0628\u0631\u0641\u0643\u0633 \u0627\u0644\u062e\u0627\u0635 \u0628\u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
@@ -7137,6 +7137,36 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         return txt;
     }
 
+    function ICON_SVG(id, size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-' + id + '"/></svg>';
+    }
+    var CAT_ICONS = { all: 'commands', general: 'general', moderation: 'moderation', protection: 'shield', welcome: 'welcome', autoresponder: 'autoreply', tickets: 'ticket', levels: 'levels', economy: 'economy', autoroles: 'autoroles', giveaways: 'giveaway', games: 'fun', invites: 'invite', applications: 'applications', suggestions: 'suggestions', automod: 'automod', tempvoice: 'clock', admin: 'general' };
+    var CMD_ICON_TABLE = { 'ping': 'pulse', 'add-autoline-channel': 'megaphone', 'remove-autoline-channel': 'megaphoneoff', 'add-nadeko-room': 'bot', 'remove-nadeko-room': 'botoff', 'avatar': 'avatar', 'banner': 'colors', 'come': 'welcome', 'copy-emoji': 'emojispam', 'addemoji': 'emojispam', 'ai': 'ai', 'ask': 'ask', 'roles': 'roles', 'say': 'say', 'send': 'send', 'server': 'server', 'set-autoline-line': 'divider', 'user': 'user', 'ban': 'ban', 'unban': 'unban', 'kick': 'kick', 'clear': 'eraser', 'slowmode': 'slowmode', 'timeout': 'timeout', 'unhide': 'eyeoff', 'hide': 'eye', 'selfrole': 'selfrole', 'anti-new-accounts': 'kick', 'auto-protection': 'shield', 'ticket-form': 'ticket', 'ticket': 'ticket', 'ticket-setup': 'general', 'customcmd': 'commands', 'rename': 'edit', 'setup-rating': 'star', 'leaderboard': 'trophy', 'profile': 'idcard', 'rank': 'star', 'setwallpaper': 'wallpaper', 'balance': 'wallet', 'bank': 'bank', 'daily': 'daily', 'mafia': 'mafia', 'invites': 'invite', 'apply': 'applications', 'applications': 'applications', 'add-ticket-button': 'plus', 'delete': 'trash', 'close': 'x', 'dm-mode': 'mail', 'feedback-mode': 'feedback', 'set-feedback-line': 'divider', 'set-feedback-room': 'room', 'set-suggestions-line': 'divider', 'set-suggestions-room': 'room' };
+    var CMD_ICON_KW = [['remove', 'minus'], ['user', 'user'], ['jail', 'lock'], ['prefix', 'prefix'], ['shortcut', 'invite'], ['verif', 'shield'], ['logs', 'logs'], ['staff', 'modroles'], ['top', 'trophy'], ['capitals', 'capitals'], ['words', 'shuffle'], ['fast', 'speed'], ['gartic', 'edit'], ['roulette', 'roulette'], ['unlock', 'unlock'], ['unban', 'unban'], ['timeout', 'timeout'], ['slowmode', 'slowmode'], ['invite', 'invite'], ['level', 'levels'], ['xp', 'levels'], ['giveaway', 'giveaway'], ['ticket', 'ticket'], ['apply', 'applications'], ['embed', 'embed'], ['avatar', 'avatar'], ['banner', 'avatar'], ['balance', 'wallet'], ['bank', 'bank'], ['daily', 'daily'], ['rank', 'star'], ['role', 'roles'], ['warn', 'warning'], ['mute', 'mute'], ['kick', 'kick'], ['ban', 'ban'], ['purge', 'eraser'], ['clear', 'eraser'], ['lock', 'lock'], ['game', 'dice'], ['say', 'say']];
+    function cmdIconCandidates(name, cat) {
+        var n = String(name || '').replace(/^\\//, '').toLowerCase();
+        var out = [];
+        function push(id) { if (id && out.indexOf(id) === -1) out.push(id); }
+        if (CMD_ICON_TABLE[n]) push(CMD_ICON_TABLE[n]);
+        if (/-line/.test(n)) push('divider');
+        if (/-room/.test(n)) push('room');
+        for (var i = 0; i < CMD_ICON_KW.length; i++) { if (n.indexOf(CMD_ICON_KW[i][0]) !== -1) push(CMD_ICON_KW[i][1]); }
+        push(CAT_ICONS[cat] || 'general');
+        push('general'); push('commands'); push('star'); push('check');
+        return out;
+    }
+    function cmdIconFor(name, cat, used) {
+        var cands = cmdIconCandidates(name, cat);
+        for (var i = 0; i < cands.length; i++) {
+            var id = cands[i];
+            if (id === 'divider' || id === 'room') return id;
+            if (!used || !used[id]) { if (used) used[id] = true; return id; }
+        }
+        var last = cands[0] || 'general';
+        if (used) used[last] = true;
+        return last;
+    }
+
     function render() {
         var container = document.getElementById('cmdsListContainer');
         if (!container) return;
@@ -7146,46 +7176,75 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         var ic = document.getElementById('catIcon');
         if (t) t.innerText = _t(data.title);
         if (d) d.innerText = _t(data.desc);
-        if (ic) ic.innerText = data.icon;
+        if (ic) ic.innerHTML = ICON_SVG(CAT_ICONS[currentCat] || 'general', 20);
         var searchEl = document.getElementById('cmdSearchInput');
         var sv = searchEl ? searchEl.value.toLowerCase().trim() : '';
-        var filtered = data.items.filter(function(item) {
+        function passFilter(item) {
             if (currentFilter === 'enabled' && !isEn(item.name)) return false;
             if (currentFilter === 'disabled' && isEn(item.name)) return false;
             if (sv && item.name.toLowerCase().indexOf(sv) === -1 && item.desc.toLowerCase().indexOf(sv) === -1 && _t(item.desc).toLowerCase().indexOf(sv) === -1) return false;
             return true;
-        });
-        if (!filtered.length) {
-            container.innerHTML = '<div class="py-12 bg-[#0b1322] border border-blue-500/20 rounded-2xl text-center text-xs text-gray-500">' + _t('لا توجد أوامر مطابقة 🔍') + '</div>';
-            updateCounters();
-            return;
         }
-
+        var catsToShow = (currentCat === 'all') ? baseCats : [currentCat];
         var html = '';
-        for (var i = 0; i < filtered.length; i++) {
-            var item = filtered[i];
-            var en = isEn(item.name);
-            var bh = item.badge ? '<span class="px-2.5 py-0.5 bg-blue-800/60 text-white border border-blue-500/20 rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap"><span>' + escH(_t(item.badge)) + '</span><span>&#128737;</span></span>' : '';
-            html += '<div class="cmd-card-wrap border border-blue-500/20 rounded-2xl bg-[#0b1322] overflow-hidden transition hover:border-blue-500/20' + (en ? '' : ' opacity-50') + '" data-cmd="' + escH(item.name) + '">' +
-                '<div class="cmd-card-header p-4 flex items-center justify-between cursor-pointer select-none" data-cmd="' + escH(item.name) + '" onclick="window.toggleCmdAccordion(this, event)">' +
-                  '<div class="flex items-center gap-3 shrink-0">' +
-                    '<label class="toggle" onclick="event.stopPropagation();"><input type="checkbox" data-cmd="' + escH(item.name) + '"' + (en ? ' checked' : '') + '><span class="slider"></span></label>' +
-                    '<button type="button" class="cmd-expand-btn text-gray-500 hover:text-blue-400 p-1 text-xs transition cursor-pointer" data-cmd="' + escH(item.name) + '" onclick="event.stopPropagation(); window.toggleCmdAccordion(this, event);">&#9660;</button>' +
+        var anyVisible = false;
+        for (var ci = 0; ci < catsToShow.length; ci++) {
+            var cat = catsToShow[ci];
+            var cdata = DB[cat];
+            if (!cdata) continue;
+            var items = cdata.items.filter(passFilter);
+            if (!items.length) continue;
+            anyVisible = true;
+            var enCount = 0;
+            for (var ej = 0; ej < cdata.items.length; ej++) { if (isEn(cdata.items[ej].name)) enCount++; }
+            html += '<section class="cmd-section" data-sec="' + escH(cat) + '">' +
+                '<div class="flex items-center justify-between gap-3 mb-2 px-1">' +
+                  '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="inline-flex items-center justify-center shrink-0" style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(139,92,246,.25);color:#fff">' + ICON_SVG(CAT_ICONS[cat] || 'general', 20) + '</span>' +
+                    '<h4 class="font-black text-white text-sm truncate">' + escH(_t(cdata.title)) + '</h4>' +
+                    '<span class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono shrink-0" data-sec-count="' + escH(cat) + '">' + enCount + '/' + cdata.items.length + '</span>' +
                   '</div>' +
-                  '<div class="flex items-center gap-3 min-w-0 flex-1 justify-end">' +
-                    '<div class="text-right min-w-0 flex-1">' +
-                      '<div class="flex items-center justify-end gap-2 min-w-0">' + bh + '<span class="font-black text-white text-xs font-mono inline-block truncate min-w-0 max-w-[220px]" dir="ltr" title="' + escH(item.name) + '">' + escH(item.name) + '</span></div>' +
-                      '<p class="text-[11px] text-white mt-0.5 leading-relaxed line-clamp-2">' + escH(_t(item.desc)) + '</p>' +
-                    '</div>' +
-                    '<div class="w-9 h-9 shrink-0 rounded-xl bg-[#070d1d] border border-blue-500/20 flex items-center justify-center text-sm shadow-inner">' + (item.icon || '&#9881;') + '</div>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<button type="button" onclick="window.toggleSectionCmds(\'' + cat + '\',true)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تفعيل الكل</button>' +
+                    '<button type="button" onclick="window.toggleSectionCmds(\'' + cat + '\',false)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تعطيل الكل</button>' +
                   '</div>' +
                 '</div>' +
-                '<div class="cmd-accordion border-t border-blue-500/20 bg-[#070d1d] rounded-b-2xl text-right" data-cmd="' + escH(item.name) + '" data-no-i18n style="display:none;"></div>' +
-            '</div>';
+                '<div class="grid gap-3" style="grid-template-columns:repeat(auto-fill,minmax(380px,1fr))">';
+            var usedIcons = {};
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var en = isEn(item.name);
+                var bh = item.badge ? '<span class="px-2 py-0.5 bg-blue-800/60 text-white border border-blue-500/20 rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap">' + ICON_SVG('shield', 12) + '<span>' + escH(_t(item.badge)) + '</span></span>' : '';
+                var iconId = cmdIconFor(item.name, cat, usedIcons);
+                html += '<div class="cmd-card-wrap border border-blue-500/20 rounded-2xl bg-[#0b1322] overflow-hidden transition hover:border-blue-500/40' + (en ? '' : ' opacity-50') + '" data-cmd="' + escH(item.name) + '">' +
+                    '<div class="cmd-card-header px-3 py-2.5 flex items-center gap-3 cursor-pointer select-none min-h-[64px]" data-cmd="' + escH(item.name) + '" onclick="window.toggleCmdAccordion(this, event)">' +
+                      '<div class="w-10 h-10 shrink-0 rounded-xl bg-[#070d1d] border border-blue-500/25 flex items-center justify-center text-white shadow-inner">' + ICON_SVG(iconId, 20) + '</div>' +
+                      '<div class="text-right min-w-0 flex-1">' +
+                        '<div class="flex items-center gap-2 min-w-0">' +
+                          '<span class="font-black text-white text-xs font-mono truncate min-w-0" dir="ltr" title="' + escH(item.name) + '">' + escH(item.name) + '</span>' + bh +
+                        '</div>' +
+                        '<p class="text-[11px] text-white/70 mt-0.5 truncate">' + escH(_t(item.desc)) + '</p>' +
+                      '</div>' +
+                      '<div class="flex items-center gap-2 shrink-0">' +
+                        '<label class="toggle" onclick="event.stopPropagation();"><input type="checkbox" data-cmd="' + escH(item.name) + '"' + (en ? ' checked' : '') + '><span class="slider"></span></label>' +
+                        '<button type="button" class="cmd-expand-btn text-gray-500 hover:text-blue-400 p-1 text-xs transition cursor-pointer" data-cmd="' + escH(item.name) + '" onclick="event.stopPropagation(); window.toggleCmdAccordion(this, event);">&#9660;</button>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="cmd-accordion border-t border-blue-500/20 bg-[#070d1d] rounded-b-2xl text-right" data-cmd="' + escH(item.name) + '" data-no-i18n style="display:none;"></div>' +
+                '</div>';
+            }
+            html += '</div></section>';
+        }
+        if (!anyVisible) {
+            var emptyTxt = _t('لا توجد أوامر مطابقة 🔍').replace(/[\\u{1F000}-\\u{1FAFF}\\u2600-\\u27BF]/gu, '').replace(/\\s+/g, ' ').trim();
+            html = '<div class="py-12 bg-[#0b1322] border border-blue-500/20 rounded-2xl text-center">' +
+                '<span class="inline-flex items-center justify-center mx-auto mb-3" style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(139,92,246,.25);color:#fff">' + ICON_SVG('search', 28) + '</span>' +
+                '<p class="text-xs text-gray-400">' + escH(emptyTxt) + '</p></div>';
         }
         container.innerHTML = html;
         updateCounters();
     }
+
 
     function escH(str) {
         if (!str) return '';
@@ -7303,6 +7362,15 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 }
             }
         }
+        var secCountEls = document.querySelectorAll('[data-sec-count]');
+        for (var si = 0; si < secCountEls.length; si++) {
+            var scat = secCountEls[si].getAttribute('data-sec-count');
+            if (DB[scat]) {
+                var sen = 0;
+                for (var sj = 0; sj < DB[scat].items.length; sj++) { if (isEn(DB[scat].items[sj].name)) sen++; }
+                secCountEls[si].textContent = sen + '/' + DB[scat].items.length;
+            }
+        }
         var total = DB['all'] ? DB['all'].items.length : 0;
         var enabled = 0;
         if (DB['all']) {
@@ -7368,7 +7436,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             if (btn) {
                 btn.disabled = false;
                 if (ok) {
-                    btn.innerHTML = '<span>✓</span><span>تم الحفظ بنجاح</span>';
+                    btn.innerHTML = '<span><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg></span><span>تم الحفظ بنجاح</span>';
                     btn.classList.add('bg-emerald-600');
                     try { if (typeof window.recomputeAllBadges === 'function') window.recomputeAllBadges(); } catch(e) {}
                     setTimeout(function() {
@@ -7390,8 +7458,8 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             var btn = document.getElementById(catBtnMap[bKeys[i]]);
             if (!btn) continue;
             btn.className = bKeys[i] === catKey
-                ? 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer'
-                : 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-blue-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+                ? 'shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer'
+                : 'shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-blue-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
         }
         render();
     };
@@ -7420,6 +7488,16 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             } else {
                 disabledCmds[items[i].name] = true;
             }
+        }
+        render();
+        saveStates();
+    };
+
+    window.toggleSectionCmds = function(catKey, enable) {
+        var items = (DB[catKey] || DB.general).items;
+        for (var i = 0; i < items.length; i++) {
+            if (enable) { delete disabledCmds[items[i].name]; }
+            else { disabledCmds[items[i].name] = true; }
         }
         render();
         saveStates();
@@ -9330,7 +9408,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             }).then(function(r) { return r.json(); }).then(function(d) {
                                 if (btn) {
                                     btn.disabled = false;
-                                    btn.innerHTML = '<span>✓</span><span>تم الحفظ بنجاح</span>';
+                                    btn.innerHTML = '<span><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg></span><span>تم الحفظ بنجاح</span>';
                                     btn.classList.add('bg-emerald-600');
                                     setTimeout(function() {
                                         btn.innerHTML = originalHtml;
