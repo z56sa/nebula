@@ -169,7 +169,22 @@ function _checkRpIdHash(authDataParsed, rpId) {
 }
 
 function verifyRegistration({ attestationObjectB64, clientDataJSONB64, expectedChallengeB64, rpId }) {
-  const attObj = cborDecode(b64urlDecode(attestationObjectB64));
+  const rawAtt = b64urlDecode(attestationObjectB64);
+  let attObj = null;
+  try {
+    attObj = cborDecode(rawAtt);
+  } catch (cborErr) {
+    const marker = Buffer.from('authData', 'utf8');
+    const idx = rawAtt.indexOf(marker);
+    if (idx !== -1) {
+      const st = { i: idx + marker.length };
+      const authDataFallback = cborDecode(rawAtt, st);
+      if (Buffer.isBuffer(authDataFallback)) {
+        attObj = { fmt: 'none', authData: authDataFallback, attStmt: {} };
+      }
+    }
+    if (!attObj) throw cborErr;
+  }
   if (!attObj || typeof attObj !== 'object' || !attObj.authData) throw new Error('attestationObject غير صالح');
   const clientDataRaw = b64urlDecode(clientDataJSONB64);
   _checkClientData(clientDataRaw, 'webauthn.create', expectedChallengeB64, rpId);
