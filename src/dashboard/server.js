@@ -6355,7 +6355,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 return `
                     <select name="${inputName}" id="${inputName}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
                         <option value="">...اختر الروم الصوتي</option>
-                        ${guildVoiceChannels.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>🔊 ${escHtml(c.name)}</option>`).join('')}
+                        ${guildVoiceChannels.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
                     </select>
                 `;
             }
@@ -6364,7 +6364,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 return `
                     <select name="${inputName}" id="${inputName}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
                         <option value="">...اختر الكاتيجوري (اختياري)</option>
-                        ${guildCategories.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>📁 ${escHtml(c.name)}</option>`).join('')}
+                        ${guildCategories.map(c => `<option value="${c.id}" ${String(selectedId) === String(c.id) ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
                     </select>
                 `;
             }
@@ -6603,22 +6603,22 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 </span>`}
             </div>
             <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-white/50">
-                <span>👥 ${Number(botGuild?.memberCount || 0).toLocaleString('en-US')} عضو</span>
+                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg> ${Number(botGuild?.memberCount || 0).toLocaleString('en-US')} عضو</span>
                 <span class="text-white/15">·</span>
                 <span># ${(botGuild?.channels?.cache?.size || 0).toLocaleString('en-US')} قناة</span>
                 <span class="text-white/15">·</span>
-                <span>🎖 ${_gRoles.toLocaleString('en-US')} رتبة</span>
+                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg> ${_gRoles.toLocaleString('en-US')} رتبة</span>
                 <span class="text-white/15">·</span>
                 <span>${Number(_ov.coins || 0).toLocaleString('en-US')} عملة</span>
                 <span class="text-white/15">·</span>
-                <span>📅 ${_gCreatedStr}</span>
+                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-calendar"/></svg> ${_gCreatedStr}</span>
                 <span class="text-white/15">·</span>
-                <span>🚀 البوست ${_gBoostLabel}</span>
+                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> البوست ${_gBoostLabel}</span>
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a href="https://discord.com/channels/${guildId}" target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-[11.5px] font-bold text-white/80 transition hover:text-white" style="border-color:rgba(139,92,246,.25);background:rgba(255,255,255,.04)">
-                <span>💬</span><span>فتح ديسكورد</span>
+                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span><span>فتح ديسكورد</span>
             </a>
             <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[11.5px] font-black text-white transition hover:brightness-110" style="background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 10px 24px -12px rgba(168,85,247,.95)">
                 <span>＋</span><span>دعوة البوت</span>
@@ -6653,17 +6653,17 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 <div class="mt-1 text-[10.5px] text-white/35">نقاط خبرة مسجّلة</div>
             </div>
             <div class="ov4-tile bg-[#0d0b1a] p-4 sm:p-5">
-                <div class="flex items-center gap-2 text-[11px] text-white/45"><span class="text-emerald-300">⚡</span> أعضاء نشطون</div>
+                <div class="flex items-center gap-2 text-[11px] text-white/45"><span class="text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-speed"/></svg></span> أعضاء نشطون</div>
                 <div class="ov4-num mt-2 text-2xl font-black text-white">${_ov.active.toLocaleString('en-US')}</div>
                 <div class="mt-1 text-[10.5px] text-white/35">${botGuild?.memberCount ? ((_ov.active / botGuild.memberCount) * 100).toFixed(1) : '0.0'}% من إجمالي الأعضاء</div>
             </div>
             <div class="ov4-tile bg-[#0d0b1a] p-4 sm:p-5">
-                <div class="flex items-center gap-2 text-[11px] text-white/45"><span class="text-indigo-300">🔁</span> العمليات</div>
+                <div class="flex items-center gap-2 text-[11px] text-white/45"><span class="text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg></span> العمليات</div>
                 <div class="ov4-num mt-2 text-2xl font-black text-white">${_ov.txCount.toLocaleString('en-US')}</div>
                 <div class="mt-1 text-[10.5px] text-white/35">خلال ${_ovPeriod === '24h' ? 'آخر 24 ساعة' : _ovPeriod === '30d' ? 'آخر 30 يوماً' : 'آخر 7 أيام'}</div>
             </div>
             <div class="ov4-tile bg-[#0d0b1a] p-4 sm:p-5">
-                <div class="flex items-center gap-2 text-[11px] text-white/45"><span class="text-amber-300">↗</span> التدفق الداخل</div>
+                <div class="flex items-center gap-2 text-[11px] text-white/45"><span class="text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-upload"/></svg></span> التدفق الداخل</div>
                 <div class="ov4-num mt-2 text-2xl font-black" style="color:#ffd875">+${Number(_ov.inflow || 0).toLocaleString('en-US')}</div>
                 <div class="mt-1 text-[10.5px] text-white/35">إجمالي الداخل للفترة</div>
             </div>
@@ -6693,7 +6693,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             </div>` : `
             <div class="grid h-44 place-items-center rounded-xl border border-dashed text-center" style="border-color:rgba(139,92,246,.25);background:rgba(139,92,246,.025)">
                 <div>
-                    <div class="text-2xl">🌙</div>
+                    <div class="text-2xl"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg></div>
                     <p class="mt-1 text-[11px] text-white/35">لا توجد عمليات مسجّلة في هذه الفترة بعد.</p>
                 </div>
             </div>`}
@@ -6710,7 +6710,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 const _n = escHtml(u.display_name || u.username || `عضو #${String(u.user_id).slice(-4)}`);
                 const _av = u.avatar_url || (u.avatar ? `https://cdn.discordapp.com/avatars/${u.user_id}/${u.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png');
                 const _pct = Math.min(100, Math.round((Number(u.total_xp || 0) / _ovTop) * 100));
-                const _medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `<span class="font-mono text-[11px] text-white/30">${i + 1}</span>`;
+                const _medal = i === 0 ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg>' : i === 1 ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>' : i === 2 ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>' : `<span class="font-mono text-[11px] text-white/30">${i + 1}</span>`;
                 return `<div class="ov4-row flex items-center gap-3 rounded-xl px-3 py-2.5" style="${i === 0 ? 'background:linear-gradient(90deg,rgba(168,85,247,.10),transparent)' : ''}">
                     <span class="grid w-6 shrink-0 place-items-center text-sm">${_medal}</span>
                     <img src="${_av}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-white/15" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
@@ -6726,7 +6726,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                     <span class="shrink-0 font-mono text-[12px] ${i === 0 ? 'text-purple-200' : 'text-white/55'}">${Number(u.total_xp || 0).toLocaleString('en-US')}</span>
                 </div>`;
             }).join('')}
-            ${guildLeaderboardUsers.length === 0 ? '<div class="grid place-items-center py-10 text-center"><div class="text-2xl">🌙</div><p class="mt-1 text-[11px] text-white/35">لا يوجد نشاط مسجّل بعد — أول رسالة تظهر هنا.</p></div>' : ''}
+            ${guildLeaderboardUsers.length === 0 ? '<div class="grid place-items-center py-10 text-center"><div class="text-2xl"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg></div><p class="mt-1 text-[11px] text-white/35">لا يوجد نشاط مسجّل بعد — أول رسالة تظهر هنا.</p></div>' : ''}
         </div>
     </div>
 
@@ -6737,10 +6737,10 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         </div>
         <div class="grid grid-cols-2 gap-3">
             ${[
-                ['general', 'الأوامر', '⌨️'],
-                ['levels', 'المستويات', '📈'],
-                ['analytics', 'أفضل الأعضاء', '🏆'],
-                ['logs', 'سجل السيرفر', '🗂️']
+                ['general', 'الأوامر', '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg>'],
+                ['levels', 'المستويات', '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg>'],
+                ['analytics', 'أفضل الأعضاء', '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg>'],
+                ['logs', 'سجل السيرفر', '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg>']
             ].map(([sec, t, ic]) => `<a href="/dashboard/${guildId}/${sec}" class="ov4-quick flex flex-col gap-3 rounded-xl border p-4" style="border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.02)">
                 <span class="grid h-9 w-9 place-items-center rounded-xl border text-sm" style="border-color:rgba(139,92,246,.22);background:rgba(139,92,246,.09)">${ic}</span>
                 <span class="text-[12.5px] font-bold text-white">${t}</span>
@@ -6800,7 +6800,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 <h4 class="font-black text-white text-base">إدارة الأوامر</h4>
                 <p class="text-white text-xs mt-0.5">تخصيص وإدارة جميع أوامر البوت والصلاحيات</p>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">🎛️</div>
+            <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-overview"/></svg></div>
         </div>
     </div>
 
@@ -6827,35 +6827,35 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             </div>
             <button type="button" id="btnCatAll" onclick="window.switchCmdCategory('all')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer">
                 <span id="badgeCatAll" class="px-2 py-0.5 bg-white/20 text-white rounded-lg text-[10px] font-mono">98/98</span>
-                <span class="flex items-center gap-1.5"><span>جميع الأوامر</span><span>🌐</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg></span><span>جميع الأوامر</span></span>
             </button>
             <button type="button" id="btnCatGeneral" onclick="window.switchCmdCategory('general')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatGeneral" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">20/20</span>
-                <span class="flex items-center gap-1.5"><span>الأوامر العامة</span><span>⚙️</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الأوامر العامة</span></span>
             </button>
             <button type="button" id="btnCatModeration" onclick="window.switchCmdCategory('moderation')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatModeration" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">17/17</span>
-                <span class="flex items-center gap-1.5"><span>الإشراف والعقوبات</span><span>🔨</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span><span>الإشراف والعقوبات</span></span>
             </button>
             <button type="button" id="btnCatProtection" onclick="window.switchCmdCategory('protection')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatProtection" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">6/6</span>
-                <span class="flex items-center gap-1.5"><span>الحماية والأمان</span><span>🛡️</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>الحماية والأمان</span></span>
             </button>
             <button type="button" id="btnCatWelcome" onclick="window.switchCmdCategory('welcome')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatWelcome" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span>الترحيب والمغادرة</span><span>👋</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg></span><span>الترحيب والمغادرة</span></span>
             </button>
             <button type="button" id="btnCatAutoresponder" onclick="window.switchCmdCategory('autoresponder')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutoresponder" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span>الرد التلقائي</span><span>💬</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoreply"/></svg></span><span>الرد التلقائي</span></span>
             </button>
             <button type="button" id="btnCatTickets" onclick="window.switchCmdCategory('tickets')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatTickets" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">10/10</span>
-                <span class="flex items-center gap-1.5"><span>نظام التذاكر</span><span>🎫</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></span><span>نظام التذاكر</span></span>
             </button>
             <button type="button" id="btnCatLevels" onclick="window.switchCmdCategory('levels')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatLevels" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span>المستويات & XP</span><span>🏆</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg></span><span>المستويات & XP</span></span>
             </button>
             <button type="button" id="btnCatEconomy" onclick="window.switchCmdCategory('economy')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatEconomy" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
@@ -6863,42 +6863,42 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             </button>
             <button type="button" id="btnCatAutoroles" onclick="window.switchCmdCategory('autoroles')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutoroles" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span>الرتب التلقائية</span><span>🎖️</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span><span>الرتب التلقائية</span></span>
             </button>
             <button type="button" id="btnCatGiveaways" onclick="window.switchCmdCategory('giveaways')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatGiveaways" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span>قيف اواي</span><span>🎁</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></span><span>قيف اواي</span></span>
             </button>
             <button type="button" id="btnCatGames" onclick="window.switchCmdCategory('games')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatGames" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span>الألعاب والتحديات</span><span>🎮</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span><span>الألعاب والتحديات</span></span>
             </button>
             <button type="button" id="btnCatInvites" onclick="window.switchCmdCategory('invites')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatInvites" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span>Invite Tracker</span><span>🔗</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg></span><span>Invite Tracker</span></span>
             </a>
             <a href="/dashboard/${guildId}/roleshop" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
-                <span class="flex items-center gap-1.5"><span>متجر الرتب والأوسمة</span><span>🛒</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg></span><span>متجر الرتب والأوسمة</span></span>
             </button>
             <button type="button" id="btnCatApplications" onclick="window.switchCmdCategory('applications')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatApplications" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">3/3</span>
-                <span class="flex items-center gap-1.5"><span>التقديمات</span><span>📝</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></span><span>التقديمات</span></span>
             </button>
             <button type="button" id="btnCatSuggestions" onclick="window.switchCmdCategory('suggestions')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatSuggestions" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">7/7</span>
-                <span class="flex items-center gap-1.5"><span>الاقتراحات والشكاوي</span><span>💡</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>الاقتراحات والشكاوي</span></span>
             </button>
             <button type="button" id="btnCatAutomod" onclick="window.switchCmdCategory('automod')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAutomod" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span>الرقابة التلقائية</span><span>🤖</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-automod"/></svg></span><span>الرقابة التلقائية</span></span>
             </button>
             <button type="button" id="btnCatTempvoice" onclick="window.switchCmdCategory('tempvoice')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatTempvoice" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span>الرومات المؤقتة</span><span>🕒</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg></span><span>الرومات المؤقتة</span></span>
             </button>
             <button type="button" id="btnCatAdmin" onclick="window.switchCmdCategory('admin')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
                 <span id="badgeCatAdmin" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
-                <span class="flex items-center gap-1.5"><span>الإدارة والسجلات</span><span>⚙️</span></span>
+                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الإدارة والسجلات</span></span>
             </button>
         </div>
 
@@ -6920,7 +6920,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                         <h5 id="catTitle" class="font-black text-white text-sm">جميع الأوامر والخدمات</h5>
                         <p id="catDesc" class="text-white text-[11px] mt-0.5">عرض وإدارة كافة أنظمة وأوامر البوت في مكان واحد</p>
                     </div>
-                    <span id="catIcon" class="text-xl">🌐</span>
+                    <span id="catIcon" class="text-xl"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg></span>
                 </div>
             </div>
             <!-- Commands List -->
@@ -6964,12 +6964,12 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/role', desc: '\u0625\u062f\u0627\u0631\u0629 \u0623\u062f\u0648\u0627\u0631 \u0627\u0644\u0623\u0639\u0636\u0627\u0621', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udf96\ufe0f' },
             { name: '/role-all', desc: '\u0625\u0639\u0637\u0627\u0621 \u0631\u062a\u0628\u0629 \u0644\u062c\u0645\u064a\u0639 \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0623\u0648 \u0625\u0632\u0627\u0644\u062a\u0647\u0627 \u0645\u0646\u0647\u0645', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc65' },
 
-            { name: '/selfrole', desc: 'Create one-click self-role button panel', badge: 'Admin', icon: '🎭' },
-            { name: '/addemoji', desc: 'Add custom emojis in bulk or from URL', badge: 'Admin', icon: '😀' },
-            { name: '/anti-new-accounts', desc: 'Filter and block freshly created accounts', badge: 'Protection', icon: '🆕' },
-            { name: '/auto-protection', desc: 'Auto server lockdown on staff sabotage', badge: 'Protection', icon: '🛡️' },
-            { name: '/ticket-form', desc: 'Configure pre-ticket intake form questions', badge: 'Tickets', icon: '🎫' },
-            { name: '/customcmd', desc: 'Create custom commands & event triggers', badge: 'Automation', icon: '🛠️' },
+            { name: '/selfrole', desc: 'Create one-click self-role button panel', badge: 'Admin', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg>' },
+            { name: '/addemoji', desc: 'Add custom emojis in bulk or from URL', badge: 'Admin', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-emojispam"/></svg>' },
+            { name: '/anti-new-accounts', desc: 'Filter and block freshly created accounts', badge: 'Protection', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg>' },
+            { name: '/auto-protection', desc: 'Auto server lockdown on staff sabotage', badge: 'Protection', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg>' },
+            { name: '/ticket-form', desc: 'Configure pre-ticket intake form questions', badge: 'Tickets', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg>' },
+            { name: '/customcmd', desc: 'Create custom commands & event triggers', badge: 'Automation', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' },
             { name: '/slowmode', desc: '\u062a\u062d\u062f\u064a\u062f \u0633\u0631\u0639\u0629 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0628\u0627\u0644\u062b\u0648\u0627\u0646\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc0c' },
             { name: '/timeout', desc: '\u0639\u0632\u0644 / \u0625\u0633\u0643\u0627\u062a \u0639\u0636\u0648 \u0645\u0624\u0642\u062a\u0627\u064b \u0641\u064a \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u23f3' },
             { name: '/unban', desc: '\u0625\u0644\u063a\u0627\u0621 \u062d\u0638\u0631 \u0639\u0636\u0648 \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
@@ -7016,8 +7016,8 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/daily', desc: '\u0627\u062d\u0635\u0644 \u0639\u0644\u0649 \u0645\u0643\u0627\u0641\u0623\u062a\u0643 \u0627\u0644\u064a\u0648\u0645\u064a\u0629', badge: '', icon: '\ud83d\udcb5' },
             { name: '/pay', desc: '\u062a\u062d\u0648\u064a\u0644 \u0639\u0645\u0644\u0627\u062a \u0627\u0644\u0630\u0647\u0628 \u0625\u0644\u0649 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '\ud83d\udcb8' },
             { name: '/tax', desc: '\u062d\u0633\u0627\u0628 \u0636\u0631\u064a\u0628\u0629 \u0628\u0631\u0648\u0628\u0648\u062a', badge: '', icon: '\ud83e\ude99' },
-            { name: '/account', desc: 'مخزونك وبياناتك — عرض وتصدير وحذف', badge: 'Economy', icon: '🎒' },
-            { name: '/remind', desc: 'تذكير شخصي مجدول بعد دقائق', badge: 'Economy', icon: '⏰' },
+            { name: '/account', desc: 'مخزونك وبياناتك — عرض وتصدير وحذف', badge: 'Economy', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg>' },
+            { name: '/remind', desc: 'تذكير شخصي مجدول بعد دقائق', badge: 'Economy', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg>' },
             { name: '/work', desc: '\u0627\u0639\u0645\u0644 \u0644\u062a\u0643\u0633\u0628 Star Coin', badge: '', icon: '\ud83d\udcbc' }
         ]},
         autoroles: { title: '\u0627\u0644\u0631\u062a\u0628 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0625\u0639\u0637\u0627\u0621 \u0627\u0644\u0631\u062a\u0628 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0623\u0648 \u0627\u0644\u062a\u0641\u0627\u0639\u0644', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>', items: [
@@ -7029,14 +7029,14 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         giveaways: { title: '\u0642\u064a\u0641 \u0627\u0648\u0627\u064a', desc: '\u0625\u062f\u0627\u0631\u0629 \u0645\u0633\u0627\u0628\u0642\u0627\u062a \u0648\u0633\u062d\u0648\u0628\u0627\u062a \u0627\u0644\u0642\u064a\u0641 \u0623\u0648\u0627\u064a', icon: '\ud83c\udf89', items: [
             { name: '/giveaway', desc: '\u0625\u062f\u0627\u0631\u0629 \u0633\u062d\u0648\u0628\u0627\u062a \u0627\u0644\u0642\u064a\u0641 \u0623\u0648\u0627\u064a \u0627\u0644\u0645\u062a\u0642\u062f\u0645\u0629', badge: '', icon: '\ud83c\udf89' }
         ]},
-        games: { title: 'الألعاب والتحديات', desc: 'ألعاب التحدي والذكاء الجماعية في الشات', icon: '🎮', items: [
-            { name: '/game', desc: 'ألعاب التحدي الجماعية (لعبة عشوائية) 🎲', badge: '', icon: '🎲' },
-            { name: '/game-capitals', desc: 'لعبة عواصم ودول (Capitals) 🌍', badge: '', icon: '🌍' },
-            { name: '/game-words', desc: 'لعبة تفكيك وتركيب الكلمات (Words) 🧩', badge: '', icon: '🧩' },
-            { name: '/game-fast', desc: 'لعبة أسرع واحد يكتب (Fast Typing) ⚡', badge: '', icon: '⚡' },
-            { name: '/game-gartic', desc: 'لعبة غارتيك: رسمة مشوشة يرسمها البوت وأول إجابة صحيحة تفوز (Gartic) 🎨', badge: '', icon: '🎨' },
-            { name: '/game-roulette', desc: 'لعبة الروليت الدوارة: العجلة تنتقل بين الأعضاء واللي تنط عليه يختار من يطرده — آخر ناجٍ يفوز 🎡', badge: '', icon: '🎡' },
-            { name: '/mafia', desc: 'لعبة المافيا الجماعية: أدوار سرية بالخاص ونقاش وتصويت (Mafia) 🔪', badge: '', icon: '🔪' }
+        games: { title: 'الألعاب والتحديات', desc: 'ألعاب التحدي والذكاء الجماعية في الشات', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg>', items: [
+            { name: '/game', desc: 'ألعاب التحدي الجماعية (لعبة عشوائية)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-dice"/></svg>' },
+            { name: '/game-capitals', desc: 'لعبة عواصم ودول (Capitals)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-capitals"/></svg>' },
+            { name: '/game-words', desc: 'لعبة تفكيك وتركيب الكلمات (Words)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shuffle"/></svg>' },
+            { name: '/game-fast', desc: 'لعبة أسرع واحد يكتب (Fast Typing)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-speed"/></svg>' },
+            { name: '/game-gartic', desc: 'لعبة غارتيك: رسمة مشوشة يرسمها البوت وأول إجابة صحيحة تفوز (Gartic)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg>' },
+            { name: '/game-roulette', desc: 'لعبة الروليت الدوارة: العجلة تنتقل بين الأعضاء واللي تنط عليه يختار من يطرده — آخر ناجٍ يفوز', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-roulette"/></svg>' },
+            { name: '/mafia', desc: 'لعبة المافيا الجماعية: أدوار سرية بالخاص ونقاش وتصويت (Mafia)', badge: '', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-mafia"/></svg>' }
         ]},
         invites: { title: 'Invite Tracker', desc: '\u0645\u062a\u062a\u0628\u0639 \u062f\u0639\u0648\u0627\u062a \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0625\u062d\u0635\u0627\u0626\u064a\u0627\u062a \u0627\u0644\u062f\u0639\u0648\u0627\u062a', icon: '\ud83d\udd17', items: [
             { name: '/invites', desc: '\u0623\u0648\u0627\u0645\u0631 \u0646\u0638\u0627\u0645 \u0645\u062a\u062a\u0628\u0639 \u0627\u0644\u062f\u0639\u0648\u0627\u062a (Invite Tracker)', badge: '', icon: '\ud83d\udd17' }
@@ -7194,7 +7194,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
 
     function loadAccordion(panel, cmdName) {
         // Show loading indicator immediately so the UI isn't frozen
-        panel.innerHTML = '<div class="p-4 text-center text-xs text-gray-400">⏳ ' + _t('جاري التحميل...') + '</div>';
+        panel.innerHTML = '<div class="p-4 text-center text-xs text-gray-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> ' + _t('جاري التحميل...') + '</div>';
 
         setTimeout(function() {
             try {
@@ -7339,10 +7339,10 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                     var ok = false;
                     try { ok = !!JSON.parse(xhr.responseText).success; } catch(e) { ok = false; }
                     if (ok) showSaved();
-                    else alert('❌ فشل حفظ حالة الأوامر — أعد المحاولة.');
+                    else alert('فشل حفظ حالة الأوامر — أعد المحاولة.');
                     if (cb) cb(ok);
                 };
-                xhr.onerror = function() { alert('❌ تعذر الاتصال — لم تُحفظ حالة الأوامر.'); if (cb) cb(false); };
+                xhr.onerror = function() { alert('تعذر الاتصال — لم تُحفظ حالة الأوامر.'); if (cb) cb(false); };
                 xhr.send(JSON.stringify({ disabled_commands: JSON.stringify(disArr), command_configs: JSON.stringify(commandConfigs) }));
             } catch(e) { if (cb) cb(false); }
         }, 300);
@@ -7351,7 +7351,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     window.saveCommandsExplicit = function() {
         var btn = document.getElementById('topSaveBtn');
         var originalHtml = btn ? btn.innerHTML : '';
-        if (btn) { btn.innerHTML = '<span>⏳</span><span>جاري الحفظ...</span>'; btn.disabled = true; }
+        if (btn) { btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>'; btn.disabled = true; }
         
         var master = document.getElementById('masterToggle');
         var gId = '${guildId}' || window.location.pathname.split('/')[2];
@@ -7376,7 +7376,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                         btn.classList.remove('bg-emerald-600');
                     }, 2000);
                 } else {
-                    btn.innerHTML = '<span>❌</span><span>فشل الحفظ</span>';
+                    btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg></span><span>فشل الحفظ</span>';
                     setTimeout(function() { btn.innerHTML = originalHtml; }, 2000);
                 }
             }
@@ -7513,7 +7513,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 commandConfigs[cmdName].allowedChannels = chs;
                 var originalText = saveBtn.textContent;
                 var originalCls = saveBtn.className;
-                saveBtn.textContent = '⏳ \u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638...';
+                saveBtn.textContent = '\u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638...';
                 saveStates(function(ok) {
                     if (ok) {
                         saveBtn.textContent = '✓ \u062a\u0645 \u0627\u0644\u062d\u0641\u0638';
@@ -7524,10 +7524,10 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                             saveBtn.className = originalCls;
                         }, 1500);
                     } else {
-                        saveBtn.textContent = '❌ \u0641\u0634\u0644 \u0627\u0644\u062d\u0641\u0638 - \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b';
+                        saveBtn.textContent = '\u0641\u0634\u0644 \u0627\u0644\u062d\u0641\u0638 - \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b';
                         saveBtn.classList.remove('bg-gradient-to-l from-purple-600 to-blue-500', 'hover:bg-gradient-to-l from-purple-600 to-blue-500');
                         saveBtn.classList.add('bg-rose-700', 'hover:bg-rose-800');
-                        alert('❌ \u0641\u0634\u0644 \u062d\u0641\u0638 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0641\u064a \u0627\u0644\u0633\u064a\u0631\u0641\u0631. \u062d\u062f\u0651\u062b \u0627\u0644\u0635\u0641\u062d\u0629 \u0648\u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b.');
+                        alert('\u0641\u0634\u0644 \u062d\u0641\u0638 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0641\u064a \u0627\u0644\u0633\u064a\u0631\u0641\u0631. \u062d\u062f\u0651\u062b \u0627\u0644\u0635\u0641\u062d\u0629 \u0648\u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b.');
                         setTimeout(function() {
                             saveBtn.textContent = originalText;
                             saveBtn.className = originalCls;
@@ -7577,9 +7577,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                     <h4 class="font-black text-white text-base">Auto Moderation</h4>
                                     <p class="text-white text-xs mt-0.5">Protect your server from unwanted content</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    🛡️
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                             </div>
                         </div>
 
@@ -7588,8 +7586,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="flex items-center justify-between">
                                 <span class="text-[11px] text-white font-bold">Word Filters</span>
                                 <div class="flex items-center gap-2 text-indigo-400 font-bold text-xs">
-                                    <span>Discord AutoMod — Protection supported directly by Discord - fast and reliable</span>
-                                    <span>🤖</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-bot"/></svg></span><span>Discord AutoMod — Protection supported directly by Discord - fast and reliable</span>
                                 </div>
                             </div>
 
@@ -7597,7 +7594,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="bad_words_enabled" value="1" ${settings.bad_words_enabled ? 'checked' : ''} onchange="saveAutomodSetting('bad_words_enabled', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="document.getElementById('sec_strict_words').scrollIntoView({behavior:'smooth'})" class="text-white hover:text-gray-300 p-1 text-xs">⚙️</button>
+                                    <button type="button" onclick="document.getElementById('sec_strict_words').scrollIntoView({behavior:'smooth'})" class="text-white hover:text-gray-300 p-1 text-xs"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7607,7 +7604,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Filter offensive words, profanity, and inappropriate content</p>
                                     </div>
-                                    <span class="text-base">🛡️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                 </div>
                             </div>
 
@@ -7615,7 +7612,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_invites" value="1" ${settings.anti_invites ? 'checked' : ''} onchange="saveAutomodSetting('anti_invites', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_invites', 'Server Invites Blocking')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_invites', 'Server Invites Blocking')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7625,7 +7622,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Prevent sharing of other server invite links</p>
                                     </div>
-                                    <span class="text-base">🚨</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></span>
                                 </div>
                             </div>
                         </div>
@@ -7638,7 +7635,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_spam" value="1" ${settings.anti_spam ? 'checked' : ''} onchange="saveAutomodSetting('anti_spam', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_spam', 'Anti Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_spam', 'Anti Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7648,7 +7645,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Detect and block annoying and repetitive messages</p>
                                     </div>
-                                    <span class="text-base">🛡️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                 </div>
                             </div>
 
@@ -7656,7 +7653,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_link" value="1" ${settings.anti_link ? 'checked' : ''} onchange="saveAutomodSetting('anti_link', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_link', 'Link Blocking')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_link', 'Link Blocking')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7666,7 +7663,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Block unauthorized links</p>
                                     </div>
-                                    <span class="text-base">🗑️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                 </div>
                             </div>
 
@@ -7674,7 +7671,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_mass_mention" value="1" ${settings.anti_mass_mention ? 'checked' : ''} onchange="saveAutomodSetting('anti_mass_mention', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_mass_mention', 'Mention Spam Blocking')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_mass_mention', 'Mention Spam Blocking')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7684,7 +7681,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">حدد عدد المنشنات المسموح بها في الرسالة الواحدة</p>
                                     </div>
-                                    <span class="text-base">🔔</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-bell"/></svg></span>
                                 </div>
                             </div>
 
@@ -7692,7 +7689,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_caps" value="1" ${settings.anti_caps ? 'checked' : ''} onchange="saveAutomodSetting('anti_caps', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_caps', 'حظر الحروف الكبيرة')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_caps', 'حظر الحروف الكبيرة')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-right">
                                     <div>
@@ -7702,7 +7699,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">منع الرسائل التي تحتوي على أحرف كبيرة بشكل مفرط (70% أو أكثر)</p>
                                     </div>
-                                    <span class="text-base">✏️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg></span>
                                 </div>
                             </div>
 
@@ -7710,7 +7707,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_spoilers" value="1" ${settings.anti_spoilers ? 'checked' : ''} onchange="saveAutomodSetting('anti_spoilers', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_spoilers', 'إزعاج Spoilers')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_spoilers', 'إزعاج Spoilers')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-right">
                                     <div>
@@ -7720,7 +7717,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">منع الاستخدام المفرط لعلامات السبويلر</p>
                                     </div>
-                                    <span class="text-base">🧕</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-user"/></svg></span>
                                 </div>
                             </div>
 
@@ -7728,7 +7725,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_zalgo" value="1" ${settings.anti_zalgo ? 'checked' : ''} onchange="saveAutomodSetting('anti_zalgo', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_zalgo', 'نص Zalgo')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_zalgo', 'نص Zalgo')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-right">
                                     <div>
@@ -7738,7 +7735,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">منع النصوص المشوهة والرموز الغريبة (Zalgo text)</p>
                                     </div>
-                                    <span class="text-base">🔎</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg></span>
                                 </div>
                             </div>
                         </div>
@@ -7748,8 +7745,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="flex items-center justify-between">
                                 <span class="text-[11px] text-white">مرونة أكثر في التخصيص</span>
                                 <div class="flex items-center gap-2 text-amber-400 font-bold text-xs">
-                                    <span>حماية البوت — حماية متقدمة يديرها البوت مباشرة</span>
-                                    <span>🛡️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>حماية البوت — حماية متقدمة يديرها البوت مباشرة</span>
                                 </div>
                             </div>
 
@@ -7757,7 +7753,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_spam_adv" value="1" ${settings.anti_spam_adv ? 'checked' : ''} onchange="saveAutomodSetting('anti_spam_adv', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_spam_adv', 'مكافحة السبام المتقدم')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_spam_adv', 'مكافحة السبام المتقدم')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-right">
                                     <div>
@@ -7767,7 +7763,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">كشف الرسائل المتكررة والفيضان السريع وحظرها تلقائياً</p>
                                     </div>
-                                    <span class="text-base">🛡️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                 </div>
                             </div>
 
@@ -7775,7 +7771,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_emoji" value="1" ${settings.anti_emoji ? 'checked' : ''} onchange="saveAutomodSetting('anti_emoji', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_emoji', 'Emoji Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_emoji', 'Emoji Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7785,7 +7781,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Prevent excessive use of emojis</p>
                                     </div>
-                                    <span class="text-base">✨</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span>
                                 </div>
                             </div>
 
@@ -7793,7 +7789,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_text_repeat" value="1" ${settings.anti_text_repeat ? 'checked' : ''} onchange="saveAutomodSetting('anti_text_repeat', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_text_repeat', 'Text Repeat')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_text_repeat', 'Text Repeat')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7803,7 +7799,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Prevent excessive repetition of same characters or words</p>
                                     </div>
-                                    <span class="text-base">⏳</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span>
                                 </div>
                             </div>
 
@@ -7811,7 +7807,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_repeat_messages" value="1" ${settings.anti_repeat_messages ? 'checked' : ''} onchange="saveAutomodSetting('anti_repeat_messages', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_repeat_messages', 'Duplicate Messages')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_repeat_messages', 'Duplicate Messages')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7821,7 +7817,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Prevent sending the same message multiple times consecutively</p>
                                     </div>
-                                    <span class="text-base">📜</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span>
                                 </div>
                             </div>
 
@@ -7829,7 +7825,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_stickers" value="1" ${settings.anti_stickers ? 'checked' : ''} onchange="saveAutomodSetting('anti_stickers', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_stickers', 'Sticker Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_stickers', 'Sticker Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7839,7 +7835,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Prevent sending stickers repeatedly and quickly</p>
                                     </div>
-                                    <span class="text-base">✨</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span>
                                 </div>
                             </div>
 
@@ -7847,7 +7843,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_line_spam" value="1" ${settings.anti_line_spam ? 'checked' : ''} onchange="saveAutomodSetting('anti_line_spam', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_line_spam', 'Line Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_line_spam', 'Line Spam')" class="text-white hover:text-gray-300 p-1 text-xs" title="Settings"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-left">
                                     <div>
@@ -7857,7 +7853,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">Prevent messages with many empty lines</p>
                                     </div>
-                                    <span class="text-base">⏳</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span>
                                 </div>
                             </div>
 
@@ -7865,7 +7861,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
                                 <div class="flex items-center gap-2">
                                     <label class="toggle"><input type="checkbox" name="anti_long_messages" value="1" ${settings.anti_long_messages ? 'checked' : ''} onchange="saveAutomodSetting('anti_long_messages', this.checked, this)"><span class="slider"></span></label>
-                                    <button type="button" onclick="configureAutomodRule('anti_long_messages', 'الرسائل الطويلة')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات">⚙️</button>
+                                    <button type="button" onclick="configureAutomodRule('anti_long_messages', 'الرسائل الطويلة')" class="text-white hover:text-gray-300 p-1 text-xs" title="إعدادات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></button>
                                 </div>
                                 <div class="flex items-center gap-3 text-right">
                                     <div>
@@ -7875,7 +7871,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         </div>
                                         <p class="text-[10px] text-white mt-0.5">منع الرسائل التي تتجاوز الحد الأقصى لعدد الأحرف</p>
                                     </div>
-                                    <span class="text-base">💬</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span>
                                 </div>
                             </div>
                         </div>
@@ -7886,8 +7882,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                 <span class="px-2.5 py-1 bg-amber-950/60 text-amber-300 border border-amber-800/40 rounded-xl text-xs font-mono font-bold" id="warnRulesCount">${(warnPunishmentsList || []).length} قاعدة</span>
                                 <div class="text-right">
                                     <div class="flex items-center justify-end gap-2 text-white font-black text-sm">
-                                        <span>نظام العقوبات التلقائية للتحذيرات</span>
-                                        <span class="text-amber-400">⚠️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg></span><span>نظام العقوبات التلقائية للتحذيرات</span>
                                     </div>
                                     <p class="text-white text-[10px] mt-0.5">تطبيق عقوبات تلقائية عند تجاوز عدد التحذيرات من أمر warn!</p>
                                 </div>
@@ -7896,18 +7891,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <div id="warnPunishmentsList" class="space-y-2">
                                 ${(warnPunishmentsList && warnPunishmentsList.length > 0) ? warnPunishmentsList.map(rule => `
                                     <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-amber-500/30 transition text-xs">
-                                        <button type="button" onclick="deleteWarnRule(${rule.id})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                        <button type="button" onclick="deleteWarnRule(${rule.id})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                         <div class="flex items-center gap-3">
                                             <div class="text-right">
                                                 <span class="font-bold text-white block">عند بلوغ ${rule.warn_count} تحذيرات</span>
                                                 <span class="text-[10px] text-amber-400 font-mono">العقوبة: ${rule.action_type}</span>
                                             </div>
-                                            <span class="w-8 h-8 rounded-lg bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold">⚠️</span>
+                                            <span class="w-8 h-8 rounded-lg bg-amber-600/20 text-white flex items-center justify-center font-bold"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg></span>
                                         </div>
                                     </div>
                                 `).join('') : `
                                     <div class="py-8 text-center space-y-2">
-                                        <div class="w-12 h-12 rounded-full bg-white/5 text-white flex items-center justify-center text-xl mx-auto">📋</div>
+                                        <div class="w-12 h-12 rounded-full bg-white/5 text-white flex items-center justify-center text-xl mx-auto"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></div>
                                         <h5 class="text-xs font-bold text-gray-300">لا توجد قواعد بعد</h5>
                                         <p class="text-[10px] text-gray-500">أضف قاعدة عقوبة لتفعيل النظام</p>
                                     </div>
@@ -7916,7 +7911,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
 
                             <!-- زر إضافة قاعدة جديدة -->
                             <button type="button" onclick="openAddWarnModal()" class="w-full py-3 bg-[#111e36] hover:bg-[#14263e] border border-dashed border-amber-500/40 hover:border-amber-500/80 rounded-xl text-amber-300 font-bold text-xs transition flex items-center justify-center gap-2">
-                                <span>➕</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                 <span>إضافة قاعدة جديدة</span>
                             </button>
                         </div>
@@ -7930,8 +7925,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                 </label>
                                 <div class="text-right">
                                     <div class="flex items-center justify-end gap-2 text-rose-400 font-black text-sm">
-                                        <span>فلتر الكلمات المحظورة المشدد</span>
-                                        <span>🚫</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-blockedwords"/></svg></span><span>فلتر الكلمات المحظورة المشدد</span>
                                     </div>
                                     <p class="text-white text-[10px] mt-0.5">يعمل على جميع الأعضاء — يتخطى Discord AutoMod</p>
                                 </div>
@@ -7946,8 +7940,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                                         <span>كلمة كاملة — الكلمة وحدها فقط</span>
                                     </div>
                                     <div class="flex items-center gap-1 text-white">
-                                        <span>الكلمات المحظورة</span>
-                                        <span>💬</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-blockedwords"/></svg></span><span>الكلمات المحظورة</span>
                                     </div>
                                 </div>
 
@@ -7973,8 +7966,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <!-- كلمات مسموح بها (Whitelist) -->
                             <div class="space-y-2 pt-3 border-t border-blue-500/20">
                                 <div class="flex items-center justify-end gap-1 text-xs font-bold text-emerald-400">
-                                    <span>كلمات مسموح بها (Whitelist)</span>
-                                    <span>🛡️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>كلمات مسموح بها (Whitelist)</span>
                                 </div>
                                 <p class="text-[10px] text-white text-right">أضف كلمات تحتوي على كلمة محظورة لكنها مقبولة</p>
 
@@ -7996,8 +7988,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <!-- أعضاء معفيون من الفلتر -->
                             <div class="space-y-2 pt-3 border-t border-blue-500/20">
                                 <div class="flex items-center justify-end gap-1 text-xs font-bold text-white">
-                                    <span>أعضاء معفيون من الفلتر</span>
-                                    <span class="text-emerald-400">🛡️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>أعضاء معفيون من الفلتر</span>
                                 </div>
                                 <input type="text" name="automod_exempt_users" value="${escHtml(settings.automod_exempt_users || '')}" placeholder="ابحث عن عضو أو أدخل الـ ID..." class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none text-right font-mono">
                                 <p class="text-[10px] text-gray-500 text-right">الأدمنية غير معفيين تلقائياً — أضفهم هنا إذا أردت</p>
@@ -8006,8 +7997,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             <!-- قناة السجل (اختياري) -->
                             <div class="space-y-2 pt-3 border-t border-blue-500/20">
                                 <div class="flex items-center justify-end gap-1 text-xs font-bold text-white">
-                                    <span>قناة السجل ((اختياري))</span>
-                                    <span>📜</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span><span>قناة السجل ((اختياري))</span>
                                 </div>
                                 ${renderChannelSelect('automod_log_channel', settings.automod_log_channel || settings.log_channel || '')}
                             </div>
@@ -8112,10 +8102,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تمت إضافة قاعدة العقوبة التلقائية بنجاح!');
+                                alert('تمت إضافة قاعدة العقوبة التلقائية بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل الإضافة'));
+                                alert('خطأ:' + (data.error || 'فشل الإضافة'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -8128,13 +8118,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             const currentLimit = prompt('أدخل الحد الأقصى للمنشنات المسموح بها في الرسالة الواحدة (مثلاً: 5):', '5');
                             if (currentLimit && !isNaN(currentLimit)) {
                                 await saveAutomodSetting('anti_mass_mention_limit', parseInt(currentLimit));
-                                alert('✅ تم تحديث حد المنشنات بنجاح!');
+                                alert('تم تحديث حد المنشنات بنجاح!');
                             }
                         } else if (ruleKey === 'anti_long_messages') {
                             const currentLimit = prompt('أدخل الحد الأقصى لطول الرسالة بالأحرف (مثلاً: 1000):', '1000');
                             if (currentLimit && !isNaN(currentLimit)) {
                                 await saveAutomodSetting('max_message_length', parseInt(currentLimit));
-                                alert('✅ تم تحديث حد طول الرسائل بنجاح!');
+                                alert('تم تحديث حد طول الرسائل بنجاح!');
                             }
                         } else if (ruleKey === 'bad_words_enabled') {
                             const sec = document.getElementById('sec_strict_words');
@@ -8143,9 +8133,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             if (exemptUsersSec) {
                                 exemptUsersSec.scrollIntoView({ behavior: 'smooth' });
                                 exemptUsersSec.focus();
-                                alert('⚙️ إعدادات ' + ruleTitle + ':\\nيمكنك استثناء أعضاء محددين عبر حقل "أعضاء معفيون من الفلتر" بالأسفل.');
+                                alert('إعدادات' + ruleTitle + ':\\nيمكنك استثناء أعضاء محددين عبر حقل "أعضاء معفيون من الفلتر" بالأسفل.');
                             } else {
-                                alert('⚙️ ' + ruleTitle + ' تعمل بكفاءة وفق الإعدادات الحالية.');
+                                alert('' + ruleTitle + ' تعمل بكفاءة وفق الإعدادات الحالية.');
                             }
                         }
                     }
@@ -8158,10 +8148,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم الحذف بنجاح!');
+                                alert('تم الحذف بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ في الحذف');
+                                alert('خطأ في الحذف');
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -8178,7 +8168,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                     const memberObj = botGuild?.members?.cache?.get(item.user_id);
                     const name = memberObj ? memberObj.user.username : `User (${item.user_id})`;
                     const avatar = memberObj ? memberObj.user.displayAvatarURL({ dynamic: true }) : 'https://cdn.discordapp.com/embed/avatars/0.png';
-                    const medal = index === 0 ? '🥇' : (index === 1 ? '🥈' : (index === 2 ? '🥉' : `#${index + 1}`));
+                    const medal = index === 0 ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg>' : (index === 1 ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>' : (index === 2 ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>' : `#${index + 1}`));
                     return `
                         <tr class="border-b border-blue-500/20 hover:bg-white/[0.02] transition text-right">
                             <td class="py-3 px-4 font-bold text-center text-amber-400 font-mono">${medal}</td>
@@ -8209,7 +8199,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                             <td class="py-3 px-4 font-mono text-[10px] text-gray-500">${rw.role_id}</td>
                             <td class="py-3 px-4 text-center">
                                 <button type="button" onclick="deleteInviteRewardDirect('${rw.role_id}')" class="px-3 py-1 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 rounded-lg text-xs font-bold transition">
-                                    🗑️ حذف
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف
                                 </button>
                             </td>
                         </tr>
@@ -8222,11 +8212,11 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                         <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-[#14233c] border border-blue-500/20 p-6 rounded-2xl">
                             <div class="flex items-center gap-3">
                                 <button type="button" onclick="resetAllInvitesDirect()" class="px-4 py-2 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 rounded-xl text-xs font-bold transition">
-                                    🗑️ تصفير كل الدعوات
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> تصفير كل الدعوات
                                 </button>
                             </div>
                             <div>
-                                <h3 class="font-black text-white text-xl">متتبع الدعوات المتقدم (Invite Tracker) 🔗</h3>
+                                <h3 class="font-black text-white text-xl"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg> متتبع الدعوات المتقدم (Invite Tracker)</h3>
                                 <p class="text-white text-xs mt-1">تتبع دقيق لمن قام بدعوة الأعضاء وحساب الدعوات الحقيقية والمغادرين والوهمية والرتب التلقائية</p>
                             </div>
                         </div>
@@ -8236,7 +8226,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                             <div class="bg-[#14233c] border border-blue-500/20 p-4 rounded-2xl">
                                 <span class="text-white text-[11px]">إجمالي الدعوات الصالحة</span>
                                 <h4 class="text-2xl font-black text-yellow-400 mt-1 font-mono">${totalInvitesCount.toLocaleString()}</h4>
-                                <span class="text-[10px] text-emerald-400">✨ دعوة نشطة في السيرفر</span>
+                                <span class="text-[10px] text-emerald-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg> دعوة نشطة في السيرفر</span>
                             </div>
                             <div class="bg-[#14233c] border border-blue-500/20 p-4 rounded-2xl">
                                 <span class="text-white text-[11px]">متصدر الدعوات (Top Inviter)</span>
@@ -8246,13 +8236,13 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                             <div class="bg-[#14233c] border border-blue-500/20 p-4 rounded-2xl">
                                 <span class="text-white text-[11px]">الأعضاء المشاركون بالدعوة</span>
                                 <h4 class="text-2xl font-black text-blue-400 mt-1 font-mono">${leaderboard.length}</h4>
-                                <span class="text-[10px] text-indigo-400">👥 داعين مسجلين</span>
+                                <span class="text-[10px] text-indigo-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg> داعين مسجلين</span>
                             </div>
                         </div>
 
                         <!-- Settings Card -->
                         <div class="bg-[#14233c] border border-blue-500/20 p-6 rounded-2xl space-y-4">
-                            <h4 class="font-bold text-white text-sm">⚙️ إعدادات وخيارات المتتبع</h4>
+                            <h4 class="font-bold text-white text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg> إعدادات وخيارات المتتبع</h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">قناة سجلات الدعوات (Invite Logs Channel)</label>
@@ -8283,7 +8273,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
 
                         <!-- Role Rewards Manager -->
                         <div class="bg-[#14233c] border border-blue-500/20 p-6 rounded-2xl space-y-4">
-                            <h4 class="font-bold text-white text-sm">🎁 رتب مكافآت الدعوات التلقائية (Role Rewards)</h4>
+                            <h4 class="font-bold text-white text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg> رتب مكافآت الدعوات التلقائية (Role Rewards)</h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-[#0b1322] p-4 rounded-xl border border-blue-500/20">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">الرتبة الممنوحة</label>
@@ -8295,7 +8285,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                                 </div>
                                 <div>
                                     <button type="button" onclick="submitAddInviteReward()" class="w-full py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition shadow-lg">
-                                        إضافة مكافأة جديدة ➕
+                                        إضافة مكافأة جديدة <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg>
                                     </button>
                                 </div>
                             </div>
@@ -8317,7 +8307,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
 
                         <!-- Add Bonus Invites Box -->
                         <div class="bg-[#14233c] border border-blue-500/20 p-6 rounded-2xl space-y-4">
-                            <h4 class="font-bold text-white text-sm">➕ إضافة أو خصم دعوات إضافية (Bonus Invites)</h4>
+                            <h4 class="font-bold text-white text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة أو خصم دعوات إضافية (Bonus Invites)</h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">أيدي أو منشن العضو (User ID)</label>
@@ -8329,7 +8319,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                                 </div>
                                 <div>
                                     <button type="button" onclick="submitBonusInvites()" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition shadow-lg">
-                                        تطبيق الرصيد ✅
+                                        تطبيق الرصيد <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg>
                                     </button>
                                 </div>
                             </div>
@@ -8337,7 +8327,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
 
                         <!-- Leaderboard Table -->
                         <div class="bg-[#14233c] border border-blue-500/20 rounded-2xl p-5 overflow-x-auto">
-                            <h4 class="font-bold text-white text-sm mb-4">🏆 قائمة متصدري الدعوات (Top Invites Leaderboard)</h4>
+                            <h4 class="font-bold text-white text-sm mb-4"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg> قائمة متصدري الدعوات (Top Invites Leaderboard)</h4>
                             <table class="w-full text-xs">
                                 <thead>
                                     <tr class="border-b border-blue-500/20 text-white font-bold text-center">
@@ -8384,7 +8374,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                         });
                         var d = await res.json();
                         if (d.success) { location.reload(); }
-                        else alert('خطأ: ' + (d.error || 'فشلت الإضافة'));
+                        else alert('خطأ:' + (d.error || 'فشلت الإضافة'));
                     }
 
                     async function deleteInviteRewardDirect(roleId) {
@@ -8392,7 +8382,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                         var res = await fetch('/api/guild/' + _gid + '/invites/rewards/' + roleId, { method: 'DELETE' });
                         var d = await res.json();
                         if (d.success) { location.reload(); }
-                        else alert('خطأ: ' + (d.error || 'فشل الحذف'));
+                        else alert('خطأ:' + (d.error || 'فشل الحذف'));
                     }
 
                     async function submitBonusInvites() {
@@ -8406,19 +8396,19 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                             body: JSON.stringify({ userId, amount })
                         });
                         const data = await res.json();
-                        if (data.success) { alert('✅ تم تحديث رصيد دعوات العضو بنجاح!'); location.reload(); }
-                        else alert('❌ خطأ: ' + (data.error || 'فشل التحديث'));
+                        if (data.success) { alert('تم تحديث رصيد دعوات العضو بنجاح!'); location.reload(); }
+                        else alert('خطأ:' + (data.error || 'فشل التحديث'));
                     }
 
                     async function resetAllInvitesDirect() {
-                        if (!confirm('⚠️ تحذير: هل أنت متأكد من تصفير كافة بيانات الدعوات في السيرفر؟ لا يمكن التراجع عن هذا الإجراء!')) return;
+                        if (!confirm('تحذير: هل أنت متأكد من تصفير كافة بيانات الدعوات في السيرفر؟ لا يمكن التراجع عن هذا الإجراء!')) return;
                         const res = await fetch('/api/guild/${guildId}/invites/reset', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({})
                         });
                         const data = await res.json();
-                        if (data.success) { alert('✅ تم تصفير الدعوات بنجاح!'); location.reload(); }
+                        if (data.success) { alert('تم تصفير الدعوات بنجاح!'); location.reload(); }
                     }
                     </script>
                 `;
@@ -8429,7 +8419,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <h3 class="font-black text-white text-lg">تم إيقاف وحذف نظام الإعلانات والبرودكاست</h3>
                             <p class="text-white text-xs max-w-md mx-auto leading-relaxed">تم إزالة هذا القسم بالكامل من البوت بناءً على طلبكم. يمكنك استخدام رسائل الأمبد أو باقي الميزات لإدارة سيرفرك.</p>
                             <div class="pt-2">
-                                <a href="/dashboard/${guildId}/embed" class="px-5 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition inline-block">الانتقال إلى رسائل الأمبد 📄</a>
+                                <a href="/dashboard/${guildId}/embed" class="px-5 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition inline-block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-embed"/></svg> الانتقال إلى رسائل الأمبد</a>
                             </div>
                         </div>
                     </div>
@@ -8488,8 +8478,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                 const badgesRowsHtml = topBadgeUsers.length ? topBadgeUsers.map(u => {
                     const b = [];
-                    if (Number(u.level || 0) >= 10) b.push('🌟 نجم متفاعل');
-                    if (Number(u.coins || u.gold || 0) >= 1000) b.push('💰 ثري');
+                    if (Number(u.level || 0) >= 10) b.push('<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg> نجم متفاعل');
+                    if (Number(u.coins || u.gold || 0) >= 1000) b.push('<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-economy"/></svg> ثري');
                     const uid = u.user_id || u.id || 'Member';
                     const dUser = botGuild?.members?.cache?.get(uid)?.user || client.users.cache.get(uid);
                     const dName = dUser ? dUser.username : (u.username || uid);
@@ -8505,9 +8495,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
-                            <h4 class="text-sm font-black text-white">🛒 إدارة متجر الرتب بعملة Orbit</h4>
+                            <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg> إدارة متجر الرتب بعملة Orbit</h4>
                             <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" onclick="addShopRole()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة للمتجر</button>
+                                <button type="button" onclick="addShopRole()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة للمتجر</button>
                                 <input type="number" id="shopRolePrice" placeholder="السعر بـOrbit" min="1" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <input type="text" id="shopRoleNameEn" placeholder="الاسم الإنجليزي (اختياري)" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 ${renderRoleSelect('shop_role_id', '')}
@@ -8515,9 +8505,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="space-y-2">${shopRowsHtml}</div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
-                            <h4 class="text-sm font-black text-white">🎨 عناصر تجميلية (إطارات صور / شارات / عناوين بروفايل)</h4>
+                            <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg> عناصر تجميلية (إطارات صور / شارات / عناوين بروفايل)</h4>
                             <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" onclick="addCosmeticItem()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة عنصر تجميلي</button>
+                                <button type="button" onclick="addCosmeticItem()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة عنصر تجميلي</button>
                                 <input type="text" id="cosItemName" placeholder="اسم العنصر" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <input type="text" id="cosItemNameEn" placeholder="الاسم الإنجليزي (اختياري)" class="w-44 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <input type="number" id="cosItemPrice" placeholder="السعر بـOrbit" min="0" class="w-32 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
@@ -8537,16 +8527,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             })()}</div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
-                            <h4 class="text-sm font-black text-white">📩 إرسال لوحة المتجر للروم (لشراء الأعضاء مباشرة)</h4>
+                            <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg> إرسال لوحة المتجر للروم (لشراء الأعضاء مباشرة)</h4>
                             <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" onclick="sendShopEmbed()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">📩 إرسال للروم</button>
+                                <button type="button" onclick="sendShopEmbed()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg> إرسال للروم</button>
                                 ${renderChannelSelect('shop_channel_id', '')}
                             </div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
-                            <h4 class="text-sm font-black text-white">🎟️ أكواد الخصم (Coupons)</h4>
+                            <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-coupon"/></svg> أكواد الخصم (Coupons)</h4>
                             <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" onclick="addShopCoupon()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer">➕ إضافة كود</button>
+                                <button type="button" onclick="addShopCoupon()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black cursor-pointer"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة كود</button>
                                 <input type="number" id="couponPercent" placeholder="النسبة %" min="1" max="90" class="w-28 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <input type="text" id="couponCode" placeholder="كود الخصم (مثال: NEBULA20)" class="w-48 bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none">
                             </div>
@@ -8559,7 +8549,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             })()}</div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
-                            <h4 class="text-sm font-black text-white">📜 سجل مشتريات المتجر</h4>
+                            <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg> سجل مشتريات المتجر</h4>
                             <div class="space-y-2">${(() => {
                                 try {
                                     const logs = db.prepare('SELECT * FROM store_purchases WHERE guild_id = ? ORDER BY id DESC LIMIT 15').all(guildId);
@@ -8569,7 +8559,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             })()}</div>
                         </div>
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-3 shadow-xl">
-                            <h4 class="text-sm font-black text-white">🏅 أوسمة وإنجازات الأعضاء</h4>
+                            <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg> أوسمة وإنجازات الأعضاء</h4>
                             <div class="space-y-2">${badgesRowsHtml}</div>
                         </div>
                         <script>
@@ -8634,8 +8624,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     body: JSON.stringify({ channelId })
                                 });
                                 const d = await res.json();
-                                if (d.success) alert('✅ تم إرسال لوحة المتجر للروم بنجاح!');
-                                else alert('❌ ' + (d.error || 'تعذر الإرسال'));
+                                if (d.success) alert('تم إرسال لوحة المتجر للروم بنجاح!');
+                                else alert('' + (d.error || 'تعذر الإرسال'));
                             }
                         </script>
                     </div>`;
@@ -8658,7 +8648,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-sm">🛡️ درع السمعة ومكافحة الاحتيال (Global Trust &amp; Scam Shield)</h4>
+                                    <h4 class="font-black text-white text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg> درع السمعة ومكافحة الاحتيال (Global Trust &amp; Scam Shield)</h4>
                                     <p class="text-gray-400 text-xs mt-0.5">فحص الأعضاء الجدد عبر شبكة السمعة العابرة للسيرفرات وتطبيق الإجراء التلقائي</p>
                                 </div>
                             </div>
@@ -8670,9 +8660,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">الإجراء التلقائي للحسابات عالية الخطورة</label>
                                     <select name="trust_action" onchange="saveProtectionSetting('trust_action', this.value, this)" class="w-full bg-[#05050a] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none">
-                                        <option value="alert" ${(settings.trust_action || 'alert') === 'alert' ? 'selected' : ''}>📢 تنبيه الإدارة فقط</option>
-                                        <option value="restrict_tickets" ${settings.trust_action === 'restrict_tickets' ? 'selected' : ''}>🎫 تقييد فتح التذاكر</option>
-                                        <option value="ban" ${settings.trust_action === 'ban' ? 'selected' : ''}>🔨 حظر فوري</option>
+                                        <option value="alert" ${(settings.trust_action || 'alert') === 'alert' ? 'selected' : ''}>تنبيه الإدارة فقط</option>
+                                        <option value="restrict_tickets" ${settings.trust_action === 'restrict_tickets' ? 'selected' : ''}>تقييد فتح التذاكر</option>
+                                        <option value="ban" ${settings.trust_action === 'ban' ? 'selected' : ''}>حظر فوري</option>
                                     </select>
                                 </div>
                             </div>
@@ -8685,8 +8675,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
                             <div class="flex items-center gap-2 text-rose-400 font-bold text-xs">
-                                <span>البوت لا يملك صلاحيات حرجة الآن</span>
-                                <span class="text-base">⚠️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg></span><span>البوت لا يملك صلاحيات حرجة الآن</span>
                             </div>
                         </div>
 
@@ -8701,9 +8690,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-sm">تفعيل نظام الحماية</h4>
                                     <p class="text-white text-xs mt-0.5">تفعيل أو تعطيل نظام الحماية الشامل</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    🛡️
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                             </div>
                         </div>
 
@@ -8716,7 +8703,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="font-black text-white text-sm">تحديد وعقوبة</h4>
                                         <p class="text-white text-[11px]">تعيين حد وعقوبة لكل إجراء</p>
                                     </div>
-                                    <span class="text-base">🛡️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                 </div>
                             </div>
 
@@ -8735,7 +8722,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة حذف القنوات</h5>
                                                 <p class="text-[10px] text-white">منع حذف قنوات جماعي</p>
                                             </div>
-                                            <span class="text-sm">🗑️</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8747,7 +8734,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة إنشاء القنوات</h5>
                                                 <p class="text-[10px] text-white">منع إنشاء قنوات جماعي</p>
                                             </div>
-                                            <span class="text-sm">📢</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8759,7 +8746,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة تعديل القنوات</h5>
                                                 <p class="text-[10px] text-white">منع تعديل قنوات جماعي</p>
                                             </div>
-                                            <span class="text-sm">#️⃣</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-prefix"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8771,7 +8758,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">حماية صلاحيات القنوات</h5>
                                                 <p class="text-[10px] text-white">منع أي تعديل على صلاحيات القنوات بأي شكل (Allow/Deny/Overwrites)</p>
                                             </div>
-                                            <span class="text-sm">⚙️</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span>
                                         </div>
                                     </div>
                                 </div>
@@ -8792,7 +8779,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة حذف الرتب</h5>
                                                 <p class="text-[10px] text-white">منع حذف رتب جماعي</p>
                                             </div>
-                                            <span class="text-sm">🗑️</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8804,7 +8791,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة إنشاء الرتب</h5>
                                                 <p class="text-[10px] text-white">منع إنشاء رتب جماعي</p>
                                             </div>
-                                            <span class="text-sm">🎖️</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8816,7 +8803,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة تعديل الرتب</h5>
                                                 <p class="text-[10px] text-white">منع تعديل رتب جماعي</p>
                                             </div>
-                                            <span class="text-sm">🏅</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span>
                                         </div>
                                     </div>
                                 </div>
@@ -8837,7 +8824,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة إنشاء الويب هوك</h5>
                                                 <p class="text-[10px] text-white">منع إنشاء الويب هوك وحذفه فوراً مع معاقبة المسؤول</p>
                                             </div>
-                                            <span class="text-sm">⚙️</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8849,7 +8836,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة تعديل الويب هوك</h5>
                                                 <p class="text-[10px] text-white">منع التعديل الجماعي على الويب هوكات الحالية مع معاقبة المسؤول</p>
                                             </div>
-                                            <span class="text-sm">⚙️</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span>
                                         </div>
                                     </div>
                                 </div>
@@ -8870,7 +8857,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة الحظر</h5>
                                                 <p class="text-[10px] text-white">منع الحظر الجماعي</p>
                                             </div>
-                                            <span class="text-sm">🔨</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span>
                                         </div>
                                     </div>
 
@@ -8882,7 +8869,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة الطرد</h5>
                                                 <p class="text-[10px] text-white">منع الطرد الجماعي</p>
                                             </div>
-                                            <span class="text-sm">👢</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-kick"/></svg></span>
                                         </div>
                                     </div>
                                 </div>
@@ -8903,7 +8890,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 <h5 class="text-xs font-bold text-white">مكافحة المنشنات</h5>
                                                 <p class="text-[10px] text-white">منع المنشنات المفرطة</p>
                                             </div>
-                                            <span class="text-sm">📢</span>
+                                            <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg></span>
                                         </div>
                                     </div>
                                 </div>
@@ -8920,7 +8907,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="font-black text-white text-sm">عقوبة فورية</h4>
                                         <p class="text-white text-[11px]">تطبيق العقوبة فوراً</p>
                                     </div>
-                                    <span class="text-base">🏏</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span>
                                 </div>
                             </div>
 
@@ -8933,7 +8920,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">رتب Onboarding الخطيرة</h5>
                                             <p class="text-[10px] text-white">يمنع منح رتبة بصلاحيات خطيرة تلقائياً لأي عضو جديد عبر أسئلة الانضمام (Onboarding)</p>
                                         </div>
-                                        <span class="text-sm">🚨</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></span>
                                     </div>
                                 </div>
 
@@ -8945,7 +8932,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">رتب خطيرة عند الانضمام (حماية الانفايت)</h5>
                                             <p class="text-[10px] text-white">يزيل تلقائياً أي رتبة استقرت على عضو جديد عبر رابط دعوة أو Onboarding ولم تكن الرتبة التلقائية الرسمية</p>
                                         </div>
-                                        <span class="text-sm">🚨</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></span>
                                     </div>
                                 </div>
 
@@ -8957,7 +8944,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة الريد</h5>
                                             <p class="text-[10px] text-white">حماية ضد الانضمام الجماعي</p>
                                         </div>
-                                        <span class="text-sm">🛡️</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                     </div>
                                 </div>
 
@@ -8969,7 +8956,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة الصلاحيات الخطيرة</h5>
                                             <p class="text-[10px] text-white">منع منح صلاحيات خطيرة</p>
                                         </div>
-                                        <span class="text-sm">🚨</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></span>
                                     </div>
                                 </div>
 
@@ -8981,7 +8968,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة الرتب الخطيرة القابلة للربط</h5>
                                             <p class="text-[10px] text-white">يمنع أي رتبة تحمل صلاحية خطيرة من أن تصبح قابلة للحصول عليها ذاتياً عبر ربط حساب خارجي (Linked Roles)</p>
                                         </div>
-                                        <span class="text-sm">🚨</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></span>
                                     </div>
                                 </div>
 
@@ -8993,7 +8980,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة إضافة البوتات</h5>
                                             <p class="text-[10px] text-white">منع إضافة بوتات بدون إذن</p>
                                         </div>
-                                        <span class="text-sm">🤖</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-bot"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9005,7 +8992,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة التطهير</h5>
                                             <p class="text-[10px] text-white">منع تطهير الأعضاء</p>
                                         </div>
-                                        <span class="text-sm">🧹</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9017,7 +9004,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة تغيير اسم السيرفر</h5>
                                             <p class="text-[10px] text-white">منع تغيير اسم السيرفر</p>
                                         </div>
-                                        <span class="text-sm">✏️</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9029,7 +9016,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة تغيير أيقونة السيرفر</h5>
                                             <p class="text-[10px] text-white">منع تغيير أيقونة السيرفر</p>
                                         </div>
-                                        <span class="text-sm">🖼️</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                     </div>
                                 </div>
                             </div>
@@ -9044,7 +9031,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="font-black text-white text-sm">كشف فقط</h4>
                                         <p class="text-white text-[11px]">تسجيل فقط بدون عقوبة</p>
                                     </div>
-                                    <span class="text-base">🔭</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg></span>
                                 </div>
                             </div>
 
@@ -9057,7 +9044,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة الاحتيال</h5>
                                             <p class="text-[10px] text-white">كشف وحذف روابط الاحتيال</p>
                                         </div>
-                                        <span class="text-sm">🦅</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-target"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9069,7 +9056,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة روابط الدعوة</h5>
                                             <p class="text-[10px] text-white">حذف روابط الدعوة</p>
                                         </div>
-                                        <span class="text-sm">🪵</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9081,7 +9068,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة المحتوى الغير لائق</h5>
                                             <p class="text-[10px] text-white">حذف المحتوى الغير لائق</p>
                                         </div>
-                                        <span class="text-sm">🛡️</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9093,7 +9080,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة الغوست بينغ</h5>
                                             <p class="text-[10px] text-white">كشف حذف المنشنات</p>
                                         </div>
-                                        <span class="text-sm">👻</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-bot"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9105,7 +9092,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">كشف نقل القنوات</h5>
                                             <p class="text-[10px] text-white">كشف نقل القنوات إلى تصنيفات أخرى (تنبيه فقط)</p>
                                         </div>
-                                        <span class="text-sm">📍</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-pin"/></svg></span>
                                     </div>
                                 </div>
 
@@ -9117,7 +9104,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h5 class="text-xs font-bold text-white">مكافحة سبام الويب هوك</h5>
                                             <p class="text-[10px] text-white">يحذف تلقائياً رسائل السبام المرسلة عبر أي ويبهوك ويزيل الويب هوك نفسه — يعمل باستمرار بالخلفية</p>
                                         </div>
-                                        <span class="text-sm">⚙️</span>
+                                        <span class="text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span>
                                     </div>
                                 </div>
                             </div>
@@ -9131,7 +9118,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <div class="text-right">
                                         <h4 class="font-black text-white text-sm">الدفاع الذاتي للبوت</h4>
                                     </div>
-                                    <span class="text-base">🛡️</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span>
                                 </div>
                             </div>
 
@@ -9225,16 +9212,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
                             <div class="flex items-center gap-2 text-rose-400 font-bold text-xs">
-                                <span>البوت لا يملك صلاحيات حرجة الآن</span>
-                                <span class="text-base">⚠️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg></span><span>البوت لا يملك صلاحيات حرجة الآن</span>
                             </div>
                         </div>
 
                         <!-- 2. بطاقة إضافة عضو موثوق -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-end gap-2 text-emerald-400 font-black text-sm">
-                                <span>إضافة عضو موثوق</span>
-                                <span class="text-base">➕</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span><span>إضافة عضو موثوق</span>
                             </div>
 
                             <div class="space-y-3">
@@ -9243,14 +9228,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 </div>
                                 <div class="flex items-center gap-3">
                                     <button type="button" onclick="addWhitelistUser('whitelist')" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-emerald-950/40">
-                                        <span>➕</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                         <span>إضافة</span>
                                     </button>
                                     <input type="text" id="wlUserId" placeholder="أدخل معرف المستخدم (User ID) ثم اضغط إضافة أو Enter" class="flex-1 bg-[#070d1d] border border-blue-500/20 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-xs text-white outline-none text-right font-mono placeholder-gray-500" onkeydown="if(event.key==='Enter') addWhitelistUser('whitelist')">
                                 </div>
                                 <div class="text-[10px] text-gray-500 flex items-center justify-end gap-1">
-                                    <span>اضغط Enter للإضافة السريعة</span>
-                                    <span>ℹ️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>اضغط Enter للإضافة السريعة</span>
                                 </div>
                             </div>
                         </div>
@@ -9260,26 +9244,25 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                 <span class="px-2.5 py-1 bg-emerald-950/60 text-emerald-300 border border-emerald-800/40 rounded-xl text-xs font-mono font-bold" id="wlCountBadge">${(whitelistUsers || []).length} عضو</span>
                                 <div class="flex items-center gap-2 text-white font-black text-sm">
-                                    <span>الأعضاء الموثوقين</span>
-                                    <span class="text-emerald-400">🛡️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>الأعضاء الموثوقين</span>
                                 </div>
                             </div>
 
                             <div id="wlUsersList" class="space-y-2">
                                 ${(whitelistUsers && whitelistUsers.length > 0) ? whitelistUsers.map(u => `
                                     <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-emerald-500/30 transition">
-                                        <button type="button" onclick="removeWhitelistUser(${escHtml(JSON.stringify(String(u.user_id)))}, 'whitelist')" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                        <button type="button" onclick="removeWhitelistUser(${escHtml(JSON.stringify(String(u.user_id)))}, 'whitelist')" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                         <div class="flex items-center gap-3">
                                             <div class="text-right">
                                                 <span class="text-xs font-bold text-white block font-mono">${escHtml(u.user_id)}</span>
                                                 <span class="text-[10px] text-white">مستثنى من جميع فلاتر الحماية</span>
                                             </div>
-                                            <div class="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold text-xs">👤</div>
+                                            <div class="w-8 h-8 rounded-lg bg-emerald-600/20 text-white flex items-center justify-center font-bold text-xs"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-user"/></svg></div>
                                         </div>
                                     </div>
                                 `).join('') : `
                                     <div class="py-10 text-center space-y-2">
-                                        <div class="w-12 h-12 rounded-full bg-white/5 text-white flex items-center justify-center text-xl mx-auto">👥</div>
+                                        <div class="w-12 h-12 rounded-full bg-white/5 text-white flex items-center justify-center text-xl mx-auto"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg></div>
                                         <h5 class="text-xs font-bold text-gray-300">لا يوجد أعضاء موثوقين</h5>
                                         <p class="text-[10px] text-gray-500">أضف أعضاء موثوقين أعلاه لاستثنائهم من قيود الحماية</p>
                                     </div>
@@ -9292,8 +9275,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                 <span class="px-2.5 py-1 bg-amber-950/60 text-amber-300 border border-amber-800/40 rounded-xl text-xs font-mono font-bold" id="antiModCountBadge">${(antimodUsers || []).length} عضو</span>
                                 <div class="flex items-center gap-2 text-white font-black text-sm">
-                                    <span>نظام Anti Mod (محمي من العقوبات)</span>
-                                    <span class="text-amber-400">🛡️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>نظام Anti Mod (محمي من العقوبات)</span>
                                 </div>
                             </div>
 
@@ -9312,13 +9294,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div id="antiModUsersList" class="space-y-2 pt-2">
                                 ${(antimodUsers && antimodUsers.length > 0) ? antimodUsers.map(u => `
                                     <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-amber-500/30 transition">
-                                        <button type="button" onclick="removeWhitelistUser(${escHtml(JSON.stringify(String(u.user_id)))}, 'antimod')" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                        <button type="button" onclick="removeWhitelistUser(${escHtml(JSON.stringify(String(u.user_id)))}, 'antimod')" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                         <div class="flex items-center gap-3">
                                             <div class="text-right">
                                                 <span class="text-xs font-bold text-white block font-mono">${escHtml(u.user_id)}</span>
                                                 <span class="text-[10px] text-amber-400/80">محمي من الطرد والحظر والعقوبات التلقائية</span>
                                             </div>
-                                            <div class="w-8 h-8 rounded-lg bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold text-xs">🛡️</div>
+                                            <div class="w-8 h-8 rounded-lg bg-amber-600/20 text-white flex items-center justify-center font-bold text-xs"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                                         </div>
                                     </div>
                                 `).join('') : `
@@ -9335,7 +9317,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     window.saveWhitelistExplicit = function() {
                         var btn = document.getElementById('topSaveBtn');
                         var originalHtml = btn ? btn.innerHTML : '';
-                        if (btn) { btn.innerHTML = '<span>⏳</span><span>جاري الحفظ...</span>'; btn.disabled = true; }
+                        if (btn) { btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>'; btn.disabled = true; }
                         
                         var master = document.getElementById('masterToggle');
                         var gId = '${guildId}' || window.location.pathname.split('/')[2];
@@ -9385,10 +9367,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم إضافة العضو بنجاح!');
+                                alert('تم إضافة العضو بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل الإضافة'));
+                                alert('خطأ:' + (data.error || 'فشل الإضافة'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال بالخادم');
@@ -9405,10 +9387,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم الحذف بنجاح!');
+                                alert('تم الحذف بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل الحذف'));
+                                alert('خطأ:' + (data.error || 'فشل الحذف'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -9422,8 +9404,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
                             <div class="flex items-center gap-2 text-rose-400 font-bold text-xs">
-                                <span>البوت لا يملك صلاحيات حرجة الآن</span>
-                                <span class="text-base">⚠️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg></span><span>البوت لا يملك صلاحيات حرجة الآن</span>
                             </div>
                         </div>
 
@@ -9440,9 +9421,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="font-black text-white text-sm">سجلات الأمان</h4>
                                         <p class="text-white text-xs mt-0.5">تسجيل أحداث الأمان</p>
                                     </div>
-                                    <div class="w-10 h-10 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-lg border border-amber-500/30">
-                                        🛡️
-                                    </div>
+                                    <div class="w-10 h-10 rounded-xl bg-amber-600/20 text-white flex items-center justify-center text-lg border border-amber-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                                 </div>
                             </div>
 
@@ -9457,9 +9436,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="font-black text-white text-sm">سجلات الإشراف</h4>
                                         <p class="text-white text-xs mt-0.5">تسجيل إجراءات الإشراف</p>
                                     </div>
-                                    <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                        👥
-                                    </div>
+                                    <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg></div>
                                 </div>
                             </div>
                         </div>
@@ -9467,16 +9444,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 3. بطاقة ماذا يتم تسجيله؟ -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-6 shadow-xl">
                             <div class="flex items-center justify-end gap-2 text-white font-black text-sm border-b border-blue-500/20 pb-3">
-                                <span>ماذا يتم تسجيله؟</span>
-                                <span class="text-base">⚙️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>ماذا يتم تسجيله؟</span>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <!-- عمود سجلات الأمان -->
                                 <div class="space-y-3">
                                     <div class="flex items-center justify-end gap-2 text-amber-400 font-bold text-xs">
-                                        <span>سجلات الأمان</span>
-                                        <span>🔒</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-lock"/></svg></span><span>سجلات الأمان</span>
                                     </div>
                                     <div class="space-y-2">
                                         <div class="bg-[#070d1d] border border-blue-500/20 p-3 rounded-xl flex items-center justify-between text-xs">
@@ -9505,8 +9480,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <!-- عمود سجلات الإشراف -->
                                 <div class="space-y-3">
                                     <div class="flex items-center justify-end gap-2 text-blue-400 font-bold text-xs">
-                                        <span>سجلات الإشراف</span>
-                                        <span>🛡️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>سجلات الإشراف</span>
                                     </div>
                                     <div class="space-y-2">
                                         <div class="bg-[#070d1d] border border-blue-500/20 p-3 rounded-xl flex items-center justify-between text-xs">
@@ -9555,7 +9529,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </div>
                                 `).join('') : `
                                     <div class="py-8 text-center text-xs text-gray-500">
-                                        لا توجد سجلات أمان مسجلة حتى الآن. السيرفر آمن تماماً! 🛡️
+                                        لا توجد سجلات أمان مسجلة حتى الآن. السيرفر آمن تماماً! <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg>
                                     </div>
                                 `}
                             </div>
@@ -9600,15 +9574,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Tabs -->
                         <div class="flex items-center gap-3 bg-[#080e1c] border border-blue-500/20 p-2 rounded-2xl w-fit">
                             <button type="button" onclick="switchWelcomeTab('leave')" id="btnTabLeave" class="px-5 py-2 rounded-xl text-xs font-bold transition text-white hover:text-gray-300">
-                                <span>رسائل المغادرة</span>
-                                <span class="text-rose-400">🚪</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logout"/></svg></span><span>رسائل المغادرة</span>
                             </button>
                             <button type="button" onclick="switchWelcomeTab('welcome')" id="btnTabWelcome" class="px-5 py-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-blue-400 to-blue-600 text-white shadow-lg">
-                                <span>رسائل الترحيب</span>
-                                <span class="text-amber-300">👋</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg></span><span>رسائل الترحيب</span>
                             </button>
                         </div>
-                        <p class="text-[11px] text-gray-500">💾 كل تغيير يُحفظ تلقائياً فور تعديله — لا حاجة لزر الحفظ. <span class="text-[9px] font-mono text-gray-600">[BUILD-b0a6564]</span></p>
+                        <p class="text-[11px] text-gray-500"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg> كل تغيير يُحفظ تلقائياً فور تعديله — لا حاجة لزر الحفظ. <span class="text-[9px] font-mono text-gray-600">[BUILD-b0a6564]</span></p>
 
                         <!-- ============ WELCOME ============ -->
                         <div id="sectionWelcomeBox" class="space-y-6">
@@ -9618,18 +9590,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-base">تفعيل الترحيب 🎁</h4>
+                                    <h4 class="font-black text-white text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg> تفعيل الترحيب</h4>
                                     <p class="text-white text-xs mt-0.5">إرسال رسالة أو إمبد ترحيبي عند انضمام عضو جديد للسيرفر</p>
                                 </div>
                             </div>
                             <div class="bg-[#0b1322] border border-purple-500/25 p-5 rounded-2xl flex items-center justify-between shadow-xl">
                                 <select name="welcome_card_theme" onchange="saveWl('welcome_card_theme', this.value)" class="bg-[#05050a] border border-purple-500/30 rounded-xl px-4 py-2 text-xs text-white font-bold outline-none">
-                                    <option value="nebula" ${(settings.welcome_card_theme || 'nebula') === 'nebula' ? 'selected' : ''}>🌌 سدمي بنفسجي (Nebula)</option>
-                                    <option value="gold" ${settings.welcome_card_theme === 'gold' ? 'selected' : ''}>👑 ذهبي ملكي (Royal Orbit)</option>
-                                    <option value="silver" ${settings.welcome_card_theme === 'silver' ? 'selected' : ''}>🌙 فضي قمري (Silver Moon)</option>
+                                    <option value="nebula" ${(settings.welcome_card_theme || 'nebula') === 'nebula' ? 'selected' : ''}>سدمي بنفسجي (Nebula)</option>
+                                    <option value="gold" ${settings.welcome_card_theme === 'gold' ? 'selected' : ''}>ذهبي ملكي (Royal Orbit)</option>
+                                    <option value="silver" ${settings.welcome_card_theme === 'silver' ? 'selected' : ''}>فضي قمري (Silver Moon)</option>
                                 </select>
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-sm">🎨 ثيم بطاقة الترحيب</h4>
+                                    <h4 class="font-black text-white text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg> ثيم بطاقة الترحيب</h4>
                                     <p class="text-gray-400 text-xs mt-0.5">اختر ألوان بطاقة الترحيب العائمة عند دخول الأعضاء</p>
                                 </div>
                             </div>
@@ -9680,7 +9652,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <div class="w-full md:w-56 h-28 rounded-xl border border-blue-500/20 bg-[#0b1322] overflow-hidden flex items-center justify-center relative">
                                             <img id="img_welcome_banner_image" ${settings.welcome_banner_image ? `src="${escHtml(settings.welcome_banner_image)}"` : ''} class="w-full h-full object-cover ${settings.welcome_banner_image ? '' : 'hidden'}">
                                             <div id="placeholder_welcome_banner_image" class="text-gray-500 text-xs flex flex-col items-center gap-1 ${settings.welcome_banner_image ? 'hidden' : ''}">
-                                                <span class="text-2xl">🖼️</span>
+                                                <span class="text-2xl"><svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                                 <span>لا توجد صورة</span>
                                             </div>
                                         </div>
@@ -9695,10 +9667,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 }).then(function() { location.reload(); });
                                             };
                                         </script>
-                                        <button type="button" id="btn_remove_welcome_banner" onclick="removeWelcomeBanner()" class="text-xs text-rose-400 hover:text-rose-300 font-bold py-1 px-3 rounded-lg hover:bg-rose-950/30 cursor-pointer">🗑️ إزالة الصورة</button>
+                                        <button type="button" id="btn_remove_welcome_banner" onclick="removeWelcomeBanner()" class="text-xs text-rose-400 hover:text-rose-300 font-bold py-1 px-3 rounded-lg hover:bg-rose-950/30 cursor-pointer"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> إزالة الصورة</button>
                                     </div>
                                     <div class="flex-1 text-right space-y-1 w-full">
-                                        <h5 class="text-sm font-black text-white">صورة بانر الترحيب 🖼️</h5>
+                                        <h5 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg> صورة بانر الترحيب</h5>
                                         <ul class="text-[11px] text-white space-y-0.5 list-disc list-inside">
                                             <li>ستظهر هذه الصورة كبانر رئيسي مع رسالة الترحيب بالأعضاء الجدد.</li>
                                             <li>الحد الأدنى الموصى به للحجم هو 1024x512 بكسل.</li>
@@ -9706,10 +9678,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         </ul>
                                     </div>
                                     <div class="w-full md:w-auto flex flex-col items-end gap-2">
-                                        <input type="file" id="file_welcome_banner_image" accept="image/*" class="hidden" onchange="(function(input){var file=input.files&&input.files[0];if(!file)return;try{input.value='';}catch(e){}function bt(t){var b=document.getElementById('btn_text_welcome_banner_image');if(b)b.innerText=t;}if(!file.type||file.type.indexOf('image/')!==0){bt('❌ ملف غير صالح');alert('❌ يرجى اختيار ملف صورة صالح');bt('رفع الصورة');return;}if(file.size>15*1024*1024){bt('❌ كبير جداً');alert('❌ حجم الصورة يتجاوز 15 ميجابايت');bt('رفع الصورة');return;}bt('جاري الرفع... ⏳');var reader=new FileReader();reader.onerror=function(){bt('رفع الصورة');alert('❌ تعذر قراءة الصورة من جهازك');};reader.onload=function(e){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/upload-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageBase64:e.target.result,fieldName:'welcome_banner_image'})}).then(function(r){return r.json().then(function(d){return{status:r.status,body:d};});}).then(function(out){var d=out.body||{};if(out.status===200&&d.success&&d.url){var hi=document.getElementById('input_welcome_banner_image');if(hi)hi.value=d.url;var im=document.getElementById('img_welcome_banner_image');if(im){im.src=d.url;im.classList.remove('hidden');}var ph=document.getElementById('placeholder_welcome_banner_image');if(ph)ph.classList.add('hidden');bt('✅ تم الرفع');fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({welcome_banner_image:d.url})}).catch(function(){});if(!d.persistent)alert('⚠️ تم الرفع لكن الاستضافة الدائمة فشلت — تحقق من صلاحيات البوت.');setTimeout(function(){bt('رفع الصورة');},3000);}else{var msg='❌ فشل ['+out.status+']: '+(d.error||'خطأ غير معروف');bt(msg);alert(msg);}}).catch(function(){bt('رفع الصورة');alert('❌ خطأ في الاتصال');});};reader.readAsDataURL(file);})(this)">
+                                        <input type="file" id="file_welcome_banner_image" accept="image/*" class="hidden" onchange="(function(input){var file=input.files&&input.files[0];if(!file)return;try{input.value='';}catch(e){}function bt(t){var b=document.getElementById('btn_text_welcome_banner_image');if(b)b.innerText=t;}if(!file.type||file.type.indexOf('image/')!==0){bt('ملف غير صالح');alert('يرجى اختيار ملف صورة صالح');bt('رفع الصورة');return;}if(file.size>15*1024*1024){bt('كبير جداً');alert('حجم الصورة يتجاوز 15 ميجابايت');bt('رفع الصورة');return;}bt('جاري الرفع...');var reader=new FileReader();reader.onerror=function(){bt('رفع الصورة');alert('تعذر قراءة الصورة من جهازك');};reader.onload=function(e){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/upload-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageBase64:e.target.result,fieldName:'welcome_banner_image'})}).then(function(r){return r.json().then(function(d){return{status:r.status,body:d};});}).then(function(out){var d=out.body||{};if(out.status===200&&d.success&&d.url){var hi=document.getElementById('input_welcome_banner_image');if(hi)hi.value=d.url;var im=document.getElementById('img_welcome_banner_image');if(im){im.src=d.url;im.classList.remove('hidden');}var ph=document.getElementById('placeholder_welcome_banner_image');if(ph)ph.classList.add('hidden');bt('تم الرفع');fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({welcome_banner_image:d.url})}).catch(function(){});if(!d.persistent)alert('تم الرفع لكن الاستضافة الدائمة فشلت — تحقق من صلاحيات البوت.');setTimeout(function(){bt('رفع الصورة');},3000);}else{var msg='فشل ['+out.status+']: '+(d.error||'خطأ غير معروف');bt(msg);alert(msg);}}).catch(function(){bt('رفع الصورة');alert('خطأ في الاتصال');});};reader.readAsDataURL(file);})(this)">
                                         <input type="hidden" id="input_welcome_banner_image" name="welcome_banner_image" value="${escHtml(settings.welcome_banner_image || '')}">
                                         <label for="file_welcome_banner_image" class="px-6 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 text-white rounded-xl text-xs font-black transition shadow-lg flex items-center gap-2 cursor-pointer w-full md:w-auto justify-center">
-                                            <span>📤</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span>
                                             <span id="btn_text_welcome_banner_image">رفع الصورة</span>
                                         </label>
                                         <p id="bannerUrlStatus" class="text-[10px] mt-1 text-right max-w-[220px] break-words"></p>
@@ -9730,13 +9702,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         var file = input.files && input.files[0];
                                         if (!file) return;
                                         try { input.value = ''; } catch (e) {}
-                                        if (!file.type || file.type.indexOf('image/') !== 0) { wlSetBtn('❌ ملف غير صالح'); alert('❌ يرجى اختيار ملف صورة صالح (PNG, JPG, GIF, WEBP)'); wlSetBtn('رفع الصورة'); return; }
-                                        if (file.size > 15 * 1024 * 1024) { wlSetBtn('❌ كبير جداً'); alert('❌ حجم الصورة يتجاوز 15 ميجابايت'); wlSetBtn('رفع الصورة'); return; }
-                                        wlSetBtn('جاري الرفع... ⏳');
-                                        var t = setTimeout(function() { wlSetBtn('❌ انتهت المهلة — أعد المحاولة'); }, 90000);
+                                        if (!file.type || file.type.indexOf('image/') !== 0) { wlSetBtn('ملف غير صالح'); alert('يرجى اختيار ملف صورة صالح (PNG, JPG, GIF, WEBP)'); wlSetBtn('رفع الصورة'); return; }
+                                        if (file.size > 15 * 1024 * 1024) { wlSetBtn('كبير جداً'); alert('حجم الصورة يتجاوز 15 ميجابايت'); wlSetBtn('رفع الصورة'); return; }
+                                        wlSetBtn('جاري الرفع...');
+                                        var t = setTimeout(function() { wlSetBtn('انتهت المهلة — أعد المحاولة'); }, 90000);
                                         function finishSend(blob) {
                                             var reader = new FileReader();
-                                            reader.onerror = function() { clearTimeout(t); wlSetBtn('❌ تعذر القراءة'); alert('❌ تعذر قراءة الصورة من جهازك'); };
+                                            reader.onerror = function() { clearTimeout(t); wlSetBtn('تعذر القراءة'); alert('تعذر قراءة الصورة من جهازك'); };
                                             reader.onload = function(e) {
                                                 var gId = window.location.pathname.split('/')[2];
                                                 fetch('/api/guild/' + gId + '/upload-image', {
@@ -9748,16 +9720,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                     if (out.status === 200 && d.success && d.url) {
                                                         wlShowPreview(d.url);
                                                         saveWelcomeBannerNow(d.url);
-                                                        wlSetBtn('✅ تم الرفع');
-                                                        if (!d.persistent) alert('⚠️ تم الرفع لكن الاستضافة الدائمة فشلت — تحقق من صلاحيات البوت.');
+                                                        wlSetBtn('تم الرفع');
+                                                        if (!d.persistent) alert('تم الرفع لكن الاستضافة الدائمة فشلت — تحقق من صلاحيات البوت.');
                                                         setTimeout(function() { wlSetBtn('رفع الصورة'); }, 3000);
                                                     } else {
-                                                        var msg = '❌ فشل [' + out.status + ']: ' + (d.error || 'خطأ غير معروف');
+                                                        var msg = 'فشل [' + out.status + ']: ' + (d.error || 'خطأ غير معروف');
                                                         wlSetBtn(msg); alert(msg);
                                                     }
                                                 }).catch(function(err) {
                                                     clearTimeout(t);
-                                                    var msg = (err && err.name === 'AbortError') ? '❌ انتهت المهلة' : '❌ خطأ اتصال';
+                                                    var msg = (err && err.name === 'AbortError') ? 'انتهت المهلة' : 'خطأ اتصال';
                                                     wlSetBtn(msg); alert(msg);
                                                 });
                                             };
@@ -9797,7 +9769,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         if (hi) hi.value = '';
                                         if (im) { try { im.removeAttribute('src'); } catch(e){ im.src = ''; } im.classList.add('hidden'); }
                                         if (ph) ph.classList.remove('hidden');
-                                        if (st) st.innerHTML = '<span class="text-gray-400">جاري الإزالة... ⏳</span>';
+                                        if (st) st.innerHTML = '<span class="text-gray-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> جاري الإزالة...</span>';
                                         if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
                                         var gId = window.location.pathname.split('/')[2];
                                         function restore() {
@@ -9807,8 +9779,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         }
                                         function finish(ok, msg) {
                                             if (btn) { btn.disabled = false; btn.style.opacity = ''; }
-                                            if (ok) { if (st) st.innerHTML = '<span class="text-gray-500">تمت الإزالة ✅</span>'; if (typeof showSaveStatus === 'function') { try { showSaveStatus(); } catch(e){} } }
-                                            else { restore(); if (st) st.innerHTML = '<span class="text-rose-400">❌ فشل الحذف</span>'; alert(msg); }
+                                            if (ok) { if (st) st.innerHTML = '<span class="text-gray-500"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> تمت الإزالة</span>'; if (typeof showSaveStatus === 'function') { try { showSaveStatus(); } catch(e){} } }
+                                            else { restore(); if (st) st.innerHTML = '<span class="text-rose-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg> فشل الحذف</span>'; alert(msg); }
                                         }
                                         fetch('/api/guild/' + gId + '/welcome-banner/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
                                         .then(function(r) { return r.text().then(function(t){ var d = null; try { d = JSON.parse(t); } catch(e){ throw new Error('رد غير صالح (HTTP ' + r.status + ')'); } if (!r.ok && !(d && d.success)) throw new Error((d && d.error) || ('HTTP ' + r.status)); return d; }); })
@@ -9818,16 +9790,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                 // fallback للمسار العام
                                                 fetch('/api/guild/' + gId + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ welcome_banner_image: null }) })
                                                 .then(function(r2){ return r2.json(); })
-                                                .then(function(d2){ if (d2 && d2.success) finish(true); else finish(false, '❌ فشل الحذف: ' + ((d2 && d2.error) || (d && d.error) || 'خطأ')); })
-                                                .catch(function(){ finish(false, '❌ خطأ اتصال أثناء الحذف'); });
+                                                .then(function(d2){ if (d2 && d2.success) finish(true); else finish(false, 'فشل الحذف: ' + ((d2 && d2.error) || (d && d.error) || 'خطأ')); })
+                                                .catch(function(){ finish(false, 'خطأ اتصال أثناء الحذف'); });
                                             }
                                         })
                                         .catch(function(e) {
                                             // Endpoint جديد قد لا يوجد في نسخة قديمة — جرّب المسار العام
                                             fetch('/api/guild/' + gId + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ welcome_banner_image: null }) })
                                             .then(function(r2){ return r2.json(); })
-                                            .then(function(d2){ if (d2 && d2.success) finish(true); else finish(false, '❌ فشل الحذف: ' + ((d2 && d2.error) || (e && e.message) || 'خطأ')); })
-                                            .catch(function(){ finish(false, '❌ ' + (e && e.message ? e.message : 'خطأ اتصال أثناء الحذف')); });
+                                            .then(function(d2){ if (d2 && d2.success) finish(true); else finish(false, 'فشل الحذف: ' + ((d2 && d2.error) || (e && e.message) || 'خطأ')); })
+                                            .catch(function(){ finish(false, '' + (e && e.message ? e.message : 'خطأ اتصال أثناء الحذف')); });
                                         });
                                     };
                                     window.saveWelcomeBannerNow = function(url) {
@@ -9844,10 +9816,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         el.innerHTML = '<span class="text-gray-400">فحص الرابط (' + host + ')...</span>';
                                         var done = false;
                                         var im = new Image();
-                                        im.onload = function() { if (done) return; done = true; el.innerHTML = '<span class="text-emerald-400">✅ الرابط يعمل (' + host + ')</span>'; };
-                                        im.onerror = function() { if (done) return; done = true; el.innerHTML = '<span class="text-rose-400">❌ الرابط ميت (' + host + ') — أعد الرفع.</span>'; };
+                                        im.onload = function() { if (done) return; done = true; el.innerHTML = '<span class="text-emerald-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> الرابط يعمل (' + host + ')</span>'; };
+                                        im.onerror = function() { if (done) return; done = true; el.innerHTML = '<span class="text-rose-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg> الرابط ميت (' + host + ') — أعد الرفع.</span>'; };
                                         im.src = url;
-                                        setTimeout(function() { if (!done) { done = true; el.innerHTML = '<span class="text-amber-400">⏳ تعذر التأكد (مهلة).</span>'; } }, 12000);
+                                        setTimeout(function() { if (!done) { done = true; el.innerHTML = '<span class="text-amber-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> تعذر التأكد (مهلة).</span>'; } }, 12000);
                                     };
                                     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.checkBannerUrl);
                                     else window.checkBannerUrl();
@@ -9864,7 +9836,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-base">تفعيل المغادرة 🚪</h4>
+                                    <h4 class="font-black text-white text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logout"/></svg> تفعيل المغادرة</h4>
                                     <p class="text-white text-xs mt-0.5">إرسال رسالة عند مغادرة عضو من السيرفر</p>
                                 </div>
                             </div>
@@ -10032,7 +10004,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. Master Header Card (Exact to Image 1) -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl flex items-center justify-between shadow-xl">
                             <button type="button" onclick="openAddAutoresponderModal()" class="px-6 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-amber-400 hover:to-orange-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-blue-800/40">
-                                <span>➕</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                 <span>إضافة رد تلقائي</span>
                             </button>
                             <div class="flex items-center gap-3">
@@ -10040,9 +10012,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">الرد التلقائي</h4>
                                     <p class="text-white text-xs mt-0.5">إعداد ردود تلقائية على كلمات أو عبارات معينة</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    💬
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></div>
                             </div>
                         </div>
 
@@ -10067,7 +10037,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         <!-- 2.5 Search + Progress Bar (MLKC Autoresponder Layout, Nebula Theme) -->
                         <div class="flex flex-wrap items-center gap-4 bg-[#0b1322] border border-blue-500/20 p-4 rounded-2xl">
-                            <input type="text" id="arSearchInput" oninput="filterAutoresponders(this.value)" placeholder="🔍 بحث في الردود..." class="flex-1 min-w-[200px] h-10 rounded-xl border border-blue-500/20 bg-[#070d1d] px-3.5 text-xs text-white placeholder:text-gray-400 outline-none">
+                            <input type="text" id="arSearchInput" oninput="filterAutoresponders(this.value)" placeholder="بحث في الردود..." class="flex-1 min-w-[200px] h-10 rounded-xl border border-blue-500/20 bg-[#070d1d] px-3.5 text-xs text-white placeholder:text-gray-400 outline-none">
                             <div class="flex items-center gap-3 text-xs">
                                 <div class="w-28 h-1.5 rounded-full bg-white/10 overflow-hidden" dir="ltr">
                                     <div class="h-full bg-purple-500 rounded-full" style="width:${Math.min(100, Math.round(((autoRespondersList || []).length / 15) * 100))}%"></div>
@@ -10094,7 +10064,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </div>
                                     ${autoRespondersList.map(r => `
                                         <div class="ar-item-row bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition">
-                                            <button type="button" onclick="deleteAutoresponderItem(${r.id})" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                            <button type="button" onclick="deleteAutoresponderItem(${r.id})" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                             <div class="text-right space-y-1">
                                                 <div class="flex items-center justify-end gap-2">
                                                     <span class="px-2 py-0.5 bg-white/5 text-white rounded text-[10px] font-mono">${r.match_mode || 'يحتوي على'}</span>
@@ -10109,7 +10079,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             ` : `
                                 <div class="py-12 text-center space-y-4">
                                     <div class="w-14 h-14 rounded-2xl bg-white/5 text-white flex items-center justify-center text-2xl mx-auto border border-blue-500/20">
-                                        💬
+                                        <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg>
                                     </div>
                                     <div class="space-y-1">
                                         <h5 class="text-sm font-black text-white">لا توجد ردود تلقائية</h5>
@@ -10161,16 +10131,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <label class="block text-xs font-bold text-gray-300">نوع الرد</label>
                                             <div class="grid grid-cols-3 gap-1.5">
                                                 <button type="button" onclick="setArReplyType('reaction')" id="btnArReaction" class="py-2 bg-[#070d1d] border border-blue-500/20 rounded-xl text-[11px] text-white hover:text-gray-300 flex items-center justify-center gap-1 transition">
-                                                    <span>تفاعل</span>
-                                                    <span>😊</span>
+                                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-emojispam"/></svg></span><span>تفاعل</span>
                                                 </button>
                                                 <button type="button" onclick="setArReplyType('embed')" id="btnArEmbed" class="py-2 bg-[#070d1d] border border-blue-500/20 rounded-xl text-[11px] text-white hover:text-gray-300 flex items-center justify-center gap-1 transition">
-                                                    <span>رد إيمبد</span>
-                                                    <span>📄</span>
+                                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-embed"/></svg></span><span>رد إيمبد</span>
                                                 </button>
                                                 <button type="button" onclick="setArReplyType('text')" id="btnArText" class="py-2 bg-gradient-to-l from-purple-600 to-blue-500 border border-blue-400 rounded-xl text-[11px] text-white font-bold flex items-center justify-center gap-1 transition">
-                                                    <span>رد نصي</span>
-                                                    <span>💬</span>
+                                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span><span>رد نصي</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -10327,10 +10294,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تمت إضافة الرد التلقائي بنجاح!');
+                                alert('تمت إضافة الرد التلقائي بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل الإضافة'));
+                                alert('خطأ:' + (data.error || 'فشل الإضافة'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال بالخادم');
@@ -10345,10 +10312,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم الحذف بنجاح!');
+                                alert('تم الحذف بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ فشل الحذف');
+                                alert('فشل الحذف');
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -10367,12 +10334,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </label>
                             <div class="flex items-center gap-3">
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-base">نظام التذاكر والدعم الفني 🎫</h4>
+                                    <h4 class="font-black text-white text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg> نظام التذاكر والدعم الفني</h4>
                                     <p class="text-white text-xs mt-0.5">لوحات تذاكر تفاعلية، تصنيفات مخصصة، وتقييمات خدمة العملاء</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    🎫
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></div>
                             </div>
                         </div>
 
@@ -10396,7 +10361,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                 <button type="button" onclick="sendTicketPanelDirect()" class="px-4 py-2 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg shadow-blue-700/30 flex items-center gap-2 transition cursor-pointer">
-                                    <span>📩</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span>
                                     <span>إرسال اللوحة للشات الآن</span>
                                 </button>
                                 <h4 class="text-xs font-black text-white">إعدادات ومظهر لوحة الدعم الفني (Wicks Design)</h4>
@@ -10434,8 +10399,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">نوع اللوحة (اختر من الداشبورد)</label>
                                     <select name="ticket_panel_type" id="input_ticket_panel_type" onchange="toggleTicketPanelType()" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
-                                        <option value="select" ${(settings.ticket_panel_type || 'select') === 'select' ? 'selected' : ''}>📑 قائمة اختيارات (دعم فني / جوائز / شراء)</option>
-                                        <option value="button" ${settings.ticket_panel_type === 'button' ? 'selected' : ''}>🔘 زر واحد (فتح تذكرة مباشر)</option>
+                                        <option value="select" ${(settings.ticket_panel_type || 'select') === 'select' ? 'selected' : ''}>قائمة اختيارات (دعم فني / جوائز / شراء)</option>
+                                        <option value="button" ${settings.ticket_panel_type === 'button' ? 'selected' : ''}>زر واحد (فتح تذكرة مباشر)</option>
                                     </select>
                                 </div>
                                 <div id="ticket_placeholder_wrap">
@@ -10449,18 +10414,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-between">
                                     <button type="button" onclick="addTicketCatRow()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-black transition cursor-pointer">＋ إضافة قسم</button>
                                     <div class="text-right">
-                                        <h5 class="text-xs font-black text-white">🎫 أقسام التذاكر (اختيارات القائمة)</h5>
-                                        <p class="text-[10px] text-gray-400 mt-0.5">مثال: الدعم الفني 🛠️ / الجوائز 🎁 / شراء 🛒 — فعّل ما تريد وعدّل الاسم والوصف والإيموجي والرتبة</p>
+                                        <h5 class="text-xs font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg> أقسام التذاكر (اختيارات القائمة)</h5>
+                                        <p class="text-[10px] text-gray-400 mt-0.5">مثال: الدعم الفني <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg> / الجوائز <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg> / شراء <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg> — فعّل ما تريد وعدّل الاسم والوصف والإيموجي والرتبة</p>
                                     </div>
                                 </div>
                                 <div id="ticket_cats_list" class="space-y-2"></div>
                                 <input type="hidden" id="input_ticket_panel_categories" name="ticket_panel_categories" value='${(settings.ticket_panel_categories || '').replace(/'/g, "&#39;")}'>
-                                <p class="text-[10px] text-gray-500 text-right">💡 تُحفظ الأقسام تلقائياً عند الضغط على (حفظ التغييرات) — وتُرسل مع اللوحة عند الضغط على (إرسال اللوحة للشات الآن).</p>
+                                <p class="text-[10px] text-gray-500 text-right"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg> تُحفظ الأقسام تلقائياً عند الضغط على (حفظ التغييرات) — وتُرسل مع اللوحة عند الضغط على (إرسال اللوحة للشات الآن).</p>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2">⭐ روم إرسال تقييمات التذاكر (Ratings / Feedback Channel)</label>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg> روم إرسال تقييمات التذاكر (Ratings / Feedback Channel)</label>
                                     ${renderChannelSelect('ticket_feedback_channel', settings.ticket_feedback_channel || settings.ticket_rating_channel || '')}
                                 </div>
                                 <div class="flex items-center justify-between p-3 bg-[#070d1d] border border-blue-500/20 rounded-xl self-end h-[46px]">
@@ -10470,7 +10435,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </label>
                                     <div class="text-right">
                                         <span class="text-xs font-bold text-white block">طلب تقييم الخدمة عند إغلاق التذكرة</span>
-                                        <span class="text-[10px] text-white">إرسال نجوم التقييم ⭐ للعضو بعد الإغلاق</span>
+                                        <span class="text-[10px] text-white">إرسال نجوم التقييم <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg> للعضو بعد الإغلاق</span>
                                     </div>
                                 </div>
                             </div>
@@ -10485,12 +10450,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <div id="preview_box_ticket_panel_banner" class="w-full md:w-56 h-28 rounded-xl border border-blue-500/20 bg-[#0b1322] overflow-hidden flex items-center justify-center relative group">
                                                 <img id="img_ticket_panel_banner" ${settings.ticket_panel_banner ? `src="${escHtml(settings.ticket_panel_banner)}"` : ''} class="w-full h-full object-cover ${settings.ticket_panel_banner ? '' : 'hidden'}">
                                                 <div id="placeholder_ticket_panel_banner" class="text-gray-500 text-xs flex flex-col items-center gap-1 ${settings.ticket_panel_banner ? 'hidden' : ''}">
-                                                    <span class="text-2xl">🖼️</span>
+                                                    <span class="text-2xl"><svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                                     <span>لا توجد خلفية</span>
                                                 </div>
                                             </div>
                                             <button type="button" onclick="clearUploadedImage('ticket_panel_banner')" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1.5 transition font-bold py-1 px-3 rounded-lg hover:bg-rose-950/30 cursor-pointer">
-                                                <span>🗑️</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                                 <span>إزالة الخلفية</span>
                                             </button>
                                         </div>
@@ -10498,8 +10463,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <!-- نصوص الشرح وزر الرفع -->
                                         <div class="flex-1 text-right space-y-1 w-full">
                                             <div class="flex items-center justify-end gap-2">
-                                                <h5 class="text-sm font-black text-white">صورة خلفية إعداد التذكرة</h5>
-                                                <span class="text-blue-400 text-base">🖼️</span>
+                                                <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span><h5 class="text-sm font-black text-white">صورة خلفية إعداد التذكرة</h5>
                                             </div>
                                             <ul class="text-[11px] text-white space-y-0.5 list-disc list-inside">
                                                 <li>ستظهر هذه الصورة كبانر رئيسي أعلى رسالة لوحة التذاكر.</li>
@@ -10513,7 +10477,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <input type="file" id="file_ticket_panel_banner" accept="image/*" class="hidden" onchange="handleImageFileUpload(this, 'ticket_panel_banner')">
                                             <input type="hidden" id="input_ticket_panel_banner" name="ticket_panel_banner" value="${escHtml(settings.ticket_panel_banner || '')}">
                                             <button type="button" onclick="document.getElementById('file_ticket_panel_banner').click()" class="px-6 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition shadow-lg shadow-blue-700/30 flex items-center gap-2 cursor-pointer w-full md:w-auto justify-center">
-                                                <span>📤</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span>
                                                 <span id="btn_text_ticket_panel_banner">رفع الخلفية</span>
                                             </button>
                                         </div>
@@ -10528,12 +10492,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <div id="preview_box_ticket_welcome_image" class="w-full md:w-56 h-14 rounded-xl border border-blue-500/20 bg-[#0b1322] overflow-hidden flex items-center justify-center relative group">
                                                 <img id="img_ticket_welcome_image" ${settings.ticket_welcome_image ? `src="${escHtml(settings.ticket_welcome_image)}"` : ''} class="w-full h-full object-cover ${settings.ticket_welcome_image ? '' : 'hidden'}">
                                                 <div id="placeholder_ticket_welcome_image" class="text-gray-500 text-xs flex flex-col items-center gap-1 ${settings.ticket_welcome_image ? 'hidden' : ''}">
-                                                    <span class="text-lg">🖼️</span>
+                                                    <span class="text-lg"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                                     <span>لا يوجد خط</span>
                                                 </div>
                                             </div>
                                             <button type="button" onclick="clearUploadedImage('ticket_welcome_image')" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1.5 transition font-bold py-1 px-3 rounded-lg hover:bg-rose-950/30 cursor-pointer">
-                                                <span>🗑️</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                                 <span>إزالة الخط</span>
                                             </button>
                                         </div>
@@ -10541,8 +10505,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <!-- نصوص الشرح وزر الرفع -->
                                         <div class="flex-1 text-right space-y-1 w-full">
                                             <div class="flex items-center justify-end gap-2">
-                                                <h5 class="text-sm font-black text-white">صورة خط إعداد التذاكر</h5>
-                                                <span class="text-blue-400 text-base">🖼️</span>
+                                                <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span><h5 class="text-sm font-black text-white">صورة خط إعداد التذاكر</h5>
                                             </div>
                                             <ul class="text-[11px] text-white space-y-0.5 list-disc list-inside">
                                                 <li>ستظهر صورة الخط هذه كفاصل في الترحيب داخل التذكرة.</li>
@@ -10556,7 +10519,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <input type="file" id="file_ticket_welcome_image" accept="image/*" class="hidden" onchange="handleImageFileUpload(this, 'ticket_welcome_image')">
                                             <input type="hidden" id="input_ticket_welcome_image" name="ticket_welcome_image" value="${escHtml(settings.ticket_welcome_image || '')}">
                                             <button type="button" onclick="document.getElementById('file_ticket_welcome_image').click()" class="px-6 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition shadow-lg shadow-blue-700/30 flex items-center gap-2 cursor-pointer w-full md:w-auto justify-center">
-                                                <span>📤</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span>
                                                 <span id="btn_text_ticket_welcome_image">رفع الخط</span>
                                             </button>
                                         </div>
@@ -10580,7 +10543,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="space-y-2">
                                 ${(guildTicketsList && guildTicketsList.length > 0) ? guildTicketsList.slice(0, 10).map(t => `
                                     <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition text-xs">
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'open' ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/30' : 'bg-rose-950/60 text-rose-400 border border-rose-800/30'}">${t.status === 'open' ? 'مفتوحة 🟢' : 'مغلقة 🔴'}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'open' ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/30' : 'bg-rose-950/60 text-rose-400 border border-rose-800/30'}">${t.status === 'open' ? 'مفتوحة <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg>' : 'مغلقة <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg>'}</span>
                                         <div class="text-right">
                                             <span class="font-bold text-white block">صاحب التذكرة: <span class="font-mono text-white">${t.user_id}</span></span>
                                             <span class="text-[10px] text-white">${t.category || 'عام'} • <span class="font-mono">${new Date(t.created_at * 1000).toLocaleDateString(dashDateLocale(req, 'ar-SA'))}</span></span>
@@ -10588,7 +10551,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </div>
                                 `).join('') : `
                                     <div class="py-8 text-center text-xs text-gray-500">
-                                        لا توجد تذاكر مسجلة حالياً في السيرفر 🎫
+                                        لا توجد تذاكر مسجلة حالياً في السيرفر <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg>
                                     </div>
                                 `}
                             </div>
@@ -10601,18 +10564,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (!file) return;
 
                         if (!file.type.startsWith('image/')) {
-                            alert('❌ يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, GIF)');
+                            alert('يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, GIF)');
                             return;
                         }
 
                         if (file.size > 15 * 1024 * 1024) {
-                            alert('❌ حجم الصورة يتجاوز 15 ميجابايت. يرجى اختيار صورة أصغر.');
+                            alert('حجم الصورة يتجاوز 15 ميجابايت. يرجى اختيار صورة أصغر.');
                             return;
                         }
 
                         const btnText = document.getElementById('btn_text_' + fieldName);
                         const origText = btnText ? btnText.innerText : 'رفع';
-                        if (btnText) btnText.innerText = 'جاري الرفع... ⏳';
+                        if (btnText) btnText.innerText = 'جاري الرفع...';
 
                         const reader = new FileReader();
                         reader.onload = async function(e) {
@@ -10642,14 +10605,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     if (placeholderElem) {
                                         placeholderElem.classList.add('hidden');
                                     }
-                                    if (btnText) btnText.innerText = '✅ تم الرفع';
+                                    if (btnText) btnText.innerText = 'تم الرفع';
                                     setTimeout(() => { if (btnText) btnText.innerText = origText; }, 2500);
                                 } else {
-                                    alert('❌ فشل رفع الصورة: ' + (data.error || 'خطأ غير معروف'));
+                                    alert('فشل رفع الصورة:' + (data.error || 'خطأ غير معروف'));
                                     if (btnText) btnText.innerText = origText;
                                 }
                             } catch(err) {
-                                alert('حدث خطأ أثناء رفع الصورة: ' + err.message);
+                                alert('حدث خطأ أثناء رفع الصورة:' + err.message);
                                 if (btnText) btnText.innerText = origText;
                             }
                         };
@@ -10719,11 +10682,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 '<label class="flex items-center gap-1.5 text-[11px] text-white font-bold whitespace-nowrap px-2">' +
                                     '<input type="checkbox" data-idx="' + idx + '" data-f="enabled" ' + (Number(c.enabled) !== 0 ? 'checked' : '') + ' class="ticket-cat-field w-4 h-4 accent-emerald-500"> مفعّل' +
                                 '</label>' +
-                                '<input type="text" data-idx="' + idx + '" data-f="emoji" value="' + (String(c.emoji || '').replace(/"/g, '&quot;')) + '" placeholder="🛠️" class="w-full md:w-16 bg-[#070d1d] border border-blue-500/20 rounded-xl px-2 py-2 text-xs text-white outline-none text-center">' +
+                                '<input type="text" data-idx="' + idx + '" data-f="emoji" value="' + (String(c.emoji || '').replace(/"/g, '&quot;')) + '" placeholder="" class="w-full md:w-16 bg-[#070d1d] border border-blue-500/20 rounded-xl px-2 py-2 text-xs text-white outline-none text-center">' +
                                 '<input type="text" data-idx="' + idx + '" data-f="label" value="' + (String(c.label || '').replace(/"/g, '&quot;')) + '" placeholder="اسم القسم: الدعم الفني" class="flex-1 bg-[#070d1d] border border-blue-500/20 rounded-xl px-3 py-2 text-xs text-white outline-none text-right">' +
                                 '<input type="text" data-idx="' + idx + '" data-f="desc" value="' + (String(c.desc || '').replace(/"/g, '&quot;')) + '" placeholder="الوصف: لطلب مساعدة" class="flex-1 bg-[#070d1d] border border-blue-500/20 rounded-xl px-3 py-2 text-xs text-white outline-none text-right">' +
                                 '<input type="text" data-idx="' + idx + '" data-f="role" value="' + (String(c.role || '').replace(/"/g, '&quot;')) + '" placeholder="ID رتبة القسم (اختياري)" class="w-full md:w-40 bg-[#070d1d] border border-blue-500/20 rounded-xl px-2 py-2 text-[11px] text-white outline-none text-center font-mono" dir="ltr">' +
-                                '<button type="button" onclick="removeTicketCatRow(' + idx + ')" class="px-2 py-2 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-xl text-xs font-black transition cursor-pointer">🗑️</button>';
+                                '<button type="button" onclick="removeTicketCatRow(' + idx + ')" class="px-2 py-2 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-xl text-xs font-black transition cursor-pointer"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></button>';
                             listEl.appendChild(div);
                         });
                         listEl.querySelectorAll('.ticket-cat-field, input[data-f]').forEach(inp => {
@@ -10804,12 +10767,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم إرسال لوحة التذاكر بنجاح إلى القناة!' + (data.warn ? '\\n\\n⚠️ تنبيه: ' + data.warn : ''));
+                                alert('تم إرسال لوحة التذاكر بنجاح إلى القناة!' + (data.warn ? '\\n\\nتنبيه: ' + data.warn : ''));
                             } else {
-                                alert('❌ فشل الإرسال: ' + (data.error || 'تأكد من صلاحيات البوت في القناة'));
+                                alert('فشل الإرسال:' + (data.error || 'تأكد من صلاحيات البوت في القناة'));
                             }
                         } catch(e) {
-                            alert('حدث خطأ أثناء محاولة الإرسال: ' + e.message);
+                            alert('حدث خطأ أثناء محاولة الإرسال:' + e.message);
                         }
                     }
                     </script>
@@ -10824,10 +10787,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 const _findRole = (id) => (botGuild ? (Array.from(botGuild.roles.cache.values()).find(r => String(r.id) === String(id)) || null) : null);
                 const _memberRole = _arMemberId ? _findRole(_arMemberId) : null;
                 const _botRole = _arBotId ? _findRole(_arBotId) : null;
-                const _memberWarn = (_arMemberId && !_memberRole) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-2.5 text-[11px] text-rose-300 font-bold">⚠️ الرتبة المحفوظة (<span class="font-mono">${_arMemberId}</span>) غير موجودة في السيرفر — اختر رتبة جديدة ثم احفظ.</div>` : ((_memberRole && _botCanManage && _memberRole.position >= _botHighestPos) ? `<div class="bg-amber-950/40 border border-amber-500/30 rounded-xl px-4 py-2.5 text-[11px] text-amber-300 font-bold">⚠️ رتبة الأعضاء (@${_memberRole.name}) أعلى من رتبة البوت — انقل رتبة البوت للأعلى وفعّل ManageRoles حتى يعمل الإعطاء التلقائي.</div>` : '');
-                const _botWarn = (_arBotId && !_botRole) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-2.5 text-[11px] text-rose-300 font-bold">⚠️ رتبة البوتات المحفوظة غير موجودة — اختر رتبة جديدة ثم احفظ.</div>` : ((_botRole && _botCanManage && _botRole.position >= _botHighestPos) ? `<div class="bg-amber-950/40 border border-amber-500/30 rounded-xl px-4 py-2.5 text-[11px] text-amber-300 font-bold">⚠️ رتبة البوتات (@${_botRole.name}) أعلى من رتبة البوت — انقل رتبة البوت للأعلى.</div>` : '');
-                const _noRolesWarn = (guildRoles.length === 0) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-3 text-[11px] text-rose-300 font-bold">⚠️ البوت غير متصل بالسيرفر حالياً أو لا توجد رتب — تأكد أن البوت داخل السيرفر ثم حدّث الصفحة.</div>` : '';
-                const _permWarn = (!_botCanManage) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-3 text-[11px] text-rose-300 font-bold">⛔ البوت يفتقد صلاحية <span class="font-mono">ManageRoles</span> — فعّلها من إعدادات السيرفر حتى تُمنح الرتب تلقائياً.</div>` : '';
+                const _memberWarn = (_arMemberId && !_memberRole) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-2.5 text-[11px] text-rose-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg> الرتبة المحفوظة (<span class="font-mono">${_arMemberId}</span>) غير موجودة في السيرفر — اختر رتبة جديدة ثم احفظ.</div>` : ((_memberRole && _botCanManage && _memberRole.position >= _botHighestPos) ? `<div class="bg-amber-950/40 border border-amber-500/30 rounded-xl px-4 py-2.5 text-[11px] text-amber-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg> رتبة الأعضاء (@${_memberRole.name}) أعلى من رتبة البوت — انقل رتبة البوت للأعلى وفعّل ManageRoles حتى يعمل الإعطاء التلقائي.</div>` : '');
+                const _botWarn = (_arBotId && !_botRole) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-2.5 text-[11px] text-rose-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg> رتبة البوتات المحفوظة غير موجودة — اختر رتبة جديدة ثم احفظ.</div>` : ((_botRole && _botCanManage && _botRole.position >= _botHighestPos) ? `<div class="bg-amber-950/40 border border-amber-500/30 rounded-xl px-4 py-2.5 text-[11px] text-amber-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg> رتبة البوتات (@${_botRole.name}) أعلى من رتبة البوت — انقل رتبة البوت للأعلى.</div>` : '');
+                const _noRolesWarn = (guildRoles.length === 0) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-3 text-[11px] text-rose-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg> البوت غير متصل بالسيرفر حالياً أو لا توجد رتب — تأكد أن البوت داخل السيرفر ثم حدّث الصفحة.</div>` : '';
+                const _permWarn = (!_botCanManage) ? `<div class="bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-3 text-[11px] text-rose-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ban"/></svg> البوت يفتقد صلاحية <span class="font-mono">ManageRoles</span> — فعّلها من إعدادات السيرفر حتى تُمنح الرتب تلقائياً.</div>` : '';
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
 
                         <!-- Master Header Card -->
@@ -10838,12 +10801,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </label>
                             <div class="flex items-center gap-3">
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-sm">نظام الرتب التلقائية 🎖️</h4>
+                                    <h4 class="font-black text-white text-sm"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg> نظام الرتب التلقائية</h4>
                                     <p class="text-gray-500 text-[10px] mt-0.5">يُمنح الدور فور انضمام العضو — بدون الحاجة لأي أمر</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-lg border border-amber-500/30">
-                                    🛡️
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-amber-600/20 text-white flex items-center justify-center text-lg border border-amber-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                             </div>
                         </div>
 
@@ -10855,7 +10816,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- رتب الأعضاء الجدد -->
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-lg font-bold">👤 للأعضاء</span>
+                                    <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-lg font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-user"/></svg> للأعضاء</span>
                                     <span class="text-xs font-bold text-gray-200">الرتبة التلقائية الأساسية للأعضاء</span>
                                 </div>
                                 ${renderRoleSelect('autorole_id', _arMemberId)}
@@ -10867,7 +10828,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- رتبة إضافية ثانوية للأعضاء -->
                             <div class="space-y-3 pt-4 border-t border-blue-500/10">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-lg font-bold">✨ رتبة إضافية</span>
+                                    <span class="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-lg font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg> رتبة إضافية</span>
                                     <span class="text-xs font-bold text-gray-200">رتبة ثانوية إضافية للأعضاء (اختياري)</span>
                                 </div>
                                 ${renderRoleSelect('autorole_extra_ids', settings.autorole_extra_ids || '')}
@@ -10877,7 +10838,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- رتبة البوتات الجديدة -->
                             <div class="space-y-3 pt-4 border-t border-blue-500/20">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-lg font-bold">🤖 للبوتات</span>
+                                    <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-lg font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-bot"/></svg> للبوتات</span>
                                     <span class="text-xs font-bold text-gray-200">رتبة البوتات الجديدة</span>
                                 </div>
                                 ${renderRoleSelect('autorole_bot_id', _arBotId)}
@@ -10887,7 +10848,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
 
-                        <p class="text-[10px] text-gray-500 text-right">💡 التغيير يُحفظ تلقائياً عند التبديل أو اختيار رتبة — وزر «حفظ التغييرات» بالأعلى يحفظ أيضاً. تأكد أن رتبة البوت أعلى من الرتب المختارة في السيرفر.</p>
+                        <p class="text-[10px] text-gray-500 text-right"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg> التغيير يُحفظ تلقائياً عند التبديل أو اختيار رتبة — وزر «حفظ التغييرات» بالأعلى يحفظ أيضاً. تأكد أن رتبة البوت أعلى من الرتب المختارة في السيرفر.</p>
 
                     </div>
 
@@ -10908,7 +10869,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     if (el && typeof el.checked === 'boolean') el.checked = !value;
                     if (typeof window.refreshNavBadge === 'function') window.refreshNavBadge(key, !value);
                 } catch (e) {}
-                alert('❌ فشل الحفظ: ' + ((d && d.error) || 'خطأ غير معروف'));
+                alert('فشل الحفظ:' + ((d && d.error) || 'خطأ غير معروف'));
             }
         }).catch(function(e){
             console.error('autorole save error', e);
@@ -10941,24 +10902,19 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- Navigation Tabs (Exact to Versa Tab Bar) -->
                             <div class="flex items-center gap-2 bg-[#080e1c] border border-blue-500/20 p-1.5 rounded-2xl">
                                 <button type="button" onclick="switchLevelTab('settings')" id="btnTabLvlSettings" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${(!currentTab || currentTab === 'settings') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md' : 'text-gray-400 hover:text-white'} flex items-center gap-1">
-                                    <span>الإعدادات</span>
-                                    <span>⚙️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الإعدادات</span>
                                 </button>
                                 <button type="button" onclick="switchLevelTab('text_roles')" id="btnTabLvlText" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${(currentTab === 'text_roles') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md' : 'text-gray-400 hover:text-white'} flex items-center gap-1">
-                                    <span>رتب كتابية</span>
-                                    <span>📜</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span><span>رتب كتابية</span>
                                 </button>
                                 <button type="button" onclick="switchLevelTab('voice_roles')" id="btnTabLvlVoice" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${(currentTab === 'voice_roles') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md' : 'text-gray-400 hover:text-white'} flex items-center gap-1">
-                                    <span>رتب صوتية</span>
-                                    <span>🎵</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>رتب صوتية</span>
                                 </button>
                                 <button type="button" onclick="switchLevelTab('shared_roles')" id="btnTabLvlShared" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${(currentTab === 'shared_roles') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md' : 'text-gray-400 hover:text-white'} flex items-center gap-1">
-                                    <span>رتب مشتركة</span>
-                                    <span>✨</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span><span>رتب مشتركة</span>
                                 </button>
                                 <button type="button" onclick="switchLevelTab('leaderboard')" id="btnTabLvlLeaderboard" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${(currentTab === 'leaderboard') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md' : 'text-gray-400 hover:text-white'} flex items-center gap-1">
-                                    <span>المتصدرين</span>
-                                    <span>🏆</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg></span><span>المتصدرين</span>
                                 </button>
                             </div>
                         </div>
@@ -10970,8 +10926,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- بطاقة نظام XP -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-5 shadow-xl">
                                 <div class="flex items-center justify-end gap-2 text-white font-black text-sm border-b border-blue-500/20 pb-3">
-                                    <span>نظام XP</span>
-                                    <span class="text-amber-400">✨</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span><span>نظام XP</span>
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -10982,8 +10937,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <span class="slider"></span>
                                         </label>
                                         <div class="flex items-center gap-2 text-xs font-bold text-white">
-                                            <span>مستويات كتابية</span>
-                                            <span>💬</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span><span>مستويات كتابية</span>
                                         </div>
                                     </div>
 
@@ -10994,8 +10948,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <span class="slider"></span>
                                         </label>
                                         <div class="flex items-center gap-2 text-xs font-bold text-white">
-                                            <span>مستويات صوتية</span>
-                                            <span>🎵</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>مستويات صوتية</span>
                                         </div>
                                     </div>
                                 </div>
@@ -11032,8 +10985,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- بطاقة إعدادات صوتية -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-5 shadow-xl">
                                 <div class="flex items-center justify-end gap-2 text-white font-black text-sm border-b border-blue-500/20 pb-3">
-                                    <span>إعدادات صوتية</span>
-                                    <span class="text-pink-400">🎵</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>إعدادات صوتية</span>
                                 </div>
 
                                 <div class="space-y-2">
@@ -11082,8 +11034,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- بطاقة إعدادات رفع المستوى -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-5 shadow-xl">
                                 <div class="flex items-center justify-end gap-2 text-white font-black text-sm border-b border-blue-500/20 pb-3">
-                                    <span>إعدادات رفع المستوى</span>
-                                    <span class="text-indigo-400">🎉</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-party"/></svg></span><span>إعدادات رفع المستوى</span>
                                 </div>
 
                                 <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between">
@@ -11100,9 +11051,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="space-y-2">
                                     <label class="block text-xs font-bold text-gray-300">قناة إشعارات المستوى</label>
                                     <select name="level_channel" id="level_channel" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
-                                        <option value="current" ${(!settings.level_channel || settings.level_channel === 'current') ? 'selected' : ''}>💬 الروم الحالي (نفس مكان كتابة الرسالة)</option>
-                                        <option value="dm" ${settings.level_channel === 'dm' ? 'selected' : ''}>📩 رسالة خاصة بالخاص (DM)</option>
-                                        <option value="disabled" ${settings.level_channel === 'disabled' ? 'selected' : ''}>🚫 معطل (بدون إرسال رسالة ترقية)</option>
+                                        <option value="current" ${(!settings.level_channel || settings.level_channel === 'current') ? 'selected' : ''}>الروم الحالي (نفس مكان كتابة الرسالة)</option>
+                                        <option value="dm" ${settings.level_channel === 'dm' ? 'selected' : ''}>رسالة خاصة بالخاص (DM)</option>
+                                        <option value="disabled" ${settings.level_channel === 'disabled' ? 'selected' : ''}>معطل (بدون إرسال رسالة ترقية)</option>
                                         <optgroup label="── القنوات النصية ──">
                                             ${guildTextChannels.map(c => `<option value="${c.id}" ${settings.level_channel === c.id ? 'selected' : ''}># ${escHtml(c.name)}</option>`).join('')}
                                         </optgroup>
@@ -11146,12 +11097,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <div class="w-full md:w-48 h-24 rounded-xl border border-blue-500/20 bg-[#0b1322] overflow-hidden flex items-center justify-center relative group">
                                                 <img id="img_level_up_image" src="${escHtml(settings.level_up_image || '')}" class="w-full h-full object-cover ${settings.level_up_image ? '' : 'hidden'}">
                                                 <div id="placeholder_level_up_image" class="text-gray-500 text-xs flex flex-col items-center gap-1 ${settings.level_up_image ? 'hidden' : ''}">
-                                                    <span class="text-2xl">🖼️</span>
+                                                    <span class="text-2xl"><svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                                     <span>لا توجد صورة</span>
                                                 </div>
                                             </div>
                                             <button type="button" onclick="clearUploadedImageInDOM('level_up_image')" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1.5 transition font-bold py-1 px-3 rounded-lg hover:bg-rose-950/30 cursor-pointer">
-                                                <span>🗑️</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                                 <span>إزالة الصورة</span>
                                             </button>
                                         </div>
@@ -11159,8 +11110,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <!-- نصوص الشرح -->
                                         <div class="flex-1 text-right space-y-1 w-full">
                                             <div class="flex items-center justify-end gap-2">
-                                                <h5 class="text-sm font-black text-white">صورة إشعار رفع المستوى</h5>
-                                                <span class="text-blue-400 text-base">🎉</span>
+                                                <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-party"/></svg></span><h5 class="text-sm font-black text-white">صورة إشعار رفع المستوى</h5>
                                             </div>
                                             <ul class="text-[11px] text-white space-y-0.5 list-disc list-inside">
                                                 <li>صورة تظهر مع رسالة التهنئة برفع المستوى في الشات أو الخاص.</li>
@@ -11174,7 +11124,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <input type="file" id="file_level_up_image" accept="image/*" class="hidden" onchange="uploadImageFile(this, 'level_up_image')">
                                             <input type="hidden" id="input_level_up_image" name="level_up_image" value="${escHtml(settings.level_up_image || '')}">
                                             <button type="button" onclick="document.getElementById('file_level_up_image').click()" class="px-5 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition shadow-lg shadow-blue-700/30 flex items-center gap-2 cursor-pointer w-full md:w-auto justify-center">
-                                                <span>📤</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span>
                                                 <span id="btn_text_level_up_image">رفع الصورة</span>
                                             </button>
                                         </div>
@@ -11185,8 +11135,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- بطاقة تكديس الرتب & الاستثناءات -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-5 shadow-xl">
                                 <div class="flex items-center justify-end gap-2 text-white font-black text-sm border-b border-blue-500/20 pb-3">
-                                    <span>إعدادات الرتب والاستثناءات</span>
-                                    <span class="text-amber-400">👑</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg></span><span>إعدادات الرتب والاستثناءات</span>
                                 </div>
 
                                 <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between">
@@ -11220,11 +11169,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                     <div class="flex items-center gap-2">
                                         <button type="button" onclick="openAddLevelRoleModal('text')" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-blue-900/30">
-                                            <span>➕</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                             <span>إضافة رتبة</span>
                                         </button>
                                         <button type="button" onclick="location.reload()" class="px-3.5 py-2.5 bg-[#070d1d] hover:bg-white/5 border border-blue-500/20 text-white hover:text-gray-300 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                            <span>🔄</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg></span>
                                             <span>مزامنة</span>
                                         </button>
                                     </div>
@@ -11237,22 +11186,22 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="space-y-2">
                                     ${(levelRewardsList && levelRewardsList.filter(r => r.reward_type === 'text' || !r.reward_type).length > 0) ? levelRewardsList.filter(r => r.reward_type === 'text' || !r.reward_type).map(r => `
                                         <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition text-xs">
-                                            <button type="button" onclick="deleteLevelRole(${r.id || r.level})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                            <button type="button" onclick="deleteLevelRole(${r.id || r.level})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                             <div class="flex items-center gap-3">
                                                 <div class="text-right">
                                                     <span class="font-bold text-white block">مستوى كتابي ${r.level}</span>
                                                     <span class="text-[10px] text-blue-400 font-mono">الرتبة: @${(guildRoles.find(role => role.id === r.role_id)?.name) || r.role_id}</span>
                                                 </div>
-                                                <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">📜</span>
+                                                <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-white flex items-center justify-center font-bold"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span>
                                             </div>
                                         </div>
                                     `).join('') : `
                                         <div class="py-12 text-center space-y-3">
-                                            <div class="w-12 h-12 rounded-full bg-white/5 text-white flex items-center justify-center text-xl mx-auto">📜</div>
+                                            <div class="w-12 h-12 rounded-full bg-white/5 text-white flex items-center justify-center text-xl mx-auto"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></div>
                                             <h5 class="text-xs font-bold text-gray-300">لا توجد رتب مستويات</h5>
                                             <p class="text-[10px] text-gray-500">أضف رتب لمكافأة الأعضاء النشطين</p>
                                             <button type="button" onclick="openAddLevelRoleModal('text')" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition inline-flex items-center gap-1.5 shadow-lg shadow-blue-900/40">
-                                                <span>➕</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                                 <span>إضافة أول رتبة</span>
                                             </button>
                                         </div>
@@ -11262,8 +11211,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <!-- بطاقة معادلة حساب XP -->
                                 <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl space-y-3">
                                     <div class="flex items-center justify-end gap-1.5 text-xs font-bold text-gray-300">
-                                        <span>معادلة حساب XP</span>
-                                        <span class="text-blue-400">ℹ️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>معادلة حساب XP</span>
                                     </div>
                                     <p class="text-[11px] text-white text-right font-mono">XP المطلوب للمستوى = (المستوى × 25)²</p>
                                     <div class="flex items-center justify-center gap-2 pt-1">
@@ -11283,11 +11231,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                     <div class="flex items-center gap-2">
                                         <button type="button" onclick="openAddLevelRoleModal('voice')" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-blue-900/30">
-                                            <span>➕</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                             <span>إضافة رتبة</span>
                                         </button>
                                         <button type="button" onclick="location.reload()" class="px-3.5 py-2.5 bg-[#070d1d] hover:bg-white/5 border border-blue-500/20 text-white hover:text-gray-300 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                            <span>🔄</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg></span>
                                             <span>مزامنة</span>
                                         </button>
                                     </div>
@@ -11300,22 +11248,22 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="space-y-2">
                                     ${(levelRewardsList && levelRewardsList.filter(r => r.reward_type === 'voice').length > 0) ? levelRewardsList.filter(r => r.reward_type === 'voice').map(r => `
                                         <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-pink-500/40 transition text-xs">
-                                            <button type="button" onclick="deleteLevelRole(${r.id || r.level})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                            <button type="button" onclick="deleteLevelRole(${r.id || r.level})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                             <div class="flex items-center gap-3">
                                                 <div class="text-right">
                                                     <span class="font-bold text-white block">مستوى صوتي ${r.level}</span>
                                                     <span class="text-[10px] text-pink-400 font-mono">الرتبة: @${(guildRoles.find(role => role.id === r.role_id)?.name) || r.role_id}</span>
                                                 </div>
-                                                <span class="w-8 h-8 rounded-lg bg-pink-600/20 text-pink-400 flex items-center justify-center font-bold">🎵</span>
+                                                <span class="w-8 h-8 rounded-lg bg-pink-600/20 text-white flex items-center justify-center font-bold"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span>
                                             </div>
                                         </div>
                                     `).join('') : `
                                         <div class="py-12 text-center space-y-3">
-                                            <div class="w-12 h-12 rounded-full bg-pink-950/40 text-pink-400 flex items-center justify-center text-xl mx-auto border border-pink-500/20">🎵</div>
+                                            <div class="w-12 h-12 rounded-full bg-pink-950/40 text-white flex items-center justify-center text-xl mx-auto border border-pink-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></div>
                                             <h5 class="text-xs font-bold text-gray-300">لا توجد رتب مستويات</h5>
                                             <p class="text-[10px] text-gray-500">أضف رتب لمكافأة الأعضاء النشطين</p>
                                             <button type="button" onclick="openAddLevelRoleModal('voice')" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition inline-flex items-center gap-1.5 shadow-lg shadow-blue-900/40">
-                                                <span>➕</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                                 <span>إضافة أول رتبة</span>
                                             </button>
                                         </div>
@@ -11325,8 +11273,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <!-- بطاقة معادلة حساب XP -->
                                 <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl space-y-3">
                                     <div class="flex items-center justify-end gap-1.5 text-xs font-bold text-gray-300">
-                                        <span>معادلة حساب XP</span>
-                                        <span class="text-blue-400">ℹ️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>معادلة حساب XP</span>
                                     </div>
                                     <p class="text-[11px] text-white text-right font-mono">XP المطلوب للمستوى = (المستوى × 25)²</p>
                                     <div class="flex items-center justify-center gap-2 pt-1">
@@ -11346,11 +11293,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                     <div class="flex items-center gap-2">
                                         <button type="button" onclick="openAddSharedRoleModal()" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-blue-900/30">
-                                            <span>➕</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                             <span>إضافة شرط</span>
                                         </button>
                                         <button type="button" onclick="location.reload()" class="px-3.5 py-2.5 bg-[#070d1d] hover:bg-white/5 border border-blue-500/20 text-white hover:text-gray-300 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                            <span>🔄</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg></span>
                                             <span>مزامنة</span>
                                         </button>
                                     </div>
@@ -11363,8 +11310,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <!-- بطاقة كيف تعمل الرتب المشتركة؟ (Exact to Image 2) -->
                                 <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl space-y-2 text-right">
                                     <div class="flex items-center justify-end gap-1.5 text-xs font-bold text-amber-400">
-                                        <span>كيف تعمل الرتب المشتركة؟</span>
-                                        <span>ℹ️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>كيف تعمل الرتب المشتركة؟</span>
                                     </div>
                                     <p class="text-[11px] text-gray-300 leading-relaxed">
                                         تُمنح الرتبة فقط عندما يحقق العضو كلا الشرطين في نفس الوقت — مستوى كتابي وصوتي يبلغان الحد المطلوب. إذا نقص أي شرط، تُسحب الرتبة تلقائياً.
@@ -11381,13 +11327,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         </span>
                                         <span class="text-gray-500 font-bold">&gt;</span>
                                         <span class="px-3 py-1 bg-pink-950/60 text-pink-400 border border-pink-500/20 rounded-xl text-xs font-bold flex items-center gap-1">
-                                            <span>صوتي ≥ 5</span>
-                                            <span>🎵</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>صوتي ≥ 5</span>
                                         </span>
                                         <span class="text-gray-500 font-bold">+</span>
                                         <span class="px-3 py-1 bg-indigo-950/60 text-indigo-400 border border-indigo-500/20 rounded-xl text-xs font-bold flex items-center gap-1">
-                                            <span>كتابي ≥ 10</span>
-                                            <span>💬</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span><span>كتابي ≥ 10</span>
                                         </span>
                                     </div>
                                 </div>
@@ -11395,22 +11339,22 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="space-y-2">
                                     ${(levelRewardsList && levelRewardsList.filter(r => r.reward_type === 'shared').length > 0) ? levelRewardsList.filter(r => r.reward_type === 'shared').map(r => `
                                         <div class="bg-[#070d1d] border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between hover:border-amber-500/40 transition text-xs">
-                                            <button type="button" onclick="deleteLevelRole(${r.id || r.level})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition">حذف 🗑️</button>
+                                            <button type="button" onclick="deleteLevelRole(${r.id || r.level})" class="px-3 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف</button>
                                             <div class="flex items-center gap-3">
                                                 <div class="text-right">
                                                     <span class="font-bold text-white block">كتابي ≥ ${r.level} + صوتي ≥ ${r.voice_level || 0}</span>
                                                     <span class="text-[10px] text-amber-400 font-mono">الرتبة: @${(guildRoles.find(role => role.id === r.role_id)?.name) || r.role_id}</span>
                                                 </div>
-                                                <span class="w-8 h-8 rounded-lg bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold">✨</span>
+                                                <span class="w-8 h-8 rounded-lg bg-amber-600/20 text-white flex items-center justify-center font-bold"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span>
                                             </div>
                                         </div>
                                     `).join('') : `
                                         <div class="py-12 text-center space-y-3">
-                                            <div class="w-12 h-12 rounded-full bg-amber-950/40 text-amber-400 flex items-center justify-center text-xl mx-auto border border-amber-500/20">✨</div>
+                                            <div class="w-12 h-12 rounded-full bg-amber-950/40 text-white flex items-center justify-center text-xl mx-auto border border-amber-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></div>
                                             <h5 class="text-xs font-bold text-gray-300">لا توجد رتب مشتركة</h5>
                                             <p class="text-[10px] text-gray-500">أضف شرطاً مزدوجاً يمنح رتبة عند تحقق مستوى صوتي وكتابي معاً</p>
                                             <button type="button" onclick="openAddSharedRoleModal()" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition inline-flex items-center gap-1.5 shadow-lg shadow-blue-900/40">
-                                                <span>➕</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                                 <span>إضافة أول شرط</span>
                                             </button>
                                         </div>
@@ -11425,7 +11369,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div id="tabLvlLeaderboard" class="space-y-6 ${(currentTab === 'leaderboard') ? '' : 'hidden'}">
                             <div class="flex items-center justify-between">
                                 <button type="button" onclick="location.reload()" class="px-4 py-2 bg-[#0b1322] hover:bg-white/5 border border-blue-500/20 text-gray-300 hover:text-gray-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-                                    <span>🔄</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg></span>
                                     <span>تحديث</span>
                                 </button>
                                 <div class="text-right">
@@ -11487,8 +11431,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <button type="button" onclick="closeAddLevelRoleModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition cursor-pointer text-sm font-bold">✕</button>
                                     <div class="text-right">
                                         <h4 class="text-sm font-black text-white flex items-center gap-1.5 justify-end">
-                                            <span id="modalLevelRoleTitle">إضافة رتبة مستوى</span>
-                                            <span id="modalLevelRoleIcon">📜</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span><span id="modalLevelRoleTitle">إضافة رتبة مستوى</span>
                                         </h4>
                                         <p class="text-[10px] text-gray-400 mt-0.5" id="modalLevelRoleSubtitle">حدد رقم المستوى والرتبة التي يحصل عليها العضو</p>
                                     </div>
@@ -11513,7 +11456,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-blue-500/20">
                                     <button type="button" onclick="closeAddLevelRoleModal()" class="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 rounded-xl text-xs font-bold transition cursor-pointer">إلغاء</button>
                                     <button type="button" id="btnSubmitLevelRole" onclick="submitAddLevelRoleModal()" class="px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-900/30 flex items-center gap-1.5 cursor-pointer">
-                                        <span>➕</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                         <span>حفظ وإضافة</span>
                                     </button>
                                 </div>
@@ -11527,8 +11470,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <button type="button" onclick="closeAddSharedRoleModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition cursor-pointer text-sm font-bold">✕</button>
                                     <div class="text-right">
                                         <h4 class="text-sm font-black text-white flex items-center gap-1.5 justify-end">
-                                            <span>إضافة رتبة بشرط مزدوج</span>
-                                            <span>✨</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span><span>إضافة رتبة بشرط مزدوج</span>
                                         </h4>
                                         <p class="text-[10px] text-gray-400 mt-0.5">تُمنح الرتبة عند تحقق مستوى كتابي وصوتي معاً</p>
                                     </div>
@@ -11538,15 +11480,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <div class="grid grid-cols-2 gap-3">
                                         <div class="space-y-1.5 text-right">
                                             <label class="block text-xs font-bold text-white flex items-center justify-end gap-1">
-                                                <span>المستوى الصوتي</span>
-                                                <span>🎵</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>المستوى الصوتي</span>
                                             </label>
                                             <input type="number" id="modalSharedVoiceLevel" min="1" max="1000" placeholder="مثال: 5" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right">
                                         </div>
                                         <div class="space-y-1.5 text-right">
                                             <label class="block text-xs font-bold text-white flex items-center justify-end gap-1">
-                                                <span>المستوى الكتابي</span>
-                                                <span>💬</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span><span>المستوى الكتابي</span>
                                             </label>
                                             <input type="number" id="modalSharedTextLevel" min="1" max="1000" placeholder="مثال: 10" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right">
                                         </div>
@@ -11564,7 +11504,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-blue-500/20">
                                     <button type="button" onclick="closeAddSharedRoleModal()" class="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 rounded-xl text-xs font-bold transition cursor-pointer">إلغاء</button>
                                     <button type="button" id="btnSubmitSharedRole" onclick="submitAddSharedRoleModal()" class="px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-900/30 flex items-center gap-1.5 cursor-pointer">
-                                        <span>➕</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                         <span>حفظ وإضافة</span>
                                     </button>
                                 </div>
@@ -11594,7 +11534,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         _currentRewardType = rewardType;
                         const isVoice = rewardType === 'voice';
                         document.getElementById('modalLevelRoleTitle').innerText = isVoice ? 'إضافة رتبة مستوى صوتي' : 'إضافة رتبة مستوى كتابي';
-                        document.getElementById('modalLevelRoleIcon').innerText = isVoice ? '🎵' : '📜';
+                        document.getElementById('modalLevelRoleIcon').innerHTML = isVoice ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg>' : '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg>';
                         document.getElementById('modalLevelInputLabel').innerText = isVoice ? 'رقم المستوى الصوتي المطلوب' : 'رقم المستوى الكتابي المطلوب';
                         document.getElementById('modalLevelRoleSubtitle').innerText = isVoice ? 'يحصل العضو على هذه الرتبة عند الوصول لمستوى صوتي معين' : 'يحصل العضو على هذه الرتبة عند الوصول لمستوى كتابي معين';
                         document.getElementById('modalLevelNumber').value = '';
@@ -11612,19 +11552,19 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         const roleIdVal = document.getElementById('modalLevelRoleId').value;
 
                         if (!levelVal || isNaN(levelVal) || parseInt(levelVal) < 1) {
-                            alert('⚠️ يرجى إدخال رقم مستوى صحيح (مثال: 5 أو 10)');
+                            alert('يرجى إدخال رقم مستوى صحيح (مثال: 5 أو 10)');
                             document.getElementById('modalLevelNumber').focus();
                             return;
                         }
                         if (!roleIdVal) {
-                            alert('⚠️ يرجى اختيار الرتبة من القائمة');
+                            alert('يرجى اختيار الرتبة من القائمة');
                             document.getElementById('modalLevelRoleId').focus();
                             return;
                         }
 
                         const btn = document.getElementById('btnSubmitLevelRole');
                         btn.disabled = true;
-                        btn.innerHTML = '<span>⏳</span><span>جاري الحفظ...</span>';
+                        btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>';
 
                         try {
                             const res = await fetch('/api/guild/${guildId}/level-reward', {
@@ -11636,14 +11576,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             if (data.success) {
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل الإضافة'));
+                                alert('خطأ:' + (data.error || 'فشل الإضافة'));
                                 btn.disabled = false;
-                                btn.innerHTML = '<span>➕</span><span>حفظ وإضافة</span>';
+                                btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span><span>حفظ وإضافة</span>';
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال بالخادم');
                             btn.disabled = false;
-                            btn.innerHTML = '<span>➕</span><span>حفظ وإضافة</span>';
+                            btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span><span>حفظ وإضافة</span>';
                         }
                     }
 
@@ -11665,24 +11605,24 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         const roleIdVal = document.getElementById('modalSharedRoleId').value;
 
                         if (!textVal || isNaN(textVal) || parseInt(textVal) < 1) {
-                            alert('⚠️ يرجى إدخال رقم المستوى الكتابي (مثال: 10)');
+                            alert('يرجى إدخال رقم المستوى الكتابي (مثال: 10)');
                             document.getElementById('modalSharedTextLevel').focus();
                             return;
                         }
                         if (!voiceVal || isNaN(voiceVal) || parseInt(voiceVal) < 1) {
-                            alert('⚠️ يرجى إدخال رقم المستوى الصوتي (مثال: 5)');
+                            alert('يرجى إدخال رقم المستوى الصوتي (مثال: 5)');
                             document.getElementById('modalSharedVoiceLevel').focus();
                             return;
                         }
                         if (!roleIdVal) {
-                            alert('⚠️ يرجى اختيار الرتبة من القائمة');
+                            alert('يرجى اختيار الرتبة من القائمة');
                             document.getElementById('modalSharedRoleId').focus();
                             return;
                         }
 
                         const btn = document.getElementById('btnSubmitSharedRole');
                         btn.disabled = true;
-                        btn.innerHTML = '<span>⏳</span><span>جاري الحفظ...</span>';
+                        btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>';
 
                         try {
                             const res = await fetch('/api/guild/${guildId}/level-reward', {
@@ -11694,14 +11634,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             if (data.success) {
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل الإضافة'));
+                                alert('خطأ:' + (data.error || 'فشل الإضافة'));
                                 btn.disabled = false;
-                                btn.innerHTML = '<span>➕</span><span>حفظ وإضافة</span>';
+                                btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span><span>حفظ وإضافة</span>';
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال بالخادم');
                             btn.disabled = false;
-                            btn.innerHTML = '<span>➕</span><span>حفظ وإضافة</span>';
+                            btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span><span>حفظ وإضافة</span>';
                         }
                     }
 
@@ -11715,7 +11655,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             if (data.success) {
                                 location.reload();
                             } else {
-                                alert('❌ فشل الحذف');
+                                alert('فشل الحذف');
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -11730,7 +11670,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl flex items-center justify-between shadow-xl">
                             <div class="flex items-center gap-3">
                                 <button type="button" onclick="clearAllServerWarnings()" class="px-4 py-2.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow">
-                                    <span>🗑️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                     <span>مسح كل التحذيرات</span>
                                 </button>
                             </div>
@@ -11740,9 +11680,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">الإشراف</h4>
                                     <p class="text-white text-xs mt-0.5">إعدادات الإشراف والعقوبات</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    🛡️
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                             </div>
                         </div>
 
@@ -11775,8 +11713,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="flex items-center gap-2 text-right">
-                                    <h5 class="text-xs font-bold text-white">نظام التحذيرات</h5>
-                                    <span class="text-amber-400">🛡️</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><h5 class="text-xs font-bold text-white">نظام التحذيرات</h5>
                                 </div>
                             </div>
 
@@ -11787,8 +11724,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="flex items-center gap-2 text-right">
-                                    <h5 class="text-xs font-bold text-white">نظام الكتم</h5>
-                                    <span class="text-indigo-400">⏳</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><h5 class="text-xs font-bold text-white">نظام الكتم</h5>
                                 </div>
                             </div>
 
@@ -11799,8 +11735,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="flex items-center gap-2 text-right">
-                                    <h5 class="text-xs font-bold text-white">الكلمات المحظورة</h5>
-                                    <span class="text-rose-400">💬</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-blockedwords"/></svg></span><h5 class="text-xs font-bold text-white">الكلمات المحظورة</h5>
                                 </div>
                             </div>
 
@@ -11811,8 +11746,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="flex items-center gap-2 text-right">
-                                    <h5 class="text-xs font-bold text-white">سبام المنشنات</h5>
-                                    <span class="text-pink-400">📢</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-mention"/></svg></span><h5 class="text-xs font-bold text-white">سبام المنشنات</h5>
                                 </div>
                             </div>
 
@@ -11823,8 +11757,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="flex items-center gap-2 text-right">
-                                    <h5 class="text-xs font-bold text-white">فلتر الحروف الكبيرة</h5>
-                                    <span class="text-blue-400">🔠</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-caps"/></svg></span><h5 class="text-xs font-bold text-white">فلتر الحروف الكبيرة</h5>
                                 </div>
                             </div>
 
@@ -11835,8 +11768,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="slider"></span>
                                 </label>
                                 <div class="flex items-center gap-2 text-right">
-                                    <h5 class="text-xs font-bold text-white">سبام الإيموجيات</h5>
-                                    <span class="text-amber-300">😜</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-emojispam"/></svg></span><h5 class="text-xs font-bold text-white">سبام الإيموجيات</h5>
                                 </div>
                             </div>
 
@@ -11846,7 +11778,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-5 shadow-xl">
                             <div class="flex items-center justify-end gap-2 text-white font-black text-sm border-b border-blue-500/20 pb-3">
                                 <span>رتب الإشراف</span>
-                                <span class="text-blue-400">👮</span>
+                                <span class="text-blue-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-modroles"/></svg></span>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -11875,10 +11807,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم مسح جميع التحذيرات بنجاح!');
+                                alert('تم مسح جميع التحذيرات بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ فشل مسح التحذيرات');
+                                alert('فشل مسح التحذيرات');
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -11892,7 +11824,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. Master Header Card (Exact to Image 1: نظام القيف اواي & Action Button) -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl flex items-center justify-between shadow-xl">
                             <button type="button" onclick="openCreateGiveawayModal()" class="px-6 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-amber-400 hover:to-orange-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-blue-800/40">
-                                <span>➕</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                 <span>إنشاء قيف اواي</span>
                             </button>
                             <div class="flex items-center gap-3">
@@ -11900,9 +11832,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">نظام القيف اواي</h4>
                                     <p class="text-white text-xs mt-0.5">إنشاء وإدارة مسابقات القيف اواي في سيرفرك</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    🎁
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></div>
                             </div>
                         </div>
 
@@ -11934,7 +11864,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-6 shadow-xl">
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-4">
                                 <button type="button" onclick="location.reload()" class="p-2 bg-[#070d1d] hover:bg-white/5 border border-blue-500/20 text-white hover:text-gray-300 rounded-xl transition">
-                                    🔄
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg>
                                 </button>
                                 <div class="flex items-center gap-1.5 bg-[#070d1d] p-1 rounded-xl border border-blue-500/20 text-xs font-bold">
                                     <button type="button" onclick="filterGiveawayTab('ended')" id="btnGwEnded" class="px-3 py-1 rounded-lg text-white hover:text-gray-300 transition">المنتهية ${(guildGiveawaysList || []).filter(g => g.status === 'ended').length}</button>
@@ -11950,8 +11880,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             const entriesCount = g.entries ? (typeof g.entries === 'string' ? JSON.parse(g.entries || '[]').length : g.entries.length) : 0;
                                             return '<div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl flex items-center justify-between hover:border-blue-500/20 transition text-xs">' +
                                                 '<div class="flex items-center gap-3">' +
-                                                    '<span class="px-2 py-0.5 rounded text-[10px] font-bold ' + (g.status === 'active' ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/30' : 'bg-white/5 text-white') + '">' + (g.status === 'active' ? 'نشط 🟢' : 'منتهي 🔴') + '</span>' +
-                                                    '<span class="text-white font-mono">' + entriesCount + ' مشارك 👥</span>' +
+                                                    '<span class="px-2 py-0.5 rounded text-[10px] font-bold ' + (g.status === 'active' ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/30' : 'bg-white/5 text-white') + '">' + (g.status === 'active' ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> نشط' : '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg> منتهي') + '</span>' +
+                                                    '<span class="text-white font-mono">' + entriesCount + ' <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg> مشارك</span>' +
                                                 '</div>' +
                                                 '<div class="text-right">' +
                                                     '<h5 class="font-bold text-white text-sm">' + escHtml(g.prize) + '</h5>' +
@@ -11962,9 +11892,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </div>
                                 ` : `
                                     <div class="py-14 text-center space-y-4">
-                                        <div class="w-16 h-16 rounded-2xl bg-orange-950/30 text-blue-400 flex items-center justify-center text-3xl mx-auto border border-blue-500/20 shadow-inner">
-                                            🎁
-                                        </div>
+                                        <div class="w-16 h-16 rounded-2xl bg-orange-950/30 text-white flex items-center justify-center text-3xl mx-auto border border-blue-500/20 shadow-inner"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></div>
                                         <div class="space-y-1">
                                             <h5 class="text-sm font-black text-white">لا توجد قيف اواي بعد</h5>
                                             <p class="text-xs text-white">ابدأ بإنشاء أول قيف اواي لسيرفرك!</p>
@@ -11991,9 +11919,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <h3 class="text-base font-black text-white">إنشاء قيف اواي جديد</h3>
                                             <p class="text-[10px] text-white">أعلن عن جائزتك الآن</p>
                                         </div>
-                                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-sm shadow">
-                                            🎉
-                                        </div>
+                                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-sm shadow"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-party"/></svg></div>
                                     </div>
                                 </div>
 
@@ -12041,7 +11967,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center gap-2">
-                                            <span class="text-lg">🎉</span>
+                                            <span class="text-lg"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-party"/></svg></span>
                                             <input type="text" id="gwEmoji" value="🎉" class="w-16 bg-[#0b1322] border border-blue-500/20 rounded-xl px-2 py-1 text-xs text-center text-white font-mono outline-none">
                                         </div>
                                         <label class="text-xs font-bold text-gray-300">الإيموجي</label>
@@ -12078,13 +12004,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <div class="flex items-center gap-3 bg-[#0b1322] p-3 rounded-2xl border border-blue-500/20">
                                             <div class="w-16 h-16 rounded-xl border border-blue-500/20 bg-[#070d1d] overflow-hidden flex items-center justify-center shrink-0">
                                                 <img id="prev_gwImage_box" src="" class="w-full h-full object-cover hidden">
-                                                <span id="ph_gwImage" class="text-xl text-gray-600">🖼️</span>
+                                                <span id="ph_gwImage" class="text-xl text-gray-600"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                             </div>
                                             <div class="flex-1 space-y-1">
                                                 <input type="hidden" id="gwImage" value="">
                                                 <input type="file" id="file_gwImage" accept="image/*" class="hidden" onchange="uploadGwImageFile(this)">
                                                 <button type="button" onclick="document.getElementById('file_gwImage').click()" class="w-full px-3 py-2 bg-blue-400/20 hover:bg-blue-400/30 border border-blue-500/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
-                                                    <span>📤</span><span id="btn_text_gwImage">اختيار صورة من الجهاز</span>
+                                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span><span id="btn_text_gwImage">اختيار صورة من الجهاز</span>
                                                 </button>
                                                 <p class="text-[10px] text-white text-right">اختر صورة من جهازك مباشرة بدون الحاجة لأي رابط</p>
                                             </div>
@@ -12111,17 +12037,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <div class="space-y-1.5">
                                             <label class="block text-xs font-bold text-gray-300">لون الزر</label>
                                             <select id="gwBtnStyle" class="w-full bg-[#0b1322] border border-blue-500/20 rounded-xl px-3 py-2 text-xs text-white outline-none text-right">
-                                                <option value="Primary">🔵 أزرق (Primary)</option>
-                                                <option value="Success">🟢 أخضر (Success)</option>
-                                                <option value="Danger">🔴 أحمر (Danger)</option>
-                                                <option value="Secondary">⚪ رمادي (Secondary)</option>
+                                                <option value="Primary">أزرق (Primary)</option>
+                                                <option value="Success">أخضر (Success)</option>
+                                                <option value="Danger">أحمر (Danger)</option>
+                                                <option value="Secondary">رمادي (Secondary)</option>
                                             </select>
                                         </div>
                                         <div class="space-y-1.5">
                                             <label class="block text-xs font-bold text-gray-300">طريقة المشاركة</label>
                                             <select id="gwEntryMode" class="w-full bg-[#0b1322] border border-blue-500/20 rounded-xl px-3 py-2 text-xs text-white outline-none text-right">
-                                                <option value="button">🔘 زر (Button)</option>
-                                                <option value="reaction">😊 تفاعل (Reaction)</option>
+                                                <option value="button">زر (Button)</option>
+                                                <option value="reaction">تفاعل (Reaction)</option>
                                             </select>
                                         </div>
                                     </div>
@@ -12195,10 +12121,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم إنشاء ونشر القيف اواي في السيرفر بنجاح!');
+                                alert('تم إنشاء ونشر القيف اواي في السيرفر بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل إنشاء القيف اواي'));
+                                alert('خطأ:' + (data.error || 'فشل إنشاء القيف اواي'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال بالخادم');
@@ -12210,11 +12136,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (!file) return;
                         try { input.value = ''; } catch (e) {}
                         if (!file.type.startsWith('image/')) {
-                            alert('❌ يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, GIF)');
+                            alert('يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, GIF)');
                             return;
                         }
                         if (file.size > 15 * 1024 * 1024) {
-                            alert('❌ حجم الصورة كبير جداً (أكثر من 15 ميجابايت)');
+                            alert('حجم الصورة كبير جداً (أكثر من 15 ميجابايت)');
                             return;
                         }
 
@@ -12229,7 +12155,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         var btnText = document.getElementById('btn_text_gwImage');
                         var origText = btnText ? btnText.innerText : 'اختيار صورة من الجهاز';
-                        if (btnText) btnText.innerText = 'جاري الرفع... ⏳';
+                        if (btnText) btnText.innerText = 'جاري الرفع...';
 
                         var reader = new FileReader();
                         reader.onload = async function(e) {
@@ -12243,15 +12169,15 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 if (data.success && data.url) {
                                     if (hiddenInput) hiddenInput.value = data.url;
                                     if (boxImg) boxImg.src = data.url;
-                                    if (btnText) btnText.innerText = '✅ تم الرفع';
+                                    if (btnText) btnText.innerText = 'تم الرفع';
                                     setTimeout(function() { if (btnText) btnText.innerText = origText; }, 2000);
                                     URL.revokeObjectURL(localUrl);
                                 } else {
-                                    alert('⚠️ تعذّر رفع الصورة: ' + (data.error || 'خطأ غير معروف'));
+                                    alert('تعذّر رفع الصورة:' + (data.error || 'خطأ غير معروف'));
                                     if (btnText) btnText.innerText = origText;
                                 }
                             } catch(err) {
-                                alert('⚠️ خطأ في الاتصال أثناء رفع الصورة');
+                                alert('خطأ في الاتصال أثناء رفع الصورة');
                                 if (btnText) btnText.innerText = origText;
                             }
                         };
@@ -12279,7 +12205,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. Master Header Card (Suggestions & Feedback) -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl flex items-center justify-between shadow-xl">
                             <button type="button" onclick="openCreateSuggestionModal()" class="px-6 py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-blue-800/40">
-                                <span>➕</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg></span>
                                 <span>إضافة اقتراح جديد</span>
                             </button>
                             <div class="flex items-center gap-3">
@@ -12287,9 +12213,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">نظام الاقتراحات والشكاوي</h4>
                                     <p class="text-white text-xs mt-0.5">جمع آراء وتصويتات الأعضاء ومراجعة وتحديث حالات الاقتراحات</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
-                                    💡
-                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-lg border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></div>
                             </div>
                         </div>
 
@@ -12347,7 +12271,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-6 shadow-xl">
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-4">
                                 <button type="button" onclick="location.reload()" class="p-2 bg-[#070d1d] hover:bg-white/5 border border-blue-500/20 text-white hover:text-gray-300 rounded-xl transition">
-                                    🔄
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg>
                                 </button>
                                 <div class="flex items-center gap-1.5 bg-[#070d1d] p-1 rounded-xl border border-blue-500/20 text-xs font-bold">
                                     <button type="button" onclick="filterSuggTab('rejected')" id="btnSgRejected" class="px-3 py-1 rounded-lg text-white hover:text-gray-300 transition">المرفوضة</button>
@@ -12364,17 +12288,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     try { upCount = JSON.parse(s.upvotes || '[]').length; } catch(e) {}
                                     try { downCount = JSON.parse(s.downvotes || '[]').length; } catch(e) {}
 
-                                    let statusBadge = '<span class="px-2.5 py-0.5 bg-amber-950/60 text-amber-400 border border-amber-800/30 rounded-lg text-[10px] font-bold">⏳ قيد المراجعة</span>';
-                                    if (s.status === 'accepted') statusBadge = '<span class="px-2.5 py-0.5 bg-emerald-950/60 text-emerald-400 border border-emerald-800/30 rounded-lg text-[10px] font-bold">✅ مقبول</span>';
-                                    if (s.status === 'implemented') statusBadge = '<span class="px-2.5 py-0.5 bg-indigo-950/60 text-indigo-400 border border-indigo-800/30 rounded-lg text-[10px] font-bold">🚀 تم التنفيذ</span>';
-                                    if (s.status === 'rejected') statusBadge = '<span class="px-2.5 py-0.5 bg-rose-950/60 text-rose-400 border border-rose-800/30 rounded-lg text-[10px] font-bold">❌ مرفوض</span>';
+                                    let statusBadge = '<span class="px-2.5 py-0.5 bg-amber-950/60 text-amber-400 border border-amber-800/30 rounded-lg text-[10px] font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> قيد المراجعة</span>';
+                                    if (s.status === 'accepted') statusBadge = '<span class="px-2.5 py-0.5 bg-emerald-950/60 text-emerald-400 border border-emerald-800/30 rounded-lg text-[10px] font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> مقبول</span>';
+                                    if (s.status === 'implemented') statusBadge = '<span class="px-2.5 py-0.5 bg-indigo-950/60 text-indigo-400 border border-indigo-800/30 rounded-lg text-[10px] font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> تم التنفيذ</span>';
+                                    if (s.status === 'rejected') statusBadge = '<span class="px-2.5 py-0.5 bg-rose-950/60 text-rose-400 border border-rose-800/30 rounded-lg text-[10px] font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg> مرفوض</span>';
 
                                     return '<div class="bg-[#070d1d] border border-blue-500/20 p-5 rounded-2xl space-y-3 hover:border-blue-500/20 transition text-right">' +
                                         '<div class="flex items-center justify-between border-b border-blue-500/20 pb-2">' +
                                             '<div class="flex items-center gap-2">' +
-                                                '<button type="button" onclick="updateSuggestionStatus(' + s.id + ', &quot;accepted&quot;)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition">قبول ✅</button>' +
-                                                '<button type="button" onclick="updateSuggestionStatus(' + s.id + ', &quot;rejected&quot;)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition">رفض ❌</button>' +
-                                                '<button type="button" onclick="updateSuggestionStatus(' + s.id + ', &quot;implemented&quot;)" class="px-2.5 py-1 bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-400 border border-indigo-800/40 rounded-lg text-[10px] font-bold transition">تنفيذ 🚀</button>' +
+                                                '<button type="button" onclick="updateSuggestionStatus(' + s.id + ', &quot;accepted&quot;)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> قبول</button>' +
+                                                '<button type="button" onclick="updateSuggestionStatus(' + s.id + ', &quot;rejected&quot;)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg> رفض</button>' +
+                                                '<button type="button" onclick="updateSuggestionStatus(' + s.id + ', &quot;implemented&quot;)" class="px-2.5 py-1 bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-400 border border-indigo-800/40 rounded-lg text-[10px] font-bold transition"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> تنفيذ</button>' +
                                             '</div>' +
                                             '<div class="flex items-center gap-2">' +
                                                 statusBadge +
@@ -12388,8 +12312,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         (s.status_reason ? '<div class="bg-[#0b1322] p-3 rounded-xl border border-blue-500/20 text-[11px] text-white"><span class="text-white font-bold">رد الإدارة: </span>' + escHtml(s.status_reason) + '</div>' : '') +
                                         '<div class="flex items-center justify-between text-[11px] text-gray-500 pt-2 border-t border-blue-500/20">' +
                                             '<div class="flex items-center gap-3">' +
-                                                '<span class="text-emerald-400 font-mono font-bold">👍 ' + upCount + '</span>' +
-                                                '<span class="text-rose-400 font-mono font-bold">👎 ' + downCount + '</span>' +
+                                                '<span class="text-emerald-400 font-mono font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> ' + upCount + '</span>' +
+                                                '<span class="text-rose-400 font-mono font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg> ' + downCount + '</span>' +
                                             '</div>' +
                                             '<div class="flex items-center gap-2">' +
                                                 '<span>صاحب الاقتراح: <span class="font-mono text-white">' + s.user_id + '</span></span>' +
@@ -12400,9 +12324,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     '</div>';
                                 }).join('') : `
                                     <div class="py-14 text-center space-y-4">
-                                        <div class="w-16 h-16 rounded-2xl bg-blue-800/30 text-blue-400 flex items-center justify-center text-3xl mx-auto border border-blue-500/20 shadow-inner">
-                                            💡
-                                        </div>
+                                        <div class="w-16 h-16 rounded-2xl bg-blue-800/30 text-white flex items-center justify-center text-3xl mx-auto border border-blue-500/20 shadow-inner"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></div>
                                         <div class="space-y-1">
                                             <h5 class="text-sm font-black text-white">لا توجد اقتراحات بعد</h5>
                                             <p class="text-xs text-white">كن أول من يقترح فكرة لتطوير وتحسين السيرفر!</p>
@@ -12420,7 +12342,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl w-full max-w-lg p-6 space-y-5 text-right shadow-2xl" dir="rtl">
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-4">
                                     <button type="button" onclick="closeCreateSuggestionModal()" class="text-white hover:text-gray-300 text-lg font-bold">✕</button>
-                                    <h3 class="text-base font-black text-white">تقديم اقتراح جديد 💡</h3>
+                                    <h3 class="text-base font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg> تقديم اقتراح جديد</h3>
                                 </div>
 
                                 <div class="space-y-3">
@@ -12432,12 +12354,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <div>
                                         <label class="block text-xs font-bold text-gray-300 mb-1.5">تصنيف الاقتراح</label>
                                         <select id="sgCategory" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none text-right cursor-pointer">
-                                            <option value="عام">💡 اقتراح عام</option>
-                                            <option value="فعاليات">🎉 فعاليات ومسابقات</option>
-                                            <option value="رتب">🎖️ رتب وأدوار</option>
-                                            <option value="رومات">💬 قنوات ورومات صوتية</option>
-                                            <option value="بوت">🤖 ميزات البوت</option>
-                                            <option value="شكوى">⚠️ شكوى أو بلاغ</option>
+                                            <option value="عام">اقتراح عام</option>
+                                            <option value="فعاليات">فعاليات ومسابقات</option>
+                                            <option value="رتب">رتب وأدوار</option>
+                                            <option value="رومات">قنوات ورومات صوتية</option>
+                                            <option value="بوت">ميزات البوت</option>
+                                            <option value="شكوى">شكوى أو بلاغ</option>
                                         </select>
                                     </div>
 
@@ -12484,10 +12406,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم إرسال الاقتراح بنجاح ونشره في السيرفر!');
+                                alert('تم إرسال الاقتراح بنجاح ونشره في السيرفر!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (data.error || 'فشل إرسال الاقتراح'));
+                                alert('خطأ:' + (data.error || 'فشل إرسال الاقتراح'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -12504,10 +12426,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const data = await res.json();
                             if (data.success) {
-                                alert('✅ تم تحديث حالة الاقتراح بنجاح!');
+                                alert('تم تحديث حالة الاقتراح بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ فشل تحديث الحالة');
+                                alert('فشل تحديث الحالة');
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -12534,7 +12456,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Header -->
                         <div class="bg-gradient-to-r from-[#140b10] via-[#0b1322] to-[#0d1729] border border-red-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-2xl bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center text-xl shadow-lg">🚨</div>
+                                <div class="w-10 h-10 rounded-2xl bg-red-600/20 text-white border border-red-500/30 flex items-center justify-center text-xl shadow-lg"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></div>
                                 <div class="text-right">
                                     <h3 class="font-black text-white text-lg">مكافحة الغزو والأعضاء الوهميين</h3>
                                     <p class="text-white text-xs mt-0.5">كشف الغزو الجماعي وحظر الحسابات الوهمية والجديدة تلقائياً</p>
@@ -12550,7 +12472,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <div class="text-[10px] text-white font-bold mt-0.5">حد الغزو</div>
                                 </div>
                                 <div class="bg-[#070d1d] border border-blue-500/20 px-4 py-2 rounded-2xl text-center">
-                                    <div class="text-xl font-black ${settings.antiraid_enabled ? 'text-emerald-400' : 'text-red-400'}">${settings.antiraid_enabled ? '🟢' : '🔴'}</div>
+                                    <div class="text-xl font-black ${settings.antiraid_enabled ? 'text-emerald-400' : 'text-red-400'}">${settings.antiraid_enabled ? '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg>' : '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg>'}</div>
                                     <div class="text-[10px] text-white font-bold mt-0.5">الحالة</div>
                                 </div>
                             </div>
@@ -12567,7 +12489,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-sm">تفعيل نظام مكافحة الغزو (Anti-Raid)</h4>
                                     <p class="text-white text-xs mt-0.5">رصد ومنع هجمات الدخول الجماعي والحسابات الوهمية أو الجديدة تلقائياً</p>
                                 </div>
-                                <div class="w-8 h-8 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center text-sm border border-red-500/30">🛡️</div>
+                                <div class="w-8 h-8 rounded-xl bg-red-600/20 text-white flex items-center justify-center text-sm border border-red-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                             </div>
                         </div>
 
@@ -12577,7 +12499,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- Account Age Filter -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
                                 <div class="flex items-center justify-between">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">🗓️</div>
+                                    <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-white flex items-center justify-center text-sm border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-calendar"/></svg></div>
                                     <div class="text-right">
                                         <h4 class="font-black text-white text-sm">الحد الأدنى لعمر الحساب</h4>
                                         <p class="text-white text-[11px] mt-0.5">الحسابات الجديدة الأقل من هذا العمر لن تتمكن من الدخول</p>
@@ -12595,7 +12517,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- Raid Threshold (Members / 10s) -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
                                 <div class="flex items-center justify-between">
-                                    <div class="w-8 h-8 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center text-sm border border-red-500/30">⚡</div>
+                                    <div class="w-8 h-8 rounded-xl bg-red-600/20 text-white flex items-center justify-center text-sm border border-red-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-speed"/></svg></div>
                                     <div class="text-right">
                                         <h4 class="font-black text-white text-sm">حد رصد الغزو الجماعي</h4>
                                         <p class="text-white text-[11px] mt-0.5">عدد الأعضاء الذين ينضمون في 10 ثوانٍ لتفعيل درع الغزو</p>
@@ -12619,7 +12541,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- Raid Action -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-3 shadow-xl">
                                 <div class="flex items-center justify-between mb-2">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">⚖️</div>
+                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-sm border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></div>
                                     <div class="text-right">
                                         <h4 class="font-black text-white text-sm">إجراء مكافحة الغزو</h4>
                                         <p class="text-white text-[11px] mt-0.5">الإجراء التلقائي عند رصد غزو أو دخول مشبوه</p>
@@ -12628,13 +12550,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <input type="hidden" name="antiraid_action" id="inpAntiraidAction" value="${escHtml(settings.antiraid_action || 'kick')}">
                                 <div class="grid grid-cols-3 gap-2">
                                     <button type="button" onclick="selectRaidAction('kick', this)" class="raid-action-btn py-3 rounded-2xl border text-xs font-bold transition ${(settings.antiraid_action || 'kick') === 'kick' ? 'bg-blue-700/40 border-blue-400 text-white' : 'bg-[#070d1d] border-blue-500/20 text-white hover:text-gray-300'}">
-                                        🪓 طرد
+                                        <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ban"/></svg> طرد
                                     </button>
                                     <button type="button" onclick="selectRaidAction('ban', this)" class="raid-action-btn py-3 rounded-2xl border text-xs font-bold transition ${settings.antiraid_action === 'ban' ? 'bg-blue-700/40 border-blue-400 text-white' : 'bg-[#070d1d] border-blue-500/20 text-white hover:text-gray-300'}">
-                                        🔨 حظر
+                                        <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg> حظر
                                     </button>
                                     <button type="button" onclick="selectRaidAction('timeout', this)" class="raid-action-btn py-3 rounded-2xl border text-xs font-bold transition ${settings.antiraid_action === 'timeout' ? 'bg-blue-700/40 border-blue-400 text-white' : 'bg-[#070d1d] border-blue-500/20 text-white hover:text-gray-300'}">
-                                        ⏳ عزل
+                                        <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> عزل
                                     </button>
                                 </div>
                             </div>
@@ -12703,10 +12625,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <label class="toggle"><input type="checkbox" name="temp_voice_enabled" value="1" id="innerTempVoiceToggle" onchange="var mt = document.getElementById('masterToggle'); if(mt){ mt.checked = this.checked; } toggleModule('${guildId}', 'temp_voice_enabled', this.checked, this);" ${Number(settings.temp_voice_enabled) === 1 ? 'checked' : ''}><span class="slider"></span></label>
                             <div class="flex items-center gap-3">
                                 <div class="text-right">
-                                    <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span>الرومات الصوتية المؤقتة (Temp Voice)</span><span>🎙️</span></h4>
+                                    <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>الرومات الصوتية المؤقتة (Temp Voice)</span></h4>
                                     <p class="text-white text-xs mt-0.5">إنشاء غرف صوتية خاصة تلقائياً عند دخول الأعضاء وحذفها فور خروجهم</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-xl border border-blue-500/20">🕒</div>
+                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-white flex items-center justify-center text-xl border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg></div>
                             </div>
                         </div>
 
@@ -12729,8 +12651,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Settings Form -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
                             <h4 class="text-sm font-black text-white border-b border-blue-500/20 pb-3 flex items-center gap-2 justify-end">
-                                <span>إعدادات الروم الرئيسي والكاتيجوري</span>
-                                <span>⚙️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>إعدادات الروم الرئيسي والكاتيجوري</span>
                             </h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -12788,7 +12709,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-3 shadow-xl">
                             <h4 class="text-sm font-black text-white flex items-center justify-between pb-3 border-b border-blue-500/20">
                                 <span class="text-xs text-blue-400 font-bold">${activeTempVoices.length} روم نشط</span>
-                                <span class="flex items-center gap-2"><span>الرومات المؤقتة الفعالة الآن</span><span>🎙️</span></span>
+                                <span class="flex items-center gap-2"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg></span><span>الرومات المؤقتة الفعالة الآن</span></span>
                             </h4>
                             ${activeTempVoices.length === 0 ? `
                                 <p class="text-center py-6 text-gray-500 text-xs font-bold">لا توجد أي رومات صوتية مؤقتة مفتوحة حالياً بالسيرفر</p>
@@ -12811,15 +12732,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">نظام رتب الألوان المتقدم (Color Roles)</h4>
                                     <p class="text-white text-xs mt-0.5">لوحة وقوائم تفاعلية لتمكين الأعضاء من اختيار ألوانهم المفضلة في السيرفر</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-pink-600/20 text-pink-400 flex items-center justify-center text-lg border border-pink-500/30">🎨</div>
+                                <div class="w-10 h-10 rounded-xl bg-pink-600/20 text-white flex items-center justify-center text-lg border border-pink-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg></div>
                             </div>
                         </div>
 
                         <!-- إعدادات القناة والرتبة المطلوبة -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
                             <h4 class="text-xs font-black text-white border-b border-blue-500/20 pb-3 flex items-center justify-end gap-2">
-                                <span>إعدادات لوحة الألوان وقناة النشر</span>
-                                <span>⚙️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>إعدادات لوحة الألوان وقناة النشر</span>
                             </h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -12838,8 +12758,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
                                 <span class="text-xs text-pink-400 font-bold font-mono" id="colorsCountBadge">0 رتبة مضافة</span>
                                 <h4 class="text-xs font-black text-white flex items-center gap-2">
-                                    <span>قائمة رتب الألوان المتاحة للأعضاء</span>
-                                    <span>🌈</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg></span><span>قائمة رتب الألوان المتاحة للأعضاء</span>
                                 </h4>
                             </div>
 
@@ -12852,7 +12771,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         ${guildRoles.map(r => `<option value="${r.id}" data-color="${escHtml(r.hexColor || '#99aab5')}" data-name="${escHtml(r.name || '')}">@ ${escHtml(r.name)}</option>`).join('')}
                                     </select>
                                     <button type="button" onclick="addColorRoleFromSelect()" class="px-5 py-2.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg">
-                                        <span>➕ إضافة للوحة</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة للوحة</span>
                                     </button>
                                 </div>
                             </div>
@@ -12866,12 +12785,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
 
                             <p class="text-[10px] text-gray-400 text-right mt-1 leading-relaxed">
-                                💡 نصيحة: تأكد من أن رتبة البوت أعلى من جميع رتب الألوان المحددة في إعدادات السيرفر ليتمكن من إعطائها للأعضاء.
+                                <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg> نصيحة: تأكد من أن رتبة البوت أعلى من جميع رتب الألوان المحددة في إعدادات السيرفر ليتمكن من إعطائها للأعضاء.
                             </p>
 
                             <div class="pt-4 border-t border-blue-500/20 flex flex-col sm:flex-row items-center gap-3">
                                 <button type="button" onclick="publishColorPicker('${guildId}')" class="w-full sm:flex-1 px-6 py-3 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white rounded-xl text-xs font-black transition shadow-lg flex items-center justify-center gap-2 cursor-pointer">
-                                    <span>🎨</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg></span>
                                     <span>نشر لوحة الألوان في القناة المحددة</span>
                                 </button>
                             </div>
@@ -12957,12 +12876,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 const res = await fetch('/api/guild/' + guildId + '/colors/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
                                 const data = await res.json();
                                 if (data && data.success) {
-                                    alert('✅ تم نشر لوحة الألوان بنجاح في القناة المحددة!');
+                                    alert('تم نشر لوحة الألوان بنجاح في القناة المحددة!');
                                     if (typeof showSaveStatus === 'function') showSaveStatus();
                                 } else {
-                                    alert('❌ فشل النشر: ' + ((data && data.error) || 'تأكد من اختيار القناة وحفظ الإعدادات وصلاحيات البوت'));
+                                    alert('فشل النشر:' + ((data && data.error) || 'تأكد من اختيار القناة وحفظ الإعدادات وصلاحيات البوت'));
                                 }
-                            } catch(e) { alert('❌ خطأ في الاتصال بالخادم'); }
+                            } catch(e) { alert('خطأ في الاتصال بالخادم'); }
                         }
 
                         try { renderColorRoleCards(); } catch(e) {}
@@ -12977,7 +12896,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">نظام تنبيهات ومعلومات البوست (Server Boost)</h4>
                                     <p class="text-white text-xs mt-0.5">تنبيهات تلقائية في الشات وشكر البوسترز وتوزيع الرتب والمميزات</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-pink-600/20 text-pink-400 flex items-center justify-center text-lg border border-pink-500/30">💎</div>
+                                <div class="w-10 h-10 rounded-xl bg-pink-600/20 text-white flex items-center justify-center text-lg border border-pink-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-boost"/></svg></div>
                             </div>
                         </div>
 
@@ -13177,7 +13096,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <i class="fa-solid fa-gear text-blue-400"></i>
                                         <span>القناة الموحدة لجميع السجلات</span>
                                     </div>
-                                    <span class="text-xs text-gray-500">تُطبق على جميع السجلات المفعلة — والقناة المخصصة من زر ⚙️ تتفوق عليها</span>
+                                    <span class="text-xs text-gray-500">تُطبق على جميع السجلات المفعلة — والقناة المخصصة من زر <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg> تتفوق عليها</span>
                                 </div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     <div class="space-y-2">
@@ -13219,8 +13138,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center justify-between border-b border-[#16345c] pb-3">
                                 <button type="button" onclick="window.closeEditLogModal()" class="text-white hover:text-gray-300 text-lg font-bold">✕</button>
                                 <div class="flex items-center gap-2">
-                                    <h5 class="text-white font-black text-sm" id="modalLogTitle">تخصيص السجل</h5>
-                                    <span id="modalLogIcon" class="text-base">📜</span>
+                                    <span class="inline-flex"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span><h5 class="text-white font-black text-sm" id="modalLogTitle">تخصيص السجل</h5>
                                 </div>
                             </div>
 
@@ -13302,80 +13220,80 @@ var logsConfirmCallback = null;
 // ---- LOG_CATEGORIES (defined FIRST so all functions below can use it) ----
 var LOG_CATEGORIES = {
     members: {
-        title: 'الأعضاء', icon: '🎯', desc: 'أحداث الحظر والطرد والدخول والخروج', defaultColor: '#60a5fa',
+        title: 'الأعضاء', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-target"/></svg>', desc: 'أحداث الحظر والطرد والدخول والخروج', defaultColor: '#60a5fa',
         items: [
-            { id: 'member_ban', title: 'حظر عضو', desc: 'عند حظر عضو من السيرفر', icon: '🪓' },
-            { id: 'member_timeout', title: 'مهلة عضو', desc: 'عند عزل عضو (تايم أوت)', icon: '⏳' },
-            { id: 'member_kick', title: 'طرد عضو', desc: 'عند طرد عضو من السيرفر', icon: '👢' },
-            { id: 'member_unban', title: 'إلغاء حظر عضو', desc: 'عند فك حظر عضو', icon: '🔓' },
-            { id: 'member_join', title: 'انضمام عضو', desc: 'عند دخول عضو جديد للسيرفر', icon: '📥' },
-            { id: 'member_leave', title: 'مغادرة عضو', desc: 'عند خروج عضو من السيرفر', icon: '📤' },
-            { id: 'member_nick_change', title: 'تغيير اللقب', desc: 'عند تغيير الاسم المستعار للعضو', icon: '✏️' }
+            { id: 'member_ban', title: 'حظر عضو', desc: 'عند حظر عضو من السيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ban"/></svg>' },
+            { id: 'member_timeout', title: 'مهلة عضو', desc: 'عند عزل عضو (تايم أوت)', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg>' },
+            { id: 'member_kick', title: 'طرد عضو', desc: 'عند طرد عضو من السيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-kick"/></svg>' },
+            { id: 'member_unban', title: 'إلغاء حظر عضو', desc: 'عند فك حظر عضو', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-unlock"/></svg>' },
+            { id: 'member_join', title: 'انضمام عضو', desc: 'عند دخول عضو جديد للسيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-download"/></svg>' },
+            { id: 'member_leave', title: 'مغادرة عضو', desc: 'عند خروج عضو من السيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg>' },
+            { id: 'member_nick_change', title: 'تغيير اللقب', desc: 'عند تغيير الاسم المستعار للعضو', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' }
         ]
     },
     roles: {
-        title: 'الرتب', icon: '🎖️', desc: 'أحداث الرتب وإعطاؤها وإزالتها', defaultColor: '#60a5fa',
+        title: 'الرتب', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg>', desc: 'أحداث الرتب وإعطاؤها وإزالتها', defaultColor: '#60a5fa',
         items: [
-            { id: 'role_give_member', title: 'إعطاء رتبة', desc: 'عند إعطاء رتبة لعضو', icon: '🎁' },
-            { id: 'role_remove_member', title: 'إزالة رتبة', desc: 'عند إزالة رتبة من عضو', icon: '❌' },
-            { id: 'role_create', title: 'إنشاء رتبة', desc: 'عند إنشاء رتبة جديدة', icon: '➕' },
-            { id: 'role_update', title: 'تعديل رتبة', desc: 'عند تعديل رتبة', icon: '✏️' },
-            { id: 'role_delete', title: 'حذف رتبة', desc: 'عند حذف رتبة', icon: '🗑️' }
+            { id: 'role_give_member', title: 'إعطاء رتبة', desc: 'عند إعطاء رتبة لعضو', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg>' },
+            { id: 'role_remove_member', title: 'إزالة رتبة', desc: 'عند إزالة رتبة من عضو', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg>' },
+            { id: 'role_create', title: 'إنشاء رتبة', desc: 'عند إنشاء رتبة جديدة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg>' },
+            { id: 'role_update', title: 'تعديل رتبة', desc: 'عند تعديل رتبة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' },
+            { id: 'role_delete', title: 'حذف رتبة', desc: 'عند حذف رتبة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg>' }
         ]
     },
     messages: {
-        title: 'الرسائل', icon: '💬', desc: 'أحداث حذف وتعديل الرسائل', defaultColor: '#60a5fa',
+        title: 'الرسائل', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg>', desc: 'أحداث حذف وتعديل الرسائل', defaultColor: '#60a5fa',
         items: [
-            { id: 'msg_delete', title: 'حذف رسالة', desc: 'عند حذف رسالة', icon: '🗑️' },
-            { id: 'msg_purge', title: 'حذف رسائل', desc: 'عند حذف عدة رسائل دفعة واحدة', icon: '🧹' },
-            { id: 'msg_update', title: 'تعديل رسالة', desc: 'عند تعديل رسالة', icon: '✏️' }
+            { id: 'msg_delete', title: 'حذف رسالة', desc: 'عند حذف رسالة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg>' },
+            { id: 'msg_purge', title: 'حذف رسائل', desc: 'عند حذف عدة رسائل دفعة واحدة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg>' },
+            { id: 'msg_update', title: 'تعديل رسالة', desc: 'عند تعديل رسالة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' }
         ]
     },
     channels: {
-        title: 'القنوات', icon: '📌', desc: 'أحداث القنوات والثريدات والصلاحيات', defaultColor: '#60a5fa',
+        title: 'القنوات', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-pin"/></svg>', desc: 'أحداث القنوات والثريدات والصلاحيات', defaultColor: '#60a5fa',
         items: [
-            { id: 'channel_create', title: 'إنشاء روم', desc: 'عند إنشاء قناة جديدة', icon: '➕' },
-            { id: 'channel_update', title: 'تعديل روم', desc: 'عند تعديل قناة', icon: '✏️' },
-            { id: 'channel_delete', title: 'حذف روم', desc: 'عند حذف قناة', icon: '🗑️' },
-            { id: 'thread_create', title: 'إنشاء ثريد', desc: 'عند إنشاء ثريد جديد', icon: '💬' },
-            { id: 'thread_update', title: 'تعديل ثريد', desc: 'عند تعديل ثريد', icon: '✏️' },
-            { id: 'thread_delete', title: 'حذف ثريد', desc: 'عند حذف ثريد', icon: '🗑️' },
-            { id: 'channel_perms_update', title: 'صلاحيات الروم', desc: 'عند تعديل صلاحيات قناة', icon: '🔒' }
+            { id: 'channel_create', title: 'إنشاء روم', desc: 'عند إنشاء قناة جديدة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg>' },
+            { id: 'channel_update', title: 'تعديل روم', desc: 'عند تعديل قناة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' },
+            { id: 'channel_delete', title: 'حذف روم', desc: 'عند حذف قناة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg>' },
+            { id: 'thread_create', title: 'إنشاء ثريد', desc: 'عند إنشاء ثريد جديد', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg>' },
+            { id: 'thread_update', title: 'تعديل ثريد', desc: 'عند تعديل ثريد', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' },
+            { id: 'thread_delete', title: 'حذف ثريد', desc: 'عند حذف ثريد', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg>' },
+            { id: 'channel_perms_update', title: 'صلاحيات الروم', desc: 'عند تعديل صلاحيات قناة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-lock"/></svg>' }
         ]
     },
     server: {
-        title: 'السيرفر', icon: '⚙️', desc: 'أحداث تعديل إعدادات السيرفر', defaultColor: '#60a5fa',
+        title: 'السيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg>', desc: 'أحداث تعديل إعدادات السيرفر', defaultColor: '#60a5fa',
         items: [
-            { id: 'server_update', title: 'تعديل السيرفر', desc: 'عند تعديل إعدادات السيرفر', icon: '✏️' }
+            { id: 'server_update', title: 'تعديل السيرفر', desc: 'عند تعديل إعدادات السيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' }
         ]
     },
     emojis: {
-        title: 'الإيموجي والستيكرز', icon: '😃', desc: 'أحداث تعديل الإيموجيات والملصقات', defaultColor: '#60a5fa',
+        title: 'الإيموجي والستيكرز', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-emojispam"/></svg>', desc: 'أحداث تعديل الإيموجيات والملصقات', defaultColor: '#60a5fa',
         items: [
-            { id: 'emoji_update', title: 'تعديل الإيموجيات', desc: 'عند تعديل إيموجي', icon: '✏️' },
-            { id: 'sticker_update', title: 'تعديل الملصقات', desc: 'عند تعديل ستيكر', icon: '🖼️' }
+            { id: 'emoji_update', title: 'تعديل الإيموجيات', desc: 'عند تعديل إيموجي', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg>' },
+            { id: 'sticker_update', title: 'تعديل الملصقات', desc: 'عند تعديل ستيكر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg>' }
         ]
     },
     invites: {
-        title: 'الدعوات', icon: '🔗', desc: 'أحداث روابط الدعوة', defaultColor: '#60a5fa',
+        title: 'الدعوات', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg>', desc: 'أحداث روابط الدعوة', defaultColor: '#60a5fa',
         items: [
-            { id: 'invite_create', title: 'دعوات السيرفر', desc: 'عند إنشاء رابط دعوة', icon: '➕' }
+            { id: 'invite_create', title: 'دعوات السيرفر', desc: 'عند إنشاء رابط دعوة', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg>' }
         ]
     },
     voice: {
-        title: 'الصوت', icon: '🎙️', desc: 'أحداث الرومات الصوتية', defaultColor: '#60a5fa',
+        title: 'الصوت', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg>', desc: 'أحداث الرومات الصوتية', defaultColor: '#60a5fa',
         items: [
-            { id: 'vc_join', title: 'الانضمام للصوت', desc: 'عند دخول عضو لروم صوتي', icon: '⬇️' },
-            { id: 'vc_leave', title: 'مغادرة الصوت', desc: 'عند خروج عضو من روم صوتي', icon: '⬆️' },
-            { id: 'vc_switch', title: 'نقل في الصوت', desc: 'عند نقل عضو بين الرومات', icon: '🔀' },
-            { id: 'vc_disconnect', title: 'قطع الصوت', desc: 'عند فصل عضو من قناة صوتية', icon: '🔇' },
-            { id: 'vc_mute_server', title: 'التبديل الصوتي', desc: 'عند كتم عضو في الصوتي', icon: '🎙️' }
+            { id: 'vc_join', title: 'الانضمام للصوت', desc: 'عند دخول عضو لروم صوتي', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-download"/></svg>' },
+            { id: 'vc_leave', title: 'مغادرة الصوت', desc: 'عند خروج عضو من روم صوتي', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-upload"/></svg>' },
+            { id: 'vc_switch', title: 'نقل في الصوت', desc: 'عند نقل عضو بين الرومات', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shuffle"/></svg>' },
+            { id: 'vc_disconnect', title: 'قطع الصوت', desc: 'عند فصل عضو من قناة صوتية', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-mute"/></svg>' },
+            { id: 'vc_mute_server', title: 'التبديل الصوتي', desc: 'عند كتم عضو في الصوتي', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg>' }
         ]
     },
     integrations: {
-        title: 'التكاملات', icon: '🔌', desc: 'أحداث إضافة البوتات', defaultColor: '#60a5fa',
+        title: 'التكاملات', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-automations"/></svg>', desc: 'أحداث إضافة البوتات', defaultColor: '#60a5fa',
         items: [
-            { id: 'bot_add', title: 'إضافة بوت', desc: 'عند إضافة بوت للسيرفر', icon: 'ℹ️' }
+            { id: 'bot_add', title: 'إضافة بوت', desc: 'عند إضافة بوت للسيرفر', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg>' }
         ]
     }
 };
@@ -13513,7 +13431,7 @@ function renderCategoriesSidebar() {
         html += '</button>';
     }
     if (visibleCats === 0) {
-        html = '<div class="py-4 text-center text-xs text-gray-500 font-bold">لا توجد أقسام مطابقة للفلتر 🔍</div>';
+        html = '<div class="py-4 text-center text-xs text-gray-500 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg> لا توجد أقسام مطابقة للفلتر</div>';
     }
     container.innerHTML = html;
     updateGlobalStats();
@@ -13544,7 +13462,7 @@ function renderLogsGrid() {
         }
     }
     if (!filtered.length) {
-        container.innerHTML = '<div class="col-span-full py-12 bg-[#070d1d] border border-blue-500/20 rounded-3xl text-center text-xs text-gray-500 font-bold">لا توجد سجلات مطابقة للبحث أو الفلتر 🔍</div>';
+        container.innerHTML = '<div class="col-span-full py-12 bg-[#070d1d] border border-blue-500/20 rounded-3xl text-center text-xs text-gray-500 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg> لا توجد سجلات مطابقة للبحث أو الفلتر</div>';
         return;
     }
     var html = '';
@@ -13695,16 +13613,16 @@ window.applyCatSettingsToAll = function() {
         if (chan) { categoryChannels[catKeys[k]] = chan; extra['log_channel_' + catKeys[k]] = chan; }
     }
     if (!chan && !color) {
-        showToast('⚠️ حدد القناة أو اللون أولاً!', 'danger');
+        showToast('حدد القناة أو اللون أولاً!', 'danger');
         return;
     }
     if (appliedCount === 0) {
-        showToast('⚠️ لا توجد سجلات مفعلة لتطبيق الإعدادات عليها! فعّل سجلاً أولاً.', 'danger');
+        showToast('لا توجد سجلات مفعلة لتطبيق الإعدادات عليها! فعّل سجلاً أولاً.', 'danger');
         // still persist channel keys if chosen
         if (chan) saveLogsConfigToServer(extra);
         return;
     }
-    showToast('✨ تم تطبيق القناة واللون بنجاح على ' + appliedCount + ' سجل', 'success');
+    showToast('تم تطبيق القناة واللون بنجاح على' + appliedCount + ' سجل', 'success');
     renderLogsGrid();
     saveLogsConfigToServer(extra);
 };
@@ -13719,7 +13637,7 @@ window.openEditLogModal = function(logId, title, icon) {
     var colorPkr = document.getElementById('modalLogColorPicker');
     var prevBox  = document.getElementById('modalColorPreviewBox');
     if (titleEl) titleEl.textContent = title || 'تخصيص السجل';
-    if (iconEl)  iconEl.textContent  = icon  || '📜';
+    if (iconEl)  iconEl.innerHTML  = icon  || '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg>';
     var cfg = logsState[logId] || {};
     if (chanEl)   chanEl.value = cfg.channel_id || '';
     var col = cfg.color || '#60a5fa';
@@ -13773,7 +13691,7 @@ window.saveLogsConfigToServer = saveLogsConfigToServer;
 window.autoSetupLogsChannels = function(mode) {
     var modeTitle = mode === 'grouped' ? 'القنوات العادية (قسم لكل قناة)' : 'القنوات المفصلة (قناة لكل نوع سجل)';
     showLogsConfirm('هل تريد إنشاء قنوات السجلات تلقائياً بالسيرفر بنظام: ' + modeTitle + '؟', function() {
-        showToast('🚀 جاري إنشاء قنوات السجلات تلقائياً في السيرفر...', 'info');
+        showToast('جاري إنشاء قنوات السجلات تلقائياً في السيرفر...', 'info');
         fetch('/api/guild/' + _logsGuildId + '/logs/auto-setup', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -13783,7 +13701,7 @@ window.autoSetupLogsChannels = function(mode) {
                 showToast('✓ تم إنشاء وتوزيع قنوات السجلات بنجاح في السيرفر!', 'success');
                 setTimeout(function() { location.reload(); }, 1200);
             } else {
-                showToast('✕ ' + (d.error || 'فشل إنشاء القنوات'), 'danger');
+                showToast('✕' + (d.error || 'فشل إنشاء القنوات'), 'danger');
             }
         }).catch(function() { showToast('✕ حدث خطأ في الاتصال بالخادم', 'danger'); });
     });
@@ -13791,7 +13709,7 @@ window.autoSetupLogsChannels = function(mode) {
 
 window.deleteLogsChannels = function() {
     showLogsConfirm('هل أنت متأكد من حذف كاتيجوري وقنوات سجلات Nebula نهائياً؟ هذه العملية لا يمكن التراجع عنها.', function() {
-        showToast('🗑️ جاري حذف كاتيغوري وقنوات السجلات...', 'danger');
+        showToast('جاري حذف كاتيغوري وقنوات السجلات...', 'danger');
         fetch('/api/guild/' + _logsGuildId + '/logs/delete-channels', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' }
@@ -13800,7 +13718,7 @@ window.deleteLogsChannels = function() {
                 showToast('✓ تم حذف قنوات السجلات بنجاح', 'success');
                 setTimeout(function() { location.reload(); }, 1200);
             } else {
-                showToast('✕ ' + (d.error || 'فشل الحذف'), 'danger');
+                showToast('✕' + (d.error || 'فشل الحذف'), 'danger');
             }
         }).catch(function() { showToast('✕ حدث خطأ في الاتصال', 'danger'); });
     });
@@ -13843,7 +13761,7 @@ window.deleteLogsChannels = function() {
                     saveLogsConfigToServer();
                 }
             }
-            showToast('↶ تم التراجع عن: ' + last.action, 'info');
+            showToast('↶ تم التراجع عن:' + last.action, 'info');
         });
     }
 })();
@@ -13863,7 +13781,7 @@ window.deleteLogsChannels = function() {
                 link.download = 'nebula-logs-settings-' + Date.now() + '.json';
                 link.click();
                 URL.revokeObjectURL(url);
-                showToast('📥 تم تصدير إعدادات السجلات بنجاح', 'success');
+                showToast('تم تصدير إعدادات السجلات بنجاح', 'success');
             } catch(e) {
                 showToast('خطأ في التصدير', 'danger');
             }
@@ -14020,117 +13938,117 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
 
 
             } else if (section === 'help') {
-                title = 'قائمة الأوامر الكاملة 📚';
+                title = 'قائمة الأوامر الكاملة';
                 // All commands data for the help page
                 const helpCommands = [
                     // 🛡️ الإشراف والعقوبات
-                    { name: 'ban',           cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'حظر عضو من السيرفر' },
-                    { name: 'clear',         cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'حذف رسائل من القناة' },
-                    { name: 'hide',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إخفاء الروم الحالي عن الأعضاء' },
-                    { name: 'jail',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'نظام سجن وعزل الأعضاء المخالفين' },
-                    { name: 'kick',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'طرد عضو من السيرفر' },
-                    { name: 'lock',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'قفل الروم الحالي' },
-                    { name: 'mute',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إسكات عضو كتابياً وصوتياً' },
-                    { name: 'nickname',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'تغيير لقب عضو' },
-                    { name: 'role',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إدارة أدوار الأعضاء' },
-                    { name: 'role-all',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إعطاء رتبة لجميع الأعضاء أو إزالتها منهم' },
-                    { name: 'slowmode',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'تحديد سرعة إرسال الرسائل بالثواني' },
-                    { name: 'timeout',       cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'عزل / إسكات عضو مؤقتاً في السيرفر' },
-                    { name: 'unban',         cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إلغاء حظر عضو من السيرفر' },
-                    { name: 'selfrole',      cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إنشاء لوحة أزرار اختيار الرتب التلقائية' },
-                    { name: 'addemoji',      cat: 'general',    catLabel: '⚙️ عام',              desc: 'إضافة إيموجي مخصصة للسيرفر دفعة واحدة' },
-                    { name: 'unhide',        cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إظهار الروم الحالي وإلغاء إخفائه' },
-                    { name: 'unlock',        cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'فتح الروم الحالي' },
-                    { name: 'warn',          cat: 'moderation', catLabel: '🔨 الإشراف',          desc: 'إدارة تحذيرات الأعضاء' },
+                    { name: 'ban',           cat: 'moderation', catLabel: 'الإشراف',          desc: 'حظر عضو من السيرفر' },
+                    { name: 'clear',         cat: 'moderation', catLabel: 'الإشراف',          desc: 'حذف رسائل من القناة' },
+                    { name: 'hide',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'إخفاء الروم الحالي عن الأعضاء' },
+                    { name: 'jail',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'نظام سجن وعزل الأعضاء المخالفين' },
+                    { name: 'kick',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'طرد عضو من السيرفر' },
+                    { name: 'lock',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'قفل الروم الحالي' },
+                    { name: 'mute',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'إسكات عضو كتابياً وصوتياً' },
+                    { name: 'nickname',      cat: 'moderation', catLabel: 'الإشراف',          desc: 'تغيير لقب عضو' },
+                    { name: 'role',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'إدارة أدوار الأعضاء' },
+                    { name: 'role-all',      cat: 'moderation', catLabel: 'الإشراف',          desc: 'إعطاء رتبة لجميع الأعضاء أو إزالتها منهم' },
+                    { name: 'slowmode',      cat: 'moderation', catLabel: 'الإشراف',          desc: 'تحديد سرعة إرسال الرسائل بالثواني' },
+                    { name: 'timeout',       cat: 'moderation', catLabel: 'الإشراف',          desc: 'عزل / إسكات عضو مؤقتاً في السيرفر' },
+                    { name: 'unban',         cat: 'moderation', catLabel: 'الإشراف',          desc: 'إلغاء حظر عضو من السيرفر' },
+                    { name: 'selfrole',      cat: 'moderation', catLabel: 'الإشراف',          desc: 'إنشاء لوحة أزرار اختيار الرتب التلقائية' },
+                    { name: 'addemoji',      cat: 'general',    catLabel: 'عام',              desc: 'إضافة إيموجي مخصصة للسيرفر دفعة واحدة' },
+                    { name: 'unhide',        cat: 'moderation', catLabel: 'الإشراف',          desc: 'إظهار الروم الحالي وإلغاء إخفائه' },
+                    { name: 'unlock',        cat: 'moderation', catLabel: 'الإشراف',          desc: 'فتح الروم الحالي' },
+                    { name: 'warn',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'إدارة تحذيرات الأعضاء' },
                     // 🔐 الحماية والأمان
-                    { name: 'anti-ban',          cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من الباند' },
-                    { name: 'anti-bots',         cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من البوتات' },
-                    { name: 'anti-delete-roles', cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من حذف الرتب' },
-                    { name: 'anti-delete-rooms', cat: 'protection', catLabel: '🔐 الحماية',   desc: 'تسطيب نظام الحماية من حذف الرومات' },
-                    { name: 'protection-status', cat: 'protection', catLabel: '🔐 الحماية',   desc: 'عرض حالة أنظمة الحماية' },
+                    { name: 'anti-ban',          cat: 'protection', catLabel: 'الحماية',   desc: 'تسطيب نظام الحماية من الباند' },
+                    { name: 'anti-bots',         cat: 'protection', catLabel: 'الحماية',   desc: 'تسطيب نظام الحماية من البوتات' },
+                    { name: 'anti-delete-roles', cat: 'protection', catLabel: 'الحماية',   desc: 'تسطيب نظام الحماية من حذف الرتب' },
+                    { name: 'anti-delete-rooms', cat: 'protection', catLabel: 'الحماية',   desc: 'تسطيب نظام الحماية من حذف الرومات' },
+                    { name: 'protection-status', cat: 'protection', catLabel: 'الحماية',   desc: 'عرض حالة أنظمة الحماية' },
                     // 👋 الترحيب والمغادرة
-                    { name: 'set-welcome', cat: 'welcome', catLabel: '👋 الترحيب', desc: 'إعداد نظام الترحيب' },
+                    { name: 'set-welcome', cat: 'welcome', catLabel: 'الترحيب', desc: 'إعداد نظام الترحيب' },
                     // 💬 الرد التلقائي
-                    { name: 'auto-responder',   cat: 'autoresponder', catLabel: '💬 الرد التلقائي', desc: 'إدارة نظام الرد التلقائي' },
-                    { name: 'autoreply-add',    cat: 'autoresponder', catLabel: '💬 الرد التلقائي', desc: 'لاضافة رد تلقائي' },
-                    { name: 'autoreply-list',   cat: 'autoresponder', catLabel: '💬 الرد التلقائي', desc: 'لرؤية جميع الردود التلقائية' },
-                    { name: 'autoreply-remove', cat: 'autoresponder', catLabel: '💬 الرد التلقائي', desc: 'لازالة رد تلقائي' },
+                    { name: 'auto-responder',   cat: 'autoresponder', catLabel: 'الرد التلقائي', desc: 'إدارة نظام الرد التلقائي' },
+                    { name: 'autoreply-add',    cat: 'autoresponder', catLabel: 'الرد التلقائي', desc: 'لاضافة رد تلقائي' },
+                    { name: 'autoreply-list',   cat: 'autoresponder', catLabel: 'الرد التلقائي', desc: 'لرؤية جميع الردود التلقائية' },
+                    { name: 'autoreply-remove', cat: 'autoresponder', catLabel: 'الرد التلقائي', desc: 'لازالة رد تلقائي' },
                     // 🎫 نظام التذاكر
-                    { name: 'add-ticket-button', cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إرسال زر التذكرة' },
-                    { name: 'add-user',          cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إضافة عضو للتذكرة' },
-                    { name: 'close',             cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'اغلاق التذكرة الحالية' },
-                    { name: 'delete',            cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'حذف التذكرة فوراً' },
-                    { name: 'remove-user',       cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إزالة عضو من التذكرة' },
-                    { name: 'rename',            cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إعادة تسمية التذكرة' },
-                    { name: 'setup-rating',      cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'تفعيل نظام التقييم في التذاكر' },
-                    { name: 'ticket',            cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'أوامر إدارة التذاكر المتقدمة' },
-                    { name: 'ticket-setup',      cat: 'tickets', catLabel: '🎫 التذاكر', desc: 'إعداد لوحة تذاكر مخصصة بالكامل' },
+                    { name: 'add-ticket-button', cat: 'tickets', catLabel: 'التذاكر', desc: 'إرسال زر التذكرة' },
+                    { name: 'add-user',          cat: 'tickets', catLabel: 'التذاكر', desc: 'إضافة عضو للتذكرة' },
+                    { name: 'close',             cat: 'tickets', catLabel: 'التذاكر', desc: 'اغلاق التذكرة الحالية' },
+                    { name: 'delete',            cat: 'tickets', catLabel: 'التذاكر', desc: 'حذف التذكرة فوراً' },
+                    { name: 'remove-user',       cat: 'tickets', catLabel: 'التذاكر', desc: 'إزالة عضو من التذكرة' },
+                    { name: 'rename',            cat: 'tickets', catLabel: 'التذاكر', desc: 'إعادة تسمية التذكرة' },
+                    { name: 'setup-rating',      cat: 'tickets', catLabel: 'التذاكر', desc: 'تفعيل نظام التقييم في التذاكر' },
+                    { name: 'ticket',            cat: 'tickets', catLabel: 'التذاكر', desc: 'أوامر إدارة التذاكر المتقدمة' },
+                    { name: 'ticket-setup',      cat: 'tickets', catLabel: 'التذاكر', desc: 'إعداد لوحة تذاكر مخصصة بالكامل' },
                     // 🏆 المستويات & XP
-                    { name: 'leaderboard',  cat: 'levels', catLabel: '🏆 المستويات', desc: 'عرض قائمة المتصدرين' },
-                    { name: 'profile',      cat: 'levels', catLabel: '🏆 المستويات', desc: 'عرض بطاقة البروفايل والهوية الشخصية' },
-                    { name: 'rank',         cat: 'levels', catLabel: '🏆 المستويات', desc: 'عرض بطاقة المستوى ونقاط الخبرة' },
-                    { name: 'setwallpaper', cat: 'levels', catLabel: '🏆 المستويات', desc: 'تعيين خلفية مخصصة لبطاقة البروفايل' },
+                    { name: 'leaderboard',  cat: 'levels', catLabel: 'المستويات', desc: 'عرض قائمة المتصدرين' },
+                    { name: 'profile',      cat: 'levels', catLabel: 'المستويات', desc: 'عرض بطاقة البروفايل والهوية الشخصية' },
+                    { name: 'rank',         cat: 'levels', catLabel: 'المستويات', desc: 'عرض بطاقة المستوى ونقاط الخبرة' },
+                    { name: 'setwallpaper', cat: 'levels', catLabel: 'المستويات', desc: 'تعيين خلفية مخصصة لبطاقة البروفايل' },
                     // 💰 الاقتصاد والمال
-                    { name: 'balance',      cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'عرض رصيدك الحالي من العملات' },
-                    { name: 'bank',         cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'نظام البنك' },
-                    { name: 'daily',        cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'احصل على مكافأتك اليومية' },
-                    { name: 'pay',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تحويل عملات Orbit إلى عضو آخر' },
-                    { name: 'tax',          cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'حساب ضريبة بروبوت' },
-                    { name: 'account', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'مخزونك وبياناتك: عرض وتصدير وحذف' },
-                    { name: 'remind', cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'تذكير شخصي مجدول بعد دقائق' },
-                    { name: 'work',         cat: 'economy', catLabel: '💰 الاقتصاد', desc: 'اعمل لتكسب Star Coin' },
+                    { name: 'balance',      cat: 'economy', catLabel: 'الاقتصاد', desc: 'عرض رصيدك الحالي من العملات' },
+                    { name: 'bank',         cat: 'economy', catLabel: 'الاقتصاد', desc: 'نظام البنك' },
+                    { name: 'daily',        cat: 'economy', catLabel: 'الاقتصاد', desc: 'احصل على مكافأتك اليومية' },
+                    { name: 'pay',          cat: 'economy', catLabel: 'الاقتصاد', desc: 'تحويل عملات Orbit إلى عضو آخر' },
+                    { name: 'tax',          cat: 'economy', catLabel: 'الاقتصاد', desc: 'حساب ضريبة بروبوت' },
+                    { name: 'account', cat: 'economy', catLabel: 'الاقتصاد', desc: 'مخزونك وبياناتك: عرض وتصدير وحذف' },
+                    { name: 'remind', cat: 'economy', catLabel: 'الاقتصاد', desc: 'تذكير شخصي مجدول بعد دقائق' },
+                    { name: 'work',         cat: 'economy', catLabel: 'الاقتصاد', desc: 'اعمل لتكسب Star Coin' },
                     // 🎖️ الرتب التلقائية
-                    { name: 'set-autorole',  cat: 'autoroles', catLabel: '🎖️ الرتب التلقائية', desc: 'تعيين الرتبة التلقائية للأعضاء الجدد' },
-                    { name: 'reaction-role', cat: 'autoroles', catLabel: '🎖️ الرتب التلقائية', desc: 'إنشاء رسالة إعطاء رتبة بزر تفاعلي' },
-                    { name: 'new-panel',     cat: 'autoroles', catLabel: '🎖️ الرتب التلقائية', desc: 'إنشاء بانل رتب جديد' },
-                    { name: 'add-button',    cat: 'autoroles', catLabel: '🎖️ الرتب التلقائية', desc: 'إضافة زر (رتبة أو معلومات) لرسالة محددة' },
+                    { name: 'set-autorole',  cat: 'autoroles', catLabel: 'الرتب التلقائية', desc: 'تعيين الرتبة التلقائية للأعضاء الجدد' },
+                    { name: 'reaction-role', cat: 'autoroles', catLabel: 'الرتب التلقائية', desc: 'إنشاء رسالة إعطاء رتبة بزر تفاعلي' },
+                    { name: 'new-panel',     cat: 'autoroles', catLabel: 'الرتب التلقائية', desc: 'إنشاء بانل رتب جديد' },
+                    { name: 'add-button',    cat: 'autoroles', catLabel: 'الرتب التلقائية', desc: 'إضافة زر (رتبة أو معلومات) لرسالة محددة' },
                     // 🎁 قيف اواي
-                    { name: 'giveaway', cat: 'giveaways', catLabel: '🎁 قيف اواي', desc: 'إدارة سحوبات القيف أواي المتقدمة' },
+                    { name: 'giveaway', cat: 'giveaways', catLabel: 'قيف اواي', desc: 'إدارة سحوبات القيف أواي المتقدمة' },
                     // 🔗 Invite Tracker
-                    { name: 'invites', cat: 'invites', catLabel: '🔗 Invite Tracker', desc: 'أوامر نظام متتبع الدعوات (Invite Tracker)' },
+                    { name: 'invites', cat: 'invites', catLabel: 'Invite Tracker', desc: 'أوامر نظام متتبع الدعوات (Invite Tracker)' },
                     // 📝 التقديمات
-                    { name: 'apply',        cat: 'applications', catLabel: '📝 التقديمات', desc: 'فتح قائمة التقديمات أو إرسال رسالة التقديمات في القناة' },
-                    { name: 'applications', cat: 'applications', catLabel: '📝 التقديمات', desc: 'إدارة نظام التقديمات ومراجعة الطلبات' },
-                    { name: 'dm-mode',      cat: 'applications', catLabel: '📝 التقديمات', desc: 'إشعار التقديم بالخاص' },
+                    { name: 'apply',        cat: 'applications', catLabel: 'التقديمات', desc: 'فتح قائمة التقديمات أو إرسال رسالة التقديمات في القناة' },
+                    { name: 'applications', cat: 'applications', catLabel: 'التقديمات', desc: 'إدارة نظام التقديمات ومراجعة الطلبات' },
+                    { name: 'dm-mode',      cat: 'applications', catLabel: 'التقديمات', desc: 'إشعار التقديم بالخاص' },
                     // 💡 الاقتراحات والشكاوي
-                    { name: 'feedback-mode',        cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تحديد نمط الآراء' },
-                    { name: 'set-feedback-line',    cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تحديد خط لروم الآراء' },
-                    { name: 'set-feedback-room',    cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تحديد روم الآراء' },
-                    { name: 'set-suggestions-line', cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تحديد خط لروم الاقتراحات' },
-                    { name: 'set-suggestions-room', cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تحديد روم الاقتراحات' },
-                    { name: 'suggest',              cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تقديم اقتراح أو فكرة لتطوير السيرفر' },
-                    { name: 'suggestion-mode',      cat: 'suggestions', catLabel: '💡 الاقتراحات', desc: 'تحديد نمط الاقتراحات' },
+                    { name: 'feedback-mode',        cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تحديد نمط الآراء' },
+                    { name: 'set-feedback-line',    cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تحديد خط لروم الآراء' },
+                    { name: 'set-feedback-room',    cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تحديد روم الآراء' },
+                    { name: 'set-suggestions-line', cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تحديد خط لروم الاقتراحات' },
+                    { name: 'set-suggestions-room', cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تحديد روم الاقتراحات' },
+                    { name: 'suggest',              cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تقديم اقتراح أو فكرة لتطوير السيرفر' },
+                    { name: 'suggestion-mode',      cat: 'suggestions', catLabel: 'الاقتراحات', desc: 'تحديد نمط الاقتراحات' },
                     // 🤖 الرقابة التلقائية
-                    { name: 'automod', cat: 'automod', catLabel: '🤖 الرقابة التلقائية', desc: 'إدارة وتخصيص منظومة الرقابة التلقائية الذكية (Auto-Mod)' },
+                    { name: 'automod', cat: 'automod', catLabel: 'الرقابة التلقائية', desc: 'إدارة وتخصيص منظومة الرقابة التلقائية الذكية (Auto-Mod)' },
                     // 🕒 الرومات المؤقتة
-                    { name: 'set-tempvoice', cat: 'tempvoice', catLabel: '🕒 الرومات المؤقتة', desc: 'تعيين روم الرومات الصوتية المؤقتة' },
+                    { name: 'set-tempvoice', cat: 'tempvoice', catLabel: 'الرومات المؤقتة', desc: 'تعيين روم الرومات الصوتية المؤقتة' },
                     // ⚙️ الإدارة والسجلات
-                    { name: 'set',              cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'إعدادات وتخصيص البوت ولوحات الإدارة' },
-                    { name: 'set-jail',         cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'إعداد وتخصيص رتبة وروم السجن' },
-                    { name: 'set-prefix',       cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'تغيير رمز البرفكس الخاص بالسيرفر' },
-                    { name: 'set-shortcut',     cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'وضع اختصار لأمر معين' },
-                    { name: 'set-verification', cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'إعداد وتفعيل نظام التحقق التفاعلي في السيرفر' },
-                    { name: 'logs',             cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'نظام تتبع جميع الأحداث في السيرفر مع الفاعل والتفاصيل فورياً' },
-                    { name: 'staff',            cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'نظام متابعة نشاط طاقم الإدارة (Staff Activity)' },
-                    { name: 'top-in',           cat: 'admin', catLabel: '⚙️ الإدارة', desc: 'لوحة شرف وترتيب ساعات ونقاط طاقم الإدارة' },
+                    { name: 'set',              cat: 'admin', catLabel: 'الإدارة', desc: 'إعدادات وتخصيص البوت ولوحات الإدارة' },
+                    { name: 'set-jail',         cat: 'admin', catLabel: 'الإدارة', desc: 'إعداد وتخصيص رتبة وروم السجن' },
+                    { name: 'set-prefix',       cat: 'admin', catLabel: 'الإدارة', desc: 'تغيير رمز البرفكس الخاص بالسيرفر' },
+                    { name: 'set-shortcut',     cat: 'admin', catLabel: 'الإدارة', desc: 'وضع اختصار لأمر معين' },
+                    { name: 'set-verification', cat: 'admin', catLabel: 'الإدارة', desc: 'إعداد وتفعيل نظام التحقق التفاعلي في السيرفر' },
+                    { name: 'logs',             cat: 'admin', catLabel: 'الإدارة', desc: 'نظام تتبع جميع الأحداث في السيرفر مع الفاعل والتفاصيل فورياً' },
+                    { name: 'staff',            cat: 'admin', catLabel: 'الإدارة', desc: 'نظام متابعة نشاط طاقم الإدارة (Staff Activity)' },
+                    { name: 'top-in',           cat: 'admin', catLabel: 'الإدارة', desc: 'لوحة شرف وترتيب ساعات ونقاط طاقم الإدارة' },
                     // ⚙️ الأوامر العامة
-                    { name: 'add-autoline-channel',    cat: 'general', catLabel: '⚙️ عام', desc: 'اضافة روم خط تلقائي' },
-                    { name: 'add-nadeko-room',         cat: 'general', catLabel: '⚙️ عام', desc: 'اضافة روم لتفعيل خاصية ناديكو' },
-                    { name: 'avatar',                  cat: 'general', catLabel: '⚙️ عام', desc: 'عرض صورة حسابك أو حساب عضو آخر' },
-                    { name: 'banner',                  cat: 'general', catLabel: '⚙️ عام', desc: 'عرض بنر حسابك أو حساب عضو آخر' },
-                    { name: 'copy-emoji',              cat: 'general', catLabel: '⚙️ عام', desc: 'نسخ إيموجي وإضافته للسيرفر' },
-                    { name: 'embed',                   cat: 'general', catLabel: '⚙️ عام', desc: 'إرسال رسالة Embed منسقة' },
-                    { name: 'help',                    cat: 'general', catLabel: '⚙️ عام', desc: 'عرض قائمة أوامر البوت الكاملة بشكل تفاعلي' },
-                    { name: 'line-mode',               cat: 'general', catLabel: '⚙️ عام', desc: 'تحديد نمط الخط' },
-                    { name: 'ping',                    cat: 'general', catLabel: '⚙️ عام', desc: 'عرض سرعة استجابة البوت (Ping)' },
-                    { name: 'remove-autoline-channel', cat: 'general', catLabel: '⚙️ عام', desc: 'ازالة روم خط تلقائي' },
-                    { name: 'remove-nadeko-room',      cat: 'general', catLabel: '⚙️ عام', desc: 'ازالة روم ناديكو' },
-                    { name: 'roles',                   cat: 'general', catLabel: '⚙️ عام', desc: 'عرض رتب السيرفر' },
-                    { name: 'say',                     cat: 'general', catLabel: '⚙️ عام', desc: 'ارسال رسالة عن طريق البوت' },
-                    { name: 'send',                    cat: 'general', catLabel: '⚙️ عام', desc: 'ارسال رسالة لروم محدد' },
-                    { name: 'server',                  cat: 'general', catLabel: '⚙️ عام', desc: 'عرض معلومات السيرفر وإحصائياته' },
-                    { name: 'set-autoline-line',       cat: 'general', catLabel: '⚙️ عام', desc: 'تحديد خط لروم' },
-                    { name: 'user',                    cat: 'general', catLabel: '⚙️ عام', desc: 'عرض معلومات العضو' },
+                    { name: 'add-autoline-channel',    cat: 'general', catLabel: 'عام', desc: 'اضافة روم خط تلقائي' },
+                    { name: 'add-nadeko-room',         cat: 'general', catLabel: 'عام', desc: 'اضافة روم لتفعيل خاصية ناديكو' },
+                    { name: 'avatar',                  cat: 'general', catLabel: 'عام', desc: 'عرض صورة حسابك أو حساب عضو آخر' },
+                    { name: 'banner',                  cat: 'general', catLabel: 'عام', desc: 'عرض بنر حسابك أو حساب عضو آخر' },
+                    { name: 'copy-emoji',              cat: 'general', catLabel: 'عام', desc: 'نسخ إيموجي وإضافته للسيرفر' },
+                    { name: 'embed',                   cat: 'general', catLabel: 'عام', desc: 'إرسال رسالة Embed منسقة' },
+                    { name: 'help',                    cat: 'general', catLabel: 'عام', desc: 'عرض قائمة أوامر البوت الكاملة بشكل تفاعلي' },
+                    { name: 'line-mode',               cat: 'general', catLabel: 'عام', desc: 'تحديد نمط الخط' },
+                    { name: 'ping',                    cat: 'general', catLabel: 'عام', desc: 'عرض سرعة استجابة البوت (Ping)' },
+                    { name: 'remove-autoline-channel', cat: 'general', catLabel: 'عام', desc: 'ازالة روم خط تلقائي' },
+                    { name: 'remove-nadeko-room',      cat: 'general', catLabel: 'عام', desc: 'ازالة روم ناديكو' },
+                    { name: 'roles',                   cat: 'general', catLabel: 'عام', desc: 'عرض رتب السيرفر' },
+                    { name: 'say',                     cat: 'general', catLabel: 'عام', desc: 'ارسال رسالة عن طريق البوت' },
+                    { name: 'send',                    cat: 'general', catLabel: 'عام', desc: 'ارسال رسالة لروم محدد' },
+                    { name: 'server',                  cat: 'general', catLabel: 'عام', desc: 'عرض معلومات السيرفر وإحصائياته' },
+                    { name: 'set-autoline-line',       cat: 'general', catLabel: 'عام', desc: 'تحديد خط لروم' },
+                    { name: 'user',                    cat: 'general', catLabel: 'عام', desc: 'عرض معلومات العضو' },
                 ];
 
                 const catColors = {
@@ -14174,29 +14092,29 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     + '<span class="bg-blue-800/60 text-white text-xs font-bold px-3 py-1.5 rounded-full border border-blue-500/20">' + totalCount + ' أمر</span>'
                     + '<span class="bg-slate-900/60 text-gray-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/20">16 قسم</span>'
                     + '</div><div>'
-                    + '<h1 class="text-2xl font-black text-white">📚 قائمة الأوامر الكاملة</h1>'
+                    + '<h1 class="text-2xl font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-commandlist"/></svg> قائمة الأوامر الكاملة</h1>'
                     + '<p class="text-white text-xs mt-1">جميع أوامر بوت Nebula مصنفة بالتفصيل</p>'
                     + '</div></div></div>'
                     + '<div class="flex flex-col sm:flex-row gap-3">'
-                    + '<input id="help-search" type="text" placeholder="🔍 ابحث عن أمر..." dir="rtl" class="flex-1 bg-[#0c1a2e] border border-[#16345c] rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-400 transition" />'
+                    + '<input id="help-search" type="text" placeholder="ابحث عن أمر..." dir="rtl" class="flex-1 bg-[#0c1a2e] border border-[#16345c] rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-400 transition" />'
                     + '<select id="help-filter" dir="rtl" class="bg-[#0c1a2e] border border-[#16345c] rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-400 transition">'
                     + '<option value="all">جميع الأقسام (' + totalCount + ')</option>'
-                    + '<option value="moderation">🔨 الإشراف والعقوبات (' + (catCounts.moderation || 0) + ')</option>'
-                    + '<option value="protection">🔐 الحماية والأمان (' + (catCounts.protection || 0) + ')</option>'
-                    + '<option value="welcome">👋 الترحيب والمغادرة (' + (catCounts.welcome || 0) + ')</option>'
-                    + '<option value="autoresponder">💬 الرد التلقائي (' + (catCounts.autoresponder || 0) + ')</option>'
-                    + '<option value="tickets">🎫 نظام التذاكر (' + (catCounts.tickets || 0) + ')</option>'
-                    + '<option value="levels">🏆 المستويات & XP (' + (catCounts.levels || 0) + ')</option>'
-                    + '<option value="economy">💰 الاقتصاد والمال (' + (catCounts.economy || 0) + ')</option>'
-                    + '<option value="autoroles">🎖️ الرتب التلقائية (' + (catCounts.autoroles || 0) + ')</option>'
-                    + '<option value="giveaways">🎁 قيف اواي (' + (catCounts.giveaways || 0) + ')</option>'
-                    + '<option value="invites">🔗 Invite Tracker (' + (catCounts.invites || 0) + ')</option>'
-                    + '<option value="applications">📝 التقديمات (' + (catCounts.applications || 0) + ')</option>'
-                    + '<option value="suggestions">💡 الاقتراحات والشكاوي (' + (catCounts.suggestions || 0) + ')</option>'
-                    + '<option value="automod">🤖 الرقابة التلقائية (' + (catCounts.automod || 0) + ')</option>'
-                    + '<option value="tempvoice">🕒 الرومات المؤقتة (' + (catCounts.tempvoice || 0) + ')</option>'
-                    + '<option value="admin">⚙️ الإدارة والسجلات (' + (catCounts.admin || 0) + ')</option>'
-                    + '<option value="general">⚙️ الأوامر العامة (' + (catCounts.general || 0) + ')</option>'
+                    + '<option value="moderation">الإشراف والعقوبات (' + (catCounts.moderation || 0) + ')</option>'
+                    + '<option value="protection">الحماية والأمان (' + (catCounts.protection || 0) + ')</option>'
+                    + '<option value="welcome">الترحيب والمغادرة (' + (catCounts.welcome || 0) + ')</option>'
+                    + '<option value="autoresponder">الرد التلقائي (' + (catCounts.autoresponder || 0) + ')</option>'
+                    + '<option value="tickets">نظام التذاكر (' + (catCounts.tickets || 0) + ')</option>'
+                    + '<option value="levels">المستويات & XP (' + (catCounts.levels || 0) + ')</option>'
+                    + '<option value="economy">الاقتصاد والمال (' + (catCounts.economy || 0) + ')</option>'
+                    + '<option value="autoroles">الرتب التلقائية (' + (catCounts.autoroles || 0) + ')</option>'
+                    + '<option value="giveaways">قيف اواي (' + (catCounts.giveaways || 0) + ')</option>'
+                    + '<option value="invites">Invite Tracker (' + (catCounts.invites || 0) + ')</option>'
+                    + '<option value="applications">التقديمات (' + (catCounts.applications || 0) + ')</option>'
+                    + '<option value="suggestions">الاقتراحات والشكاوي (' + (catCounts.suggestions || 0) + ')</option>'
+                    + '<option value="automod">الرقابة التلقائية (' + (catCounts.automod || 0) + ')</option>'
+                    + '<option value="tempvoice">الرومات المؤقتة (' + (catCounts.tempvoice || 0) + ')</option>'
+                    + '<option value="admin">الإدارة والسجلات (' + (catCounts.admin || 0) + ')</option>'
+                    + '<option value="general">الأوامر العامة (' + (catCounts.general || 0) + ')</option>'
                     + '</select></div>'
                     + '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">'
                     + '<div class="bg-[#0c1526] border border-[#16345c] rounded-2xl p-3 text-center"><div class="text-2xl font-black text-white">' + totalCount + '</div><div class="text-white text-xs mt-0.5">أمر إجمالي</div></div>'
@@ -14206,7 +14124,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     + '</div>'
                     + '<div id="help-results-info" class="text-white text-xs text-right hidden"></div>'
                     + '<div id="help-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + cmdCards + '</div>'
-                    + '<div id="help-empty" class="hidden text-center py-16 text-gray-500"><div class="text-4xl mb-3">🔍</div><p class="text-sm">لا توجد نتائج مطابقة للبحث</p></div>'
+                    + '<div id="help-empty" class="hidden text-center py-16 text-gray-500"><div class="text-4xl mb-3"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg></div><p class="text-sm">لا توجد نتائج مطابقة للبحث</p></div>'
                     + '</div>';
 
                 embedScriptHtml = '(function() {'
@@ -14233,7 +14151,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     + '  if (grid) grid.classList.toggle("hidden", shown === 0);'
                     + '  if (info) {'
                     + '    if (q || cat !== "all") {'
-                    + '      info.textContent = "عرض " + shown + " من " + cards.length + " أمر";'
+                    + '      info.textContent = "عرض" + shown + " من " + cards.length + " أمر";'
                     + '      info.classList.remove("hidden");'
                     + '    } else { info.classList.add("hidden"); }'
                     + '  }'
@@ -14254,7 +14172,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                         <div class="bg-gradient-to-r from-[#0a1430] via-[#0b1322] to-[#0a1430] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
                             <div class="flex items-center gap-2">
                                 <a href="/dashboard/${guildId}/stat-channels" class="px-4 py-2 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition shadow">
-                                    إدارة قنوات العدادات 📡
+                                    إدارة قنوات العدادات <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg>
                                 </a>
                             </div>
                             <div class="text-right">
@@ -14318,14 +14236,13 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
 
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
                                 <h4 class="text-sm font-black text-white border-b border-blue-500/20 pb-3 flex items-center gap-2 justify-end">
-                                    <span>الربط السريع للعدادات</span>
-                                    <span>📡</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg></span><span>الربط السريع للعدادات</span>
                                 </h4>
                                 <p class="text-xs text-white leading-relaxed">
                                     يمكنك الآن تفعيل **9 أنواع مختلفة** من قنوات الإحصائيات (أعضاء، بشر، بوتات، متصلين، صوتية، رتب...) تتحدث تلقائياً كل 10 دقائق من قسم قنوات الإحصائيات.
                                 </p>
                                 <a href="/dashboard/${guildId}/stat-channels" class="block text-center py-2.5 bg-gradient-to-r from-blue-400 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition shadow-lg">
-                                    فتح مدير قنوات الإحصائيات (9 أنواع) 🚀
+                                    فتح مدير قنوات الإحصائيات (9 أنواع) <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg>
                                 </a>
                             </div>
                         </div>
@@ -14351,11 +14268,11 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     humans:         { label: 'البشر', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg>', desc: 'عدد الأعضاء البشريين فقط' },
                     bots:           { label: 'البوتات', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-workflows"/></svg>', desc: 'عدد البوتات في السيرفر' },
                     online:         { label: 'الأعضاء الأونلاين', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-activity"/></svg>', desc: 'عدد الأعضاء المتصلين حالياً' },
-                    voice:          { label: 'المتصلين صوتياً', icon: '🎙️', desc: 'عدد الأعضاء في القنوات الصوتية' },
+                    voice:          { label: 'المتصلين صوتياً', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voice"/></svg>', desc: 'عدد الأعضاء في القنوات الصوتية' },
                     text_channels:  { label: 'القنوات النصية', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg>', desc: 'عدد القنوات النصية' },
                     voice_channels: { label: 'القنوات الصوتية', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voicechannels"/></svg>', desc: 'عدد القنوات الصوتية' },
                     total_channels: { label: 'عدد القنوات الكلي', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg>', desc: 'إجمالي عدد جميع القنوات' },
-                    roles:          { label: 'الرتب الكلية', icon: '🏷️', desc: 'عدد الرتب في السيرفر' },
+                    roles:          { label: 'الرتب الكلية', icon: '<svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>', desc: 'عدد الرتب في السيرفر' },
                     boosts:         { label: 'عدد البوستات', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-boost"/></svg>', desc: 'إجمالي عدد بوستات السيرفر الفعلية' },
                     boost_level:    { label: 'مستوى البوست', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-boost"/></svg>', desc: 'مستوى تعزيز السيرفر الحالي (Tier)' },
                 };
@@ -14372,7 +14289,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     <div class="bg-[#0b1322] border ${hasChannel ? 'border-blue-500/20' : 'border-blue-500/20'} rounded-2xl p-4 flex items-center justify-between gap-4 hover:border-blue-500/20 transition" id="stat-row-${type}">
                         <div class="flex items-center gap-3">
                             ${hasChannel ? `
-                            <button type="button" onclick="deleteStatChannel('${guildId}', '${configured.id}')" class="px-3 py-2 bg-rose-900/40 hover:bg-rose-700/50 text-rose-300 rounded-xl text-xs font-bold border border-rose-800/30 transition" title="حذف هذه القناة">🗑️</button>
+                            <button type="button" onclick="deleteStatChannel('${guildId}', '${configured.id}')" class="px-3 py-2 bg-rose-900/40 hover:bg-rose-700/50 text-rose-300 rounded-xl text-xs font-bold border border-rose-800/30 transition" title="حذف هذه القناة"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></button>
                             ` : `
                             <button onclick="openAddStatChannel('${type}', '${def.label}')" class="px-4 py-2 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold shadow transition">إنشاء</button>
                             `}
@@ -14383,7 +14300,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                                 <div class="w-8 h-8 rounded-xl bg-blue-400/20 border border-blue-500/20 text-base flex items-center justify-center">${def.icon}</div>
                             </div>
                             <p class="text-[11px] text-white mt-0.5">${def.desc}</p>
-                            ${hasChannel ? `<p class="text-[10px] text-blue-400 font-mono mt-1">📡 مربوطة بـ: <code class="bg-blue-800/40 px-1.5 py-0.5 rounded">${configured.channel_id}</code></p>` : ''}
+                            ${hasChannel ? `<p class="text-[10px] text-blue-400 font-mono mt-1"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg> مربوطة بـ: <code class="bg-blue-800/40 px-1.5 py-0.5 rounded">${configured.channel_id}</code></p>` : ''}
                         </div>
                     </div>
                     `;
@@ -14402,7 +14319,7 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
         <div class="text-right">
             <h3 class="font-black text-white text-xl">قنوات الإحصائيات</h3>
             <p class="text-white text-xs mt-0.5">اعرض إحصائيات سيرفرك في قنوات صوتية مقفلة في الشريط الجانبي.</p>
-            <p class="text-gray-500 text-[10px] mt-0.5">⚠️ تأكد أن البوت لديه صلاحية إدارة القنوات (Manage Channels)</p>
+            <p class="text-gray-500 text-[10px] mt-0.5"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg> تأكد أن البوت لديه صلاحية إدارة القنوات (Manage Channels)</p>
         </div>
     </div>
 
@@ -14447,7 +14364,7 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
                 </div>
                 <div>
                     <label class="text-xs font-bold text-gray-300 block mb-1.5">نص مخصص للبادئة (اختياري)</label>
-                    <input type="text" name="custom_prefix" id="addStatPrefix" placeholder="مثال: 👥 الأعضاء" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right">
+                    <input type="text" name="custom_prefix" id="addStatPrefix" placeholder="مثال: الأعضاء" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right">
                     <p class="text-[10px] text-gray-500 mt-1">إذا تركته فارغاً سيستخدم البوت النص الافتراضي</p>
                 </div>
                 <div class="flex gap-3 pt-2">
@@ -14461,7 +14378,7 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
     <script>
     function openAddStatChannel(type, label) {
         document.getElementById('addStatType').value = type;
-        document.getElementById('addStatModalTitle').textContent = 'إنشاء قناة: ' + label;
+        document.getElementById('addStatModalTitle').textContent = 'إنشاء قناة:' + label;
         document.getElementById('addStatChannelModal').classList.remove('hidden');
     }
     function closeAddStatChannel() {
@@ -14483,13 +14400,13 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
             });
             const json = await res.json();
             if (json.success) {
-                alert('✅ تم إضافة قناة الإحصائيات! سيتم تحديثها خلال دقائق.');
+                alert('تم إضافة قناة الإحصائيات! سيتم تحديثها خلال دقائق.');
                 location.reload();
             } else {
-                alert('❌ ' + (json.error || 'حدث خطأ'));
+                alert('' + (json.error || 'حدث خطأ'));
             }
         } catch(err) {
-            alert('❌ خطأ في الاتصال');
+            alert('خطأ في الاتصال');
         }
     });
     async function deleteStatChannel(guildId, id) {
@@ -14498,8 +14415,8 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
             const res = await fetch('/api/guild/' + guildId + '/stat-channels/' + id + '/delete', { method: 'POST' });
             const json = await res.json();
             if (json.success) location.reload();
-            else alert('❌ ' + (json.error || 'حدث خطأ'));
-        } catch(err) { alert('❌ خطأ في الاتصال'); }
+            else alert('' + (json.error || 'حدث خطأ'));
+        } catch(err) { alert('خطأ في الاتصال'); }
     }
     </script>
 
@@ -14510,7 +14427,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Header Banner -->
                         <div class="bg-gradient-to-r from-[#0d1729] via-[#14233c] to-[#0d1729] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-blue-400 border border-blue-500/20 flex items-center justify-center text-xl shadow-lg">⭐</div>
+                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-white border border-blue-500/20 flex items-center justify-center text-xl shadow-lg"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg></div>
                                 <div class="text-right">
                                     <h3 class="font-black text-white text-lg">تخصيص البوت</h3>
                                     <p class="text-white text-xs mt-0.5">غير اسم البوت وصورته وبنره لكل سيرفر</p>
@@ -14570,7 +14487,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span id="aboutCount" class="text-[10px] font-mono font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-lg">${(settings.bot_about || '').length}/190</span>
-                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">💬</div>
+                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-sm border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></div>
                                 </div>
                                 <div class="text-right">
                                     <h4 class="font-black text-white text-sm">وصف البوت في السيرفر</h4>
@@ -14586,7 +14503,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- صورة البوت في السيرفر -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl text-right">
                                 <div class="flex items-center justify-between">
-                                    <div class="w-8 h-8 rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center text-sm border border-rose-500/30">🎯</div>
+                                    <div class="w-8 h-8 rounded-xl bg-rose-600/20 text-white flex items-center justify-center text-sm border border-rose-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-target"/></svg></div>
                                     <div>
                                         <h4 class="font-black text-white text-sm">صورة البوت في السيرفر</h4>
                                         <p class="text-white text-[11px] mt-0.5">تغيير صورة البوت المعروضة في هذا السيرفر فقط (Per-Server Avatar)</p>
@@ -14595,7 +14512,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                                 <div class="flex items-center justify-between p-4 bg-[#08060e] border border-[#7c3aed]/20 rounded-2xl">
                                     <label class="cursor-pointer px-4 py-2 bg-gradient-to-r from-[#7c3aed] to-[#2563eb] hover:from-[#8b5cf6] hover:to-[#3b82f6] text-white rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5">
-                                        <span>🖼️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                         <span id="btn_text_bot_avatar">اختر صورة</span>
                                         <input type="file" id="file_bot_avatar" accept="image/*" class="hidden" onchange="uploadImageFile(this, 'bot_avatar', function(url){ updateAvatarPreview(url); })">
                                     </label>
@@ -14610,7 +14527,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <!-- بنر البوت في السيرفر -->
                             <div class="bg-[#0c0916] border border-[#7c3aed]/20 p-6 rounded-3xl space-y-4 shadow-xl text-right">
                                 <div class="flex items-center justify-between">
-                                    <div class="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-sm border border-amber-500/30">🖼️</div>
+                                    <div class="w-8 h-8 rounded-xl bg-amber-600/20 text-white flex items-center justify-center text-sm border border-amber-500/30"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></div>
                                     <div>
                                         <h4 class="font-black text-white text-sm">بنر البوت في السيرفر</h4>
                                         <p class="text-white text-[11px] mt-0.5">تغيير بنر البوت المعروض في هذا السيرفر فقط (Per-Server Banner)</p>
@@ -14619,7 +14536,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                                 <div class="flex items-center justify-between p-4 bg-[#08060e] border border-[#7c3aed]/20 rounded-2xl">
                                     <label class="cursor-pointer px-4 py-2 bg-gradient-to-r from-[#7c3aed] to-[#2563eb] hover:from-[#8b5cf6] hover:to-[#3b82f6] text-white rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5">
-                                        <span>🖼️</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                         <span id="btn_text_bot_banner">اختر بنر</span>
                                         <input type="file" id="file_bot_banner" accept="image/*" class="hidden" onchange="uploadImageFile(this, 'bot_banner', function(url){ updateBannerPreview(url); })">
                                     </label>
@@ -14633,8 +14550,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Important Notes Alert (Exact to Image 2) -->
                         <div class="bg-[#0c0916] border border-[#7c3aed]/20 p-5 rounded-3xl space-y-2 text-right shadow-lg">
                             <div class="flex items-center justify-end gap-2 text-amber-400 font-bold text-xs">
-                                <span>ملاحظات مهمة</span>
-                                <span>💬</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-info"/></svg></span><span>ملاحظات مهمة</span>
                             </div>
                             <ul class="text-[11px] text-white space-y-1 pr-2 list-none">
                                 <li>• تغيير الاسم والصورة والبنر يؤثر فقط على السيرفر المحدد.</li>
@@ -14698,9 +14614,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             body: JSON.stringify(json)
                                         });
                                         const d = await res.json();
-                                        if (d.success) { alert('✅ تم استعادة الإعدادات بنجاح!'); location.reload(); }
-                                        else alert('❌ ' + (d.error || 'فشل الاستعادة'));
-                                    } catch (e) { alert('❌ ملف غير صالح'); }
+                                        if (d.success) { alert('تم استعادة الإعدادات بنجاح!'); location.reload(); }
+                                        else alert('' + (d.error || 'فشل الاستعادة'));
+                                    } catch (e) { alert('ملف غير صالح'); }
                                 }
                             </script>
                             </div>
@@ -14800,13 +14716,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 4. منطقة الخطر (Danger Zone) - Exact to Image -->
                         <div class="bg-rose-950/20 border border-rose-500/30 p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
                             <button type="button" onclick="confirmResetGuildData()" class="px-6 py-3 bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-600 hover:to-red-500 text-white rounded-2xl text-xs font-black transition shadow-lg flex items-center gap-2 shrink-0">
-                                <span>⚠️</span>
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-warning"/></svg></span>
                                 <span>تصفير قاعدة بيانات السيرفر</span>
                             </button>
                             <div class="text-right space-y-1">
                                 <div class="flex items-center justify-end gap-2 text-rose-400 font-black text-sm">
-                                    <span>منطقة الخطر</span>
-                                    <span>🚫</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ban"/></svg></span><span>منطقة الخطر</span>
                                 </div>
                                 <p class="text-[11px] text-rose-300/80 leading-relaxed">
                                     أونر السيرفر حصراً. يمسح كل بيانات البوت لهذا السيرفر نهائياً – الإعدادات، الحماية، سجل العقوبات، كل شيء (عدا التوب الكتابي/الصوتي والدعوات، تُدار منفصلة عبر أمر reset).
@@ -14845,15 +14760,15 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     }
 
                     async function confirmResetGuildData() {
-                        if (!confirm('⚠️ تحذير شديد الخطورة:\\nهل أنت متأكد تماماً من تصفير كافة إعدادات وسجلات وحماية هذا السيرفر؟\\nلا يمكن التراجع عن هذا الإجراء!')) return;
+                        if (!confirm('تحذير شديد الخطورة:\\nهل أنت متأكد تماماً من تصفير كافة إعدادات وسجلات وحماية هذا السيرفر؟\\nلا يمكن التراجع عن هذا الإجراء!')) return;
                         try {
                             const res = await fetch('/api/guild/${guildId}/reset-data', { method: 'POST' });
                             const d = await res.json();
                             if (d.success) {
-                                alert('✅ تم تصفير بيانات وإعدادات السيرفر بنجاح!');
+                                alert('تم تصفير بيانات وإعدادات السيرفر بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ فشل التصفير: ' + (d.error || 'حدث خطأ'));
+                                alert('فشل التصفير:' + (d.error || 'حدث خطأ'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -14868,7 +14783,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <h3 class="font-black text-white text-lg">تم إيقاف وحذف نظام النسخ الاحتياطية</h3>
                             <p class="text-white text-xs max-w-md mx-auto leading-relaxed">تم إزالة هذا القسم بالكامل من البوت بناءً على طلبكم. يمكنك استخدام باقي أنظمة الحماية والإشراف لإدارة سيرفرك بأمان.</p>
                             <div class="pt-2">
-                                <a href="/dashboard/${guildId}/protection" class="px-5 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition inline-block">الانتقال إلى نظام الحماية 🛡️</a>
+                                <a href="/dashboard/${guildId}/protection" class="px-5 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition inline-block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg> الانتقال إلى نظام الحماية</a>
                             </div>
                         </div>
                     </div>
@@ -14936,17 +14851,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-gradient-to-r from-[#0a1430] via-[#0b1322] to-[#0a1430] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl flex-wrap gap-3">
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="sendStaffPanelDirect()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-black transition shadow-lg shadow-emerald-950/40 flex items-center gap-1.5 cursor-pointer">
-                                    <span>🚀 إرسال لوحة الحضور (Login/Logout)</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> إرسال لوحة الحضور (Login/Logout)</span>
                                 </button>
                                 <button type="button" onclick="resetAllStaffStats()" class="px-4 py-2 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 rounded-xl text-xs font-bold transition cursor-pointer">
-                                    🔄 تصفير الإحصائيات
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg> تصفير الإحصائيات
                                 </button>
                                 <button type="button" onclick="location.reload()" class="px-4 py-2 bg-blue-400/20 hover:bg-blue-400/30 border border-blue-500/20 text-white rounded-xl text-xs font-bold transition cursor-pointer">
                                     ↻ تحديث
                                 </button>
                             </div>
                             <div class="text-right">
-                                <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span>نظام وإحصائيات طاقم الإدارة</span><span>👮</span></h4>
+                                <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-staffactivity"/></svg></span><span>نظام وإحصائيات طاقم الإدارة</span></h4>
                                 <p class="text-white text-xs mt-0.5">متابعة دقيقة لساعات العمل والشفتات، تسجيل الحضور والانصراف، تقييم الأداء، وتوزيع النقاط</p>
                             </div>
                         </div>
@@ -14955,14 +14870,14 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-between pb-3 border-b border-blue-500/20">
                                 <span class="text-xs text-blue-400 font-bold">إعدادات الحضور والانصراف</span>
-                                <h4 class="text-sm font-black text-white flex items-center gap-2"><span>ضبط قنوات ورتبة الإدارة</span><span>⚙️</span></h4>
+                                <h4 class="text-sm font-black text-white flex items-center gap-2"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>ضبط قنوات ورتبة الإدارة</span></h4>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-1">رتبة الإدارة المخولة بالتسجيل <span class="text-white font-normal">(اختياري - متاح لكل الإدارة تلقائياً)</span></label>
                                     <select name="staff_role" id="staff_role" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
-                                        <option value="">👑 جميع أفراد الإدارة والمشرفين (تلقائي)</option>
+                                        <option value="">جميع أفراد الإدارة والمشرفين (تلقائي)</option>
                                         ${guildRoles.map(r => `<option value="${r.id}" ${String(settings.staff_role) === String(r.id) ? 'selected' : ''}>@ ${escHtml(r.name)}</option>`).join('')}
                                     </select>
                                 </div>
@@ -15008,7 +14923,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center justify-between bg-[#070d1d] border border-blue-500/20 p-4 rounded-2xl">
                                     <div class="text-right">
                                         <h5 class="text-xs font-bold text-white flex items-center gap-2">
-                                            <span>⚡ تسجيل الخروج التلقائي (Auto Logout)</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-speed"/></svg> تسجيل الخروج التلقائي (Auto Logout)</span>
                                         </h5>
                                         <p class="text-[11px] text-white mt-0.5">يسجل خروج الإداري تلقائياً عند الخمول (AFK) أو انعدام التفاعل في الشات واستلام التذاكر أو انتهاء الحد الأقصى للمدة</p>
                                     </div>
@@ -15021,7 +14936,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                             <div class="flex justify-end pt-2">
                                 <button type="button" onclick="saveStaffSettingsQuick()" class="px-6 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-black transition shadow-lg">
-                                    حفظ إعدادات الإدارة 💾
+                                    حفظ إعدادات الإدارة <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg>
                                 </button>
                             </div>
                         </div>
@@ -15033,7 +14948,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 ${activeShifts.map(s => {
                                     const mObj = botGuild?.members?.cache?.get(s.user_id);
                                     const dName = mObj ? mObj.user.tag : s.user_id;
-                                    return `<span class="px-2.5 py-1 bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 text-xs font-bold rounded-xl flex items-center gap-1">🟢 ${dName} (<t:${s.start_time}:R>)</span>`;
+                                    return `<span class="px-2.5 py-1 bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 text-xs font-bold rounded-xl flex items-center gap-1"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> ${dName} (<t:${s.start_time}:R>)</span>`;
                                 }).join('')}
                             </div>
                             <div class="text-right flex items-center gap-2">
@@ -15074,12 +14989,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl p-6 shadow-xl space-y-4">
                             <div class="flex items-center justify-between pb-3 border-b border-blue-500/20">
                                 <span class="text-xs text-blue-400 font-bold">${staffList.length} إداري مسجل</span>
-                                <h4 class="text-sm font-black text-white flex items-center gap-2"><span>لوحة صدارة وتواجد المشرفين</span><span>🏆</span></h4>
+                                <h4 class="text-sm font-black text-white flex items-center gap-2"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trophy"/></svg></span><span>لوحة صدارة وتواجد المشرفين</span></h4>
                             </div>
 
                             ${staffList.length === 0 ? `
                                 <div class="py-12 text-center space-y-3">
-                                    <div class="text-5xl">👮</div>
+                                    <div class="text-5xl"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-staffactivity"/></svg></div>
                                     <p class="text-white text-sm font-bold">لا يوجد نشاط مسجل للمشرفين حتى الآن</p>
                                     <p class="text-gray-500 text-xs">أرسل لوحة الحضور عبر الزر بالأعلى وسيبدأ حساب الساعات فور تسجيل الإداريين</p>
                                 </div>
@@ -15090,11 +15005,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <tr class="text-gray-500 border-b border-blue-500/20">
                                                 <th class="pb-3 pr-3 font-bold">#</th>
                                                 <th class="pb-3 font-bold" data-i18n="المشرف">المشرف</th>
-                                                <th class="pb-3 text-center font-bold text-emerald-400" data-i18n="⏱️ ساعات التواجد">⏱️ ساعات التواجد</th>
-                                                <th class="pb-3 text-center font-bold" data-i18n="🔄 الجلسات">🔄 الجلسات</th>
-                                                <th class="pb-3 text-center font-bold" data-i18n="🎫 تذاكر">🎫 تذاكر</th>
-                                                <th class="pb-3 text-center font-bold" data-i18n="🔨 إجراءات">🔨 إجراءات</th>
-                                                <th class="pb-3 text-center font-bold text-blue-400" data-i18n="⭐ نقاط البونص">⭐ نقاط البونص</th>
+                                                <th class="pb-3 text-center font-bold text-emerald-400" data-i18n="⏱️ ساعات التواجد"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> ساعات التواجد</th>
+                                                <th class="pb-3 text-center font-bold" data-i18n="🔄 الجلسات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-refresh"/></svg> الجلسات</th>
+                                                <th class="pb-3 text-center font-bold" data-i18n="🎫 تذاكر"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg> تذاكر</th>
+                                                <th class="pb-3 text-center font-bold" data-i18n="🔨 إجراءات"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg> إجراءات</th>
+                                                <th class="pb-3 text-center font-bold text-blue-400" data-i18n="⭐ نقاط البونص"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg> نقاط البونص</th>
                                                 <th class="pb-3 text-center font-bold" data-i18n="إجراءات">إجراءات</th>
                                             </tr>
                                         </thead>
@@ -15126,7 +15041,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                             <div class="truncate max-w-[170px]">
                                                                 <span class="block font-bold text-white leading-tight truncate">${staffDisplayName}</span>
                                                                 <span class="text-[10px] text-white font-mono block leading-tight truncate">${staffHandle}</span>
-                                                                ${isOnline ? '<span class="text-[9px] text-emerald-400 font-bold block mt-0.5" data-i18n="🟢 في الخدمة الآن">🟢 في الخدمة الآن</span>' : ''}
+                                                                ${isOnline ? '<span class="text-[9px] text-emerald-400 font-bold block mt-0.5" data-i18n="🟢 في الخدمة الآن"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> في الخدمة الآن</span>' : ''}
                                                             </div>
                                                         </div>
                                                     </td>
@@ -15139,7 +15054,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                                     <td class="py-3.5 text-center font-mono font-black text-blue-400 text-sm">${Number(st.points || 0).toLocaleString()}</td>
                                                     <td class="py-3.5 text-center">
                                                         <button type="button" onclick="modifyStaffPointsPrompt('${escHtml(st.user_id)}', ${staffDisplayNameJson})" class="px-2.5 py-1 bg-blue-400/30 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-gray-300 rounded-lg text-[10px] font-bold transition" data-i18n="⭐ تعديل النقاط">
-                                                            ⭐ تعديل النقاط
+                                                            <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg> تعديل النقاط
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -15176,8 +15091,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 })
                             });
                             const d = await r.json();
-                            if (d.success) alert('✅ تم حفظ إعدادات طاقم الإدارة بنجاح!');
-                            else alert('❌ ' + (d.error || 'فشل الحفظ'));
+                            if (d.success) alert('تم حفظ إعدادات طاقم الإدارة بنجاح!');
+                            else alert('' + (d.error || 'فشل الحفظ'));
                         } catch(e) { alert('خطأ في الاتصال'); }
                     }
 
@@ -15193,8 +15108,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 body: JSON.stringify({ channelId: loginCh })
                             });
                             const d = await r.json();
-                            if (d.success) alert('✅ تم إرسال لوحة الحضور والانصراف بنجاح في القناة!');
-                            else alert('❌ ' + (d.error || 'فشل الإرسال'));
+                            if (d.success) alert('تم إرسال لوحة الحضور والانصراف بنجاح في القناة!');
+                            else alert('' + (d.error || 'فشل الإرسال'));
                         } catch(e) { alert('خطأ في الاتصال بالخادم'); }
                     }
 
@@ -15209,8 +15124,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 body: JSON.stringify({ userId, points: parseInt(pts, 10) })
                             });
                             const d = await r.json();
-                            if (d.success) { alert('✅ تم تحديث نقاط الإداري بنجاح'); location.reload(); }
-                            else alert('❌ ' + (d.error || 'فشل التحديث'));
+                            if (d.success) { alert('تم تحديث نقاط الإداري بنجاح'); location.reload(); }
+                            else alert('' + (d.error || 'فشل التحديث'));
                         } catch(e) { alert('خطأ في الاتصال'); }
                     }
 
@@ -15219,8 +15134,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         try {
                             const r = await fetch('/api/guild/${guildId}/staff/reset', { method: 'POST' });
                             const d = await r.json();
-                            if (d.success) { alert('✅ تم تصفير إحصائيات النشاط والساعات بنجاح'); location.reload(); }
-                            else alert('❌ ' + (d.error || 'فشل'));
+                            if (d.success) { alert('تم تصفير إحصائيات النشاط والساعات بنجاح'); location.reload(); }
+                            else alert('' + (d.error || 'فشل'));
                         } catch(e) { alert('خطأ في الاتصال بالسيرفر'); }
                     }
                     </script>
@@ -15231,7 +15146,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                 const appsCardsHtml = appsList.length === 0 ? `
                     <div class="py-12 text-center space-y-3 bg-[#0b1322] border border-blue-500/20 rounded-3xl">
-                        <div class="w-16 h-16 rounded-2xl bg-blue-400/10 text-blue-400 flex items-center justify-center text-3xl mx-auto border border-blue-500/20">📝</div>
+                        <div class="w-16 h-16 rounded-2xl bg-blue-400/10 text-white flex items-center justify-center text-3xl mx-auto border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></div>
                         <h4 class="text-white font-bold text-sm">لا توجد نماذج تقديم حالياً</h4>
                         <p class="text-white text-xs">اضغط على زر "إنشاء نموذج جديد" بالأعلى لإنشاء أول استمارة تقديم</p>
                     </div>
@@ -15247,13 +15162,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-blue-500/20">
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="sendAppPanel('${a.id}', this)" class="px-3.5 py-1.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow">
-                                    <span>🚀 إرسال البانل في القناة</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> إرسال البانل في القناة</span>
                                 </button>
                                 <button type="button" onclick="editAppForm('${a.id}')" class="px-3 py-1.5 bg-[#102036] hover:bg-[#182c44] text-white border border-blue-500/20 rounded-xl text-xs font-bold transition">
-                                    ✏️ تعديل
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg> تعديل
                                 </button>
                                 <button type="button" onclick="deleteAppForm('${a.id}')" class="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/40 rounded-xl text-xs font-bold transition">
-                                    🗑️ حذف
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> حذف
                                 </button>
                             </div>
                             <div class="flex items-center gap-3">
@@ -15261,7 +15176,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <h4 class="font-black text-white text-base">${escHtml(a.title)}</h4>
                                     <p class="text-white text-xs mt-0.5">${escHtml(a.description || 'بدون وصف')}</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-xl border border-blue-500/20">📝</div>
+                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-white flex items-center justify-center text-xl border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></div>
                             </div>
                         </div>
 
@@ -15311,7 +15226,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 </button>
                             </div>
                             <div class="text-right">
-                                <h3 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span>نظام التقديمات والتوظيف</span><span>📝</span></h3>
+                                <h3 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></span><span>نظام التقديمات والتوظيف</span></h3>
                                 <p class="text-white text-xs mt-0.5">أنشئ نماذج تقديم مخصصة، حدد الأسئلة، واستقبل الطلبات في قناة مخصصة مع إمكانية القبول والرفض التفاعلية</p>
                             </div>
                         </div>
@@ -15336,7 +15251,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div class="space-y-4">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs text-blue-400 font-bold">${appsList.length} نموذج نشط</span>
-                                <h4 class="text-sm font-black text-white">📋 نماذج التقديم الحالية</h4>
+                                <h4 class="text-sm font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg> نماذج التقديم الحالية</h4>
                             </div>
                             ${appsCardsHtml}
                         </div>
@@ -15346,7 +15261,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl w-full max-w-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
                                 <div class="flex items-center justify-between pb-3 border-b border-blue-500/20">
                                     <button type="button" onclick="closeAppModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-white hover:text-gray-300 flex items-center justify-center text-sm font-bold">✕</button>
-                                    <h4 id="appModalTitle" class="text-base font-black text-white">إنشاء نموذج تقديم جديد 📝</h4>
+                                    <h4 id="appModalTitle" class="text-base font-black text-white"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg> إنشاء نموذج تقديم جديد</h4>
                                 </div>
 
                                 <input type="hidden" id="modalAppId" value="">
@@ -15380,17 +15295,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <!-- صورة بانر التقديم (Wicks-Style) -->
                                 <div class="bg-[#070d1d] border border-blue-500/20 rounded-2xl p-4 space-y-3">
                                     <div class="flex items-center justify-between">
-                                        <button type="button" onclick="clearUploadedImageInDOM('app_panel_image')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold">🗑️ إزالة الصورة</button>
+                                        <button type="button" onclick="clearUploadedImageInDOM('app_panel_image')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg> إزالة الصورة</button>
                                         <div class="flex items-center gap-1.5">
-                                            <span class="text-xs font-bold text-white">صورة بانر رسالة التقديم (اختياري)</span>
-                                            <span class="text-blue-400">🖼️</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span><span class="text-xs font-bold text-white">صورة بانر رسالة التقديم (اختياري)</span>
                                         </div>
                                     </div>
                                     <div class="flex flex-col sm:flex-row items-center gap-3">
                                         <div class="w-full sm:w-44 h-20 rounded-xl border border-blue-500/20 bg-[#0b1322] overflow-hidden flex items-center justify-center relative">
                                             <img id="img_app_panel_image" src="" class="w-full h-full object-cover hidden">
                                             <div id="placeholder_app_panel_image" class="text-gray-500 text-xs flex flex-col items-center">
-                                                <span class="text-xl">🖼️</span>
+                                                <span class="text-xl"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                                 <span class="text-[10px]">لا توجد صورة</span>
                                             </div>
                                         </div>
@@ -15398,7 +15312,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <input type="hidden" id="input_app_panel_image" value="">
                                             <input type="file" id="file_app_panel_image" accept="image/*" class="hidden" onchange="uploadImageFile(this, 'app_panel_image')">
                                             <button type="button" onclick="document.getElementById('file_app_panel_image').click()" class="w-full px-4 py-2 bg-blue-400/20 hover:bg-blue-400/30 border border-blue-500/20 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                                <span>📤</span>
+                                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span>
                                                 <span id="btn_text_app_panel_image">رفع بانر التقديم</span>
                                             </button>
                                             <p class="text-[10px] text-gray-500 text-right">تظهر كصورة رئيسية أعلى بنر التقديم في القناة</p>
@@ -15419,7 +15333,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-blue-500/20">
                                     <button type="button" onclick="closeAppModal()" class="px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold transition">إلغاء</button>
-                                    <button type="button" onclick="saveAppForm()" id="btnSaveApp" class="px-6 py-2 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition shadow-lg">حفظ النموذج 💾</button>
+                                    <button type="button" onclick="saveAppForm()" id="btnSaveApp" class="px-6 py-2 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition shadow-lg"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg> حفظ النموذج</button>
                                 </div>
                             </div>
                         </div>
@@ -15431,7 +15345,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                     function openCreateAppModal() {
                         document.getElementById('modalAppId').value = '';
-                        document.getElementById('appModalTitle').textContent = 'إنشاء نموذج تقديم جديد 📝';
+                        document.getElementById('appModalTitle').textContent = 'إنشاء نموذج تقديم جديد';
                         document.getElementById('appTitleInput').value = '';
                         document.getElementById('appDescInput').value = '';
                         document.getElementById('appLogChannel').value = '';
@@ -15452,7 +15366,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (!app) return alert('النموذج غير موجود');
 
                         document.getElementById('modalAppId').value = app.id;
-                        document.getElementById('appModalTitle').textContent = 'تعديل نموذج: ' + app.title;
+                        document.getElementById('appModalTitle').textContent = 'تعديل نموذج:' + app.title;
                         document.getElementById('appTitleInput').value = app.title;
                         document.getElementById('appDescInput').value = app.description || '';
                         document.getElementById('appLogChannel').value = app.log_channel || '';
@@ -15574,15 +15488,15 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             });
                             const d = await r.json();
                             if (d.success) {
-                                alert('✅ تم حفظ نموذج التقديم بنجاح!');
+                                alert('تم حفظ نموذج التقديم بنجاح!');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (d.error || 'فشل الحفظ'));
+                                alert('خطأ:' + (d.error || 'فشل الحفظ'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال بالخادم');
                         } finally {
-                            btn.disabled = false; btn.textContent = 'حفظ النموذج 💾';
+                            btn.disabled = false; btn.textContent = 'حفظ النموذج';
                         }
                     }
 
@@ -15592,10 +15506,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             const r = await fetch('/api/guild/${guildId}/applications/' + id + '/delete', { method: 'POST' });
                             const d = await r.json();
                             if (d.success) {
-                                alert('✅ تم حذف النموذج بنجاح');
+                                alert('تم حذف النموذج بنجاح');
                                 location.reload();
                             } else {
-                                alert('❌ خطأ: ' + (d.error || 'فشل الحذف'));
+                                alert('خطأ:' + (d.error || 'فشل الحذف'));
                             }
                         } catch(e) {
                             alert('حدث خطأ في الاتصال');
@@ -15605,7 +15519,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     async function sendAppPanel(id, btn) {
                         if (btn) {
                             btn.disabled = true;
-                            btn.innerHTML = 'جاري الإرسال... ⏳';
+                            btn.innerHTML = '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> جاري الإرسال...';
                         }
                         try {
                             const r = await fetch('/api/guild/${guildId}/applications/' + id + '/send-panel', {
@@ -15616,29 +15530,29 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             const d = await r.json();
                             if (d.success) {
                                 if (btn) {
-                                    btn.innerHTML = 'تم الإرسال للقناة بنجاح! ✅';
+                                    btn.innerHTML = '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> تم الإرسال للقناة بنجاح!';
                                     btn.classList.remove('bg-gradient-to-l from-purple-600 to-blue-500', 'hover:bg-gradient-to-l from-purple-600 to-blue-500');
                                     btn.classList.add('bg-emerald-600');
                                     setTimeout(() => {
-                                        btn.innerHTML = 'إرسال البنل في شات 🚀';
+                                        btn.innerHTML = '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> إرسال البنل في شات';
                                         btn.classList.remove('bg-emerald-600');
                                         btn.classList.add('bg-gradient-to-l from-purple-600 to-blue-500', 'hover:bg-gradient-to-l from-purple-600 to-blue-500');
                                         btn.disabled = false;
                                     }, 3000);
                                 } else {
-                                    alert('✅ تم إرسال رسالة وزر التقديم في القناة بنجاح فوراً!');
+                                    alert('تم إرسال رسالة وزر التقديم في القناة بنجاح فوراً!');
                                 }
                             } else {
-                                alert('❌ ' + (d.error || 'فشل الإرسال، تأكد من صحة القناة في النموذج'));
+                                alert('' + (d.error || 'فشل الإرسال، تأكد من صحة القناة في النموذج'));
                                 if (btn) {
-                                    btn.innerHTML = 'إرسال البنل في شات 🚀';
+                                    btn.innerHTML = '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> إرسال البنل في شات';
                                     btn.disabled = false;
                                 }
                             }
                         } catch(e) {
                             alert('خطأ في الاتصال بالسيرفر');
                             if (btn) {
-                                btn.innerHTML = 'إرسال البنل في شات 🚀';
+                                btn.innerHTML = '<svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg> إرسال البنل في شات';
                                 btn.disabled = false;
                             }
                         }
@@ -15653,17 +15567,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center gap-2.5 flex-wrap">
                                 <button type="button" id="btnSendEmbed" onclick="if(window.sendEmbedDirect)window.sendEmbedDirect()"
                                     class="px-6 py-3 bg-gradient-to-r from-purple-500 via-blue-500 to-blue-400 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-xs rounded-2xl shadow-lg shadow-blue-800/60 border border-blue-500/20 flex items-center gap-2 cursor-pointer transition active:scale-95">
-                                    <span class="text-base">🚀</span>
+                                    <span class="text-base"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-rocket"/></svg></span>
                                     <span>إرسال للقناة الآن</span>
                                 </button>
                                 <button type="button" id="btnSaveEmbedDraft" onclick="if(window.saveEmbedDraft)window.saveEmbedDraft()"
                                     class="px-4 py-3 bg-[#070d1d] hover:bg-white/5 text-gray-300 hover:text-gray-300 font-bold text-xs rounded-2xl border border-blue-500/20 flex items-center gap-1.5 cursor-pointer transition active:scale-95">
-                                    <span>💾</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg></span>
                                     <span>حفظ مسودة</span>
                                 </button>
                                 <button type="button" id="btnClearEmbed" onclick="if(window.clearEmbedFields)window.clearEmbedFields()"
                                     class="px-4 py-3 bg-rose-950/30 hover:bg-rose-900/50 text-rose-300 font-bold text-xs rounded-2xl border border-rose-800/40 flex items-center gap-1.5 cursor-pointer transition active:scale-95">
-                                    <span>🗑️</span>
+                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></span>
                                     <span>مسح الكل</span>
                                 </button>
                             </div>
@@ -15671,13 +15585,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center gap-3">
                                 <div class="text-right">
                                     <h3 class="font-black text-white text-base sm:text-lg flex items-center gap-2 justify-end">
-                                        <span>صانع رسائل الإيمبد المتطور</span>
-                                        <span class="text-blue-400">✨</span>
+                                        <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-sparkles"/></svg></span><span>صانع رسائل الإيمبد المتطور</span>
                                     </h3>
                                     <p class="text-[11px] text-white">صمم رسائل إيمبد غنية مع معاينة ديسكورد فورية لحظة بلحظة</p>
                                 </div>
                                 <div class="w-11 h-11 rounded-2xl bg-blue-400/20 border border-blue-500/20 text-white flex items-center justify-center text-xl shadow-inner">
-                                    📜
+                                    <svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg>
                                 </div>
                             </div>
                         </div>
@@ -15709,8 +15622,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <input type="color" id="embColor" value="#60a5fa" oninput="if(window.onColorPickerChange)window.onColorPickerChange(this.value)" class="w-9 h-9 rounded-xl border border-blue-500/20 bg-[#070d1d] cursor-pointer p-0.5">
                                         </div>
                                         <div class="flex items-center gap-2">
-                                            <span class="text-xs font-black text-white">لون شريط الإيمبد</span>
-                                            <span class="text-blue-400 text-sm">🎨</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg></span><span class="text-xs font-black text-white">لون شريط الإيمبد</span>
                                         </div>
                                     </div>
 
@@ -15733,8 +15645,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <div class="flex items-center justify-between pb-3 border-b border-blue-500/20">
                                         <span class="text-[11px] text-gray-500 font-mono">Content</span>
                                         <h4 class="text-xs font-black text-white flex items-center gap-1.5">
-                                            <span>محتوى الرسالة النصي</span>
-                                            <span>✍️</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg></span><span>محتوى الرسالة النصي</span>
                                         </h4>
                                     </div>
 
@@ -15778,13 +15689,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <div class="flex items-center gap-3">
                                             <div class="w-14 h-14 rounded-2xl border border-blue-500/20 bg-[#070d1d] overflow-hidden flex items-center justify-center shrink-0">
                                                 <img id="prev_embThumbnail_box" src="" class="w-full h-full object-cover hidden">
-                                                <span id="ph_embThumbnail" class="text-lg text-gray-600">🖼️</span>
+                                                <span id="ph_embThumbnail" class="text-lg text-gray-600"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                             </div>
                                             <div class="flex-1 space-y-1">
                                                 <input type="hidden" id="embThumbnail" value="">
                                                 <input type="file" id="file_embThumbnail" accept="image/*" onchange="if(window.uploadEmbedImageFile)window.uploadEmbedImageFile(this,'embThumbnail')" class="hidden">
                                                 <button type="button" onclick="document.getElementById('file_embThumbnail').click()" class="w-full px-3 py-2 bg-blue-400/20 hover:bg-blue-400/30 border border-blue-500/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
-                                                    <span>📤</span><span id="btn_text_embThumbnail">رفع صورة مصغرة</span>
+                                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span><span id="btn_text_embThumbnail">رفع صورة مصغرة</span>
                                                 </button>
                                                 <p class="text-[9px] text-gray-500">تظهر في الزاوية العلوية للإيمبد</p>
                                             </div>
@@ -15802,13 +15713,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <div class="flex items-center gap-3">
                                             <div class="w-14 h-14 rounded-2xl border border-blue-500/20 bg-[#070d1d] overflow-hidden flex items-center justify-center shrink-0">
                                                 <img id="prev_embImage_box" src="" class="w-full h-full object-cover hidden">
-                                                <span id="ph_embImage" class="text-lg text-gray-600">🖼️</span>
+                                                <span id="ph_embImage" class="text-lg text-gray-600"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg></span>
                                             </div>
                                             <div class="flex-1 space-y-1">
                                                 <input type="hidden" id="embImage" value="">
                                                 <input type="file" id="file_embImage" accept="image/*" onchange="if(window.uploadEmbedImageFile)window.uploadEmbedImageFile(this,'embImage')" class="hidden">
                                                 <button type="button" onclick="document.getElementById('file_embImage').click()" class="w-full px-3 py-2 bg-blue-400/20 hover:bg-blue-400/30 border border-blue-500/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
-                                                    <span>📤</span><span id="btn_text_embImage">رفع بانر عريض</span>
+                                                    <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span><span id="btn_text_embImage">رفع بانر عريض</span>
                                                 </button>
                                                 <p class="text-[9px] text-gray-500">تظهر كصورة عريضة أسفل الإيمبد</p>
                                             </div>
@@ -15829,8 +15740,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <span>معاينة حية ديسكورد</span>
                                         </span>
                                         <h4 class="text-xs font-black text-white flex items-center gap-1.5">
-                                            <span>شكل الرسالة النهائي</span>
-                                            <span>👁️</span>
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-eye"/></svg></span><span>شكل الرسالة النهائي</span>
                                         </h4>
                                     </div>
 
@@ -16071,7 +15981,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (prevFooterText) prevFooterText.textContent = footer || '';
                         if (prevTimestamp) {
                             if (showTimestamp) {
-                                prevTimestamp.textContent = '\u0627\u0644\u064a\u0648\u0645 \u0641\u064a ' + new Date().toLocaleTimeString((window._nebulaIsEn && window._nebulaIsEn() ? 'en-US' : 'ar-SA'), { hour: '2-digit', minute: '2-digit' });
+                                prevTimestamp.textContent = '\u0627\u0644\u064a\u0648\u0645 \u0641\u064a' + new Date().toLocaleTimeString((window._nebulaIsEn && window._nebulaIsEn() ? 'en-US' : 'ar-SA'), { hour: '2-digit', minute: '2-digit' });
                                 if (prevFooterDot) prevFooterDot.classList.toggle('hidden', !footer);
                             } else {
                                 prevTimestamp.textContent = '';
@@ -16329,21 +16239,21 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="flex items-center justify-between">
                                 <div class="text-right">
                                     <div class="flex items-center gap-2 mb-1">
-                                        <span class="text-2xl">🎮</span>
+                                        <span class="text-2xl"><svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span>
                                         <h3 class="text-lg font-black text-white">نظام الألعاب والتحديات التفاعلية</h3>
                                     </div>
                                     <p class="text-xs text-gray-400 leading-relaxed">
                                         ألعاب ذكاء وتحديات تفاعلية في الشات: <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/game</code> لعبة عشوائية، وكل لعبة لها أمر مستقل — <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/game-capitals</code> عواصم، <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/game-words</code> تفكيك وتركيب، <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/game-fast</code> أسرع كتابة، <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/game-gartic</code> رسم وتخمين، <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/game-roulette</code> الروليت الدوارة، <code class="text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">/mafia</code> المافيا الجماعية — مع مكافآت رصيد فورية للفائزين وتخصيص اختصار لكل منها من قائمة الأوامر.
                                     </p>
                                 </div>
-                                <div class="text-4xl text-blue-400/20 select-none">🕹️</div>
+                                <div class="text-4xl text-blue-400/20 select-none"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></div>
                             </div>
                         </div>
 
                         <!-- إعدادات القناة والتحكم -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl shadow-lg space-y-4">
                             <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                                <span>⚙️</span> إعدادات القناة والتشغيل
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span> إعدادات القناة والتشغيل
                             </h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -16360,30 +16270,30 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             <span class="slider"></span>
                                         </label>
                                     </div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2 mt-3">🎁 مكافآت الفوز (عملات Orbit)</label>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2 mt-3"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg> مكافآت الفوز (عملات Orbit)</label>
                                     <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
                                         <div>
-                                            <label class="block text-[10px] text-gray-400 mb-1 text-center">🌍 عواصم</label>
+                                            <label class="block text-[10px] text-gray-400 mb-1 text-center"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-capitals"/></svg> عواصم</label>
                                             <input type="number" min="0" max="100000" name="game_reward_capitals" value="${capitalsReward}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-2 py-2 text-xs text-white outline-none text-center font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] text-gray-400 mb-1 text-center">🧩 كلمات</label>
+                                            <label class="block text-[10px] text-gray-400 mb-1 text-center"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shuffle"/></svg> كلمات</label>
                                             <input type="number" min="0" max="100000" name="game_reward_words" value="${wordsReward}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-2 py-2 text-xs text-white outline-none text-center font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] text-gray-400 mb-1 text-center">⚡ سرعة</label>
+                                            <label class="block text-[10px] text-gray-400 mb-1 text-center"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-speed"/></svg> سرعة</label>
                                             <input type="number" min="0" max="100000" name="game_reward_fast" value="${fastReward}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-2 py-2 text-xs text-white outline-none text-center font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] text-gray-400 mb-1 text-center">🎨 غارتيك</label>
+                                            <label class="block text-[10px] text-gray-400 mb-1 text-center"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg> غارتيك</label>
                                             <input type="number" min="0" max="100000" name="game_reward_gartic" value="${garticReward}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-2 py-2 text-xs text-white outline-none text-center font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] text-gray-400 mb-1 text-center">🔪 مافيا (فائز)</label>
+                                            <label class="block text-[10px] text-gray-400 mb-1 text-center"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-mafia"/></svg> مافيا (فائز)</label>
                                             <input type="number" min="0" max="100000" name="game_reward_mafia" value="${mafiaReward}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-2 py-2 text-xs text-white outline-none text-center font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] text-gray-400 mb-1 text-center">🎡 روليت (فائز)</label>
+                                            <label class="block text-[10px] text-gray-400 mb-1 text-center"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roulette"/></svg> روليت (فائز)</label>
                                             <input type="number" min="0" max="100000" name="game_reward_roulette" value="${rouletteReward}" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-2 py-2 text-xs text-white outline-none text-center font-mono">
                                         </div>
                                     </div>
@@ -16394,31 +16304,31 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- كروت استعراض الألعاب المتوفرة -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl shadow-lg space-y-4">
                             <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                                <span>🎲</span> الألعاب المدعومة حالياً
+                                <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-dice"/></svg></span> الألعاب المدعومة حالياً
                             </h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div class="p-3 bg-[#070d1d] border border-blue-500/20 rounded-xl text-xs space-y-1">
-                                    <span class="font-bold text-blue-400 block">🌍 عواصم الدول (24+ دولة)</span>
+                                    <span class="font-bold text-blue-400 block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-capitals"/></svg> عواصم الدول (24+ دولة)</span>
                                     <p class="text-gray-400 text-[11px]">يسأل البوت عن عاصمة دولة عربية أو عالمية مع مؤقت 20 ثانية وفحص مرن للهمزات. أمر مستقل: <code class="text-blue-400 font-mono">/game-capitals</code></p>
                                 </div>
                                 <div class="p-3 bg-[#070d1d] border border-blue-500/20 rounded-xl text-xs space-y-1">
-                                    <span class="font-bold text-purple-400 block">🧩 تفكيك وتركيب الكلمات</span>
+                                    <span class="font-bold text-purple-400 block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shuffle"/></svg> تفكيك وتركيب الكلمات</span>
                                     <p class="text-gray-400 text-[11px]">يعرض البوت حروفاً مبعثرة للتركيب، أو كلمة لتفكيكها مع مراعاة المسافات. أمر مستقل: <code class="text-purple-400 font-mono">/game-words</code></p>
                                 </div>
                                 <div class="p-3 bg-[#070d1d] border border-blue-500/20 rounded-xl text-xs space-y-1">
-                                    <span class="font-bold text-amber-400 block">⚡ أسرع كتابة (Fast Typing)</span>
+                                    <span class="font-bold text-amber-400 block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-speed"/></svg> أسرع كتابة (Fast Typing)</span>
                                     <p class="text-gray-400 text-[11px]">عرض أمثال وجمل شهيرة وأسرع من يكتبها يفوز. أمر مستقل: <code class="text-amber-400 font-mono">/game-fast</code></p>
                                 </div>
                                 <div class="p-3 bg-[#070d1d] border border-amber-500/20 rounded-xl text-xs space-y-1">
-                                    <span class="font-bold text-amber-400 block">🎨 غارتيك — الرسم والتخمين</span>
+                                    <span class="font-bold text-amber-400 block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg> غارتيك — الرسم والتخمين</span>
                                     <p class="text-gray-400 text-[11px]">البوت يرسم لوحة بخطوط يد "متهدجة" لكلمة سرية — بنك 107 رسمة مع تدوير وانعكاس عشوائي، وأول عضو يكتب الإجابة الصحيحة يفوز. تلميح بعد 18 ثانية. عبر <code class="text-blue-400 font-mono">/game-gartic</code>.</p>
                                 </div>
                                 <div class="p-3 bg-[#070d1d] border border-red-500/20 rounded-xl text-xs space-y-1">
-                                    <span class="font-bold text-red-400 block">🔪 المافيا (Mafia) الجماعية</span>
+                                    <span class="font-bold text-red-400 block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-mafia"/></svg> المافيا (Mafia) الجماعية</span>
                                     <p class="text-gray-400 text-[11px]">5–25 لاعباً: أدوار سرية بالخاص (مافيا/محقق/طبيب/مواطن)، ليل سرية ونهار بتصويت عام حتى ينتصر طرف. عبر <code class="text-blue-400 font-mono">/mafia</code>.</p>
                                 </div>
                                 <div class="p-3 bg-[#070d1d] border border-red-500/20 rounded-xl text-xs space-y-1">
-                                    <span class="font-bold text-red-400 block">🎡 الروليت الدوارة (جماعية)</span>
+                                    <span class="font-bold text-red-400 block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roulette"/></svg> الروليت الدوارة (جماعية)</span>
                                     <p class="text-gray-400 text-[11px]">العجلة تنزل بالتبادل على كل عضو — اللي تنط عليه يختار من يطرده برا الجولة (ومن يتأخر، العجلة تختار بداله)، وآخر ناجٍ ياخذ الجائزة كاملة. عبر <code class="text-blue-400 font-mono">/game-roulette</code>.</p>
                                 </div>
                             </div>
@@ -16656,7 +16566,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <span class="block text-[9.5px] font-mono" style="color:#f4c04f">${Number(_navCoins || 0).toLocaleString()}</span>
                             </span>
                         </a>
-                        <select id="topBotLangSelect" onchange="(function(sel){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bot_language:sel.value})}).then(function(r){return r.json();}).then(function(d){if(!d||!d.success){alert('❌ فشل حفظ اللغة');location.reload();return;}var h=document.getElementById('inpHiddenLang');if(h)h.value=sel.value;var s2=document.getElementById('botLangSelect');if(s2)s2.value=sel.value;}).catch(function(){alert('❌ خطأ اتصال أثناء حفظ اللغة');location.reload();});})(this)" title="لغة البوت في هذا السيرفر (تتزامن مع أمر اللغة في الديسكورد)" class="h-9 px-2.5 rounded-xl text-[10.5px] font-black cursor-pointer outline-none max-w-[150px]" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff">
+                        <select id="topBotLangSelect" onchange="(function(sel){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bot_language:sel.value})}).then(function(r){return r.json();}).then(function(d){if(!d||!d.success){alert('فشل حفظ اللغة');location.reload();return;}var h=document.getElementById('inpHiddenLang');if(h)h.value=sel.value;var s2=document.getElementById('botLangSelect');if(s2)s2.value=sel.value;}).catch(function(){alert('خطأ اتصال أثناء حفظ اللغة');location.reload();});})(this)" title="لغة البوت في هذا السيرفر (تتزامن مع أمر اللغة في الديسكورد)" class="h-9 px-2.5 rounded-xl text-[10.5px] font-black cursor-pointer outline-none max-w-[150px]" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff">
                             ${BOT_LANGS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
                         </select>
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
@@ -16679,7 +16589,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="relative px-4 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5 order-2 sm:order-1">
                                     <label class="toggle"><input id="masterToggle" name="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" data-modkey="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" type="checkbox" onchange="toggleModule('${guildId}', (function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})(), this.checked, this)" ${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};var _k=_m[section]||(section+'_enabled');var _v=settings[_k];if(_k==='general_enabled'){return (String(_v)==='0'||String(_v)==='false')?'':'checked';}if(_v===undefined||_v===null||_v==='')return '';var _s=String(_v).toLowerCase();if(_s==='0'||_s==='false')return '';return _v!==0?'checked':'';})()}><span class="slider"></span></label>
-                                    <button type="button" id="topSaveBtn" onclick="try{if(window.saveWhitelistExplicit){window.saveWhitelistExplicit();}else if(window.saveCommandsExplicit){window.saveCommandsExplicit();}else{var _sf=document.getElementById('settingsForm');if(window.submitSettingsForm&&_sf){window.submitSettingsForm(_sf);}else if(_sf){_sf.requestSubmit?_sf.requestSubmit():_sf.submit();}else{alert('⚠️ لم يتم العثور على النموذج');}}}catch(err){alert('❌ خطأ الحفظ: '+(err&&err.message||err));}" class="px-4 py-2 text-white text-[11px] font-bold rounded-xl transition flex items-center gap-2 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">
+                                    <button type="button" id="topSaveBtn" onclick="try{if(window.saveWhitelistExplicit){window.saveWhitelistExplicit();}else if(window.saveCommandsExplicit){window.saveCommandsExplicit();}else{var _sf=document.getElementById('settingsForm');if(window.submitSettingsForm&&_sf){window.submitSettingsForm(_sf);}else if(_sf){_sf.requestSubmit?_sf.requestSubmit():_sf.submit();}else{alert('لم يتم العثور على النموذج');}}}catch(err){alert('خطأ الحفظ:'+(err&&err.message||err));}" class="px-4 py-2 text-white text-[11px] font-bold rounded-xl transition flex items-center gap-2 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">
                                         <span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg></span>
                                         <span>حفظ التغييرات</span>
                                     </button>
@@ -16697,7 +16607,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     ${formFieldsHtml}
                                 </div>
                             ` : `
-                            <form id="settingsForm" class="space-y-6" onsubmit="event.preventDefault();try{if(window.submitSettingsForm){submitSettingsForm(this);}else{alert('⚠️ سكربت الحفظ لم يُحمّل ['+'save:'+typeof window.submitSettingsForm+'|mod:'+typeof window.toggleModule+'|cats:'+typeof window.collectTicketCatsFromDOM+'] — حدّث الصفحة بـ Ctrl+F5');}}catch(err){alert('❌ خطأ الحفظ: '+(err&&err.message||err));}return false;">
+                            <form id="settingsForm" class="space-y-6" onsubmit="event.preventDefault();try{if(window.submitSettingsForm){submitSettingsForm(this);}else{alert('سكربت الحفظ لم يُحمّل ['+'save:'+typeof window.submitSettingsForm+'|mod:'+typeof window.toggleModule+'|cats:'+typeof window.collectTicketCatsFromDOM+'] — حدّث الصفحة بـ Ctrl+F5');}}catch(err){alert('خطأ الحفظ:'+(err&&err.message||err));}return false;">
                                 ${formFieldsHtml}
                             </form>
                             `}
@@ -16732,7 +16642,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     ${g.id === guildId ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}
                                 </a>`).join('') || '<div class="px-3 py-2 text-[11px] text-white/40">لا توجد سيرفرات أخرى</div>'}
                                 <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="flex items-center gap-2 px-3 py-2 border-t border-white/5 hover:bg-purple-500/10 transition">
-                                    <span class="text-[11px] text-purple-300 font-bold">➕ إضافة البوت لسيرفر</span>
+                                    <span class="text-[11px] text-purple-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة البوت لسيرفر</span>
                                 </a>
                             </div>
                         </div>
@@ -17000,7 +16910,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 if (el && typeof el.checked === 'boolean') el.checked = !isEnabled;
                                 if (typeof window.refreshNavBadge === 'function') window.refreshNavBadge(key, !isEnabled);
                             } catch (e3) {}
-                            alert('❌ فشل حفظ المفتاح — أُعيدت الحالة السابقة. أعد المحاولة.');
+                            alert('فشل حفظ المفتاح — أُعيدت الحالة السابقة. أعد المحاولة.');
                         }
                     } catch (e) {
                         console.error('Error updating module toggle:', e);
@@ -17056,7 +16966,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     try {
                         if (btn) {
                             btn.disabled = true;
-                            btn.innerHTML = '<span>⏳</span><span>جاري الحفظ...</span>';
+                            btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>';
                         }
 
                         const targetGuildId = window.location.pathname.split('/')[2];
@@ -17075,7 +16985,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 }
                             } catch (e2) {}
                         } else {
-                            alert('❌ خطأ أثناء الحفظ: ' + (data.error || 'حدث خطأ غير متوقع'));
+                            alert('خطأ أثناء الحفظ:' + (data.error || 'حدث خطأ غير متوقع'));
                         }
                     } catch (err) {
                         alert('حدث خطأ في الاتصال بالخادم');
@@ -17160,7 +17070,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 if (el && typeof el.checked === 'boolean') el.checked = !value;
                                 if (typeof window.recomputeAllBadges === 'function') window.recomputeAllBadges();
                             } catch (e3) {}
-                            alert('❌ فشل حفظ الإعداد — أُعيدت الحالة السابقة. أعد المحاولة.');
+                            alert('فشل حفظ الإعداد — أُعيدت الحالة السابقة. أعد المحاولة.');
                         }
                     } catch(e) {
                         console.error('saveProtectionSetting error', e);
@@ -17189,7 +17099,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 if (el && typeof el.checked === 'boolean') el.checked = !value;
                                 if (typeof window.recomputeAllBadges === 'function') window.recomputeAllBadges();
                             } catch (e3) {}
-                            alert('❌ فشل حفظ الإعداد — أُعيدت الحالة السابقة. أعد المحاولة.');
+                            alert('فشل حفظ الإعداد — أُعيدت الحالة السابقة. أعد المحاولة.');
                         }
                     } catch(e) {
                         console.error('saveAutomodSetting error', e);
@@ -17207,18 +17117,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     try { input.value = ''; } catch {}
 
                     if (!file.type.startsWith('image/')) {
-                        alert('❌ يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, GIF)');
+                        alert('يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, GIF)');
                         return;
                     }
 
                     if (file.size > 15 * 1024 * 1024) {
-                        alert('❌ حجم الصورة يتجاوز 15 ميجابايت. يرجى اختيار صورة أصغر.');
+                        alert('حجم الصورة يتجاوز 15 ميجابايت. يرجى اختيار صورة أصغر.');
                         return;
                     }
 
                     const btnText = document.getElementById('btn_text_' + fieldName);
                     const origText = btnText ? btnText.innerText : 'رفع الصورة';
-                    if (btnText) btnText.innerText = 'جاري الرفع... ⏳';
+                    if (btnText) btnText.innerText = 'جاري الرفع...';
 
                     // ✅ تصغير الصور الكبيرة محلياً قبل الرفع (تسريع + تجاوز حدود الاستضافة)
                     function downscaleIfNeeded(f) {
@@ -17251,7 +17161,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                     const reader = new FileReader();
                     reader.onerror = function() {
-                        alert('❌ تعذر قراءة الصورة من جهازك. جرب صورة أخرى.');
+                        alert('تعذر قراءة الصورة من جهازك. جرب صورة أخرى.');
                         if (btnText) btnText.innerText = origText;
                     };
                     reader.onload = async function(e) {
@@ -17283,16 +17193,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 if (placeholderElem) {
                                     placeholderElem.classList.add('hidden');
                                 }
-                                if (btnText) btnText.innerText = '✅ تم الرفع';
+                                if (btnText) btnText.innerText = 'تم الرفع';
                                 setTimeout(() => { if (btnText) btnText.innerText = origText; }, 2500);
                                 if (typeof onDone === 'function') onDone(data.url);
                             } else {
-                                var msg = '❌ فشل رفع الصورة [' + httpStatus + ']: ' + (data.error || 'خطأ غير معروف');
+                                var msg = 'فشل رفع الصورة [' + httpStatus + ']: ' + (data.error || 'خطأ غير معروف');
                                 alert(msg);
                                 if (btnText) btnText.innerText = msg;
                             }
                         } catch(err) {
-                            var msg2 = (err && err.name === 'AbortError') ? '❌ انتهت مهلة الرفع (90ث)' : '❌ خطأ اتصال [' + httpStatus + '] أثناء رفع الصورة';
+                            var msg2 = (err && err.name === 'AbortError') ? 'انتهت مهلة الرفع (90ث)' : 'خطأ اتصال [' + httpStatus + '] أثناء رفع الصورة';
                             alert(msg2);
                             if (btnText) btnText.innerText = msg2;
                         }
@@ -17383,10 +17293,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 }
                 async function __embSendFallback() {
                     var p = null;
-                    try { p = __embPayload(); } catch (e) { __embToast('❌ تعذر قراءة الحقول: ' + (e && e.message ? e.message : e), false); return; }
-                    if (!p) { __embToast('❌ تعذر قراءة الحقول', false); return; }
-                    if (!p.channelId) { __embToast('⚠️ يرجى اختيار القناة المستهدفة أولاً!', false); return; }
-                    if (!p.desc && !p.title) { __embToast('⚠️ يرجى كتابة عنوان أو محتوى قبل الإرسال!', false); return; }
+                    try { p = __embPayload(); } catch (e) { __embToast('تعذر قراءة الحقول:' + (e && e.message ? e.message : e), false); return; }
+                    if (!p) { __embToast('تعذر قراءة الحقول', false); return; }
+                    if (!p.channelId) { __embToast('يرجى اختيار القناة المستهدفة أولاً!', false); return; }
+                    if (!p.desc && !p.title) { __embToast('يرجى كتابة عنوان أو محتوى قبل الإرسال!', false); return; }
                     var gId = window.location.pathname.split('/')[2];
                     try {
                         var res = await fetch('/api/guild/' + gId + '/send-embed', {
@@ -17394,9 +17304,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             body: JSON.stringify(p)
                         });
                         var data = await res.json();
-                        if (data && data.success) __embToast('✅ تم إرسال الإيمبد بنجاح!', true);
-                        else __embToast('❌ ' + ((data && data.error) || 'فشل الإرسال'), false);
-                    } catch (e) { __embToast('❌ خطأ في الاتصال', false); }
+                        if (data && data.success) __embToast('تم إرسال الإيمبد بنجاح!', true);
+                        else __embToast('' + ((data && data.error) || 'فشل الإرسال'), false);
+                    } catch (e) { __embToast('خطأ في الاتصال', false); }
                 }
                 // ✅ معاينة حية مستقلة: تعمل حتى لو تعطل سكربت المحرر الرئيسي — تحديث فوري مع كل كتابة
                 (function() {
@@ -17471,8 +17381,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     try {
                         var gId = window.location.pathname.split('/')[2];
                         localStorage.setItem('nebula_embed_draft_' + gId, JSON.stringify(__embPayload()));
-                        __embToast('💾 تم حفظ المسودة في المتصفح بنجاح!', true);
-                    } catch (e) { __embToast('❌ فشل حفظ المسودة', false); }
+                        __embToast('تم حفظ المسودة في المتصفح بنجاح!', true);
+                    } catch (e) { __embToast('فشل حفظ المسودة', false); }
                 }
                 function __embClearFallback() {
                     ['embTitle', 'embDesc', 'embAuthor', 'embTitleUrl', 'embAuthorIcon', 'embFooter', 'embFooterIcon', 'embImage', 'embThumbnail'].forEach(function(id) {
@@ -17486,7 +17396,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         localStorage.removeItem('nebula_embed_draft_' + gId);
                     } catch (e) {}
                     if (typeof window.updateEmbedPreview === 'function') { try { window.updateEmbedPreview(); } catch (e) {} }
-                    __embToast('🗑️ تم مسح جميع محتويات الإيمبد', true);
+                    __embToast('تم مسح جميع محتويات الإيمبد', true);
                 }
                 // ✅ دوال بانر الترحيب عالمياً (احتياط إن تعطل سكربت القسم)
                 if (typeof window.saveWelcomeBannerNow !== 'function') {
@@ -17505,8 +17415,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     window.useBannerUrlManual = function() {
                         var uEl = document.getElementById('banner_url_manual');
                         var url = uEl ? (uEl.value || '').trim() : '';
-                        if (!url) { alert('❌ الصق رابط الصورة أولاً'); return; }
-                        if (!/^https?:\/\//i.test(url)) { alert('❌ الرابط يجب أن يبدأ بـ http(s)://'); return; }
+                        if (!url) { alert('الصق رابط الصورة أولاً'); return; }
+                        if (!/^https?:\/\//i.test(url)) { alert('الرابط يجب أن يبدأ بـ http(s)://'); return; }
                         var hiddenInput = document.getElementById('input_welcome_banner_image');
                         if (hiddenInput) hiddenInput.value = url;
                         var imgElem = document.getElementById('img_welcome_banner_image');
@@ -17523,12 +17433,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             var file = input.files && input.files[0];
                             if (!file) return;
                             try { input.value = ''; } catch (e) {}
-                            if (!file.type || file.type.indexOf('image/') !== 0) { alert('❌ يرجى اختيار ملف صورة صالح'); return; }
-                            if (file.size > 15 * 1024 * 1024) { alert('❌ حجم الصورة يتجاوز 15 ميجابايت'); return; }
+                            if (!file.type || file.type.indexOf('image/') !== 0) { alert('يرجى اختيار ملف صورة صالح'); return; }
+                            if (file.size > 15 * 1024 * 1024) { alert('حجم الصورة يتجاوز 15 ميجابايت'); return; }
                             var bt = document.getElementById('btn_text_welcome_banner_image');
-                            if (bt) bt.innerText = 'جاري الرفع... ⏳';
+                            if (bt) bt.innerText = 'جاري الرفع...';
                             var reader = new FileReader();
-                            reader.onerror = function() { if (bt) bt.innerText = 'رفع الصورة'; alert('❌ تعذر قراءة الصورة'); };
+                            reader.onerror = function() { if (bt) bt.innerText = 'رفع الصورة'; alert('تعذر قراءة الصورة'); };
                             reader.onload = function(e) {
                                 var gId = window.location.pathname.split('/')[2];
                                 fetch('/api/guild/' + gId + '/upload-image', {
@@ -17543,19 +17453,19 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         var ph = document.getElementById('placeholder_welcome_banner_image');
                                         if (im) { im.src = d.url; im.classList.remove('hidden'); }
                                         if (ph) ph.classList.add('hidden');
-                                        if (bt) bt.innerText = '✅ تم الرفع';
+                                        if (bt) bt.innerText = 'تم الرفع';
                                         window.saveWelcomeBannerNow(d.url);
-                                        if (!d.persistent) alert('⚠️ تم الرفع لكن الاستضافة الدائمة فشلت.');
+                                        if (!d.persistent) alert('تم الرفع لكن الاستضافة الدائمة فشلت.');
                                         setTimeout(function() { if (bt) bt.innerText = 'رفع الصورة'; }, 3000);
                                     } else {
-                                        var msg = '❌ فشل [' + out.status + ']: ' + (d.error || 'خطأ');
+                                        var msg = 'فشل [' + out.status + ']: ' + (d.error || 'خطأ');
                                         if (bt) bt.innerText = msg;
                                         alert(msg);
                                     }
-                                }).catch(function() { if (bt) bt.innerText = 'رفع الصورة'; alert('❌ خطأ اتصال'); });
+                                }).catch(function() { if (bt) bt.innerText = 'رفع الصورة'; alert('خطأ اتصال'); });
                             };
                             reader.readAsDataURL(file);
-                        } catch (err) { alert('❌ ' + (err && err.message ? err.message : err)); }
+                        } catch (err) { alert('' + (err && err.message ? err.message : err)); }
                     };
                 }
                 // ✅ زر إزالة بانر الترحيب عالمياً — يعمل حتى لو سكربت قسم الترحيب لم يُنفذ
@@ -17568,16 +17478,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (hi) hi.value = '';
                         if (im) { try { im.removeAttribute('src'); } catch(e){ im.src = ''; } im.classList.add('hidden'); }
                         if (ph) ph.classList.remove('hidden');
-                        if (st) st.innerHTML = '<span class="text-gray-400">جاري الإزالة... ⏳</span>';
+                        if (st) st.innerHTML = '<span class="text-gray-400"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg> جاري الإزالة...</span>';
                         var gId = window.location.pathname.split('/')[2];
                         fetch('/api/guild/' + gId + '/welcome-banner/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
                         .then(function(r){ return r.json(); })
                         .then(function(d){
-                            if (d && d.success) { if (st) st.innerHTML = '<span class="text-gray-500">تمت الإزالة ✅</span>'; }
-                            else return fetch('/api/guild/' + gId + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ welcome_banner_image: null }) }).then(function(r2){ return r2.json(); }).then(function(d2){ if (d2 && d2.success) { if (st) st.innerHTML = '<span class="text-gray-500">تمت الإزالة ✅</span>'; } else alert('❌ فشل الحذف: ' + ((d2 && d2.error) || (d && d.error) || 'خطأ')); });
+                            if (d && d.success) { if (st) st.innerHTML = '<span class="text-gray-500"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> تمت الإزالة</span>'; }
+                            else return fetch('/api/guild/' + gId + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ welcome_banner_image: null }) }).then(function(r2){ return r2.json(); }).then(function(d2){ if (d2 && d2.success) { if (st) st.innerHTML = '<span class="text-gray-500"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> تمت الإزالة</span>'; } else alert('فشل الحذف:' + ((d2 && d2.error) || (d && d.error) || 'خطأ')); });
                         })
                         .catch(function(){
-                            fetch('/api/guild/' + gId + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ welcome_banner_image: null }) }).then(function(r2){ return r2.json(); }).then(function(d2){ if (d2 && d2.success) { if (st) st.innerHTML = '<span class="text-gray-500">تمت الإزالة ✅</span>'; } else alert('❌ فشل الحذف: ' + ((d2 && d2.error) || 'خطأ')); }).catch(function(){ alert('❌ خطأ اتصال أثناء الحذف'); });
+                            fetch('/api/guild/' + gId + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ welcome_banner_image: null }) }).then(function(r2){ return r2.json(); }).then(function(d2){ if (d2 && d2.success) { if (st) st.innerHTML = '<span class="text-gray-500"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> تمت الإزالة</span>'; } else alert('فشل الحذف:' + ((d2 && d2.error) || 'خطأ')); }).catch(function(){ alert('خطأ اتصال أثناء الحذف'); });
                         });
                     };
                 }
