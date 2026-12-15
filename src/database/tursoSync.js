@@ -1525,20 +1525,40 @@ class TursoSync {
         let localNow = [];
         try { localNow = localDb.prepare(`SELECT * FROM ${g.table}`).all() || []; } catch (e) {}
         const localHashByPk = new Map(localNow.map(r => [this._pkJsonOf(r, g.pk), _hashRow(r)]));
-        for (const r of remoteRows) {
+        for (let ri = 0; ri < remoteRows.length; ri++) {
+          const r = remoteRows[ri];
           const pkJson = this._pkJsonOf(r, g.pk);
           if (tombSet.has(pkJson)) continue;
           if (localHashByPk.get(pkJson) === _hashRow(r)) continue;
           this._upsertLocalRow(localDb, g.table, g.pk, r);
+          if (ri % 500 === 499) await new Promise(res => setImmediate(res));
         }
         try { localNow = localDb.prepare(`SELECT * FROM ${g.table}`).all() || []; } catch (e) {}
+        // Incremental snapshot rewrite (changed/stale rows only, yielded in chunks)
+        // instead of delete-all + reinsert-all in one synchronous transaction,
+        // which froze the event loop on large tables (e.g. security_logs).
         try {
-          const del = localDb.prepare('DELETE FROM sync_snapshot WHERE table_name = ?');
-          const ins = localDb.prepare('INSERT INTO sync_snapshot (table_name, pk_json, hash) VALUES (?, ?, ?)');
-          localDb.transaction(() => {
-            del.run(g.table);
-            for (const r of localNow) ins.run(g.table, this._pkJsonOf(r, g.pk), _hashRow(r));
-          })();
+          const existingSnap = new Map();
+          for (const s of localDb.prepare('SELECT pk_json, hash FROM sync_snapshot WHERE table_name = ?').all(g.table) || []) existingSnap.set(String(s.pk_json), String(s.hash));
+          const curPks = new Set();
+          const upserts = [];
+          for (const r of localNow) {
+            const pk = this._pkJsonOf(r, g.pk);
+            curPks.add(pk);
+            const h = _hashRow(r);
+            if (existingSnap.get(pk) !== h) upserts.push([g.table, pk, h]);
+          }
+          const stalePks = [...existingSnap.keys()].filter(pk => !curPks.has(pk));
+          const delOne = localDb.prepare('DELETE FROM sync_snapshot WHERE table_name = ? AND pk_json = ?');
+          const insOne = localDb.prepare('INSERT OR REPLACE INTO sync_snapshot (table_name, pk_json, hash) VALUES (?, ?, ?)');
+          for (let ci = 0; ci < stalePks.length; ci++) {
+            delOne.run(g.table, stalePks[ci]);
+            if (ci % 500 === 499) await new Promise(res => setImmediate(res));
+          }
+          for (let ci = 0; ci < upserts.length; ci++) {
+            insOne.run(...upserts[ci]);
+            if (ci % 500 === 499) await new Promise(res => setImmediate(res));
+          }
         } catch (e) {}
       } catch (e) {}
     }
