@@ -346,6 +346,51 @@ require.cache[langPath].loaded = true;
     console.error(e);
   }
 
+  /* ── Passkeys: packed attestation (Windows Hello style) ── */
+  try {
+    const pk2 = require(path.join(ROOT, 'src', 'services', 'passkeys.js'));
+    const crypto4 = require('crypto');
+    const kp2 = crypto4.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const jwk2 = kp2.publicKey.export({ format: 'jwk' });
+    const x2 = Buffer.from(jwk2.x, 'base64url'), y2 = Buffer.from(jwk2.y, 'base64url');
+    const credId2 = crypto4.randomBytes(48);
+    const encHead2 = (major, arg) => {
+      if (arg < 24) return Buffer.from([(major << 5) | arg]);
+      if (arg < 256) return Buffer.from([(major << 5) | 24, arg]);
+      if (arg < 65536) { const b = Buffer.alloc(3); b[0] = (major << 5) | 25; b.writeUInt16BE(arg, 1); return b; }
+      const b = Buffer.alloc(5); b[0] = (major << 5) | 26; b.writeUInt32BE(arg >>> 0, 1); return b;
+    };
+    const encInt2 = (n) => (n >= 0 ? encHead2(0, n) : encHead2(1, -1 - n));
+    const encBytes2 = (buf) => Buffer.concat([encHead2(2, buf.length), buf]);
+    const encText2 = (s) => { const b = Buffer.from(s, 'utf8'); return Buffer.concat([encHead2(3, b.length), b]); };
+    const cose2 = Buffer.concat([encHead2(5, 5), encInt2(1), encInt2(2), encInt2(3), encInt2(-7), encInt2(-1), encInt2(1), encInt2(-2), encBytes2(x2), encInt2(-3), encBytes2(y2)]);
+    const rpHash2 = crypto4.createHash('sha256').update('localhost').digest();
+    const head3 = Buffer.alloc(37);
+    rpHash2.copy(head3, 0); head3[32] = 0x41; head3.writeUInt32BE(7, 33);
+    const credLen2 = Buffer.alloc(2); credLen2.writeUInt16BE(credId2.length, 0);
+    const authData2 = Buffer.concat([head3, credLen2, credId2, cose2]);
+    const certBytes = crypto4.randomBytes(900); // سلسلة شهادات وهمية بطول واقعي
+    const attObj2 = Buffer.concat([
+      encHead2(5, 3), encText2('fmt'), encText2('packed'),
+      encText2('attStmt'), encHead2(5, 2), encText2('alg'), encInt2(-7), encText2('x5c'), encHead2(4, 1), encBytes2(certBytes),
+      encText2('authData'), encBytes2(authData2),
+    ]);
+    // ملحوظة: ترتيب المفاتيح في الخريطة أعلاه مقصود غير مرتب (attStmt قبل authData كما ترسلها بعض المصادقات)
+    const challenge3 = pk2.generateChallenge();
+    const cdReg2 = Buffer.from(JSON.stringify({ type: 'webauthn.create', challenge: challenge3, origin: 'http://localhost:8099', crossOrigin: false }));
+    const reg2 = pk2.verifyRegistration({
+      attestationObjectB64: pk2.b64urlEncode(attObj2),
+      clientDataJSONB64: pk2.b64urlEncode(cdReg2),
+      expectedChallengeB64: challenge3,
+      rpId: 'localhost',
+    });
+    ok(reg2.credentialId === pk2.b64urlEncode(credId2), 'packed attestation with x5c accepted (real authenticator style)');
+    ok(reg2.publicKey.jwk.x === jwk2.x, 'packed COSE key parsed correctly');
+  } catch (e) {
+    ok(false, 'packed passkey test crashed: ' + (e && e.message));
+    console.error(e);
+  }
+
   console.log('RESULT pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });

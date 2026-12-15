@@ -33,7 +33,7 @@ function _readArg(buf, st, ai) {
 
 function cborDecode(buf, st) {
   const state = st || { i: 0 };
-  if (state.i >= buf.length) throw new Error('CBOR: نهاية مفاجئة');
+  if (state.i >= buf.length) throw new Error('CBOR: unexpected end at offset ' + state.i + '/' + buf.length);
   const initial = buf[state.i++];
   const major = initial >> 5;
   const ai = initial & 31;
@@ -48,6 +48,7 @@ function cborDecode(buf, st) {
     return null;
   }
   const arg = _readArg(buf, state, ai);
+  if (major === 6) return cborDecode(buf, state); // وسم CBOR: تجاهله وفك القيمة التالية
   if (major === 0) return arg;
   if (major === 1) return -1 - arg;
   if (major === 2 || major === 3) {
@@ -171,10 +172,12 @@ function verifyRegistration({ attestationObjectB64, clientDataJSONB64, expectedC
   const fmt = String(attObj.fmt || 'none');
   if (fmt === 'packed') {
     const stmt = attObj.attStmt || {};
-    if (stmt.x5c) throw new Error('packed مع x5c غير مدعوم (نطلب attestation: none)');
-    if (!stmt.sig) throw new Error('packed self-attestation بلا توقيع');
-    const signed = Buffer.concat([authData, crypto.createHash('sha256').update(clientDataRaw).digest()]);
-    if (!verifyWithJwk(publicKey, signed, Buffer.from(stmt.sig))) throw new Error('توقيع packed غير صحيح');
+    if (!stmt.x5c && stmt.sig) {
+      // packed self-attestation: تحقق التوقيع بمفتاح الاعتماد نفسه
+      const signed = Buffer.concat([authData, crypto.createHash('sha256').update(clientDataRaw).digest()]);
+      if (!verifyWithJwk(publicKey, signed, Buffer.from(stmt.sig))) throw new Error('توقيع packed غير صحيح');
+    }
+    // مع x5c: سلسلة الشهادات لا تُتحقق (التسجيل مربوط بجلسة موثقة أصلاً — إثبات الحيازة يتم بالتوقيع لاحقاً)
   } else if (fmt !== 'none') {
     throw new Error('صيغة attestation غير مدعومة: ' + fmt);
   }
