@@ -149,6 +149,56 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
+  CREATE TABLE IF NOT EXISTS mod_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    case_no INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    moderator_id TEXT,
+    reason TEXT,
+    details TEXT,
+    notes TEXT,
+    expires_at INTEGER,
+    created_at INTEGER DEFAULT (strftime('%s','now')),
+    UNIQUE(guild_id, case_no)
+  );
+  CREATE INDEX IF NOT EXISTS idx_mod_cases_target ON mod_cases(guild_id, target_id, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_mod_cases_created ON mod_cases(guild_id, created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS verification_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    method TEXT,
+    result TEXT NOT NULL,
+    detail TEXT,
+    created_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_verify_attempts_guild ON verification_attempts(guild_id, created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS dashboard_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    actor_id TEXT,
+    actor_tag TEXT,
+    action TEXT NOT NULL,
+    target_id TEXT,
+    details TEXT,
+    created_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_dashboard_actions_guild ON dashboard_actions(guild_id, created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS job_failures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT,
+    job_type TEXT NOT NULL,
+    ref_id TEXT,
+    error TEXT,
+    attempts INTEGER DEFAULT 0,
+    created_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+
   CREATE TABLE IF NOT EXISTS reaction_roles (
     custom_id TEXT PRIMARY KEY,
     guild_id TEXT NOT NULL,
@@ -505,6 +555,10 @@ try { db.exec("ALTER TABLE auto_responders ADD COLUMN allowed_channels TEXT DEFA
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN allowed_roles TEXT DEFAULT '';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN exempt_channels TEXT DEFAULT '';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN exempt_roles TEXT DEFAULT '';"); } catch(e) {}
+try { db.exec("ALTER TABLE unban_appeals ADD COLUMN appeal_type TEXT DEFAULT 'ban';"); } catch(e) {}
+try { db.exec("ALTER TABLE unban_appeals ADD COLUMN case_no INTEGER;"); } catch(e) {}
+try { db.exec("ALTER TABLE reminders ADD COLUMN attempts INTEGER DEFAULT 0;"); } catch(e) {}
+try { db.exec("ALTER TABLE reminders ADD COLUMN last_error TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN is_active INTEGER DEFAULT 1;"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN uses_count INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN created_at INTEGER DEFAULT (strftime('%s','now'));"); } catch(e) {}
@@ -1983,6 +2037,10 @@ function clearWarnings(guildId, userId) {
   db.prepare('UPDATE users SET warnings = 0 WHERE user_id = ? AND guild_id = ?').run(userId, guildId);
 }
 
+function deleteWarningById(warningId) {
+  try { db.prepare('DELETE FROM warnings WHERE id = ?').run(warningId); } catch (e) {}
+}
+
 // ==========================================
 // Tickets (نظام التذاكر المتقدم)
 // ==========================================
@@ -2741,6 +2799,12 @@ function recordStaffAction(guildId, staffId, actionType, targetId = null, reason
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(guildId, staffId, actionType, targetId, reason, details);
 
+    // 📋 حالة إشراف تلقائية لكل عقوبة مسجلة (Phase A)
+    try {
+      const _cs = require('../services/caseService');
+      _cs.recordCase(db, { guildId, action: actionType, targetId, moderatorId: staffId, reason, details, settings: getGuildSettings(guildId) });
+    } catch (e) {}
+
     // تحديث العدادات والنقاط
     let pointsToAdd = 10;
     let colToIncrement = 'mod_actions';
@@ -3273,6 +3337,7 @@ module.exports = {
   addWarning,
   getWarnings,
   clearWarnings,
+  deleteWarningById,
   // 🎫 Tickets
   createTicket,
   closeTicket,
@@ -3651,12 +3716,12 @@ module.exports = {
   getTrackedUserProfiles,
 
   // ⚖️ Unban Appeals API
-  addUnbanAppeal: (guildId, userId, username, banReason, appealReason, promise) => {
+  addUnbanAppeal: (guildId, userId, username, banReason, appealReason, promise, appealType = 'ban', caseNo = null) => {
     try {
       return db.prepare(`
-        INSERT INTO unban_appeals (guild_id, user_id, username, ban_reason, appeal_reason, promise)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `).run(guildId, userId, username, banReason, appealReason, promise);
+        INSERT INTO unban_appeals (guild_id, user_id, username, ban_reason, appeal_reason, promise, appeal_type, case_no)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(guildId, userId, username, banReason, appealReason, promise, appealType, caseNo);
     } catch(e) { return null; }
   },
   getGuildAppeals: (guildId, status = 'pending') => {

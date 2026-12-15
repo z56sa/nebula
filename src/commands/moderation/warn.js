@@ -3,6 +3,7 @@ const ms = require('ms');
 const db = require('../../database');
 const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
+const caseService = require('../../services/caseService');
 
 module.exports = {
   name: 'warn',
@@ -68,19 +69,23 @@ module.exports = {
           await member.send({
             content: t(lang, 'moderation.warn.auto_ban_dm', { guild: interaction.guild.name, count, appealUrl })
           }).catch(() => {});
-          await interaction.guild.bans.create(targetUser.id, { reason: t(lang, 'moderation.warn.auto_ban_audit', { count }) }).catch(() => {});
+          const _okBan = await interaction.guild.bans.create(targetUser.id, { reason: t(lang, 'moderation.warn.auto_ban_audit', { count }) }).then(() => true).catch(() => false);
+          if (_okBan) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'ban', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_ban_audit', { count }), details: 'auto-threshold:' + count, settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_ban', { appealUrl });
         } else if (count >= 4) {
           await member.send({
             content: t(lang, 'moderation.warn.auto_kick_dm', { guild: interaction.guild.name, count })
           }).catch(() => {});
-          await member.kick(t(lang, 'moderation.warn.auto_kick_audit', { count })).catch(() => {});
+          const _okKick = await member.kick(t(lang, 'moderation.warn.auto_kick_audit', { count })).then(() => true).catch(() => false);
+          if (_okKick) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'kick', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_kick_audit', { count }), details: 'auto-threshold:' + count, settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_kick');
         } else if (count >= 3) {
-          await member.timeout(30 * 60 * 1000, t(lang, 'moderation.warn.auto_mute_audit_3')).catch(() => {});
+          const _okT3 = await member.timeout(30 * 60 * 1000, t(lang, 'moderation.warn.auto_mute_audit_3')).then(() => true).catch(() => false);
+          if (_okT3) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'timeout', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_mute_audit_3'), details: 'auto-threshold:' + count + ':30m', settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_mute_30');
         } else if (count >= 2) {
-          await member.timeout(5 * 60 * 1000, t(lang, 'moderation.warn.auto_mute_audit_2')).catch(() => {});
+          const _okT2 = await member.timeout(5 * 60 * 1000, t(lang, 'moderation.warn.auto_mute_audit_2')).then(() => true).catch(() => false);
+          if (_okT2) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'timeout', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_mute_audit_2'), details: 'auto-threshold:' + count + ':5m', settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_mute_5');
         }
       }

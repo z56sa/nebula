@@ -8,6 +8,7 @@ const session = require('express-session');
 const SqliteStore = require('better-sqlite3-session-store')(session);
 const database = require('../database');
 const rawDb = database.db;
+const caseService = require('../services/caseService');
 const SecretManager = require('../utils/secretManager');
 const identityWallpapers = require('../data/identityWallpapers.json');
 const config = require('../../config.json');
@@ -5933,6 +5934,14 @@ ${inner}
 <label>${_isAr ? 'أيديك الشخصي' : 'Your Discord ID'}</label>
 <input name="userId" required maxlength="20" inputmode="numeric" value="${_uid ? escHtml(_uid) : ''}" placeholder="1234567890123456789">
 <div class="hint">${_isAr ? 'ديسكورد: إعدادات المستخدم ← Advanced ← فعّل Developer Mode ← كلك يمين على اسمك ← Copy User ID.' : 'Discord settings → Advanced → enable Developer Mode → right-click your name → Copy User ID.'}</div>
+<label>${_isAr ? 'نوع العقوبة المستأنف ضدها' : 'Punishment type'}</label>
+<select name="appealType">
+<option value="ban">${_isAr ? 'حظر' : 'Ban'}</option>
+<option value="timeout">${_isAr ? 'عزل مؤقت' : 'Timeout'}</option>
+<option value="warn">${_isAr ? 'تحذير' : 'Warning'}</option>
+</select>
+<label>${_isAr ? 'رقم الحالة (اختياري — من رسالة العقوبة بصيغة #123)' : 'Case number (optional)'}</label>
+<input name="caseNo" inputmode="numeric" maxlength="10" placeholder="123">
 <label>${_isAr ? 'سبب الحظر (كما ورد في رسالة الحظر) — اختياري' : 'Ban reason (from your ban DM) — optional'}</label>
 <input name="banReason" maxlength="300">
 <label>${_isAr ? 'ليش تستحق فك الحظر؟ يجب كتابة 10 أحرف على الأقل' : 'Why should your ban be lifted? (min 10 chars)'}</label>
@@ -5967,6 +5976,9 @@ function vReq() {
             const banReason = String(_b.banReason || '').slice(0, 300).trim();
             const appealReason = String(_b.appealReason || '').slice(0, 1500).trim();
             const promise = String(_b.promise || '').slice(0, 800).trim();
+            const _appealType = ['ban', 'timeout', 'warn'].includes(String(_b.appealType || 'ban')) ? String(_b.appealType) : 'ban';
+            const _caseNoParsed = parseInt(String(_b.caseNo || '').replace(/[^\d]/g, ''), 10);
+            const _caseNo = Number.isInteger(_caseNoParsed) && _caseNoParsed > 0 ? _caseNoParsed : null;
             const _errPage = (msg) => res.status(400).send(_appealShell('خطأ في الاستئناف', `<h1>⚠️ تعذر الإرسال</h1><p class="sub" style="color:#fca5a5;">${escHtml(msg)}</p><a class="lnk" href="/appeal">${escHtml('← رجوع للنموذج')}</a>`));
 
             if (!/^\d{16,20}$/.test(guildId) || !/^\d{16,20}$/.test(userId)) {
@@ -6001,7 +6013,7 @@ function vReq() {
             } catch {}
             let _appealId = null;
             try {
-                const _info = database.addUnbanAppeal(guildId, userId, _username || 'Unknown', banReason || '—', appealReason, promise);
+                const _info = database.addUnbanAppeal(guildId, userId, _username || 'Unknown', banReason || '—', appealReason, promise, _appealType, _caseNo);
                 _appealId = _info && _info.lastInsertRowid ? Number(_info.lastInsertRowid) : null;
             } catch {}
             if (!_appealId) {
@@ -6022,6 +6034,7 @@ function vReq() {
                             { name: '👤 المستخدم', value: `<@${userId}> \`${userId}\``, inline: true },
                             { name: '🏠 العضوية', value: _userObj ? 'معروفة' : 'خارج السيرفر', inline: true },
                             { name: '⚖️ رقم الطلب', value: `#${_appealId}`, inline: true },
+                            { name: '⚖️ النوع/الحالة', value: _appealType + (_caseNo ? ' #' + _caseNo : ''), inline: true },
                             { name: '📋 سبب الحظر (حسب كلام المستخدم)', value: (banReason || '—').slice(0, 300), inline: false },
                             { name: '💬 مبرر الاستئناف', value: appealReason.slice(0, 1000), inline: false },
                             { name: '🤝 الوعد', value: (promise || '—').slice(0, 500), inline: false },
@@ -6082,7 +6095,7 @@ function vReq() {
                     _act = `<form method="POST" action="/api/guild/${guildId}/appeals/decide" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
 <input type="hidden" name="appealId" value="${Number(a.id)}">
 <input name="note" maxlength="300" placeholder="ملاحظة المراجعة (اختياري)" style="flex:1;min-width:200px;background:#0b1121;border:1px solid #2b3a5c;color:#e2e8f0;border-radius:8px;padding:8px 10px;font-size:12px;">
-<button name="status" value="accepted" style="margin-top:0;width:auto;background:#166534;border:1px solid #22c55e;color:#dcfce7;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">✅ قبول وفك الحظر</button>
+<button name="status" value="accepted" style="margin-top:0;width:auto;background:#166534;border:1px solid #22c55e;color:#dcfce7;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">${a.appeal_type === 'timeout' ? '✅ قبول وإلغاء العزل' : a.appeal_type === 'warn' ? '✅ قبول وحذف التحذير' : '✅ قبول وفك الحظر'}</button>
 <button name="status" value="rejected" style="margin-top:0;width:auto;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">❌ رفض</button>
 </form>`;
                 }
@@ -6090,7 +6103,7 @@ function vReq() {
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
 <b style="color:#e2e8f0;">${escHtml(String(a.user_id))}</b>
 <span style="color:#94a3b8;font-size:12px;">${escHtml(String(a.username || ''))}</span>
-${_stBadge(st)}${_banNote}
+${(a.appeal_type && a.appeal_type !== 'ban') ? '<span style="background:#1e2a4a;color:#93c5fd;border:1px solid #2b3a5c;border-radius:8px;padding:3px 10px;font-size:11px;font-weight:700;">نوع: ' + escHtml(String(a.appeal_type)) + (a.case_no ? ' #' + Number(a.case_no) : '') + '</span>' : ''}${_stBadge(st)}${_banNote}
 </div>
 <div style="font-size:12.5px;color:#93c5fd;line-height:1.9;">
 <b>📋 سبب الحظر:</b> ${escHtml(String(a.ban_reason || '—')).slice(0, 260)}<br>
@@ -6330,9 +6343,11 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 'applications': 'طلبات الإدارة · Applications',
                 'help': 'قائمة الأوامر · Commands',
                 'staff_system': 'نظام الإدارة · Staff System',
+                'cases': 'سجل الحالات · Moderation Cases',
+                'verification': 'التحقق من الأعضاء · Verification',
             };
 
-            const sectionIcons = { overview: 'overview', appearance: 'customize', settings: 'general', analytics: 'stats', stats: 'stats', general: 'commands', commands: 'commands', moderation: 'moderation', levels: 'levels', welcome: 'welcome', autoroles: 'autoroles', giveaways: 'giveaway', games: 'fun', invites: 'invite', roleshop: 'roleshop', store: 'roleshop', embed: 'embed', autoresponder: 'autoreply', applications: 'applications', suggestions: 'suggestions', protection: 'antinuke', whitelist: 'whitelist', 'protection-logs': 'securitylogs', automod: 'automod', antiraid: 'antiraid', 'staff-activity': 'staffactivity', tempvoice: 'clock', boost: 'boost', colors: 'colors', logs: 'logs', tickets: 'ticket', economy: 'economy', broadcast: 'megaphone', help: 'commandlist', staff_system: 'staffactivity' };
+            const sectionIcons = { overview: 'overview', appearance: 'customize', settings: 'general', analytics: 'stats', stats: 'stats', general: 'commands', commands: 'commands', moderation: 'moderation', levels: 'levels', welcome: 'welcome', autoroles: 'autoroles', giveaways: 'giveaway', games: 'fun', invites: 'invite', roleshop: 'roleshop', store: 'roleshop', embed: 'embed', autoresponder: 'autoreply', applications: 'applications', suggestions: 'suggestions', protection: 'antinuke', whitelist: 'whitelist', 'protection-logs': 'securitylogs', automod: 'automod', antiraid: 'antiraid', 'staff-activity': 'staffactivity', tempvoice: 'clock', boost: 'boost', colors: 'colors', logs: 'logs', tickets: 'ticket', economy: 'economy', broadcast: 'megaphone', help: 'commandlist', staff_system: 'staffactivity', cases: 'logs', verification: 'shield' };
             const sectionIconId = sectionIcons[section] || 'general';
             const sectionIconSvg = '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><use href="/icons/nova.svg#n-' + sectionIconId + '"/></svg>';
             let title = sectionTitles[section] || 'لوحة الإعدادات';
@@ -6996,6 +7011,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/unban', desc: '\u0625\u0644\u063a\u0627\u0621 \u062d\u0638\u0631 \u0639\u0636\u0648 \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udee1\ufe0f' },
             { name: '/unhide', desc: '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a \u0648\u0625\u0644\u063a\u0627\u0621 \u0625\u062e\u0641\u0627\u0626\u0647', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udc41\ufe0f' },
             { name: '/unlock', desc: '\u0641\u062a\u062d \u0627\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udd13' },
+            { name: '/cases', desc: 'سجل حالات الإشراف — عرض الحالات وتعديل الأسباب والملاحظات', badge: 'صلاحيات إدارية', icon: '' },
             { name: '/warn', desc: '\u0625\u062f\u0627\u0631\u0629 \u062a\u062d\u0630\u064a\u0631\u0627\u062a \u0627\u0644\u0623\u0639\u0636\u0627\u0621', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u26a0\ufe0f' },
         ]},
         protection: { title: '\u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0648\u0627\u0644\u0623\u0645\u0627\u0646', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0645\u0646 \u0627\u0644\u062a\u062e\u0631\u064a\u0628 \u0648\u0627\u0644\u0628\u0648\u062a\u0627\u062a \u0648\u0627\u0644\u0646\u0648\u0643', icon: '', items: [
@@ -7162,7 +7178,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         return '<svg width="' + size + '" height="' + size + '" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-' + id + '"/></svg>';
     }
     var CAT_ICONS = { all: 'commands', general: 'general', moderation: 'moderation', protection: 'shield', welcome: 'welcome', autoresponder: 'autoreply', tickets: 'ticket', levels: 'levels', economy: 'economy', autoroles: 'autoroles', giveaways: 'giveaway', games: 'fun', invites: 'invite', applications: 'applications', suggestions: 'suggestions', automod: 'automod', tempvoice: 'clock', admin: 'general' };
-    var CMD_ICON_TABLE = { 'ping': 'pulse', 'add-autoline-channel': 'megaphone', 'remove-autoline-channel': 'megaphoneoff', 'add-nadeko-room': 'bot', 'remove-nadeko-room': 'botoff', 'avatar': 'avatar', 'banner': 'colors', 'come': 'welcome', 'copy-emoji': 'emojispam', 'addemoji': 'emojispam', 'ai': 'ai', 'ask': 'ask', 'roles': 'roles', 'say': 'say', 'send': 'send', 'server': 'server', 'set-autoline-line': 'divider', 'user': 'user', 'ban': 'ban', 'unban': 'unban', 'kick': 'kick', 'clear': 'eraser', 'slowmode': 'slowmode', 'timeout': 'timeout', 'unhide': 'eyeoff', 'hide': 'eye', 'selfrole': 'selfrole', 'anti-new-accounts': 'kick', 'auto-protection': 'shield', 'ticket-form': 'ticket', 'ticket': 'ticket', 'ticket-setup': 'general', 'customcmd': 'commands', 'rename': 'edit', 'setup-rating': 'star', 'leaderboard': 'trophy', 'profile': 'idcard', 'rank': 'star', 'setwallpaper': 'wallpaper', 'balance': 'wallet', 'bank': 'bank', 'daily': 'daily', 'mafia': 'mafia', 'invites': 'invite', 'apply': 'applications', 'applications': 'applications', 'add-ticket-button': 'plus', 'delete': 'trash', 'close': 'x', 'lock': 'lock', 'unlock': 'unlock', 'jail': 'modroles', 'warn': 'warning', 'warns': 'warning', 'anti-delete-roles': 'autoroles', 'anti-delete-rooms': 'prefix', 'protection-status': 'shield', 'anti-bots': 'bot', 'dm-mode': 'mail', 'feedback-mode': 'feedback', 'set-feedback-line': 'divider', 'set-feedback-room': 'room', 'set-suggestions-line': 'divider', 'set-suggestions-room': 'room' };
+    var CMD_ICON_TABLE = { 'ping': 'pulse', 'add-autoline-channel': 'megaphone', 'remove-autoline-channel': 'megaphoneoff', 'add-nadeko-room': 'bot', 'remove-nadeko-room': 'botoff', 'avatar': 'avatar', 'banner': 'colors', 'come': 'welcome', 'copy-emoji': 'emojispam', 'addemoji': 'emojispam', 'ai': 'ai', 'ask': 'ask', 'roles': 'roles', 'say': 'say', 'send': 'send', 'server': 'server', 'set-autoline-line': 'divider', 'user': 'user', 'ban': 'ban', 'unban': 'unban', 'kick': 'kick', 'clear': 'eraser', 'slowmode': 'slowmode', 'timeout': 'timeout', 'unhide': 'eyeoff', 'hide': 'eye', 'selfrole': 'selfrole', 'anti-new-accounts': 'kick', 'auto-protection': 'shield', 'ticket-form': 'ticket', 'ticket': 'ticket', 'ticket-setup': 'general', 'customcmd': 'commands', 'rename': 'edit', 'setup-rating': 'star', 'leaderboard': 'trophy', 'profile': 'idcard', 'rank': 'star', 'setwallpaper': 'wallpaper', 'balance': 'wallet', 'bank': 'bank', 'daily': 'daily', 'mafia': 'mafia', 'invites': 'invite', 'apply': 'applications', 'applications': 'applications', 'add-ticket-button': 'plus', 'delete': 'trash', 'close': 'x', 'lock': 'lock', 'unlock': 'unlock', 'jail': 'modroles', 'warn': 'warning', 'warns': 'warning', 'anti-delete-roles': 'autoroles', 'anti-delete-rooms': 'prefix', 'protection-status': 'shield', 'anti-bots': 'bot', 'cases': 'logs', 'dm-mode': 'mail', 'feedback-mode': 'feedback', 'set-feedback-line': 'divider', 'set-feedback-room': 'room', 'set-suggestions-line': 'divider', 'set-suggestions-room': 'room' };
     var CMD_ICON_KW = [['remove', 'minus'], ['user', 'user'], ['jail', 'lock'], ['prefix', 'prefix'], ['shortcut', 'invite'], ['verif', 'shield'], ['logs', 'logs'], ['staff', 'modroles'], ['top', 'trophy'], ['capitals', 'capitals'], ['words', 'shuffle'], ['fast', 'speed'], ['gartic', 'edit'], ['roulette', 'roulette'], ['unlock', 'unlock'], ['unban', 'unban'], ['timeout', 'timeout'], ['slowmode', 'slowmode'], ['invite', 'invite'], ['level', 'levels'], ['xp', 'levels'], ['giveaway', 'giveaway'], ['ticket', 'ticket'], ['apply', 'applications'], ['embed', 'embed'], ['avatar', 'avatar'], ['banner', 'avatar'], ['balance', 'wallet'], ['bank', 'bank'], ['daily', 'daily'], ['rank', 'star'], ['role', 'roles'], ['warn', 'warning'], ['mute', 'mute'], ['kick', 'kick'], ['ban', 'ban'], ['purge', 'eraser'], ['clear', 'eraser'], ['lock', 'lock'], ['game', 'dice'], ['say', 'say']];
     function cmdIconCandidates(name, cat) {
         var n = String(name || '').replace(/^\\//, '').toLowerCase();
@@ -14137,6 +14153,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                     { name: 'addemoji',      cat: 'general',    catLabel: 'عام',              desc: 'إضافة إيموجي مخصصة للسيرفر دفعة واحدة' },
                     { name: 'unhide',        cat: 'moderation', catLabel: 'الإشراف',          desc: 'إظهار الروم الحالي وإلغاء إخفائه' },
                     { name: 'unlock',        cat: 'moderation', catLabel: 'الإشراف',          desc: 'فتح الروم الحالي' },
+                    { name: 'cases',        cat: 'moderation', catLabel: '🔨 الإشراف', desc: 'سجل حالات الإشراف وعرضها وتعديل أسبابها' },
                     { name: 'warn',          cat: 'moderation', catLabel: 'الإشراف',          desc: 'إدارة تحذيرات الأعضاء' },
                     // 🔐 الحماية والأمان
                     { name: 'anti-ban',          cat: 'protection', catLabel: 'الحماية',   desc: 'تسطيب نظام الحماية من الباند' },
@@ -14753,6 +14770,175 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         }
                     }
                     </script>`;
+            } else if (section === 'cases') {
+                formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-white flex items-center justify-center border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><use href="/icons/nova.svg#n-logs"/></svg></div>
+                                <div class="text-right">
+                                    <h4 class="font-black text-white text-base">سجل الحالات</h4>
+                                    <p class="text-white text-xs mt-0.5">كل عقوبات الإشراف مسجلة برقم حالة — بحث وتعديل الأسباب والملاحظات الداخلية</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="caseQ" type="text" placeholder="ابحث برقم الحالة أو معرف العضو..." class="flex-1 min-w-[200px] bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none text-right">
+                                <select id="caseAction" class="bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none cursor-pointer">
+                                    <option value="">كل الإجراءات</option>
+                                    <option value="warn">تحذير</option>
+                                    <option value="timeout">عزل مؤقت</option>
+                                    <option value="kick">طرد</option>
+                                    <option value="ban">حظر</option>
+                                    <option value="unban">فك حظر</option>
+                                </select>
+                                <button type="button" id="caseSearchBtn" class="px-4 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition cursor-pointer">بحث</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-right">
+                                    <thead><tr class="text-white/50 border-b border-blue-500/20">
+                                        <th class="py-2 px-2 font-bold">#</th><th class="py-2 px-2 font-bold">الإجراء</th><th class="py-2 px-2 font-bold">العضو</th><th class="py-2 px-2 font-bold">المشرف</th><th class="py-2 px-2 font-bold">السبب</th><th class="py-2 px-2 font-bold">الوقت</th><th class="py-2 px-2 font-bold">تعديل</th>
+                                    </tr></thead>
+                                    <tbody id="casesTbody"><tr><td colspan="7" class="py-6 text-center text-white/40">جارٍ التحميل...</td></tr></tbody>
+                                </table>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span id="casesCount" class="text-[11px] text-white/40"></span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="casePrev" class="px-3 py-1.5 bg-[#151724] hover:bg-[#1d1a33] text-white border border-purple-500/40 rounded-lg text-[11px] font-bold transition cursor-pointer">السابق</button>
+                                    <button type="button" id="caseNext" class="px-3 py-1.5 bg-[#151724] hover:bg-[#1d1a33] text-white border border-purple-500/40 rounded-lg text-[11px] font-bold transition cursor-pointer">التالي</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    <script>
+                    (function() {
+                        var GID = '${guildId}';
+                        var page = 1, totalPages = 1;
+                        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+                        function fmtTs(ts) { try { return new Date(Number(ts) * 1000).toLocaleString('ar'); } catch (e) { return ''; } }
+                        function loadCases() {
+                            var q = (document.getElementById('caseQ').value || '').trim();
+                            var act = document.getElementById('caseAction').value || '';
+                            var url = '/api/guild/' + GID + '/cases?limit=25&page=' + page + (q ? '&q=' + encodeURIComponent(q) : '') + (act ? '&action=' + encodeURIComponent(act) : '');
+                            fetch(url).then(function(r) { return r.json(); }).then(function(d) {
+                                var tb = document.getElementById('casesTbody');
+                                if (!d || !d.success) { tb.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-rose-400">تعذر تحميل السجل</td></tr>'; return; }
+                                totalPages = Math.max(1, Math.ceil((d.total || 0) / 25));
+                                document.getElementById('casesCount').textContent = (d.total || 0) + ' حالة — صفحة ' + page + ' من ' + totalPages;
+                                if (!d.rows.length) { tb.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-white/40">لا توجد حالات مطابقة</td></tr>'; return; }
+                                var html = '';
+                                d.rows.forEach(function(c) {
+                                    html += '<tr class="border-b border-blue-500/10 hover:bg-white/5">' +
+                                        '<td class="py-2 px-2 font-mono text-white">#' + c.case_no + '</td>' +
+                                        '<td class="py-2 px-2">' + esc(c.action) + '</td>' +
+                                        '<td class="py-2 px-2"><div class="font-bold text-white truncate max-w-[170px]">' + esc(c.target_tag || c.target_id) + '</div><div class="text-white/35 font-mono text-[10px]">' + esc(c.target_id) + '</div></td>' +
+                                        '<td class="py-2 px-2 text-white/70">' + esc(c.moderator_tag || c.moderator_id || '—') + '</td>' +
+                                        '<td class="py-2 px-2 text-white/80 max-w-[260px]"><div class="truncate" title="' + esc(c.reason || '') + '">' + esc(c.reason || '—') + '</div>' + (c.notes ? '<div class="text-[10px] text-amber-300/80 truncate" title="' + esc(c.notes) + '">' + esc(c.notes) + '</div>' : '') + '</td>' +
+                                        '<td class="py-2 px-2 text-white/50 whitespace-nowrap">' + fmtTs(c.created_at) + '</td>' +
+                                        '<td class="py-2 px-2 whitespace-nowrap"><button type="button" class="case-edit-btn px-2.5 py-1 bg-[#151724] hover:bg-[#1d1a33] text-white border border-purple-500/40 rounded-lg text-[10px] font-bold transition cursor-pointer" data-no="' + c.case_no + '">تعديل</button></td>' +
+                                        '</tr>';
+                                });
+                                tb.innerHTML = html;
+                                tb.querySelectorAll('.case-edit-btn').forEach(function(b) {
+                                    b.addEventListener('click', function() { editCasePrompt(Number(b.getAttribute('data-no'))); });
+                                });
+                            }).catch(function() {
+                                document.getElementById('casesTbody').innerHTML = '<tr><td colspan="7" class="py-6 text-center text-rose-400">تعذر الاتصال بالخادم</td></tr>';
+                            });
+                        }
+                        function editCasePrompt(no) {
+                            fetch('/api/guild/' + GID + '/cases/' + no).then(function(r) { return r.json(); }).then(function(d) {
+                                if (!d || !d.success || !d.case) { alert('الحالة غير موجودة'); return; }
+                                var c = d.case;
+                                var reason = prompt('سبب الحالة #' + no + ':', c.reason || '');
+                                if (reason === null) return;
+                                var notes = prompt('الملاحظات الداخلية (اترك كما هو للإبقاء):', c.notes || '');
+                                if (notes === null) return;
+                                var body = {};
+                                if (reason !== (c.reason || '')) body.reason = reason;
+                                if (notes !== (c.notes || '')) body.notes = notes;
+                                if (!Object.keys(body).length) return;
+                                fetch('/api/guild/' + GID + '/cases/' + no + '/edit', {
+                                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                                }).then(function(r) { return r.json(); }).then(function(res) {
+                                    if (res && res.success) { loadCases(); } else { alert('فشل الحفظ: ' + ((res && res.error) || '')); }
+                                }).catch(function() { alert('تعذر الاتصال بالخادم'); });
+                            }).catch(function() { alert('تعذر الاتصال بالخادم'); });
+                        }
+                        document.getElementById('caseSearchBtn').addEventListener('click', function() { page = 1; loadCases(); });
+                        document.getElementById('caseQ').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); page = 1; loadCases(); } });
+                        document.getElementById('caseAction').addEventListener('change', function() { page = 1; loadCases(); });
+                        document.getElementById('casePrev').addEventListener('click', function() { if (page > 1) { page--; loadCases(); } });
+                        document.getElementById('caseNext').addEventListener('click', function() { if (page < totalPages) { page++; loadCases(); } });
+                        loadCases();
+                    })();
+                    </script>`;
+            } else if (section === 'verification') {
+                let _verifyAttempts = [];
+                try { _verifyAttempts = caseService.listVerificationAttempts(rawDb, guildId, 50) || []; } catch (e) {}
+                const _attRows = _verifyAttempts.length ? _verifyAttempts.map(a => {
+                    const _resColor = a.result === 'success' ? 'text-emerald-400' : (a.result === 'blocked' ? 'text-amber-400' : 'text-rose-400');
+                    const _when = a.created_at ? new Date(Number(a.created_at) * 1000).toLocaleString('ar') : '';
+                    return '<tr class="border-b border-blue-500/10"><td class="py-2 px-2 font-mono text-white/80">' + escHtml(String(a.user_id)) + '</td><td class="py-2 px-2 ' + _resColor + ' font-bold">' + escHtml(String(a.result)) + '</td><td class="py-2 px-2 text-white/70">' + escHtml(String(a.method || '—')) + '</td><td class="py-2 px-2 text-white/50 max-w-[240px]"><span class="truncate block" title="' + escHtml(String(a.detail || '')) + '">' + escHtml(String(a.detail || '—')) + '</span></td><td class="py-2 px-2 text-white/50 whitespace-nowrap">' + escHtml(_when) + '</td></tr>';
+                }).join('') : '<tr><td colspan="5" class="py-6 text-center text-white/40">لا توجد محاولات تحقق مسجلة بعد</td></tr>';
+                formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-white flex items-center justify-center border border-blue-500/20"><svg width="20" height="20" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><use href="/icons/nova.svg#n-shield"/></svg></div>
+                                <div class="text-right">
+                                    <h4 class="font-black text-white text-base">التحقق من الأعضاء</h4>
+                                    <p class="text-white text-xs mt-0.5">زر التحقق والكابتشا وحماية الحسابات الجديدة — بانر التحقق يُنشر بأمر <span class="font-mono" dir="ltr">/set-verification</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl space-y-5">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2">قناة بانر التحقق</label>
+                                    ${renderChannelSelect('verification_channel', settings.verification_channel)}
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2">نوع التحقق</label>
+                                    <select name="verification_type" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
+                                        <option value="button" ${String(settings.verification_type || 'button') === 'button' ? 'selected' : ''}>زر فوري بضغطة واحدة</option>
+                                        <option value="captcha" ${String(settings.verification_type || '') === 'captcha' ? 'selected' : ''}>كابتشا حسابية ضد البوتات</option>
+                                        <option value="code" ${String(settings.verification_type || '') === 'code' ? 'selected' : ''}>كود نصي عشوائي</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2">رتبة المُتحقق منهم</label>
+                                    ${renderRoleSelect('verification_role', settings.verification_role)}
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-300 mb-2">رتبة غير المُتحقق منهم (تُزال بعد التحقق)</label>
+                                    ${renderRoleSelect('unverified_role', settings.unverified_role)}
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-2">رسالة بانر التحقق</label>
+                                <textarea name="verification_message" rows="3" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right" placeholder="نص رسالة التحقق داخل البانر...">${escHtml(settings.verification_message || '')}</textarea>
+                            </div>
+                            <p class="text-[11px] text-gray-500 text-right">تفعيل النظام من مفتاح «تفعيل القسم» بالأعلى — الفشل المتكرر والجلسات المنتهية تُسجّل بالجدول بالأسفل.</p>
+                        </div>
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl space-y-4">
+                            <h4 class="font-black text-white text-sm">سجل محاولات التحقق الأخيرة</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-right">
+                                    <thead><tr class="text-white/50 border-b border-blue-500/20">
+                                        <th class="py-2 px-2 font-bold">العضو</th><th class="py-2 px-2 font-bold">النتيجة</th><th class="py-2 px-2 font-bold">الطريقة</th><th class="py-2 px-2 font-bold">التفاصيل</th><th class="py-2 px-2 font-bold">الوقت</th>
+                                    </tr></thead>
+                                    <tbody>${_attRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>`;
             } else if (section === 'settings') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
                         
@@ -16888,6 +17074,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         ${navBadge('moderation_enabled')}
                                         <span class="flex items-center gap-2"><span>الإشراف</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span></span>
                                     </a>
+                                    <a href="/dashboard/${guildId}/cases" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'cases' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
+                                        ${navBadge('moderation_enabled')}
+                                        <span class="flex items-center gap-2"><span>سجل الحالات</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span></span>
+                                    </a>
                                     <a href="/dashboard/${guildId}/levels" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'levels' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('leveling_enabled')}
                                         <span class="flex items-center gap-2"><span>المستويات & XP</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg></span></span>
@@ -16958,6 +17148,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <a href="/dashboard/${guildId}/whitelist" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'whitelist' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('whitelist_enabled')}
                                         <span class="flex items-center gap-2"><span>القائمة البيضاء</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-whitelist"/></svg></span></span>
+                                    </a>
+                                    <a href="/dashboard/${guildId}/verification" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'verification' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
+                                        ${navBadge('verification_enabled')}
+                                        <span class="flex items-center gap-2"><span>التحقق من الأعضاء</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/protection-logs" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'protection-logs' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('security_logs_enabled')}
@@ -17715,24 +17909,35 @@ ${embedScriptHtml}
             if (String(_row.status) !== 'pending') return res.redirect(`/dashboard/${guildId}/appeals?already=1`);
 
             database.updateAppealStatus(appealId, status, req.session?.user?.id || 'unknown', note);
+            const _atype = String(_row.appeal_type || 'ban');
+            _logDashboardAction(guildId, req, 'appeal.decide:' + status, String(_row.user_id), 'type=' + _atype + (_row.case_no ? ' case#' + _row.case_no : ''));
 
             const _gName = (client?.guilds?.cache?.get(guildId))?.name || guildId;
             if (status === 'accepted') {
                 try {
                     const _g = client?.guilds?.cache?.get(guildId);
-                    if (_g) {
+                    if (_atype === 'timeout') {
+                        const _m = _g ? (_g.members.cache.get(String(_row.user_id)) || await _g.members.fetch(String(_row.user_id)).catch(() => null)) : null;
+                        if (_m) await _m.timeout(null, `Timeout appeal approved by ${req.session?.user?.username || 'staff'}`).catch(() => {});
+                    } else if (_atype === 'warn') {
+                        try {
+                            const _ws = database.getWarnings ? database.getWarnings(guildId, String(_row.user_id)) : [];
+                            if (_ws && _ws[0] && database.deleteWarningById) database.deleteWarningById(_ws[0].id);
+                        } catch {}
+                    } else if (_g) {
                         await _g.bans.remove(String(_row.user_id), `Unban appeal approved by ${req.session?.user?.username || 'staff'}`).catch(() => {});
                     }
                     const _u = await client.users.fetch(String(_row.user_id)).catch(() => null);
                     if (_u) {
-                        await _u.send(`✅ تم قبول طلب فك حظرك من سيرفر **${_gName}** وأُلغي الحظر.${note ? '\n📝 ملاحظة الإدارة: ' + note : ''}`).catch(() => {});
+                        const _doneTxt = _atype === 'timeout' ? 'تم قبول طلب إلغاء العزل المؤقت' : _atype === 'warn' ? 'تم قبول طلب حذف التحذير' : 'تم قبول طلب فك حظرك وأُلغي الحظر';
+                        await _u.send(`✅ ${_doneTxt} من سيرفر **${_gName}**.${note ? '\n📝 ملاحظة الإدارة: ' + note : ''}`).catch(() => {});
                     }
                 } catch {}
             } else {
                 try {
                     const _u = await client.users.fetch(String(_row.user_id)).catch(() => null);
                     if (_u) {
-                        await _u.send(`❌ للأسف تم رفض طلب فك الحظر من سيرفر **${_gName}**.${note ? '\n📝 ملاحظة الإدارة: ' + note : ''}`).catch(() => {});
+                        await _u.send(`❌ للأسف تم رفض طلب الاستئناف (${_atype === 'timeout' ? 'إلغاء عزل' : _atype === 'warn' ? 'حذف تحذير' : 'فك حظر'}) من سيرفر **${_gName}**.${note ? '\n📝 ملاحظة الإدارة: ' + note : ''}`).catch(() => {});
                     }
                 } catch {}
             }
@@ -17747,7 +17952,7 @@ ${embedScriptHtml}
                         .setColor(status === 'accepted' ? '#22c55e' : '#ef4444')
                         .setTitle('⚖️ قرار استئناف')
                         .addFields(
-                            { name: 'الحالة', value: status === 'accepted' ? '✅ قبول وفك الحظر' : '❌ رفض', inline: true },
+                            { name: 'الحالة', value: status === 'accepted' ? (_atype === 'timeout' ? '✅ قبول وإلغاء العزل' : _atype === 'warn' ? '✅ قبول وحذف التحذير' : '✅ قبول وفك الحظر') : '❌ رفض', inline: true },
                             { name: 'العضو', value: `<@${String(_row.user_id)}> \`${String(_row.user_id)}\``, inline: true },
                             { name: 'المراجع', value: `<@${String(req.session?.user?.id || 'unknown')}>`, inline: true },
                             { name: 'الملاحظة', value: note ? note.slice(0, 300) : '—', inline: false }
@@ -17759,6 +17964,76 @@ ${embedScriptHtml}
             console.error('[APPEAL] decide error:', e.message);
             return res.status(500).json({ success: false, error: 'حدث خطأ داخلي — جرّب لاحقاً وراقب السجلات.' });
         }
+    });
+
+    // 📋 Moderation Cases APIs + dashboard audit log (Phase A)
+    function _logDashboardAction(guildId, req, action, targetId, details) {
+        try { caseService.logDashboardAction(rawDb, guildId, req.session?.user?.id, req.session?.user?.username, action, targetId, details); } catch (e) {}
+    }
+    async function _caseTag(id) {
+        if (!id || id === 'AUTO') return id || '—';
+        const u = client?.users?.cache?.get(String(id));
+        if (u) return u.tag;
+        const f = await client?.users?.fetch(String(id)).catch(() => null);
+        return f ? f.tag : String(id);
+    }
+    app.get('/api/guild/:guildId/cases/:caseNo', requireGuildPermission, apiLimiter, async (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const guildId = req.params.guildId;
+            const caseNo = parseInt(req.params.caseNo, 10);
+            if (!Number.isInteger(caseNo) || caseNo < 1) return res.status(400).json({ success: false, error: 'رقم حالة غير صالح' });
+            const c = caseService.getCase(rawDb, guildId, caseNo);
+            if (!c) return res.status(404).json({ success: false, error: 'الحالة غير موجودة' });
+            c.target_tag = await _caseTag(c.target_id);
+            c.moderator_tag = await _caseTag(c.moderator_id);
+            return res.json({ success: true, case: c });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+    app.get('/api/guild/:guildId/cases', requireGuildPermission, apiLimiter, async (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const guildId = req.params.guildId;
+            const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 25));
+            const page = Math.max(1, Number(req.query.page) || 1);
+            const { rows, total } = caseService.listCases(rawDb, guildId, {
+                q: req.query.q ? String(req.query.q).slice(0, 40) : undefined,
+                action: req.query.action ? String(req.query.action) : undefined,
+                limit, offset: (page - 1) * limit,
+            });
+            for (const c of rows) { c.target_tag = await _caseTag(c.target_id); c.moderator_tag = await _caseTag(c.moderator_id); }
+            return res.json({ success: true, rows, total, page, limit });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+    app.post('/api/guild/:guildId/cases/:caseNo/edit', requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const guildId = req.params.guildId;
+            const caseNo = parseInt(req.params.caseNo, 10);
+            if (!Number.isInteger(caseNo) || caseNo < 1) return res.status(400).json({ success: false, error: 'رقم حالة غير صالح' });
+            const body = req.body || {};
+            const fields = {};
+            if (body.reason !== undefined) fields.reason = String(body.reason).slice(0, 1000);
+            if (body.notes !== undefined) fields.notes = String(body.notes).slice(0, 4000);
+            if (!Object.keys(fields).length) return res.status(400).json({ success: false, error: 'لا توجد تعديلات' });
+            const updated = caseService.editCase(rawDb, guildId, caseNo, fields);
+            if (!updated) return res.status(404).json({ success: false, error: 'الحالة غير موجودة' });
+            _logDashboardAction(guildId, req, 'case.edit', String(updated.target_id), 'case#' + caseNo + ' fields=' + Object.keys(fields).join(','));
+            return res.json({ success: true, case: updated });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+    app.post('/api/guild/:guildId/cases/:caseNo/note', requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const guildId = req.params.guildId;
+            const caseNo = parseInt(req.params.caseNo, 10);
+            const text = String((req.body || {}).text || '').slice(0, 1000).trim();
+            if (!Number.isInteger(caseNo) || caseNo < 1 || !text) return res.status(400).json({ success: false, error: 'بيانات غير صالحة' });
+            const updated = caseService.appendCaseNote(rawDb, guildId, caseNo, text, req.session?.user?.id);
+            if (!updated) return res.status(404).json({ success: false, error: 'الحال�� غير موجودة' });
+            _logDashboardAction(guildId, req, 'case.note_add', String(updated.target_id), 'case#' + caseNo);
+            return res.json({ success: true, case: updated });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
     });
 
     app.post('/api/guild/:guildId/upload-image', requireGuildPermission, express.json({ limit: '12mb' }), sensitiveActionLimiter, async (req, res) => {
@@ -18342,6 +18617,10 @@ ${embedScriptHtml}
             if (_mismatches.length) {
                 return res.json({ success: false, verified: true, mismatches: _mismatches.slice(0, 8), error: '❌ فشل حفظ بعض الحقول (' + _mismatches.length + '): ' + _mismatches.slice(0, 5).join('، ') + ' — أعد المحاولة أو انسخ هذه الرسالة للدعم.' });
             }
+            try {
+                const _vk = settings && typeof settings === 'object' ? Object.keys(settings).filter(k => k.startsWith('verification_') || k.startsWith('verify_') || k === 'unverified_role') : [];
+                if (_vk.length) _logDashboardAction(guildId, req, 'verification.settings_update', null, _vk.join(','));
+            } catch (e) {}
             res.json({ success: true, verified: true });
         } catch (e) {
             res.status(500).json({ success: false, error: 'حدث خطأ داخلي — جرّب لاحقاً وراقب السجلات.' });

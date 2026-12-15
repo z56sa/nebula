@@ -1021,3 +1021,38 @@ module.exports = {
     'economy.bank.withdraw_error': "{{E:error}} May naganap na error sa pag-withdraw.",
   },
 };
+
+// moderation.cases.* (Phase A): EN fallback copies for locales without translation yet
+try {
+  const _supCC = require("./locales").SUPPORTED;
+  const _casesEn = {
+  "moderation.cases.no_perm": "{{E:error}} You do not have permission to use this command.",
+  "moderation.cases.usage": "Usage: `/cases view @user` · `/cases browse` · `/cases case <number>`",
+  "moderation.cases.view_title": "{{E:logs}} Moderation history — {tag}",
+  "moderation.cases.view_row": "**#{no}** · {action} · <t:{ts}:R>\nReason: {reason}",
+  "moderation.cases.view_empty": "{{E:info}} No moderation cases found for **{tag}**.",
+  "moderation.cases.view_footer": "{count} case(s)",
+  "moderation.cases.browse_title": "{{E:logs}} Recent moderation cases",
+  "moderation.cases.browse_row": "**#{no}** · {action} · <@{target}> · <t:{ts}:R>\n{reason}",
+  "moderation.cases.browse_empty": "{{E:info}} No moderation cases yet.",
+  "moderation.cases.case_title": "{{E:shield}} Case #{no}",
+  "moderation.cases.case_not_found": "{{E:error}} Case #{no} was not found in this server.",
+  "moderation.cases.field_action": "Action",
+  "moderation.cases.field_target": "Member",
+  "moderation.cases.field_moderator": "Moderator",
+  "moderation.cases.field_reason": "Reason",
+  "moderation.cases.field_time": "When",
+  "moderation.cases.field_notes": "Internal notes",
+  "moderation.cases.field_expires": "Expires",
+  "moderation.cases.edit_done": "{{E:success}} Case #{no} updated.",
+  "moderation.cases.note_done": "{{E:success}} Note added to case #{no}.",
+  "moderation.cases.action_warn": "Warning",
+  "moderation.cases.action_timeout": "Timeout",
+  "moderation.cases.action_kick": "Kick",
+  "moderation.cases.action_ban": "Ban",
+  "moderation.cases.action_unban": "Unban",
+  "moderation.cases.expires_never": "Never",
+  "moderation.cases.notes_empty": "No internal notes yet."
+};
+  for (const _c of _supCC) { const _k = _c.toLowerCase(); if (_k === "en" || _k === "ar") continue; module.exports[_k] = Object.assign(module.exports[_k] || {}, _casesEn); }
+} catch (e) {}

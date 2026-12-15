@@ -6,6 +6,7 @@ const db = require('../../database');
 const embedUtil = require('../../utils/embed');
 const logger = require('../../utils/logger');
 const config = require('../../config.json');
+const caseService = require('../../services/caseService');
 
 // قفل لحظي ضد الضغط المزدوج: يمنع إنشاء تذكرتين بنفس اللحظة لنفس العضو
 const _ticketCreating = new Set();
@@ -563,18 +564,26 @@ module.exports = {
 
 
 
+      // 📝 تسجيل محاولات التحقق (Phase A)
+      const _logVerify = (result, method, detail) => {
+        try { caseService.logVerificationAttempt(db.db, interaction.guild.id, interaction.user.id, result, method, detail); } catch (e) {}
+      };
+
       // 2.4 نظام التحقق الأمني (Verification Button & Direct Role)
       if (interaction.isButton() && (interaction.customId === 'btn_start_verification' || interaction.customId === 'btn_quick_verify' || interaction.customId === 'verify_button' || interaction.customId === 'verify_member')) {
         const settings = db.getGuildSettings(interaction.guild.id);
         const roleId = settings.verify_role || settings.verification_role;
         if (!roleId) {
+          _logVerify('failed', settings.verification_type || 'button', 'no_role_configured');
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.no_role'), flags: 64 });
         }
         const verifiedRole = interaction.guild.roles.cache.get(roleId) || await interaction.guild.roles.fetch(roleId).catch(() => null);
         if (!verifiedRole) {
+          _logVerify('failed', settings.verification_type || 'button', 'role_missing');
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.role_missing'), flags: 64 });
         }
         if (interaction.member.roles.cache.has(verifiedRole.id)) {
+          _logVerify('success', settings.verification_type || 'button', 'already_verified');
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.already'), flags: 64 });
         }
 
@@ -582,6 +591,7 @@ module.exports = {
         if (settings.anti_alt_days && settings.anti_alt_days > 0) {
           const accountAgeDays = (Date.now() - interaction.user.createdTimestamp) / (1000 * 60 * 60 * 24);
           if (accountAgeDays < settings.anti_alt_days) {
+            _logVerify('blocked', settings.verification_type || 'button', 'anti_alt:' + settings.anti_alt_days + 'd');
             return interaction.reply({
               content: t(interaction.guildId, 'events.verify.young', { days: settings.anti_alt_days, age: Math.floor(accountAgeDays) }),
               flags: 64
@@ -642,6 +652,7 @@ module.exports = {
               }
             }
 
+            _logVerify('success', 'button', null);
             if (settings.log_channel) {
               const logCh = interaction.guild.channels.cache.get(settings.log_channel);
               if (logCh && logCh.isTextBased()) {
@@ -664,6 +675,7 @@ module.exports = {
               content: t(interaction.guildId, 'events.verify.done', { role: verifiedRole.name })
             });
           } catch (err) {
+            _logVerify('failed', 'button', 'role_error:' + String((err && err.message) || '').slice(0, 120));
             logger.error('فشل في إعطاء رتبة التحقق:', err);
             return interaction.editReply({ content: t(interaction.guildId, 'events.verify.role_error') });
           }
@@ -679,6 +691,7 @@ module.exports = {
         captchaSessions.delete(_tok);
         const settings = db.getGuildSettings(interaction.guild.id);
         if (!_sess || _sess.userId !== interaction.user.id || _sess.guildId !== interaction.guild.id || _sess.expires < Date.now()) {
+          _logVerify('expired', (_sess && _sess.type) || 'unknown', 'session_expired');
           return interaction.editReply({ content: E.timeout + E.timeout + ' انتهت صلاحية الكابتشا أو صارت غير صالحة — اضغط زر التحقق من جديد.' });
         }
         const isCode = _sess.type === 'code';
@@ -701,6 +714,7 @@ module.exports = {
                 }
               }
 
+              _logVerify('success', isCode ? 'code' : 'captcha', null);
               if (settings.log_channel) {
                 const logCh = interaction.guild.channels.cache.get(settings.log_channel);
                 if (logCh && logCh.isTextBased()) {
@@ -723,10 +737,12 @@ module.exports = {
                 content: t(interaction.guildId, 'events.verify.correct', { member: interaction.member })
               });
             } catch {
+              _logVerify('failed', isCode ? 'code' : 'captcha', 'role_error');
               return interaction.editReply({ content: t(interaction.guildId, 'events.verify.role_error2') });
             }
           }
         } else {
+          _logVerify('failed', isCode ? 'code' : 'captcha', 'wrong_answer');
           return interaction.editReply({
             content: t(interaction.guildId, 'events.verify.wrong')
           });

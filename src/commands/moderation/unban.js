@@ -3,12 +3,14 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('disc
 const db = require('../../database');
 const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
+const caseService = require('../../services/caseService');
 
 async function doUnbanOneInteraction(interaction, lang) {
   const userId = interaction.options.getString('userid');
   try {
     await interaction.guild.bans.remove(userId, t(lang, 'moderation.unban.audit_by', { tag: interaction.user.tag }));
     if (db.removeTempBan) db.removeTempBan(interaction.guild.id, userId);
+    caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'unban', targetId: userId, moderatorId: interaction.user.id, reason: t(lang, 'moderation.unban.audit_by', { tag: interaction.user.tag }), settings: db.getGuildSettings(interaction.guild.id) });
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.success)
@@ -104,6 +106,7 @@ module.exports = {
     try {
       await message.guild.bans.remove(userId, t(lang, 'moderation.unban.audit_by', { tag: message.author.tag }));
       if (db.removeTempBan) db.removeTempBan(message.guild.id, userId);
+      caseService.recordCase(db.db, { guildId: message.guild.id, action: 'unban', targetId: userId, moderatorId: message.author.id, reason: t(lang, 'moderation.unban.audit_by', { tag: message.author.tag }), settings: db.getGuildSettings(message.guild.id) });
       const embed = new EmbedBuilder()
         .setColor(config.colors.success)
         .setTitle(t(lang, 'moderation.unban.title'))
