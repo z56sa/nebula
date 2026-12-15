@@ -14904,7 +14904,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">نوع التحقق</label>
-                                    <select name="verification_type" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
+                                    <select name="verification_type" onchange="fetch('/api/guild/${guild.id}/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({verification_type:this.value})})" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
                                         <option value="button" ${String(settings.verification_type || 'button') === 'button' ? 'selected' : ''}>زر فوري بضغطة واحدة</option>
                                         <option value="captcha" ${String(settings.verification_type || '') === 'captcha' ? 'selected' : ''}>كابتشا حسابية ضد البوتات</option>
                                         <option value="code" ${String(settings.verification_type || '') === 'code' ? 'selected' : ''}>كود نصي عشوائي</option>
@@ -18087,7 +18087,10 @@ ${embedScriptHtml}
             }
             const verifiedRole = guild.roles.cache.get(roleId) || await guild.roles.fetch(roleId).catch(() => null);
             if (!verifiedRole) return res.status(400).json({ success: false, error: 'رتبة التحقق غير موجودة في السيرفر' });
-            const vType = settings.verification_type || 'button';
+            const vType = (req.body && ['button', 'captcha', 'code'].includes(req.body.verification_type)) ? req.body.verification_type : (settings.verification_type || 'button');
+            if (req.body?.verification_type && req.body.verification_type !== settings.verification_type) {
+                try { database.updateGuildSettings(guildId, { verification_type: vType }); } catch {}
+            }
             const customMessage = settings.verification_message || 'اضغط زر التحقق بالأسفل لتفعيل عضويتك في السيرفر.';
             const embed = new EmbedBuilder()
                 .setColor('#2ed573')
