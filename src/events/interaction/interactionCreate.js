@@ -578,6 +578,7 @@ module.exports = {
         const settings = db.getGuildSettings(interaction.guild.id);
         const roleId = caseService.resolveVerifiedRoleId(settings);
         try { logger.info('[VERIFY] button=' + interaction.customId + ' user=' + interaction.user.id + ' type=' + (settings.verification_type || 'button') + ' roleId=' + roleId); } catch (e) {}
+        _logVerify('stage1', settings.verification_type || 'button', 'roleId=' + roleId + ' cacheHit=' + !!interaction.guild.roles.cache.get(roleId) + ' member=' + (!!interaction.member) + ' memberRoles=' + (interaction.member ? interaction.member.roles.cache.size : 'null'));
         if (!roleId) {
           _logVerify('failed', settings.verification_type || 'button', 'no_role_configured v=' + settings.verification_role + ' legacy=' + settings.verify_role);
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.no_role'), flags: 64 });
@@ -640,7 +641,9 @@ module.exports = {
             .setMinLength(1)
             .setMaxLength(3);
           modal.addComponents(new ActionRowBuilder().addComponents(captchaInput));
+          _logVerify('stage2', 'captcha', 'before_showModal');
           try { await interaction.showModal(modal); } catch (e) { _logVerify('failed', 'captcha', 'modal_error code=' + ((e && e.code) || '?') + ':' + String((e && e.message) || '').slice(0, 100)); return interaction.reply({ content: t(interaction.guildId, 'events.verify.role_error2'), flags: 64 }).catch(() => {}); }
+          _logVerify('stage3', 'captcha', 'after_showModal');
           return;
         } else if (settings.verification_type === 'code') {
           const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -662,7 +665,9 @@ module.exports = {
             .setMinLength(5)
             .setMaxLength(5);
           modal.addComponents(new ActionRowBuilder().addComponents(codeInput));
+          _logVerify('stage2', 'code', 'before_showModal');
           try { await interaction.showModal(modal); } catch (e) { _logVerify('failed', 'code', 'modal_error code=' + ((e && e.code) || '?') + ':' + String((e && e.message) || '').slice(0, 100)); return interaction.reply({ content: t(interaction.guildId, 'events.verify.role_error2'), flags: 64 }).catch(() => {}); }
+          _logVerify('stage3', 'code', 'after_showModal');
           return;
         } else {
           await interaction.deferReply({ flags: 64 }).catch(() => { });
