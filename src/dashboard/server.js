@@ -18099,6 +18099,7 @@ ${embedScriptHtml}
                 )
                 .setFooter({ text: 'Nebula Verification System' })
                 .setTimestamp();
+            const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
             const row = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setCustomId('btn_start_verification').setLabel('تحقق').setStyle(ButtonStyle.Success)
             );
