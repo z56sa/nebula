@@ -14924,7 +14924,36 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <textarea name="verification_message" rows="3" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right" placeholder="نص رسالة التحقق داخل البانر...">${escHtml(settings.verification_message || '')}</textarea>
                             </div>
                             <p class="text-[11px] text-gray-500 text-right">تفعيل النظام من مفتاح «تفعيل القسم» بالأعلى — الفشل المتكرر والجلسات المنتهية تُسجّل بالجدول بالأسفل.</p>
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button type="button" id="verifyPublishBtn" class="px-4 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow">نشر بانر التحقق في القناة المختارة</button>
+                                <span id="verifyPublishStatus" class="text-[11px] text-white/50"></span>
+                            </div>
                         </div>
+                        <script>
+                        (function() {
+                            var GID = '${guildId}';
+                            var btn = document.getElementById('verifyPublishBtn');
+                            var st = document.getElementById('verifyPublishStatus');
+                            if (!btn) return;
+                            btn.addEventListener('click', function() {
+                                var sel = document.getElementById('verification_channel');
+                                var chId = sel ? sel.value : '';
+                                if (!chId) { if (st) st.textContent = 'اختر قناة البانر أولاً ثم احفظ الإعدادات'; return; }
+                                btn.disabled = true;
+                                if (st) st.textContent = 'جارٍ النشر...';
+                                fetch('/api/guild/' + GID + '/verification/publish', {
+                                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channelId: chId })
+                                }).then(function(r) { return r.json(); }).then(function(d) {
+                                    btn.disabled = false;
+                                    if (d && d.success) { if (st) { st.textContent = 'تم نشر البانر بنجاح في القناة.'; st.className = 'text-[11px] text-emerald-400 font-bold'; } }
+                                    else { if (st) { st.textContent = 'فشل النشر: ' + ((d && d.error) || 'خطأ غير معروف'); st.className = 'text-[11px] text-rose-400 font-bold'; } }
+                                }).catch(function() {
+                                    btn.disabled = false;
+                                    if (st) st.textContent = 'تعذر الاتصال بالخادم';
+                                });
+                            });
+                        })();
+                        </script>
 
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl space-y-4">
                             <h4 class="font-black text-white text-sm">سجل محاولات التحقق الأخيرة</h4>
@@ -18034,6 +18063,51 @@ ${embedScriptHtml}
             _logDashboardAction(guildId, req, 'case.note_add', String(updated.target_id), 'case#' + caseNo);
             return res.json({ success: true, case: updated });
         } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+
+    app.post('/api/guild/:guildId/verification/publish', requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const guildId = req.params.guildId;
+            const settings = database.getGuildSettings ? (database.getGuildSettings(guildId) || {}) : {};
+            const channelId = String((req.body && req.body.channelId) || settings.verification_channel || '');
+            const roleId = settings.verification_role || settings.verify_role;
+            if (!channelId) return res.status(400).json({ success: false, error: 'اختر قناة بانر التحقق أولاً' });
+            if (!roleId) return res.status(400).json({ success: false, error: 'اختر رتبة المُتحقق منهم أولاً' });
+            const guild = client?.guilds?.cache?.get(guildId) || await client?.guilds?.fetch(guildId).catch(() => null);
+            if (!guild) return res.status(404).json({ success: false, error: 'البوت غير موجود في هذا السيرفر' });
+            const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+            if (!channel || !channel.isTextBased()) return res.status(400).json({ success: false, error: 'القناة غير موجودة أو ليست نصية' });
+            const me = guild.members.me;
+            if (me) {
+                const perms = channel.permissionsFor(me);
+                if (perms && !perms.has(['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
+                    return res.status(400).json({ success: false, error: 'البوت يحتاج صلاحيات عرض القناة وإرسال الرسائل والتضمينات (Embed Links) في القناة المختارة' });
+                }
+            }
+            const verifiedRole = guild.roles.cache.get(roleId) || await guild.roles.fetch(roleId).catch(() => null);
+            if (!verifiedRole) return res.status(400).json({ success: false, error: 'رتبة التحقق غير موجودة في السيرفر' });
+            const vType = settings.verification_type || 'button';
+            const customMessage = settings.verification_message || 'اضغط زر التحقق بالأسفل لتفعيل عضويتك في السيرفر.';
+            const embed = new EmbedBuilder()
+                .setColor('#2ed573')
+                .setTitle('التحقق من الأعضاء — ' + guild.name)
+                .setDescription(customMessage)
+                .addFields(
+                    { name: 'الرتبة الممنوحة', value: '<@&' + verifiedRole.id + '>', inline: true },
+                    { name: 'نوع التحقق', value: vType === 'captcha' ? 'كابتشا حسابية' : vType === 'code' ? 'كود نصي' : 'زر فوري', inline: true }
+                )
+                .setFooter({ text: 'Nebula Verification System' })
+                .setTimestamp();
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId('btn_start_verification').setLabel('تحقق').setStyle(ButtonStyle.Success)
+            );
+            await channel.send({ embeds: [embed], components: [row] });
+            _logDashboardAction(guildId, req, 'verification.publish', channelId, 'type=' + vType);
+            return res.json({ success: true });
+        } catch (e) {
+            return res.status(500).json({ success: false, error: 'حدث خطأ داخلي أثناء نشر البانر' });
+        }
     });
 
     app.post('/api/guild/:guildId/upload-image', requireGuildPermission, express.json({ limit: '12mb' }), sensitiveActionLimiter, async (req, res) => {
