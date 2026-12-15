@@ -1204,16 +1204,6 @@ module.exports = function (app, client) {
                     <button type="button" class="btn btn-soft" id="spa2faBtn"><span>${_2faEnabled ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين'}</span></button>
                 </div>
 
-                <div class="panel priv-logout">
-                    <div>
-                        <b>مفاتيح المرور</b>
-                        <small>سجّل دخولك ببصمة أو وجه جهازك بدل رمز التحقق.</small>
-                        <div id="spaPkList" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
-                        <p class="spa-msg hidden" id="spaPkMsg" role="status"></p>
-                    </div>
-                    <button type="button" class="btn btn-soft" id="spaPkAddBtn"><span>إضافة مفتاح مرور</span></button>
-                </div>
-
 
             </section>
         </main>
