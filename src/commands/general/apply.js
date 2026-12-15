@@ -131,7 +131,7 @@ function openModalForApp(interaction, app) {
 
   const modal = new ModalBuilder()
     .setCustomId(`modal_submit_app_${app.id}`)
-    .setTitle(`${E.applications} ${app.title.slice(0, 40)}`);
+    .setTitle(String(app.title || '').slice(0, 45));
 
   const fields = questions.slice(0, 5).map((q, i) => {
     const qText = typeof q === 'object' ? (q.text || t(guildId, "general.apply.modal_fallback_label", { n: i + 1 })) : String(q);

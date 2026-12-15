@@ -476,12 +476,12 @@ module.exports = {
 
         const modal = new ModalBuilder()
           .setCustomId(`modal_sugg_${actionType}_${interaction.message.id}`)
-          .setTitle(modalTitle);
+          .setTitle(String(modalTitle).replace(/<a?:[^>]+>/g, '').trim().slice(0, 45));
 
         const isRequired = actionType === 'reject';
         const reasonInput = new TextInputBuilder()
           .setCustomId('sugg_decision_reason')
-          .setLabel(actionType === 'accept' ? t(interaction.guildId, 'suggest.modal.label_accept') : (actionType === 'reject' ? t(interaction.guildId, 'suggest.modal.label_reject') : t(interaction.guildId, 'suggest.modal.label_consider')))
+          .setLabel(String(actionType === 'accept' ? t(interaction.guildId, 'suggest.modal.label_accept') : (actionType === 'reject' ? t(interaction.guildId, 'suggest.modal.label_reject') : t(interaction.guildId, 'suggest.modal.label_consider'))).replace(/<a?:[^>]+>/g, '').trim().slice(0, 45))
           .setStyle(TextInputStyle.Paragraph)
           .setPlaceholder(actionType === 'accept' ? t(interaction.guildId, 'suggest.modal.ph_accept') : (actionType === 'reject' ? t(interaction.guildId, 'suggest.modal.ph_reject') : t(interaction.guildId, 'suggest.modal.ph_consider')))
           .setRequired(isRequired)
@@ -569,6 +569,7 @@ module.exports = {
 
 
       // 📝 تسجيل محاولات التحقق (Phase A)
+      const _modalText = (s) => String(s || '').replace(/<a?:[^>]+>/g, '').trim().slice(0, 45);
       const _logVerify = (result, method, detail) => {
         try { caseService.logVerificationAttempt(db.db, interaction.guild.id, interaction.user.id, result, method, detail); } catch (e) {}
       };
@@ -631,10 +632,10 @@ module.exports = {
           _pruneCaptchaSessions();
           const modal = new ModalBuilder()
             .setCustomId(`captcha_verify_${_tok}`)
-            .setTitle(t(interaction.guildId, 'events.verify.captcha_title'));
+            .setTitle(_modalText(t(interaction.guildId, 'events.verify.captcha_title')));
           const captchaInput = new TextInputBuilder()
             .setCustomId('captcha_answer')
-            .setLabel(t(interaction.guildId, 'events.verify.captcha_label', { a: num1, b: num2 }))
+            .setLabel(_modalText(t(interaction.guildId, 'events.verify.captcha_label', { a: num1, b: num2 })))
             .setStyle(TextInputStyle.Short)
             .setPlaceholder(t(interaction.guildId, 'events.verify.captcha_ph'))
             .setRequired(true)
@@ -655,10 +656,10 @@ module.exports = {
           _pruneCaptchaSessions();
           const modal = new ModalBuilder()
             .setCustomId(`code_verify_${_tok}`)
-            .setTitle(t(interaction.guildId, 'events.verify.code_title'));
+            .setTitle(_modalText(t(interaction.guildId, 'events.verify.code_title')));
           const codeInput = new TextInputBuilder()
             .setCustomId('code_answer')
-            .setLabel(t(interaction.guildId, 'events.verify.code_label', { code }))
+            .setLabel(_modalText(t(interaction.guildId, 'events.verify.code_label', { code })))
             .setStyle(TextInputStyle.Short)
             .setPlaceholder(code)
             .setRequired(true)
@@ -2007,7 +2008,7 @@ module.exports = {
         try {
           const modal = new ModalBuilder()
             .setCustomId(`modal_review_${rating}_${ticketId}_${staffId}_${guildId || '0'}`.slice(0, 100))
-            .setTitle(String(t(_tLang, 'events.ticket.rate_title', { rating })).slice(0, 45));
+            .setTitle(_modalText(t(_tLang, 'events.ticket.rate_title', { rating })));
 
           const commentInput = new TextInputBuilder()
             .setCustomId('review_comment')
@@ -2106,7 +2107,7 @@ module.exports = {
 
         const modal = new ModalBuilder()
           .setCustomId(`modal_submit_app_${app.id}`)
-          .setTitle(`${E.applications} ${app.title.slice(0, 40)}`);
+          .setTitle(String(app.title || '').slice(0, 45));
 
         questions.slice(0, 5).forEach((q, idx) => {
           const qText = typeof q === 'object' ? (q.text || t(interaction.guildId, 'events.app.q_default', { n: idx + 1 })) : String(q);
@@ -2321,7 +2322,7 @@ module.exports = {
 
         const modal = new ModalBuilder()
           .setCustomId(`modal_reject_reason_${subId}`)
-          .setTitle(t(interaction.guildId, 'events.app.reject_title'));
+          .setTitle(_modalText(t(interaction.guildId, 'events.app.reject_title')));
 
         const reasonInput = new TextInputBuilder()
           .setCustomId('reject_reason')
