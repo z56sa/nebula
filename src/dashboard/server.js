@@ -3055,6 +3055,24 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     });
 
     // ✅ Lazy-load: API يُرجع بطاقات الخلفيات عند الطلب فقط (بدل توليدها في كل تحميل للصفحة)
+    app.post('/api/user/privacy', express.json(), (req, res) => {
+        try {
+            const user = req.session?.user;
+            if (!user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const _dbMod = require('../database');
+            const db = _dbMod.db || _dbMod;
+            try { db.prepare('CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, wallpaper_url TEXT)').run(); } catch {}
+            for (const col of ['hide_coins', 'hide_xp', 'hide_balance']) {
+                try { db.prepare(`ALTER TABLE user_profiles ADD COLUMN ${col} INTEGER DEFAULT 0`).run(); } catch {}
+            }
+            const hideCoins = req.body?.hide_coins ? 1 : 0;
+            const hideXp = req.body?.hide_xp ? 1 : 0;
+            const hideBalance = req.body?.hide_balance ? 1 : 0;
+            db.prepare('INSERT INTO user_profiles (user_id, hide_coins, hide_xp, hide_balance) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET hide_coins = excluded.hide_coins, hide_xp = excluded.hide_xp, hide_balance = excluded.hide_balance').run(user.id, hideCoins, hideXp, hideBalance);
+            res.json({ success: true });
+        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+    });
+
     app.get('/api/user/wallpapers', (req, res) => {
         try {
             const user = req.session?.user;
