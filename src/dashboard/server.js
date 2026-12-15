@@ -6332,7 +6332,10 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 'staff_system': 'نظام الإدارة · Staff System',
             };
 
-            let title = sectionTitles[section] || 'لوحة الإعدادات ⚙️';
+            const sectionIcons = { overview: 'overview', appearance: 'customize', settings: 'general', analytics: 'stats', stats: 'stats', general: 'commands', commands: 'commands', moderation: 'moderation', levels: 'levels', welcome: 'welcome', autoroles: 'autoroles', giveaways: 'giveaway', games: 'fun', invites: 'invite', roleshop: 'roleshop', store: 'roleshop', embed: 'embed', autoresponder: 'autoreply', applications: 'applications', suggestions: 'suggestions', protection: 'antinuke', whitelist: 'whitelist', 'protection-logs': 'securitylogs', automod: 'automod', antiraid: 'antiraid', 'staff-activity': 'staffactivity', tempvoice: 'clock', boost: 'boost', colors: 'colors', logs: 'logs', tickets: 'ticket', economy: 'economy', broadcast: 'megaphone', help: 'commandlist', staff_system: 'staffactivity' };
+            const sectionIconId = sectionIcons[section] || 'general';
+            const sectionIconSvg = '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><use href="/icons/nova.svg#n-' + sectionIconId + '"/></svg>';
+            let title = sectionTitles[section] || 'لوحة الإعدادات';
 
             const guildTextChannels = botGuild ? Array.from(botGuild.channels.cache.values()).filter(c => c.type === 0 || c.type === 5) : [];
             const guildVoiceChannels = botGuild ? Array.from(botGuild.channels.cache.values()).filter(c => c.type === 2) : [];
@@ -6541,15 +6544,15 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 return !(s === '0' || s === 'false' || s === 'off');
             };
             const _sysList = [
-                { sec: 'levels', label: 'المستويات', desc: 'مستويات والترتيب', icon: '📈', on: _sysOn('leveling_enabled', true) },
-                { sec: 'analytics', label: 'متصدرو السيرفر', desc: 'أعلى الأعضاء نشاطاً', icon: '🏆', on: true },
-                { sec: 'autoresponder', label: 'الرد التلقائي', desc: 'ردود جاهزة على الكلمات', icon: '💬', on: _sysOn('autoresponder_enabled', (autoRespondersList || []).length > 0) },
-                { sec: 'embed', label: 'الإيمبدات', desc: 'رسائل وبطاقات مخصصة', icon: '🧱', on: true },
-                { sec: 'autoroles', label: 'الرتب التلقائية', desc: 'رتب تُمنح تلقائياً', icon: '🎖️', on: _sysOn('autoroles_enabled') },
-                { sec: 'logs', label: 'سجل السيرفر', desc: 'سجل الأحداث والعمليات', icon: '🗂️', on: _sysOn('logs_enabled', !!(settings && settings.log_channel)) },
-                { sec: 'welcome', label: 'الترحيب والمغادرة', desc: 'رسائل عند الدخول والخروج', icon: '👋', on: _sysOn('welcome_enabled', !!(settings && settings.welcome_channel)) },
-                { sec: 'tickets', label: 'التذاكر', desc: 'نظام دعم متكامل', icon: '🎫', on: _sysOn('ticket_enabled', !!settings.ticket_enabled) },
-                { sec: 'giveaways', label: 'قيف أواي', desc: 'سحوبات وجوائز', icon: '🎁', on: _sysOn('giveaways_enabled') }
+                { sec: 'levels', label: 'المستويات', desc: 'مستويات والترتيب', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg>', on: _sysOn('leveling_enabled', true) },
+                { sec: 'analytics', label: 'متصدرو السيرفر', desc: 'أعلى الأعضاء نشاطاً', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg>', on: true },
+                { sec: 'autoresponder', label: 'الرد التلقائي', desc: 'ردود جاهزة على الكلمات', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-autoreply"/></svg>', on: _sysOn('autoresponder_enabled', (autoRespondersList || []).length > 0) },
+                { sec: 'embed', label: 'الإيمبدات', desc: 'رسائل وبطاقات مخصصة', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-embed"/></svg>', on: true },
+                { sec: 'autoroles', label: 'الرتب التلقائية', desc: 'رتب تُمنح تلقائياً', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg>', on: _sysOn('autoroles_enabled') },
+                { sec: 'logs', label: 'سجل السيرفر', desc: 'سجل الأحداث والعمليات', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg>', on: _sysOn('logs_enabled', !!(settings && settings.log_channel)) },
+                { sec: 'welcome', label: 'الترحيب والمغادرة', desc: 'رسائل عند الدخول والخروج', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg>', on: _sysOn('welcome_enabled', !!(settings && settings.welcome_channel)) },
+                { sec: 'tickets', label: 'التذاكر', desc: 'نظام دعم متكامل', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg>', on: _sysOn('ticket_enabled', !!settings.ticket_enabled) },
+                { sec: 'giveaways', label: 'قيف أواي', desc: 'سحوبات وجوائز', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg>', on: _sysOn('giveaways_enabled') }
             ];
 
             const _ovTop = Math.max(1, ...guildLeaderboardUsers.map(u => Number(u.total_xp || 0)));
@@ -6765,7 +6768,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 <span class="block truncate text-[12.5px] font-bold text-white">${s.label}</span>
                 <span class="block truncate text-[10.5px] text-white/35">${s.desc}</span>
             </span>
-            <span class="shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-bold" style="border-color:${s.on ? 'rgba(52,211,153,.28)' : 'rgba(255,255,255,.08)'};background:${s.on ? 'rgba(16,185,129,.08)' : 'rgba(255,255,255,.025)'};color:${s.on ? '#6ee7b7' : 'rgba(255,255,255,.35)'}">${s.on ? 'مفعّل' : 'متوقف'}</span>
+            <span class="shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-bold" style="border-color:${s.on ? 'rgba(52,211,153,.28)' : 'rgba(255,255,255,.08)'};background:${s.on ? 'rgba(16,185,129,.08)' : 'rgba(255,255,255,.025)'};color:${s.on ? '#6ee7b7' : 'rgba(255,255,255,.35)'}">${s.on ? '<svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> مفعّل' : 'متوقف'}</span>
         </a>`).join('')}
     </div>
 </section>
@@ -6810,7 +6813,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         </div>
         <div class="flex-1 relative">
             <input type="text" id="cmdSearchInput" placeholder="...ابحث عن أمر" oninput="window.searchCommands()" class="w-full bg-[#0b1322] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none text-right pr-10">
-            <span class="absolute right-3 top-2.5 text-white">🔍</span>
+            <span class="absolute right-3 top-2 text-white"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg></span>
         </div>
     </div>
 
@@ -6820,7 +6823,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         <!-- Sidebar: Categories -->
         <div class="lg:col-span-1 space-y-1.5 bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl h-fit max-h-[750px] overflow-y-auto">
             <div class="flex items-center justify-end gap-1.5 text-xs font-black text-white px-2 py-1.5 border-b border-blue-500/20 mb-1 sticky top-0 bg-[#0b1322] z-10">
-                <span>الأقسام والأنظمة</span><span>📁</span>
+                <span>الأقسام والأنظمة</span><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg></span>
             </div>
             <button type="button" id="btnCatAll" onclick="window.switchCmdCategory('all')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer">
                 <span id="badgeCatAll" class="px-2 py-0.5 bg-white/20 text-white rounded-lg text-[10px] font-mono">98/98</span>
@@ -6930,9 +6933,9 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
 (function() {
     var DB = {
         general: { title: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0639\u0627\u0645\u0629', desc: '\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0648\u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621 \u0648\u0627\u0644\u0633\u064a\u0631\u0641\u0631', icon: '\u2699\ufe0f', items: [
-            { name: '/add-autoline-channel', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u062e\u0637 \u062a\u0644\u0642\u0627\u0626\u064a', badge: '', icon: '\ud83d\udce2' },
+            { name: '/add-autoline-channel', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u062e\u0637 \u062a\u0644\u0642\u0627\u0626\u064a', badge: '', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg>' },
             { name: '/add-nadeko-room', desc: '\u0627\u0636\u0627\u0641\u0629 \u0631\u0648\u0645 \u0644\u062a\u0641\u0639\u064a\u0644 \u062e\u0627\u0635\u064a\u0629 \u0646\u0627\u062f\u064a\u0643\u0648', badge: '', icon: '\ud83e\udd16' },
-            { name: '/avatar', desc: '\u0639\u0631\u0636 \u0635\u0648\u0631\u0629 \u062d\u0633\u0627\u0628\u0643 \u0623\u0648 \u062d\u0633\u0627\u0628 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '\ud83d\uddbc\ufe0f' },
+            { name: '/avatar', desc: '\u0639\u0631\u0636 \u0635\u0648\u0631\u0629 \u062d\u0633\u0627\u0628\u0643 \u0623\u0648 \u062d\u0633\u0627\u0628 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '<svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-avatar"/></svg>' },
             { name: '/banner', desc: '\u0639\u0631\u0636 \u0628\u0646\u0631 \u062d\u0633\u0627\u0628\u0643 \u0623\u0648 \u062d\u0633\u0627\u0628 \u0639\u0636\u0648 \u0622\u062e\u0631', badge: '', icon: '\ud83c\udfa8' },
             { name: '/come', desc: '\u0637\u0644\u0628 \u0642\u062f\u0648\u0645 \u0639\u0636\u0648 \u0644\u0644\u0631\u0648\u0645 \u0627\u0644\u062d\u0627\u0644\u064a', badge: '', icon: '\ud83d\udc4b' },
             { name: '/copy-emoji', desc: '\u0646\u0633\u062e \u0625\u064a\u0645\u0648\u062c\u064a \u0648\u0625\u0636\u0627\u0641\u062a\u0647 \u0644\u0644\u0633\u064a\u0631\u0641\u0631', badge: '', icon: '\ud83d\ude03' },
@@ -7017,7 +7020,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             { name: '/remind', desc: 'تذكير شخصي مجدول بعد دقائق', badge: 'Economy', icon: '⏰' },
             { name: '/work', desc: '\u0627\u0639\u0645\u0644 \u0644\u062a\u0643\u0633\u0628 Star Coin', badge: '', icon: '\ud83d\udcbc' }
         ]},
-        autoroles: { title: '\u0627\u0644\u0631\u062a\u0628 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0625\u0639\u0637\u0627\u0621 \u0627\u0644\u0631\u062a\u0628 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0623\u0648 \u0627\u0644\u062a\u0641\u0627\u0639\u0644', icon: '\ud83c\udf96\ufe0f', items: [
+        autoroles: { title: '\u0627\u0644\u0631\u062a\u0628 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0625\u0639\u0637\u0627\u0621 \u0627\u0644\u0631\u062a\u0628 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0623\u0648 \u0627\u0644\u062a\u0641\u0627\u0639\u0644', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg>', items: [
             { name: '/set-autorole', desc: '\u062a\u0639\u064a\u064a\u0646 \u0627\u0644\u0631\u062a\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621 \u0627\u0644\u062c\u062f\u062f', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' },
             { name: '/reaction-role', desc: '\u0625\u0646\u0634\u0627\u0621 \u0631\u0633\u0627\u0644\u0629 \u0625\u0639\u0637\u0627\u0621 \u0631\u062a\u0628\u0629 \u0628\u0632\u0631 \u062a\u0641\u0627\u0639\u0644\u064a', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udf96\ufe0f' },
             { name: '/new-panel', desc: '\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0646\u0644 \u0631\u062a\u0628 \u062c\u062f\u064a\u062f', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83d\udd18' },
@@ -7055,7 +7058,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         automod: { title: '\u0627\u0644\u0631\u0642\u0627\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629', desc: '\u0645\u0646\u0638\u0648\u0645\u0629 AutoMod \u0644\u0645\u0646\u0639 \u0627\u0644\u0633\u0628 \u0648\u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u0633\u0628\u0627\u0645', icon: '\ud83e\udd16', items: [
             { name: '/automod', desc: '\u0625\u062f\u0627\u0631\u0629 \u0648\u062a\u062e\u0635\u064a\u0635 \u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u0631\u0642\u0627\u0628\u0629 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0627\u0644\u0630\u0643\u064a\u0629 (Auto-Mod)', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\u2699\ufe0f' }
         ]},
-        tempvoice: { title: '\u0627\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0645\u0624\u0642\u062a\u0629', desc: '\u0625\u0646\u0634\u0627\u0621 \u0648\u062a\u062e\u0635\u064a\u0635 \u0631\u0648\u0645\u0627\u062a \u0635\u0648\u062a\u064a\u0629 \u0645\u0624\u0642\u062a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621', icon: '\ud83d\udd52', items: [
+        tempvoice: { title: '\u0627\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0645\u0624\u0642\u062a\u0629', desc: '\u0625\u0646\u0634\u0627\u0621 \u0648\u062a\u062e\u0635\u064a\u0635 \u0631\u0648\u0645\u0627\u062a \u0635\u0648\u062a\u064a\u0629 \u0645\u0624\u0642\u062a\u0629 \u0644\u0644\u0623\u0639\u0636\u0627\u0621', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voicechannels"/></svg>', items: [
             { name: '/set-tempvoice', desc: '\u062a\u0639\u064a\u064a\u0646 \u0631\u0648\u0645 \u0627\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0635\u0648\u062a\u064a\u0629 \u0627\u0644\u0645\u0624\u0642\u062a\u0629', badge: '\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0625\u062f\u0627\u0631\u064a\u0629', icon: '\ud83c\udfa4' }
         ]},
         admin: { title: '\u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a', desc: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0648\u0645\u062a\u0627\u0628\u0639\u0629 \u0637\u0627\u0642\u0645 \u0627\u0644\u0625\u062f\u0627\u0631\u0629', icon: '\u2699\ufe0f', items: [
@@ -8422,7 +8425,7 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
             } else if (section === 'broadcast' || section === 'announcements') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
                         <div class="bg-[#0b1322] border border-blue-500/20 p-8 rounded-3xl text-center space-y-4 shadow-xl">
-                            <div class="w-16 h-16 rounded-2xl bg-rose-600/20 text-rose-400 border border-rose-500/30 flex items-center justify-center text-3xl mx-auto shadow-lg">🚫</div>
+                            <div class="w-16 h-16 rounded-2xl bg-rose-600/20 text-white border border-rose-500/30 flex items-center justify-center text-3xl mx-auto shadow-lg"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg></div>
                             <h3 class="font-black text-white text-lg">تم إيقاف وحذف نظام الإعلانات والبرودكاست</h3>
                             <p class="text-white text-xs max-w-md mx-auto leading-relaxed">تم إزالة هذا القسم بالكامل من البوت بناءً على طلبكم. يمكنك استخدام رسائل الأمبد أو باقي الميزات لإدارة سيرفرك.</p>
                             <div class="pt-2">
@@ -14255,7 +14258,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                                 </a>
                             </div>
                             <div class="text-right">
-                                <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span>لوحة الإحصائيات والتحليلات المتقدمة</span><span>📊</span></h4>
+                                <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span>لوحة الإحصائيات والتحليلات المتقدمة</span><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg></span></h4>
                                 <p class="text-white text-xs mt-0.5">تحليل شامل لحركة السيرفر ونموه وتوزيع الأعضاء والقنوات</p>
                             </div>
                         </div>
@@ -14263,22 +14266,22 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                         <!-- Top Metric Cards -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-[#0b1322] border border-blue-500/20 hover:border-blue-500/20 p-5 rounded-3xl text-center space-y-1 shadow-xl transition">
-                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg mx-auto mb-2">👥</div>
+                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-white flex items-center justify-center text-lg mx-auto mb-2"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg></div>
                                 <span class="text-3xl font-black text-white font-mono">${totalMembers}</span>
                                 <span class="text-xs font-bold text-white block">إجمالي الأعضاء</span>
                             </div>
                             <div class="bg-[#0b1322] border border-blue-500/20 hover:border-blue-500/20 p-5 rounded-3xl text-center space-y-1 shadow-xl transition">
-                                <div class="w-10 h-10 rounded-2xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-lg mx-auto mb-2">💬</div>
+                                <div class="w-10 h-10 rounded-2xl bg-emerald-600/20 text-white flex items-center justify-center text-lg mx-auto mb-2"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></div>
                                 <span class="text-3xl font-black text-emerald-400 font-mono">${textChCount}</span>
                                 <span class="text-xs font-bold text-white block">القنوات النصية</span>
                             </div>
                             <div class="bg-[#0b1322] border border-blue-500/20 hover:border-blue-500/20 p-5 rounded-3xl text-center space-y-1 shadow-xl transition">
-                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-lg mx-auto mb-2">🔊</div>
+                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-white flex items-center justify-center text-lg mx-auto mb-2"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voicechannels"/></svg></div>
                                 <span class="text-3xl font-black text-blue-400 font-mono">${voiceChCount}</span>
                                 <span class="text-xs font-bold text-white block">القنوات الصوتية</span>
                             </div>
                             <div class="bg-[#0b1322] border border-blue-500/20 hover:border-blue-500/20 p-5 rounded-3xl text-center space-y-1 shadow-xl transition">
-                                <div class="w-10 h-10 rounded-2xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-lg mx-auto mb-2">🎖️</div>
+                                <div class="w-10 h-10 rounded-2xl bg-amber-600/20 text-white flex items-center justify-center text-lg mx-auto mb-2"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ranks"/></svg></div>
                                 <span class="text-3xl font-black text-amber-400 font-mono">${rolesCount}</span>
                                 <span class="text-xs font-bold text-white block">الرتب المسجلة</span>
                             </div>
@@ -14289,7 +14292,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
                                 <h4 class="text-sm font-black text-white border-b border-blue-500/20 pb-3 flex items-center gap-2 justify-end">
                                     <span>مؤشرات تفاعل السيرفر</span>
-                                    <span>⚡</span>
+                                    <span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-engagement"/></svg></span>
                                 </h4>
                                 <div class="space-y-3">
                                     <div>
@@ -14344,17 +14347,17 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                 } catch(e) {}
 
                 const STAT_TYPES_DEF = {
-                    total_members:  { label: 'إجمالي الأعضاء', icon: '👥', desc: 'عدد جميع الأعضاء في السيرفر' },
-                    humans:         { label: 'البشر', icon: '👤', desc: 'عدد الأعضاء البشريين فقط' },
-                    bots:           { label: 'البوتات', icon: '🤖', desc: 'عدد البوتات في السيرفر' },
-                    online:         { label: 'الأعضاء الأونلاين', icon: '🟢', desc: 'عدد الأعضاء المتصلين حالياً' },
+                    total_members:  { label: 'إجمالي الأعضاء', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg>', desc: 'عدد جميع الأعضاء في السيرفر' },
+                    humans:         { label: 'البشر', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-members"/></svg>', desc: 'عدد الأعضاء البشريين فقط' },
+                    bots:           { label: 'البوتات', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-workflows"/></svg>', desc: 'عدد البوتات في السيرفر' },
+                    online:         { label: 'الأعضاء الأونلاين', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-activity"/></svg>', desc: 'عدد الأعضاء المتصلين حالياً' },
                     voice:          { label: 'المتصلين صوتياً', icon: '🎙️', desc: 'عدد الأعضاء في القنوات الصوتية' },
-                    text_channels:  { label: 'القنوات النصية', icon: '#️⃣', desc: 'عدد القنوات النصية' },
-                    voice_channels: { label: 'القنوات الصوتية', icon: '🔊', desc: 'عدد القنوات الصوتية' },
-                    total_channels: { label: 'عدد القنوات الكلي', icon: '📂', desc: 'إجمالي عدد جميع القنوات' },
+                    text_channels:  { label: 'القنوات النصية', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg>', desc: 'عدد القنوات النصية' },
+                    voice_channels: { label: 'القنوات الصوتية', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-voicechannels"/></svg>', desc: 'عدد القنوات الصوتية' },
+                    total_channels: { label: 'عدد القنوات الكلي', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg>', desc: 'إجمالي عدد جميع القنوات' },
                     roles:          { label: 'الرتب الكلية', icon: '🏷️', desc: 'عدد الرتب في السيرفر' },
-                    boosts:         { label: 'عدد البوستات', icon: '💎', desc: 'إجمالي عدد بوستات السيرفر الفعلية' },
-                    boost_level:    { label: 'مستوى البوست', icon: '🚀', desc: 'مستوى تعزيز السيرفر الحالي (Tier)' },
+                    boosts:         { label: 'عدد البوستات', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-boost"/></svg>', desc: 'إجمالي عدد بوستات السيرفر الفعلية' },
+                    boost_level:    { label: 'مستوى البوست', icon: '<svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-boost"/></svg>', desc: 'مستوى تعزيز السيرفر الحالي (Tier)' },
                 };
 
                 const configuredMap = {};
@@ -14394,7 +14397,7 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
             <div class="text-left">
                 <div class="text-xs text-blue-400 font-bold font-mono">يتحدث كل 10 دقائق</div>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-blue-400/20 text-blue-400 border border-blue-500/20 flex items-center justify-center text-2xl shadow-lg">📈</div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-400/20 text-white border border-blue-500/20 flex items-center justify-center text-2xl shadow-lg"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg></div>
         </div>
         <div class="text-right">
             <h3 class="font-black text-white text-xl">قنوات الإحصائيات</h3>
@@ -14553,7 +14556,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 1. اسم البوت في السيرفر (Bot Nickname) -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-3 shadow-xl">
                             <div class="flex items-center justify-between">
-                                <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">✏️</div>
+                                <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-sm border border-blue-500/20"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-edit"/></svg></div>
                                 <div class="text-right">
                                     <h4 class="font-black text-white text-sm">اسم البوت في السيرفر</h4>
                                     <p class="text-white text-xs mt-0.5">تغيير اسم البوت المعروض في هذا السيرفر فقط</p>
@@ -14662,7 +14665,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Top Header Title -->
                         <div class="bg-gradient-to-r from-[#0d1729] via-[#14233c] to-[#0d1729] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-blue-400 border border-blue-500/20 flex items-center justify-center text-xl shadow-lg">⚙️</div>
+                                <div class="w-10 h-10 rounded-2xl bg-blue-400/20 text-white border border-blue-500/20 flex items-center justify-center text-xl shadow-lg"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></div>
                                 <div class="text-right">
                                     <h3 class="font-black text-white text-lg">الإعدادات العامة</h3>
                                     <p class="text-white text-xs mt-0.5">إعدادات البوت لسيرفر ${escHtml(guild.name || "Nebula'BOT")}</p>
@@ -14673,9 +14676,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- Backup & Restore Card -->
                         <div class="bg-[#0c0b14] border border-purple-500/35 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl">
                             <div class="flex items-center gap-2">
-                                <a href="/api/guild/${guildId}/backup" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black transition">💾 تحميل نسخة احتياطية</a>
+                                <a href="/api/guild/${guildId}/backup" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-black transition"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-download"/></svg> تحميل نسخة احتياطية</a>
                                 <label class="px-4 py-2 bg-[#161124] border border-purple-500/40 hover:bg-purple-500/20 text-white rounded-xl text-xs font-black cursor-pointer transition">
-                                    ♻️ استعادة من ملف
+                                    <svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-restore"/></svg> استعادة من ملف
                                     <input type="file" accept=".json" class="hidden" onchange="restoreGuildBackup(this)">
                                 </label>
                             </div>
@@ -14716,7 +14719,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div>
                                     <div class="flex items-center justify-between mb-4">
                                         <span class="text-[10px] text-gray-500">Command Prefix</span>
-                                        <h4 class="font-black text-white text-sm">البادئة (Prefix)</h4>
+                                        <h4 class="font-black text-white text-sm flex items-center gap-1.5"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-prefix"/></svg>البادئة (Prefix)</h4>
                                     </div>
                                     <input type="text" name="prefix" id="inpPrefix" value="${escHtml(settings.prefix || '!')}" placeholder="!" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-2xl px-6 py-4 text-center text-xl text-white font-mono font-black outline-none shadow-inner transition">
                                 </div>
@@ -14727,7 +14730,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl shadow-xl space-y-4">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] text-blue-400 font-bold bg-blue-800/60 px-2 py-0.5 rounded-lg font-mono">LANG</span>
-                                    <h4 class="font-black text-white text-sm">لغة البوت</h4>
+                                    <h4 class="font-black text-white text-sm flex items-center gap-1.5"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-language"/></svg>لغة البوت</h4>
                                 </div>
 
                                 <input type="hidden" name="bot_language" id="inpHiddenLang" value="${normalizeBotLanguage(settings.bot_language)}">
@@ -14754,7 +14757,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                         <h4 class="font-black text-white text-sm">تصفير سجلات العقوبات التلقائي</h4>
                                         <p class="text-white text-xs mt-0.5">حذف دوري لسجلات العقوبات المنتهية / المزالة – العقوبات النشطة لا تتأثر إطلاقاً.</p>
                                     </div>
-                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">⏱️</div>
+                                    <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-sm border border-blue-500/20"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-trash"/></svg></div>
                                 </div>
                             </div>
 
@@ -14861,7 +14864,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
             } else if (section === 'backup') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
                         <div class="bg-[#0b1322] border border-blue-500/20 p-8 rounded-3xl text-center space-y-4 shadow-xl">
-                            <div class="w-16 h-16 rounded-2xl bg-rose-600/20 text-rose-400 border border-rose-500/30 flex items-center justify-center text-3xl mx-auto shadow-lg">🚫</div>
+                            <div class="w-16 h-16 rounded-2xl bg-rose-600/20 text-white border border-rose-500/30 flex items-center justify-center text-3xl mx-auto shadow-lg"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-backup"/></svg></div>
                             <h3 class="font-black text-white text-lg">تم إيقاف وحذف نظام النسخ الاحتياطية</h3>
                             <p class="text-white text-xs max-w-md mx-auto leading-relaxed">تم إزالة هذا القسم بالكامل من البوت بناءً على طلبكم. يمكنك استخدام باقي أنظمة الحماية والإشراف لإدارة سيرفرك بأمان.</p>
                             <div class="pt-2">
@@ -16635,7 +16638,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                     <div class="hidden md:flex items-center gap-2 px-3 h-9 rounded-xl flex-1 max-w-sm mx-2" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.18)">
                         <input type="text" placeholder="ابحث في لوحة التحكم..." oninput="try{var v=this.value.trim();document.querySelectorAll('#serverSidebarNav a').forEach(function(a){a.style.display=(!v||a.textContent.indexOf(v)!==-1)?'':'none';});}catch(e){}" class="bg-transparent text-[11.5px] text-white outline-none w-full placeholder:text-white/30">
-                        <span class="text-white/30 text-xs">🔍</span>
+                        <span class="text-white/30 text-xs"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-search"/></svg></span>
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
@@ -16677,13 +16680,13 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="flex items-center gap-2.5 order-2 sm:order-1">
                                     <label class="toggle"><input id="masterToggle" name="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" data-modkey="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" type="checkbox" onchange="toggleModule('${guildId}', (function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})(), this.checked, this)" ${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};var _k=_m[section]||(section+'_enabled');var _v=settings[_k];if(_k==='general_enabled'){return (String(_v)==='0'||String(_v)==='false')?'':'checked';}if(_v===undefined||_v===null||_v==='')return '';var _s=String(_v).toLowerCase();if(_s==='0'||_s==='false')return '';return _v!==0?'checked':'';})()}><span class="slider"></span></label>
                                     <button type="button" id="topSaveBtn" onclick="try{if(window.saveWhitelistExplicit){window.saveWhitelistExplicit();}else if(window.saveCommandsExplicit){window.saveCommandsExplicit();}else{var _sf=document.getElementById('settingsForm');if(window.submitSettingsForm&&_sf){window.submitSettingsForm(_sf);}else if(_sf){_sf.requestSubmit?_sf.requestSubmit():_sf.submit();}else{alert('⚠️ لم يتم العثور على النموذج');}}}catch(err){alert('❌ خطأ الحفظ: '+(err&&err.message||err));}" class="px-4 py-2 text-white text-[11px] font-bold rounded-xl transition flex items-center gap-2 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">
-                                        <span>💾</span>
+                                        <span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg></span>
                                         <span>حفظ التغييرات</span>
                                     </button>
                                 </div>
-                                <div class="text-right order-1 sm:order-2 min-w-0">
+                                <div class="flex items-center gap-3 text-right order-1 sm:order-2 min-w-0"><span class="inline-flex items-center justify-center shrink-0" style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(139,92,246,.28);color:#fff" aria-hidden="true">${sectionIconSvg}</span><div class="min-w-0">
                                     <h2 class="text-base sm:text-lg font-black text-white truncate">${title}</h2>
-                                    <p class="text-white/45 text-[10.5px] mt-0.5">يتم حفظ التعديلات وتطبيقها على سيرفر الديسكورد فوراً.</p>
+                                    <p class="text-white/45 text-[10.5px] mt-0.5">يتم حفظ التعديلات وتطبيقها على سيرفر الديسكورد فوراً.</p></div>
                                 </div>
                                 </div>
                             </div>
@@ -16746,27 +16749,27 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div id="grp_sub_general" class="space-y-1">
                                     <a href="/dashboard/${guildId}" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'overview' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                                         <span></span>
-                                        <span class="flex items-center gap-2"><span>نظرة عامة</span><span class="${section === 'overview' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">🎛️</span></span>
+                                        <span class="flex items-center gap-2"><span>نظرة عامة</span><span class="${section === 'overview' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-overview"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/appearance" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'appearance' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                                         <span></span>
-                                        <span class="flex items-center gap-2"><span>مظهر البوت</span><span class="${section === 'appearance' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">🎨</span></span>
+                                        <span class="flex items-center gap-2"><span>مظهر البوت</span><span class="${section === 'appearance' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-customize"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/settings" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'settings' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                                         <span></span>
-                                        <span class="flex items-center gap-2"><span>الإعدادات</span><span class="${section === 'settings' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">⚙️</span></span>
+                                        <span class="flex items-center gap-2"><span>الإعدادات</span><span class="${section === 'settings' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/analytics" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'analytics' || section === 'stats' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                                         <span></span>
-                                        <span class="flex items-center gap-2"><span>الإحصائيات</span><span class="${section === 'analytics' || section === 'stats' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">📊</span></span>
+                                        <span class="flex items-center gap-2"><span>الإحصائيات</span><span class="${section === 'analytics' || section === 'stats' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-stats"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/general" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'general' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                                         ${navBadge('general_enabled')}
-                                        <span class="flex items-center gap-2"><span>الأوامر</span><span class="${section === 'general' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">⌨️</span></span>
+                                        <span class="flex items-center gap-2"><span>الأوامر</span><span class="${section === 'general' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/help" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'help' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md shadow-[#c084fc]/20' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
                                         <span></span>
-                                        <span class="flex items-center gap-2"><span>قائمة الأوامر</span><span class="${section === 'help' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}">📚</span></span>
+                                        <span class="flex items-center gap-2"><span>قائمة الأوامر</span><span class="${section === 'help' ? 'text-white' : 'text-white group-hover:text-[#c084fc]'}"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-commandlist"/></svg></span></span>
                                     </a>
 
                                 </div>
@@ -16781,7 +16784,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div id="grp_sub_messages" class="space-y-1">
                                     <a href="/dashboard/${guildId}/embed" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'embed' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                          <span></span>
-                                        <span class="flex items-center gap-2"><span>رسائل الأمبد</span><span class="text-white group-hover:text-blue-400">📄</span></span>
+                                        <span class="flex items-center gap-2"><span>رسائل الأمبد</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-embed"/></svg></span></span>
                                     </a>
                                 </div>
                             </div>
@@ -16795,35 +16798,35 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div id="grp_sub_core" class="space-y-1">
                                     <a href="/dashboard/${guildId}/moderation" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'moderation' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('moderation_enabled')}
-                                        <span class="flex items-center gap-2"><span>الإشراف</span><span class="text-white group-hover:text-blue-400">🔨</span></span>
+                                        <span class="flex items-center gap-2"><span>الإشراف</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/levels" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'levels' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('leveling_enabled')}
-                                        <span class="flex items-center gap-2"><span>المستويات & XP</span><span class="text-white group-hover:text-blue-400">🏆</span></span>
+                                        <span class="flex items-center gap-2"><span>المستويات & XP</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/welcome" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'welcome' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('welcome_enabled')}
-                                        <span class="flex items-center gap-2"><span>الترحيب & المغادرة</span><span class="text-white group-hover:text-blue-400">👋</span></span>
+                                        <span class="flex items-center gap-2"><span>الترحيب & المغادرة</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/autoroles" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'autoroles' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('autoroles_enabled')}
-                                        <span class="flex items-center gap-2"><span>الرتب التلقائية</span><span class="text-white group-hover:text-blue-400">🎖️</span></span>
+                                        <span class="flex items-center gap-2"><span>الرتب التلقائية</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/giveaways" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'giveaways' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('giveaways_enabled')}
-                                        <span class="flex items-center gap-2"><span>قيف اواي</span><span class="text-white group-hover:text-blue-400">🎁</span></span>
+                                        <span class="flex items-center gap-2"><span>قيف اواي</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/games" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'games' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('games_enabled')}
-                                        <span class="flex items-center gap-2"><span>الألعاب والتحديات</span><span class="text-white group-hover:text-blue-400">🎮</span></span>
+                                        <span class="flex items-center gap-2"><span>الألعاب والتحديات</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/invites" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'invites' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('invites_enabled')}
-                                        <span class="flex items-center gap-2"><span>Invite Tracker</span><span class="text-white group-hover:text-blue-400">🔗</span></span>
+                                        <span class="flex items-center gap-2"><span>Invite Tracker</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/roleshop" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('roleshop_enabled')}
-                                        <span class="flex items-center gap-2"><span>متجر الرتب والأوسمة</span><span class="text-white group-hover:text-purple-400">🛒</span></span>
+                                        <span class="flex items-center gap-2"><span>متجر الرتب والأوسمة</span><span class="text-white group-hover:text-purple-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg></span></span>
                                     </a>
                                 </div>
                             </div>
@@ -16837,15 +16840,15 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div id="grp_sub_automations" class="space-y-1">
                                     <a href="/dashboard/${guildId}/autoresponder" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'autoresponder' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('autoresponder_enabled')}
-                                        <span class="flex items-center gap-2"><span>الرد التلقائي</span><span class="text-white group-hover:text-blue-400">💬</span></span>
+                                        <span class="flex items-center gap-2"><span>الرد التلقائي</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-autoreply"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/applications" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'applications' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('applications_enabled')}
-                                        <span class="flex items-center gap-2"><span>التقديمات</span><span class="text-white group-hover:text-blue-400">📝</span></span>
+                                        <span class="flex items-center gap-2"><span>التقديمات</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/suggestions" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'suggestions' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('suggestions_enabled')}
-                                        <span class="flex items-center gap-2"><span>الاقتراحات والشكاوي</span><span class="text-white group-hover:text-blue-400">💡</span></span>
+                                        <span class="flex items-center gap-2"><span>الاقتراحات والشكاوي</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-suggestions"/></svg></span></span>
                                     </a>
                                 </div>
                             </div>
@@ -16854,7 +16857,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             <div class="space-y-1">
                                 <button type="button" onclick="toggleNavGroup('grp_sub_security')" class="w-full flex items-center justify-between text-white hover:text-gray-300 px-2 py-1 font-bold text-[11px] transition">
                                     <svg id="arrow_grp_sub_security" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    <span class="flex items-center gap-1.5"><span>الحماية والأمان</span><span class="text-blue-400">🛡️</span></span>
+                                    <span class="flex items-center gap-1.5"><span>الحماية والأمان</span><span class="text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span></span>
                                 </button>
                                 <div id="grp_sub_security" class="space-y-1">
                                     <a href="/dashboard/${guildId}/protection" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'protection' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
@@ -16862,27 +16865,27 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             ${navBadge('anti_nuke_enabled')}
                                             
                                         </span>
-                                        <span class="flex items-center gap-2"><span>Anti Nuke (الحماية)</span></span>
+                                        <span class="flex items-center gap-2"><span>Anti Nuke (الحماية)</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-antinuke"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/whitelist" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'whitelist' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('whitelist_enabled')}
-                                        <span class="flex items-center gap-2"><span>القائمة البيضاء</span><span class="text-white group-hover:text-blue-400">⚪</span></span>
+                                        <span class="flex items-center gap-2"><span>القائمة البيضاء</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-whitelist"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/protection-logs" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'protection-logs' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('security_logs_enabled')}
-                                        <span class="flex items-center gap-2"><span>سجلات الأمان والإشراف</span><span class="text-white group-hover:text-blue-400">📋</span></span>
+                                        <span class="flex items-center gap-2"><span>سجلات الأمان والإشراف</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-securitylogs"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/automod" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'automod' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('automod_enabled')}
-                                        <span class="flex items-center gap-2"><span>الرقابة التلقائية</span><span class="text-white group-hover:text-blue-400">🤖</span></span>
+                                        <span class="flex items-center gap-2"><span>الرقابة التلقائية</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-automod"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/antiraid" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'antiraid' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('antiraid_enabled')}
-                                        <span class="flex items-center gap-2"><span>مكافحة الغزو</span><span class="text-white group-hover:text-blue-400">🚨</span></span>
+                                        <span class="flex items-center gap-2"><span>مكافحة الغزو</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-antiraid"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/staff-activity" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'staff-activity' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('staff_activity_enabled')}
-                                        <span class="flex items-center gap-2"><span>نشاط الإدارة</span><span class="text-white group-hover:text-blue-400">👮</span></span>
+                                        <span class="flex items-center gap-2"><span>نشاط الإدارة</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-staffactivity"/></svg></span></span>
                                     </a>
                                 </div>
                             </div>
@@ -16896,26 +16899,26 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div id="grp_sub_management" class="space-y-1">
                                     <a href="/dashboard/${guildId}/tempvoice" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'tempvoice' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('temp_voice_enabled')}
-                                        <span class="flex items-center gap-2"><span>الرومات المؤقتة</span><span class="text-white group-hover:text-blue-400">🕒</span></span>
+                                        <span class="flex items-center gap-2"><span>الرومات المؤقتة</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/boost" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'boost' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('boost_msg_enabled')}
-                                        <span class="flex items-center gap-2"><span>البوستات</span><span class="text-white group-hover:text-blue-400">💎</span></span>
+                                        <span class="flex items-center gap-2"><span>البوستات</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-boost"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/colors" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'colors' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('colors_enabled')}
-                                        <span class="flex items-center gap-2"><span>الألوان</span><span class="text-white group-hover:text-blue-400">🎨</span></span>
+                                        <span class="flex items-center gap-2"><span>الألوان</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-colors"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/logs" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'logs' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         ${navBadge('logs_enabled')}
-                                        <span class="flex items-center gap-2"><span>السجلات</span><span class="text-white group-hover:text-blue-400">📜</span></span>
+                                        <span class="flex items-center gap-2"><span>السجلات</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-logs"/></svg></span></span>
                                     </a>
                                     <a href="/dashboard/${guildId}/tickets" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'tickets' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         <span class="flex items-center gap-1">
                                             ${navBadge('tickets_enabled')}
                                             
                                         </span>
-                                        <span class="flex items-center gap-2"><span>التذاكر</span><span class="text-white group-hover:text-blue-400">🎫</span></span>
+                                        <span class="flex items-center gap-2"><span>التذاكر</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></span></span>
                                     </a>
                                 </div>
                             </div>
@@ -16929,7 +16932,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- User Profile Bottom Bar -->
                         <div class="p-3 border-t" style="border-color:rgba(139,92,246,.18)">
                             <a href="/dashboard/account" class="rounded-2xl p-2.5 flex items-center justify-between shadow-lg" style="background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(79,70,229,.20));border:1px solid rgba(139,92,246,.35)">
-                                <span class="text-white/60 text-xs">⚙️</span>
+                                <span class="text-white/60 text-xs"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span>
                                 <span class="flex items-center gap-2.5 min-w-0">
                                     <span class="text-right min-w-0">
                                         <span class="text-[11px] font-black text-white block leading-tight truncate max-w-[110px]">${escHtml(user.username)}</span>
@@ -17079,7 +17082,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     } finally {
                         if (btn) {
                             btn.disabled = false;
-                            btn.innerHTML = origBtn || '<span>💾</span><span>حفظ التغييرات</span>';
+                            btn.innerHTML = origBtn || '<span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg></span><span>حفظ التغييرات</span>';
                         }
                         try { delete form.dataset.saving; } catch(e) { form.dataset.saving = '0'; }
                     }
