@@ -2956,7 +2956,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             if (!creds.length) return res.status(404).json({ success: false, error: 'لا توجد مفاتيح مرور مسجلة' });
             const challenge = pk.generateChallenge();
             const rpId = _rpIdOf(req);
-            req.session.webauthn = { challenge, userId: String(p.id), mode: 'auth', rpId };
+            const _prevCh = (req.session.webauthn && req.session.webauthn.mode === 'auth') ? (req.session.webauthn.challenges || []) : [];
+            req.session.webauthn = { challenges: [..._prevCh, challenge].slice(-3), userId: String(p.id), mode: 'auth', rpId };
             return res.json({
                 success: true, challenge, rpId,
                 allowCredentials: creds.map(c => ({ type: 'public-key', id: c.id, transports: c.transports || [] })),
@@ -2987,7 +2988,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 authenticatorDataB64: (req.body && req.body.authenticatorData) || '',
                 clientDataJSONB64: (req.body && req.body.clientDataJSON) || '',
                 signatureB64: (req.body && req.body.signature) || '',
-                expectedChallengeB64: wa.challenge,
+                expectedChallengeB64: wa.challenges || wa.challenge,
                 rpId: wa.rpId,
                 storedPublicKey: JSON.parse(stored.public_key),
                 storedCounter: Number(stored.counter || 0),
@@ -4717,7 +4718,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const pk = require('../services/passkeys');
             const rpId = _rpIdOf(req);
             const challenge = pk.generateChallenge();
-            req.session.webauthn = { challenge, userId: String(user.id), mode: 'register', rpId };
+            const _prevCh = (req.session.webauthn && req.session.webauthn.mode === 'register') ? (req.session.webauthn.challenges || []) : [];
+            req.session.webauthn = { challenges: [..._prevCh, challenge].slice(-3), userId: String(user.id), mode: 'register', rpId };
             return res.json({
                 success: true, challenge, rpId, rpName: 'Nebula',
                 userIdB64: pk.b64urlEncode(Buffer.from(String(user.id))),
@@ -4742,7 +4744,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             const out = pk.verifyRegistration({
                 attestationObjectB64: (req.body && req.body.attestationObject) || '',
                 clientDataJSONB64: (req.body && req.body.clientDataJSON) || '',
-                expectedChallengeB64: wa.challenge,
+                expectedChallengeB64: wa.challenges || wa.challenge,
                 rpId: wa.rpId,
             });
             if ((req.body && req.body.credentialId) && String(req.body.credentialId) !== out.credentialId) {

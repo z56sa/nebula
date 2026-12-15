@@ -146,7 +146,16 @@ function verifyWithJwk(publicKey, data, signature) {
 function _checkClientData(clientDataRaw, expectedType, expectedChallengeB64, rpId) {
   const cd = JSON.parse(clientDataRaw.toString('utf8'));
   if (cd.type !== expectedType) throw new Error('clientData type غير متطابق');
-  if (String(cd.challenge) !== String(expectedChallengeB64)) throw new Error('challenge غير متطابق');
+  const candidates = Array.isArray(expectedChallengeB64) ? expectedChallengeB64 : [expectedChallengeB64];
+  let gotBuf = null;
+  try { gotBuf = b64urlDecode(String(cd.challenge || '')); } catch (e) {}
+  const challengeOk = candidates.some(exp => {
+    try {
+      const expBuf = b64urlDecode(String(exp || ''));
+      return gotBuf && expBuf.length === gotBuf.length && crypto.timingSafeEqual(expBuf, gotBuf);
+    } catch (e) { return false; }
+  });
+  if (!challengeOk) throw new Error('challenge غير متطابق');
   let originHost = '';
   try { originHost = new URL(String(cd.origin || '')).hostname; } catch (e) {}
   if (rpId && originHost !== rpId) throw new Error('origin غير متطابق مع rpId');

@@ -386,6 +386,14 @@ require.cache[langPath].loaded = true;
     });
     ok(reg2.credentialId === pk2.b64urlEncode(credId2), 'packed attestation with x5c accepted (real authenticator style)');
     ok(reg2.publicKey.jwk.x === jwk2.x, 'packed COSE key parsed correctly');
+    const paddedChallenge = challenge3 + '='.repeat((4 - (challenge3.length % 4)) % 4);
+    const reg3 = pk2.verifyRegistration({
+      attestationObjectB64: pk2.b64urlEncode(attObj2),
+      clientDataJSONB64: pk2.b64urlEncode(cdReg2),
+      expectedChallengeB64: [pk2.generateChallenge(), paddedChallenge],
+      rpId: 'localhost',
+    });
+    ok(reg3.credentialId === reg2.credentialId, 'packed registration accepts padded/array challenge variants');
   } catch (e) {
     ok(false, 'packed passkey test crashed: ' + (e && e.message));
     console.error(e);
