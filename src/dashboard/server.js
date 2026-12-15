@@ -9930,7 +9930,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             reader.readAsDataURL(blob);
                                         }
                                         try {
-                                            if (/^image\/(jpeg|jpg|png|webp)$/.test(file.type) && file.size > 900 * 1024) {
+                                            if (/^image\\/(jpeg|jpg|png|webp)$/.test(file.type) && file.size > 900 * 1024) {
                                                 var url = URL.createObjectURL(file);
                                                 var img = new Image();
                                                 img.onload = function() {
@@ -14090,7 +14090,7 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
             if (m) { e.preventDefault(); e.stopPropagation(); window.switchLogsCategory(m[1]); return; }
         }
         if (oc.indexOf('openEditLogModal') >= 0) {
-            var m2 = oc.match(/openEditLogModal\('([^']+)',\s*'([^']*)',\s*'([^']*)'\)/);
+            var m2 = oc.match(/openEditLogModal\('([^']+)',\\s*'([^']*)',\\s*'([^']*)'\)/);
             if (m2) { e.preventDefault(); e.stopPropagation(); window.openEditLogModal(m2[1], m2[2], m2[3]); return; }
         }
         // data-action="editlog" buttons (no inline onclick needed)
@@ -14115,11 +14115,11 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
         // Legacy onchange attribute approach
         var oc = el.getAttribute('onchange') || '';
         if (oc.indexOf('toggleSingleLogEvent') >= 0) {
-            var m = oc.match(/toggleSingleLogEvent\('([^']+)',\s*this\.checked\)/);
+            var m = oc.match(/toggleSingleLogEvent\('([^']+)',\\s*this\.checked\)/);
             if (m) { e.stopPropagation(); window.toggleSingleLogEvent(m[1], el.checked); return; }
         }
         if (oc.indexOf('saveLogsSetting') >= 0) {
-            var m2 = oc.match(/saveLogsSetting\('([^']+)',\s*this\.checked\)/);
+            var m2 = oc.match(/saveLogsSetting\('([^']+)',\\s*this\.checked\)/);
             if (m2) { e.stopPropagation(); window.saveLogsSetting(m2[1], el.checked); return; }
         }
     }, true);
@@ -16981,7 +16981,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div class="absolute inset-y-0 right-0 w-1" style="background:linear-gradient(180deg,#a855f7,#4f46e5)"></div>
                                 <div class="relative px-4 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5 order-2 sm:order-1">
-                                    <label class="toggle"><input id="masterToggle" name="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" data-modkey="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" type="checkbox" onchange="toggleModule('${guildId}', (function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})(), this.checked, this)" ${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};var _k=_m[section]||(section+'_enabled');var _v=settings[_k];if(_k==='general_enabled'){return (String(_v)==='0'||String(_v)==='false')?'':'checked';}if(_v===undefined||_v===null||_v==='')return '';var _s=String(_v).toLowerCase();if(_s==='0'||_s==='false')return '';return _v!==0?'checked':'';})()}><span class="slider"></span></label>
+                                    <label class="toggle"><input id="masterToggle" name="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" data-modkey="${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m[section]||(section+'_enabled');})()}" type="checkbox" onchange="toggleModule('${guildId}', (function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};return _m['${section}']||('${section}' + '_enabled');})(), this.checked, this)" ${(function(){var _m={general:'general_enabled',commands:'general_enabled',levels:'leveling_enabled',tempvoice:'temp_voice_enabled',boost:'boost_msg_enabled',protection:'anti_nuke_enabled','staff-activity':'staff_activity_enabled','protection-logs':'security_logs_enabled'};var _k=_m[section]||(section+'_enabled');var _v=settings[_k];if(_k==='general_enabled'){return (String(_v)==='0'||String(_v)==='false')?'':'checked';}if(_v===undefined||_v===null||_v==='')return '';var _s=String(_v).toLowerCase();if(_s==='0'||_s==='false')return '';return _v!==0?'checked':'';})()}><span class="slider"></span></label>
                                     <button type="button" id="topSaveBtn" onclick="try{if(window.saveWhitelistExplicit){window.saveWhitelistExplicit();}else if(window.saveCommandsExplicit){window.saveCommandsExplicit();}else{var _sf=document.getElementById('settingsForm');if(window.submitSettingsForm&&_sf){window.submitSettingsForm(_sf);}else if(_sf){_sf.requestSubmit?_sf.requestSubmit():_sf.submit();}else{alert('لم يتم العثور على النموذج');}}}catch(err){alert('خطأ الحفظ:'+(err&&err.message||err));}" class="px-4 py-2 text-white text-[11px] font-bold rounded-xl transition flex items-center gap-2 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 0 18px rgba(139,92,246,.4)">
                                         <span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-save"/></svg></span>
                                         <span>حفظ التغييرات</span>
@@ -17817,7 +17817,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         var uEl = document.getElementById('banner_url_manual');
                         var url = uEl ? (uEl.value || '').trim() : '';
                         if (!url) { alert('الصق رابط الصورة أولاً'); return; }
-                        if (!/^https?:\/\//i.test(url)) { alert('الرابط يجب أن يبدأ بـ http(s)://'); return; }
+                        if (!/^https?:\\/\\//i.test(url)) { alert('الرابط يجب أن يبدأ بـ http(s)://'); return; }
                         var hiddenInput = document.getElementById('input_welcome_banner_image');
                         if (hiddenInput) hiddenInput.value = url;
                         var imgElem = document.getElementById('img_welcome_banner_image');
