@@ -578,12 +578,28 @@ module.exports = {
           _logVerify('failed', settings.verification_type || 'button', 'no_role_configured v=' + settings.verification_role + ' legacy=' + settings.verify_role);
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.no_role'), flags: 64 });
         }
-        const verifiedRole = interaction.guild.roles.cache.get(roleId) || await interaction.guild.roles.fetch(roleId).catch(() => null);
-        if (!verifiedRole) {
-          _logVerify('failed', settings.verification_type || 'button', 'role_missing:id=' + roleId + ' v=' + settings.verification_role + ' legacy=' + settings.verify_role);
-          return interaction.reply({ content: t(interaction.guildId, 'events.verify.role_missing'), flags: 64 });
+        const verifiedRole = interaction.guild.roles.cache.get(roleId) || null;
+        const _vType = settings.verification_type || 'button';
+        if (!verifiedRole && _vType === 'button') {
+          // لا ننتظر جلب الرتبة من الشبكة قبل التأكيد — نؤكد ثم نمنح بالمعرف مباشرة
+          await interaction.deferReply({ flags: 64 }).catch(() => {});
+          try {
+            await interaction.member.roles.add(roleId);
+          } catch (err) {
+            const _code = (err && err.code) || '?';
+            _logVerify('failed', 'button', (_code === 10011 ? 'role_missing' : 'role_error') + ' code=' + _code + ':id=' + roleId + ' v=' + settings.verification_role + ' legacy=' + settings.verify_role);
+            return interaction.editReply({ content: t(interaction.guildId, _code === 10011 ? 'events.verify.role_missing' : 'events.verify.role_error') }).catch(() => {});
+          }
+          if (settings.unverified_role && String(settings.unverified_role) !== String(roleId)) {
+            const _uvRole = interaction.guild.roles.cache.get(String(settings.unverified_role));
+            if (_uvRole && interaction.member.roles.cache.has(_uvRole.id)) {
+              await interaction.member.roles.remove(_uvRole).catch(() => {});
+            }
+          }
+          _logVerify('success', 'button', 'cache_miss_id_add');
+          return interaction.editReply({ content: t(interaction.guildId, 'events.verify.done', { role: roleId }) });
         }
-        if (interaction.member.roles.cache.has(verifiedRole.id)) {
+        if (interaction.member.roles.cache.has(roleId)) {
           _logVerify('success', settings.verification_type || 'button', 'already_verified');
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.already'), flags: 64 });
         }
@@ -706,11 +722,14 @@ module.exports = {
 
         if (isMatch) {
           const _vRoleId = caseService.resolveVerifiedRoleId(settings);
-          const verifiedRole = interaction.guild.roles.cache.get(_vRoleId);
-          if (verifiedRole) {
+          if (!_vRoleId) {
+            _logVerify('failed', isCode ? 'code' : 'captcha', 'no_role_configured v=' + settings.verification_role + ' legacy=' + settings.verify_role);
+            return interaction.editReply({ content: t(interaction.guildId, 'events.verify.role_error2') });
+          }
+          {
             try {
-              await interaction.member.roles.add(verifiedRole);
-              if (settings.unverified_role && String(settings.unverified_role) !== String(verifiedRole.id)) {
+              await interaction.member.roles.add(_vRoleId);
+              if (settings.unverified_role && String(settings.unverified_role) !== String(_vRoleId)) {
                 const unverifiedRole = interaction.guild.roles.cache.get(settings.unverified_role);
                 if (unverifiedRole && interaction.member.roles.cache.has(unverifiedRole.id)) {
                   await interaction.member.roles.remove(unverifiedRole).catch(() => { });
