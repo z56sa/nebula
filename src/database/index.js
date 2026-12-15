@@ -664,6 +664,8 @@ try { db.exec("ALTER TABLE guild_settings ADD COLUMN verification_enabled INTEGE
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN verification_channel TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN verification_role TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN verification_type TEXT DEFAULT 'button';"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN warn_mute_threshold INTEGER DEFAULT 3;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN warn_kick_threshold INTEGER DEFAULT 5;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN unverified_role TEXT;"); } catch(e) {}
 
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_enabled INTEGER DEFAULT 1;"); } catch(e) {}
