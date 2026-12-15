@@ -323,6 +323,29 @@ require.cache[langPath].loaded = true;
     console.error(e);
   }
 
+  /* ── Merged command families (full merge plan) ── */
+  try {
+    const unbanCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'unban.js'));
+    ok(unbanCmd.data.toJSON().options.map(o => o.name).join(',') === 'user,all', 'unban subs user+all');
+    const setCmd = require(path.join(ROOT, 'src', 'commands', 'admin', 'set.js'));
+    const setSubs = setCmd.data.toJSON().options.map(o => o.name);
+    ok(setSubs.includes('logs') && setSubs.includes('protection-logs') && setSubs.includes('ticket-log'), 'set subs include logs family: ' + setSubs.join(','));
+    const timeoutCmd = require(path.join(ROOT, 'src', 'commands', 'moderation', 'timeout.js'));
+    ok(timeoutCmd.data.toJSON().options.map(o => o.name).join(',') === 'set,remove', 'timeout subs set+remove');
+    const taxCmd = require(path.join(ROOT, 'src', 'commands', 'economy', 'tax.js'));
+    ok(taxCmd.data.toJSON().options.map(o => o.name).join(',') === 'calc,mode,line,room', 'tax subs calc/mode/line/room');
+    const shimNames = [['moderation', 'unbanall.js'], ['admin', 'set-logs.js'], ['admin', 'set-protect-logs.js'], ['tickets', 'set-ticket-log.js'], ['moderation', 'untimeout.js'], ['economy', 'tax-mode.js'], ['economy', 'set-tax-line.js'], ['economy', 'set-tax-room.js']];
+    let shimsOk = true;
+    for (const [cat, file] of shimNames) {
+      const m = require(path.join(ROOT, 'src', 'commands', cat, file));
+      if (m.data) shimsOk = false;
+    }
+    ok(shimsOk, 'all absorbed commands are prefix-only shims (no global slot)');
+  } catch (e) {
+    ok(false, 'merge structure test crashed: ' + (e && e.message));
+    console.error(e);
+  }
+
   console.log('RESULT pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });

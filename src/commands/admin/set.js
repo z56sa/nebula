@@ -122,6 +122,29 @@ module.exports = {
             )
         )
     )
+    // 5. /set logs
+    .addSubcommand(sub =>
+      sub.setName('logs')
+        .setDescription('Set the comprehensive logs channel')
+        .addChannelOption(opt =>
+          opt.setName('channel')
+            .setDescription('The logs channel')
+            .addChannelTypes(ChannelType.GuildText)
+            .setRequired(true)
+        )
+    )
+    // 6. /set protection-logs
+    .addSubcommand(sub =>
+      sub.setName('protection-logs')
+        .setDescription('Set a channel for protection logs')
+        .addChannelOption(opt => opt.setName('channel').setDescription('The logs channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+    )
+    // 7. /set ticket-log
+    .addSubcommand(sub =>
+      sub.setName('ticket-log')
+        .setDescription('Set the ticket logs channel')
+        .addChannelOption(opt => opt.setName('channel').setDescription('The channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+    )
     ,
 
   async execute(interaction, client) {
@@ -293,6 +316,28 @@ module.exports = {
       } catch (err) {
         return interaction.editReply({ content: t(lang, 'admin.set.state_fail', { err: err.message }) });
       }
+    }
+
+    // 5. /set logs
+    if (sub === 'logs') {
+      const channel = interaction.options.getChannel('channel');
+      db.updateGuildSetting(guildId, 'log_channel', channel.id);
+      return interaction.reply({ content: t(lang, 'admin.setlogs.set', { channel: channel.id }) });
+    }
+
+    // 6. /set protection-logs
+    if (sub === 'protection-logs') {
+      const ch = interaction.options.getChannel('channel');
+      db.updateGuildSetting(guildId, 'antinuke_alert_channel', ch.id);
+      db.updateGuildSetting(guildId, 'antinuke_log_channel', ch.id);
+      return interaction.reply({ content: t(lang, 'admin.setprotectlogs.success') });
+    }
+
+    // 7. /set ticket-log
+    if (sub === 'ticket-log') {
+      const ch = interaction.options.getChannel('channel');
+      db.updateGuildSetting(guildId, 'ticket_log_channel', ch.id);
+      return interaction.reply({ content: t(lang, 'tickets.setticketlog.success') });
     }
   }
 };
