@@ -57,6 +57,7 @@ function cborDecode(buf, st) {
       while (state.i < buf.length && buf[state.i] !== 0xff) chunks.push(cborDecode(buf, state));
       if (state.i < buf.length) state.i++; // break
     } else {
+      if (arg < 0 || state.i + arg > buf.length) throw new Error('CBOR: length ' + arg + ' exceeds buffer (' + state.i + '/' + buf.length + ')');
       chunks.push(buf.subarray(state.i, state.i + arg));
       state.i += arg;
     }
