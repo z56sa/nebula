@@ -3686,6 +3686,20 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 return res.status(400).json({ success: false, error: `رصيدك غير كافٍ! تحتاج ${item.price} Orbit ولديك ${userCoins} Orbit` });
             }
 
+            // 🔒 حجز مخزون ذري عبر Turso للعناصر محدودة المخزون (يمنع البيع المزدوج بين النسخ)
+            var _remoteStockReserved = false;
+            if (Number(item.stock) > 0) {
+                try {
+                    const _ts0 = require('../database/tursoSync');
+                    if (_ts0.enabled && _ts0.client) {
+                        const _rr = await _ts0.client.execute({ sql: 'UPDATE store_items SET stock = stock - 1, total_sold = total_sold + 1 WHERE id = ? AND guild_id = ? AND stock > 0', args: [item.id, guildId] });
+                        const _aff = _rr && (_rr.rowsAffected !== undefined ? _rr.rowsAffected : (_rr.changes !== undefined ? _rr.changes : 0));
+                        if (!Number(_aff)) return res.status(400).json({ success: false, error: 'نفد المخزون لهذا العنصر' });
+                        _remoteStockReserved = true;
+                    }
+                } catch (e) { console.error('[STORE] remote stock reserve failed:', e?.message); }
+            }
+
             // === تنفيذ الشراء كـ Transaction ===
             const purchaseTransaction = rawDb.transaction(() => {
                 // خصم Orbit
@@ -3776,6 +3790,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                         try { rawDb.prepare(`UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?`).run(item.price, userId, guildId); } catch (e) {}
                         try { if (item.stock > 0) rawDb.prepare(`UPDATE store_items SET stock = stock + 1, total_sold = total_sold - 1, updated_at = strftime('%s','now') WHERE id = ?`).run(item.id); else rawDb.prepare(`UPDATE store_items SET total_sold = total_sold - 1, updated_at = strftime('%s','now') WHERE id = ?`).run(item.id); } catch (e) {}
                         try { const rr = rawDb.prepare(`SELECT * FROM users WHERE user_id = ? AND guild_id = ?`).get(userId, guildId); if (rr) tursoSync.queueUserSync(rr); } catch (e) {}
+                        if (_remoteStockReserved) { try { await tursoSync.client.execute({ sql: 'UPDATE store_items SET stock = stock + 1, total_sold = total_sold - 1 WHERE id = ? AND guild_id = ?', args: [item.id, guildId] }); } catch (e) {} }
                         console.error('[STORE] Turso durability failed — compensated (refunded):', userId, item.id);
                         return res.status(503).json({ success: false, error: 'حدث خطأ أثناء تأكيد الشراء في قاعدة البيانات، لم يتم الخصم. حاول مجدداً بعد قليل' });
                     }
@@ -3796,6 +3811,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             });
 
         } catch (e) {
+            if (_remoteStockReserved) { try { const _ts9 = require('../database/tursoSync'); if (_ts9.enabled && _ts9.client) await _ts9.client.execute({ sql: 'UPDATE store_items SET stock = stock + 1, total_sold = total_sold - 1 WHERE id = ? AND guild_id = ?', args: [item.id, guildId] }); } catch (e2) {} }
             console.error('[STORE] Purchase error:', e);
             return res.status(500).json({ success: false, error: 'حدث خطأ أثناء المعالجة، حاول مجدداً' });
         } finally {
