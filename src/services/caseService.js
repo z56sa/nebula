@@ -89,6 +89,25 @@ function appendCaseNote(dbh, guildId, caseNo, note, byId) {
   return editCase(dbh, guildId, caseNo, { notes });
 }
 
+/**
+ * Resolves the verified role id from guild settings.
+ * Canonical key verification_role wins; legacy verify_role is only a fallback,
+ * and junk values ('null'/'undefined' strings, mentions) are normalized/skipped
+ * so a stale legacy value can never shadow the correct canonical one.
+ */
+function resolveVerifiedRoleId(settings) {
+  if (!settings) return null;
+  let fallbackRaw = null;
+  for (const c of [settings.verification_role, settings.verify_role]) {
+    if (c == null) continue;
+    const v = String(c).trim().replace(/^<@&/, '').replace(/>$/, '');
+    if (!v || v === 'null' || v === 'undefined') continue;
+    if (/^\d{16,20}$/.test(v)) return v;
+    if (!fallbackRaw) fallbackRaw = v;
+  }
+  return fallbackRaw;
+}
+
 function logVerificationAttempt(dbh, guildId, userId, result, method, detail) {
   try {
     dbh.prepare('INSERT INTO verification_attempts (guild_id, user_id, method, result, detail) VALUES (?, ?, ?, ?, ?)')
@@ -126,6 +145,7 @@ function logJobFailure(dbh, guildId, jobType, refId, error, attempts) {
 
 module.exports = {
   ACTION_MAP,
+  resolveVerifiedRoleId,
   recordCase,
   getCase,
   listCases,

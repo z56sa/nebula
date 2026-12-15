@@ -161,5 +161,16 @@ check('recordCase survives fake restart (new service call, same store)', () => {
   assert.strictEqual(c.action, 'unban');
 });
 
+check('resolveVerifiedRoleId: legacy "null" string never shadows canonical id', () => {
+  assert.strictEqual(cs.resolveVerifiedRoleId({ verification_role: '1559218919741460610', verify_role: 'null' }), '1559218919741460610');
+  assert.strictEqual(cs.resolveVerifiedRoleId({ verification_role: 'null', verify_role: '1559218919741460610' }), '1559218919741460610');
+  assert.strictEqual(cs.resolveVerifiedRoleId({ verify_role: '1559218919741460610' }), '1559218919741460610');
+  assert.strictEqual(cs.resolveVerifiedRoleId({ verification_role: '<@&1559218919741460610>' }), '1559218919741460610');
+  assert.strictEqual(cs.resolveVerifiedRoleId({ verification_role: 'null', verify_role: '' }), null);
+  assert.strictEqual(cs.resolveVerifiedRoleId({}), null);
+  assert.strictEqual(cs.resolveVerifiedRoleId(null), null);
+  assert.strictEqual(cs.resolveVerifiedRoleId({ verification_role: 'member' }), 'member');
+});
+
 console.log('RESULT pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);

@@ -18071,7 +18071,7 @@ ${embedScriptHtml}
             const guildId = req.params.guildId;
             const settings = database.getGuildSettings ? (database.getGuildSettings(guildId) || {}) : {};
             const channelId = String((req.body && req.body.channelId) || settings.verification_channel || '');
-            const roleId = settings.verification_role || settings.verify_role;
+            const roleId = caseService.resolveVerifiedRoleId(settings);
             if (!channelId) return res.status(400).json({ success: false, error: 'اختر قناة بانر التحقق أولاً' });
             if (!roleId) return res.status(400).json({ success: false, error: 'اختر رتبة المُتحقق منهم أولاً' });
             const guild = client?.guilds?.cache?.get(guildId) || await client?.guilds?.fetch(guildId).catch(() => null);

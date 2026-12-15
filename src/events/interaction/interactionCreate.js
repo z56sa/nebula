@@ -572,14 +572,14 @@ module.exports = {
       // 2.4 نظام التحقق الأمني (Verification Button & Direct Role)
       if (interaction.isButton() && (interaction.customId === 'btn_start_verification' || interaction.customId === 'btn_quick_verify' || interaction.customId === 'verify_button' || interaction.customId === 'verify_member')) {
         const settings = db.getGuildSettings(interaction.guild.id);
-        const roleId = settings.verify_role || settings.verification_role;
+        const roleId = caseService.resolveVerifiedRoleId(settings);
         if (!roleId) {
-          _logVerify('failed', settings.verification_type || 'button', 'no_role_configured');
+          _logVerify('failed', settings.verification_type || 'button', 'no_role_configured v=' + settings.verification_role + ' legacy=' + settings.verify_role);
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.no_role'), flags: 64 });
         }
         const verifiedRole = interaction.guild.roles.cache.get(roleId) || await interaction.guild.roles.fetch(roleId).catch(() => null);
         if (!verifiedRole) {
-          _logVerify('failed', settings.verification_type || 'button', 'role_missing');
+          _logVerify('failed', settings.verification_type || 'button', 'role_missing:id=' + roleId + ' v=' + settings.verification_role + ' legacy=' + settings.verify_role);
           return interaction.reply({ content: t(interaction.guildId, 'events.verify.role_missing'), flags: 64 });
         }
         if (interaction.member.roles.cache.has(verifiedRole.id)) {
@@ -645,7 +645,7 @@ module.exports = {
           await interaction.deferReply({ flags: 64 }).catch(() => { });
           try {
             await interaction.member.roles.add(verifiedRole);
-            if (settings.unverified_role) {
+            if (settings.unverified_role && String(settings.unverified_role) !== String(verifiedRole.id)) {
               const unverifiedRole = interaction.guild.roles.cache.get(settings.unverified_role);
               if (unverifiedRole && interaction.member.roles.cache.has(unverifiedRole.id)) {
                 await interaction.member.roles.remove(unverifiedRole).catch(() => { });
@@ -675,7 +675,7 @@ module.exports = {
               content: t(interaction.guildId, 'events.verify.done', { role: verifiedRole.name })
             });
           } catch (err) {
-            _logVerify('failed', 'button', 'role_error:' + String((err && err.message) || '').slice(0, 120));
+            _logVerify('failed', 'button', 'role_error code=' + ((err && err.code) || '?') + ':' + String((err && err.message) || '').slice(0, 110));
             logger.error('فشل في إعطاء رتبة التحقق:', err);
             return interaction.editReply({ content: t(interaction.guildId, 'events.verify.role_error') });
           }
@@ -702,12 +702,12 @@ module.exports = {
         const isMatch = isCode ? (userVal === String(_sess.answer).toUpperCase()) : (userVal === parseInt(_sess.answer, 10));
 
         if (isMatch) {
-          const _vRoleId = settings.verification_role || settings.verify_role;
+          const _vRoleId = caseService.resolveVerifiedRoleId(settings);
           const verifiedRole = interaction.guild.roles.cache.get(_vRoleId);
           if (verifiedRole) {
             try {
               await interaction.member.roles.add(verifiedRole);
-              if (settings.unverified_role) {
+              if (settings.unverified_role && String(settings.unverified_role) !== String(verifiedRole.id)) {
                 const unverifiedRole = interaction.guild.roles.cache.get(settings.unverified_role);
                 if (unverifiedRole && interaction.member.roles.cache.has(unverifiedRole.id)) {
                   await interaction.member.roles.remove(unverifiedRole).catch(() => { });
@@ -736,8 +736,8 @@ module.exports = {
               return interaction.editReply({
                 content: t(interaction.guildId, 'events.verify.correct', { member: interaction.member })
               });
-            } catch {
-              _logVerify('failed', isCode ? 'code' : 'captcha', 'role_error');
+            } catch (err) {
+              _logVerify('failed', isCode ? 'code' : 'captcha', 'role_error code=' + ((err && err.code) || '?') + ':' + String((err && err.message) || '').slice(0, 110));
               return interaction.editReply({ content: t(interaction.guildId, 'events.verify.role_error2') });
             }
           }
