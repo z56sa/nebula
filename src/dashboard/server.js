@@ -6807,14 +6807,23 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     <style>
     .commands-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;max-width:1100px;margin-inline:auto}
     .commands-main{min-width:0}
-    .commands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+    .commands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
     .command-card{min-width:0}
-    .categories-panel{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden}
+    .command-card .toggle{transform:scale(.85)}
+    .cmd-section{scroll-margin-top:120px}
+    .cmd-sec-chev{display:inline-flex;transition:transform .2s}
+    .categories-panel{display:flex;flex-direction:column;gap:4px;width:260px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden}
+    .categories-panel>button,.categories-panel>a{width:100%;min-width:0}
+    #cmdsMgmtRoot.cmds-comfortable .commands-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+    #cmdsMgmtRoot.cmds-comfortable .command-card .cmd-card-header{min-height:64px;padding:12px 16px}
+    #cmdsMgmtRoot.cmds-comfortable .command-card .toggle{transform:none}
+    #cmdsMgmtRoot.cmds-comfortable .cmd-icon-box{width:40px;height:40px}
+    #cmdsMgmtRoot.cmds-comfortable .cmd-icon-box svg{width:20px;height:20px}
     html,body{overflow-x:hidden}
-    @media (max-width:900px){.commands-layout{grid-template-columns:minmax(0,1fr)} .categories-panel{position:static;max-height:none;overflow-x:auto;overflow-y:hidden}}
+    @media (max-width:900px){.commands-layout{grid-template-columns:minmax(0,1fr)} .categories-panel{position:static;max-height:none;overflow-x:auto;overflow-y:hidden;width:100%} .categories-panel>button,.categories-panel>a{width:auto;flex-shrink:0;white-space:nowrap}}
     </style>
     <!-- Search & Filter Bar -->
-    <div class="flex items-center justify-between gap-4 sticky top-3 z-20 rounded-2xl p-2 -mx-1" style="background:rgba(7,13,29,.94);backdrop-filter:blur(8px)">
+    <div class="flex items-center justify-between gap-4 sticky top-3 z-30 rounded-2xl p-2 -mx-1" style="background:rgba(7,13,29,.94);backdrop-filter:blur(8px)">
         <div class="flex items-center gap-1.5 bg-[#0b1322] border border-blue-500/20 p-1 rounded-xl">
             <button type="button" id="btnFilterDisabled" onclick="window.filterCmdStatus('disabled')" class="px-3 py-1 rounded-lg text-xs font-bold text-white hover:text-gray-300 transition cursor-pointer">معطل</button>
             <button type="button" id="btnFilterEnabled" onclick="window.filterCmdStatus('enabled')" class="px-3 py-1 rounded-lg text-xs font-bold text-white hover:text-gray-300 transition cursor-pointer">مفعل</button>
@@ -6830,84 +6839,84 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     <div class="commands-layout">
 
         <!-- Sidebar: Categories -->
-        <div class="categories-panel flex flex-row lg:flex-col gap-1.5 bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl [scrollbar-width:none]">
+        <div class="categories-panel bg-[#0b1322] border border-blue-500/20 p-3 rounded-2xl shadow-xl [scrollbar-width:none]">
             <div class="hidden lg:flex items-center justify-end gap-1.5 text-xs font-black text-white px-2 py-1.5 border-b border-blue-500/20 mb-1 sticky top-0 bg-[#0b1322] z-10">
                 <span>الأقسام والأنظمة</span><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-folder"/></svg></span>
             </div>
-            <button type="button" id="btnCatAll" onclick="window.switchCmdCategory('all')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer">
-                <span id="badgeCatAll" class="px-2 py-0.5 bg-white/20 text-white rounded-lg text-[10px] font-mono">98/98</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg></span><span>جميع الأوامر</span></span>
+            <button type="button" id="btnCatAll" onclick="window.switchCmdCategory('all')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer">
+                <span id="badgeCatAll" class="shrink-0 px-2 py-0.5 bg-white/20 text-white rounded-lg text-[10px] font-mono">98/98</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-commands"/></svg></span><span class="truncate">جميع الأوامر</span></span>
             </button>
-            <button type="button" id="btnCatGeneral" onclick="window.switchCmdCategory('general')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatGeneral" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">20/20</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الأوامر العامة</span></span>
+            <button type="button" id="btnCatGeneral" onclick="window.switchCmdCategory('general')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatGeneral" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">20/20</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span class="truncate">الأوامر العامة</span></span>
             </button>
-            <button type="button" id="btnCatModeration" onclick="window.switchCmdCategory('moderation')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatModeration" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">17/17</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span><span>الإشراف والعقوبات</span></span>
+            <button type="button" id="btnCatModeration" onclick="window.switchCmdCategory('moderation')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatModeration" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">17/17</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-moderation"/></svg></span><span class="truncate">الإشراف والعقوبات</span></span>
             </button>
-            <button type="button" id="btnCatProtection" onclick="window.switchCmdCategory('protection')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatProtection" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">6/6</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span>الحماية والأمان</span></span>
+            <button type="button" id="btnCatProtection" onclick="window.switchCmdCategory('protection')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatProtection" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">6/6</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-shield"/></svg></span><span class="truncate">الحماية والأمان</span></span>
             </button>
-            <button type="button" id="btnCatWelcome" onclick="window.switchCmdCategory('welcome')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatWelcome" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg></span><span>الترحيب والمغادرة</span></span>
+            <button type="button" id="btnCatWelcome" onclick="window.switchCmdCategory('welcome')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatWelcome" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-welcome"/></svg></span><span class="truncate">الترحيب والمغادرة</span></span>
             </button>
-            <button type="button" id="btnCatAutoresponder" onclick="window.switchCmdCategory('autoresponder')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatAutoresponder" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoreply"/></svg></span><span>الرد التلقائي</span></span>
+            <button type="button" id="btnCatAutoresponder" onclick="window.switchCmdCategory('autoresponder')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatAutoresponder" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoreply"/></svg></span><span class="truncate">الرد التلقائي</span></span>
             </button>
-            <button type="button" id="btnCatTickets" onclick="window.switchCmdCategory('tickets')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatTickets" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">10/10</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></span><span>نظام التذاكر</span></span>
+            <button type="button" id="btnCatTickets" onclick="window.switchCmdCategory('tickets')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatTickets" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">10/10</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></span><span class="truncate">نظام التذاكر</span></span>
             </button>
-            <button type="button" id="btnCatLevels" onclick="window.switchCmdCategory('levels')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatLevels" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg></span><span>المستويات & XP</span></span>
+            <button type="button" id="btnCatLevels" onclick="window.switchCmdCategory('levels')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatLevels" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-levels"/></svg></span><span class="truncate">المستويات & XP</span></span>
             </button>
-            <button type="button" id="btnCatEconomy" onclick="window.switchCmdCategory('economy')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatEconomy" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
-                <span class="flex items-center gap-1.5"><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-economy"/></svg></span><span>الاقتصاد والمال</span></span>
+            <button type="button" id="btnCatEconomy" onclick="window.switchCmdCategory('economy')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatEconomy" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-economy"/></svg></span><span class="truncate">الاقتصاد والمال</span></span>
             </button>
-            <button type="button" id="btnCatAutoroles" onclick="window.switchCmdCategory('autoroles')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatAutoroles" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span><span>الرتب التلقائية</span></span>
+            <button type="button" id="btnCatAutoroles" onclick="window.switchCmdCategory('autoroles')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatAutoroles" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">4/4</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-autoroles"/></svg></span><span class="truncate">الرتب التلقائية</span></span>
             </button>
-            <button type="button" id="btnCatGiveaways" onclick="window.switchCmdCategory('giveaways')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatGiveaways" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></span><span>قيف اواي</span></span>
+            <button type="button" id="btnCatGiveaways" onclick="window.switchCmdCategory('giveaways')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatGiveaways" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-giveaway"/></svg></span><span class="truncate">قيف اواي</span></span>
             </button>
-            <button type="button" id="btnCatGames" onclick="window.switchCmdCategory('games')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatGames" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span><span>الألعاب والتحديات</span></span>
+            <button type="button" id="btnCatGames" onclick="window.switchCmdCategory('games')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatGames" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-fun"/></svg></span><span class="truncate">الألعاب والتحديات</span></span>
             </button>
-            <button type="button" id="btnCatInvites" onclick="window.switchCmdCategory('invites')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatInvites" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg></span><span>Invite Tracker</span></span>
+            <button type="button" id="btnCatInvites" onclick="window.switchCmdCategory('invites')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatInvites" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-invite"/></svg></span><span class="truncate">Invite Tracker</span></span>
+            </button>
+            <a href="/dashboard/${guildId}/roleshop" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg></span><span class="truncate">متجر الرتب والأوسمة</span></span>
             </a>
-            <a href="/dashboard/${guildId}/roleshop" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl ${section === 'roleshop' ? 'bg-gradient-to-r from-[#a855f7] to-[#2563eb] text-white font-black shadow-md' : 'text-gray-300 hover:text-white hover:bg-white/5'} transition group">
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-roleshop"/></svg></span><span>متجر الرتب والأوسمة</span></span>
+            <button type="button" id="btnCatApplications" onclick="window.switchCmdCategory('applications')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatApplications" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">3/3</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></span><span class="truncate">التقديمات</span></span>
             </button>
-            <button type="button" id="btnCatApplications" onclick="window.switchCmdCategory('applications')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatApplications" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">3/3</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-applications"/></svg></span><span>التقديمات</span></span>
+            <button type="button" id="btnCatSuggestions" onclick="window.switchCmdCategory('suggestions')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatSuggestions" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">7/7</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-suggestions"/></svg></span><span class="truncate">الاقتراحات والشكاوي</span></span>
             </button>
-            <button type="button" id="btnCatSuggestions" onclick="window.switchCmdCategory('suggestions')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatSuggestions" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">7/7</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-suggestions"/></svg></span><span>الاقتراحات والشكاوي</span></span>
+            <button type="button" id="btnCatAutomod" onclick="window.switchCmdCategory('automod')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatAutomod" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-automod"/></svg></span><span class="truncate">الرقابة التلقائية</span></span>
             </button>
-            <button type="button" id="btnCatAutomod" onclick="window.switchCmdCategory('automod')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatAutomod" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-automod"/></svg></span><span>الرقابة التلقائية</span></span>
+            <button type="button" id="btnCatTempvoice" onclick="window.switchCmdCategory('tempvoice')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatTempvoice" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg></span><span class="truncate">الرومات المؤقتة</span></span>
             </button>
-            <button type="button" id="btnCatTempvoice" onclick="window.switchCmdCategory('tempvoice')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatTempvoice" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">1/1</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-clock"/></svg></span><span>الرومات المؤقتة</span></span>
-            </button>
-            <button type="button" id="btnCatAdmin" onclick="window.switchCmdCategory('admin')" class="shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
-                <span id="badgeCatAdmin" class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
-                <span class="flex items-center gap-1.5"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span>الإدارة والسجلات</span></span>
+            <button type="button" id="btnCatAdmin" onclick="window.switchCmdCategory('admin')" class="w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white hover:text-gray-300 hover:bg-white/5 transition cursor-pointer">
+                <span id="badgeCatAdmin" class="shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono">9/9</span>
+                <span class="flex items-center gap-1.5 min-w-0"><span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-general"/></svg></span><span class="truncate">الإدارة والسجلات</span></span>
             </button>
         </div>
 
@@ -6917,6 +6926,8 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             <div class="bg-[#0b1322] border border-blue-500/20 p-4 rounded-2xl flex items-center justify-between shadow-xl">
                 <div class="flex items-center gap-2">
                     <span id="cmdSaveIndicator" class="text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-1 rounded-lg opacity-0 transition-opacity duration-300"><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-check"/></svg> حُفظ</span>
+                    <button type="button" id="btnToggleAllSecs" onclick="window.toggleAllSecs()" class="px-3 py-1.5 bg-[#151724] hover:bg-[#1d1a33] text-white border border-purple-500/40 rounded-xl text-xs font-bold transition cursor-pointer">فتح الكل</button>
+                    <button type="button" id="btnDensity" onclick="window.toggleCmdsDensity()" class="px-3 py-1.5 bg-[#151724] hover:bg-[#1d1a33] text-white border border-purple-500/40 rounded-xl text-xs font-bold transition cursor-pointer">عرض مريح</button>
                     <button type="button" onclick="window.toggleAllCategoryCmds(false)" class="px-3.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-xl text-xs font-bold transition flex items-center gap-1">
                         <span><svg width="12" height="12" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><use href="/icons/nova.svg#n-x"/></svg></span><span>تعطيل الكل</span>
                     </button>
@@ -6938,6 +6949,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
     </div>
 </div>
 
+<button type="button" id="btnCmdsTop" aria-label="العودة للأعلى" class="fixed bottom-5 left-5 z-40 w-11 h-11 rounded-full bg-[#151724] border border-purple-500/40 text-white shadow-xl flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 cursor-pointer" onclick="window.cmdsBackToTop && window.cmdsBackToTop()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 15l6-6 6 6"/></svg></button>
 <script>
 (function() {
     var DB = {
@@ -7150,7 +7162,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         return '<svg width="' + size + '" height="' + size + '" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-' + id + '"/></svg>';
     }
     var CAT_ICONS = { all: 'commands', general: 'general', moderation: 'moderation', protection: 'shield', welcome: 'welcome', autoresponder: 'autoreply', tickets: 'ticket', levels: 'levels', economy: 'economy', autoroles: 'autoroles', giveaways: 'giveaway', games: 'fun', invites: 'invite', applications: 'applications', suggestions: 'suggestions', automod: 'automod', tempvoice: 'clock', admin: 'general' };
-    var CMD_ICON_TABLE = { 'ping': 'pulse', 'add-autoline-channel': 'megaphone', 'remove-autoline-channel': 'megaphoneoff', 'add-nadeko-room': 'bot', 'remove-nadeko-room': 'botoff', 'avatar': 'avatar', 'banner': 'colors', 'come': 'welcome', 'copy-emoji': 'emojispam', 'addemoji': 'emojispam', 'ai': 'ai', 'ask': 'ask', 'roles': 'roles', 'say': 'say', 'send': 'send', 'server': 'server', 'set-autoline-line': 'divider', 'user': 'user', 'ban': 'ban', 'unban': 'unban', 'kick': 'kick', 'clear': 'eraser', 'slowmode': 'slowmode', 'timeout': 'timeout', 'unhide': 'eyeoff', 'hide': 'eye', 'selfrole': 'selfrole', 'anti-new-accounts': 'kick', 'auto-protection': 'shield', 'ticket-form': 'ticket', 'ticket': 'ticket', 'ticket-setup': 'general', 'customcmd': 'commands', 'rename': 'edit', 'setup-rating': 'star', 'leaderboard': 'trophy', 'profile': 'idcard', 'rank': 'star', 'setwallpaper': 'wallpaper', 'balance': 'wallet', 'bank': 'bank', 'daily': 'daily', 'mafia': 'mafia', 'invites': 'invite', 'apply': 'applications', 'applications': 'applications', 'add-ticket-button': 'plus', 'delete': 'trash', 'close': 'x', 'dm-mode': 'mail', 'feedback-mode': 'feedback', 'set-feedback-line': 'divider', 'set-feedback-room': 'room', 'set-suggestions-line': 'divider', 'set-suggestions-room': 'room' };
+    var CMD_ICON_TABLE = { 'ping': 'pulse', 'add-autoline-channel': 'megaphone', 'remove-autoline-channel': 'megaphoneoff', 'add-nadeko-room': 'bot', 'remove-nadeko-room': 'botoff', 'avatar': 'avatar', 'banner': 'colors', 'come': 'welcome', 'copy-emoji': 'emojispam', 'addemoji': 'emojispam', 'ai': 'ai', 'ask': 'ask', 'roles': 'roles', 'say': 'say', 'send': 'send', 'server': 'server', 'set-autoline-line': 'divider', 'user': 'user', 'ban': 'ban', 'unban': 'unban', 'kick': 'kick', 'clear': 'eraser', 'slowmode': 'slowmode', 'timeout': 'timeout', 'unhide': 'eyeoff', 'hide': 'eye', 'selfrole': 'selfrole', 'anti-new-accounts': 'kick', 'auto-protection': 'shield', 'ticket-form': 'ticket', 'ticket': 'ticket', 'ticket-setup': 'general', 'customcmd': 'commands', 'rename': 'edit', 'setup-rating': 'star', 'leaderboard': 'trophy', 'profile': 'idcard', 'rank': 'star', 'setwallpaper': 'wallpaper', 'balance': 'wallet', 'bank': 'bank', 'daily': 'daily', 'mafia': 'mafia', 'invites': 'invite', 'apply': 'applications', 'applications': 'applications', 'add-ticket-button': 'plus', 'delete': 'trash', 'close': 'x', 'lock': 'lock', 'unlock': 'unlock', 'jail': 'modroles', 'warn': 'warning', 'warns': 'warning', 'anti-delete-roles': 'autoroles', 'anti-delete-rooms': 'prefix', 'protection-status': 'shield', 'anti-bots': 'bot', 'dm-mode': 'mail', 'feedback-mode': 'feedback', 'set-feedback-line': 'divider', 'set-feedback-room': 'room', 'set-suggestions-line': 'divider', 'set-suggestions-room': 'room' };
     var CMD_ICON_KW = [['remove', 'minus'], ['user', 'user'], ['jail', 'lock'], ['prefix', 'prefix'], ['shortcut', 'invite'], ['verif', 'shield'], ['logs', 'logs'], ['staff', 'modroles'], ['top', 'trophy'], ['capitals', 'capitals'], ['words', 'shuffle'], ['fast', 'speed'], ['gartic', 'edit'], ['roulette', 'roulette'], ['unlock', 'unlock'], ['unban', 'unban'], ['timeout', 'timeout'], ['slowmode', 'slowmode'], ['invite', 'invite'], ['level', 'levels'], ['xp', 'levels'], ['giveaway', 'giveaway'], ['ticket', 'ticket'], ['apply', 'applications'], ['embed', 'embed'], ['avatar', 'avatar'], ['banner', 'avatar'], ['balance', 'wallet'], ['bank', 'bank'], ['daily', 'daily'], ['rank', 'star'], ['role', 'roles'], ['warn', 'warning'], ['mute', 'mute'], ['kick', 'kick'], ['ban', 'ban'], ['purge', 'eraser'], ['clear', 'eraser'], ['lock', 'lock'], ['game', 'dice'], ['say', 'say']];
     function cmdIconCandidates(name, cat) {
         var n = String(name || '').replace(/^\\//, '').toLowerCase();
@@ -7165,6 +7177,8 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         return out;
     }
     function cmdIconFor(name, cat, used) {
+        var exactName = String(name || '').replace(/^\\//, '').toLowerCase();
+        if (CMD_ICON_TABLE[exactName]) { if (used) used[CMD_ICON_TABLE[exactName]] = true; return CMD_ICON_TABLE[exactName]; }
         var cands = cmdIconCandidates(name, cat);
         for (var i = 0; i < cands.length; i++) {
             var id = cands[i];
@@ -7175,6 +7189,54 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         if (used) used[last] = true;
         return last;
     }
+
+    var openSecs = {};
+    var CHV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 9l6 6 6-6"/></svg>';
+    try { var _os = localStorage.getItem('nebula_cmds_open'); if (_os) openSecs = JSON.parse(_os) || {}; } catch(e) {}
+    function secIsOpen(cat) {
+        if (currentCat !== 'all') return cat === currentCat;
+        if (Object.prototype.hasOwnProperty.call(openSecs, cat)) return !!openSecs[cat];
+        return cat === baseCats[0];
+    }
+    function saveOpenSecs() { try { localStorage.setItem('nebula_cmds_open', JSON.stringify(openSecs)); } catch(e) {} }
+    function applySecStates() {
+        document.querySelectorAll('.cmd-section').forEach(function(sec) {
+            var cat = sec.getAttribute('data-sec');
+            var open = secIsOpen(cat);
+            var body = sec.querySelector('.cmd-sec-body');
+            if (body) body.style.display = open ? '' : 'none';
+            var chev = sec.querySelector('.cmd-sec-chev');
+            if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+        });
+        var b = document.getElementById('btnToggleAllSecs');
+        if (b) {
+            var anyClosed = false;
+            document.querySelectorAll('.cmd-section').forEach(function(sec) { if (!secIsOpen(sec.getAttribute('data-sec'))) anyClosed = true; });
+            b.textContent = anyClosed ? 'فتح الكل' : 'طي الكل';
+        }
+    }
+    window.toggleCmdSection = function(cat, ev) {
+        if (ev && ev.target && ev.target.closest('button')) return;
+        openSecs[cat] = !secIsOpen(cat);
+        saveOpenSecs();
+        applySecStates();
+    };
+    window.toggleAllSecs = function() {
+        var anyClosed = false;
+        var secs = document.querySelectorAll('.cmd-section');
+        secs.forEach(function(sec) { if (!secIsOpen(sec.getAttribute('data-sec'))) anyClosed = true; });
+        secs.forEach(function(sec) { openSecs[sec.getAttribute('data-sec')] = anyClosed; });
+        saveOpenSecs();
+        applySecStates();
+    };
+    window.toggleCmdsDensity = function() {
+        var root = document.getElementById('cmdsMgmtRoot');
+        if (!root) return;
+        var comfort = root.classList.toggle('cmds-comfortable');
+        try { localStorage.setItem('nebula_cmds_density', comfort ? 'comfort' : 'compact'); } catch(e) {}
+        var db = document.getElementById('btnDensity');
+        if (db) db.textContent = comfort ? 'عرض مضغوط' : 'عرض مريح';
+    };
 
     function render() {
         var container = document.getElementById('cmdsListContainer');
@@ -7207,18 +7269,19 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             var enCount = 0;
             for (var ej = 0; ej < cdata.items.length; ej++) { if (isEn(cdata.items[ej].name)) enCount++; }
             html += '<section class="cmd-section" data-sec="' + escH(cat) + '">' +
-                '<div class="flex items-center justify-between gap-3 mb-2 px-1">' +
+                '<div class="flex items-center justify-between gap-3 mb-2 px-1 cursor-pointer select-none" onclick="window.toggleCmdSection(\\'' + cat + '\\',event)">' +
                   '<div class="flex items-center gap-2 min-w-0">' +
                     '<span class="inline-flex items-center justify-center shrink-0" style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(139,92,246,.25);color:#fff">' + ICON_SVG(CAT_ICONS[cat] || 'general', 20) + '</span>' +
                     '<h4 class="font-black text-white text-sm truncate">' + escH(_t(cdata.title)) + '</h4>' +
                     '<span class="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono shrink-0" data-sec-count="' + escH(cat) + '">' + enCount + '/' + cdata.items.length + '</span>' +
+                    '<span class="cmd-sec-chev text-white/60 shrink-0" style="transform:' + (secIsOpen(cat) ? 'rotate(180deg)' : '') + '">' + CHV + '</span>' +
                   '</div>' +
                   '<div class="flex items-center gap-1.5 shrink-0">' +
-                    '<button type="button" onclick="window.toggleSectionCmds(\\'' + cat + '\\',true)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تفعيل الكل</button>' +
-                    '<button type="button" onclick="window.toggleSectionCmds(\\'' + cat + '\\',false)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تعطيل الكل</button>' +
+                    '<button type="button" onclick="event.stopPropagation();window.toggleSectionCmds(\\'' + cat + '\\',true)" class="px-2.5 py-1 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تفعيل الكل</button>' +
+                    '<button type="button" onclick="event.stopPropagation();window.toggleSectionCmds(\\'' + cat + '\\',false)" class="px-2.5 py-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/40 rounded-lg text-[10px] font-bold transition cursor-pointer">تعطيل الكل</button>' +
                   '</div>' +
                 '</div>' +
-                '<div class="commands-grid">';
+                '<div class="cmd-sec-body" data-sec-body="' + escH(cat) + '" style="display:' + (secIsOpen(cat) ? '' : 'none') + '"><div class="commands-grid">';
             var usedIcons = {};
             for (var i = 0; i < items.length; i++) {
                 var item = items[i];
@@ -7226,23 +7289,22 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 var bh = item.badge ? '<span class="px-2 py-0.5 bg-blue-800/60 text-white border border-blue-500/20 rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap">' + ICON_SVG('shield', 12) + '<span>' + escH(_t(item.badge)) + '</span></span>' : '';
                 var iconId = cmdIconFor(item.name, cat, usedIcons);
                 html += '<div class="cmd-card-wrap command-card border border-blue-500/20 rounded-2xl bg-[#0b1322] overflow-hidden transition hover:border-blue-500/40' + (en ? '' : ' opacity-50') + '" data-cmd="' + escH(item.name) + '">' +
-                    '<div class="cmd-card-header px-3 py-2.5 flex items-center gap-3 cursor-pointer select-none min-h-[64px]" data-cmd="' + escH(item.name) + '" onclick="window.toggleCmdAccordion(this, event)">' +
-                      '<div class="w-10 h-10 shrink-0 rounded-xl bg-[#070d1d] border border-blue-500/25 flex items-center justify-center text-white shadow-inner">' + ICON_SVG(iconId, 20) + '</div>' +
+                    '<div class="cmd-card-header px-3 py-2 flex items-center gap-2.5 cursor-pointer select-none min-h-[52px]" data-cmd="' + escH(item.name) + '" onclick="window.toggleCmdAccordion(this, event)">' +
+                      '<div class="cmd-icon-box w-8 h-8 shrink-0 rounded-xl bg-[#070d1d] border border-blue-500/25 flex items-center justify-center text-white shadow-inner">' + ICON_SVG(iconId, 16) + '</div>' +
                       '<div class="text-right min-w-0 flex-1">' +
                         '<div class="flex items-center gap-2 min-w-0">' +
-                          '<span class="font-black text-white text-xs font-mono truncate min-w-0" dir="ltr" title="' + escH(item.name) + '">' + escH(item.name) + '</span>' + bh +
+                          '<span class="font-black text-white text-[13px] font-mono truncate min-w-0" dir="ltr" title="' + escH(item.name) + '">' + escH(item.name) + '</span>' + bh +
                         '</div>' +
-                        '<p class="text-[11px] text-white/70 mt-0.5 truncate">' + escH(_t(item.desc)) + '</p>' +
+                        '<p class="text-xs text-white/70 mt-0.5 truncate" title="' + escH(_t(item.desc)) + '">' + escH(_t(item.desc)) + '</p>' +
                       '</div>' +
                       '<div class="flex items-center gap-2 shrink-0">' +
                         '<label class="toggle" onclick="event.stopPropagation();"><input type="checkbox" data-cmd="' + escH(item.name) + '"' + (en ? ' checked' : '') + '><span class="slider"></span></label>' +
-                        '<button type="button" class="cmd-expand-btn text-gray-500 hover:text-blue-400 p-1 text-xs transition cursor-pointer" data-cmd="' + escH(item.name) + '" onclick="event.stopPropagation(); window.toggleCmdAccordion(this, event);">&#9660;</button>' +
                       '</div>' +
                     '</div>' +
                     '<div class="cmd-accordion border-t border-blue-500/20 bg-[#070d1d] rounded-b-2xl text-right" data-cmd="' + escH(item.name) + '" data-no-i18n style="display:none;"></div>' +
                 '</div>';
             }
-            html += '</div></section>';
+            html += '</div></div></section>';
         }
         if (!anyVisible) {
             var emptyTxt = _t('لا توجد أوامر مطابقة 🔍').replace(/[\\u{1F000}-\\u{1FAFF}\\u2600-\\u27BF]/gu, '').replace(/\\s+/g, ' ').trim();
@@ -7251,6 +7313,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 '<p class="text-xs text-gray-400">' + escH(emptyTxt) + '</p></div>';
         }
         container.innerHTML = html;
+        applySecStates();
         updateCounters();
     }
 
@@ -7364,10 +7427,10 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                 if (badge) {
                     badge.textContent = catEn + '/' + items.length;
                     badge.className = catEn === 0
-                        ? 'px-2 py-0.5 bg-rose-950/60 text-rose-400 rounded-lg text-[10px] font-mono'
+                        ? 'shrink-0 px-2 py-0.5 bg-rose-950/60 text-rose-400 rounded-lg text-[10px] font-mono'
                         : catEn < items.length
-                            ? 'px-2 py-0.5 bg-amber-950/60 text-amber-400 rounded-lg text-[10px] font-mono'
-                            : 'px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono';
+                            ? 'shrink-0 px-2 py-0.5 bg-amber-950/60 text-amber-400 rounded-lg text-[10px] font-mono'
+                            : 'shrink-0 px-2 py-0.5 bg-emerald-950/60 text-emerald-400 rounded-lg text-[10px] font-mono';
                 }
             }
         }
@@ -7467,10 +7530,15 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             var btn = document.getElementById(catBtnMap[bKeys[i]]);
             if (!btn) continue;
             btn.className = bKeys[i] === catKey
-                ? 'shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer'
-                : 'shrink-0 whitespace-nowrap lg:w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-blue-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+                ? 'w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-l from-purple-600 to-blue-500 text-white shadow-lg transition cursor-pointer'
+                : 'w-full min-w-0 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-blue-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
         }
+        if (catKey !== 'all') { openSecs[catKey] = true; saveOpenSecs(); }
         render();
+        if (catKey !== 'all') {
+            var _secEl = document.querySelector('.cmd-section[data-sec="' + catKey + '"]');
+            if (_secEl) _secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     };
 
     window.searchCommands = function() { render(); };
@@ -7646,6 +7714,29 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             }
         });
     })();
+
+    try {
+        var _dens = localStorage.getItem('nebula_cmds_density');
+        var _root = document.getElementById('cmdsMgmtRoot');
+        var _dbtn = document.getElementById('btnDensity');
+        if (_dens === 'comfort' && _root) { _root.classList.add('cmds-comfortable'); if (_dbtn) _dbtn.textContent = 'عرض مضغوط'; }
+    } catch(e) {}
+    var _cmdsMain = document.querySelector('main');
+    var _btnTop = document.getElementById('btnCmdsTop');
+    function _onCmdsScroll() {
+        if (!_btnTop) return;
+        var st = _cmdsMain ? _cmdsMain.scrollTop : (window.pageYOffset || 0);
+        var show = st > 600;
+        _btnTop.style.opacity = show ? '1' : '0';
+        _btnTop.style.pointerEvents = show ? 'auto' : '';
+    }
+    if (_cmdsMain) _cmdsMain.addEventListener('scroll', _onCmdsScroll, { passive: true });
+    window.addEventListener('scroll', _onCmdsScroll, { passive: true });
+    window.cmdsBackToTop = function() {
+        if (_cmdsMain) _cmdsMain.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    _onCmdsScroll();
 
     render();
 })();
