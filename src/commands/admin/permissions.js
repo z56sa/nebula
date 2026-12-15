@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
@@ -63,8 +64,8 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor(sub === 'allow' ? 0x10b981 : 0xef4444)
-            .setTitle('🔐 تم تحديث صلاحيات الأمر')
-            .setDescription(`الأمر: \`/${command}\`\nالرتبة: <@&${role.id}>\nالحالة: **${sub === 'allow' ? 'مسموح ✅' : 'ممنوع ❌'}**`)
+            .setTitle(E.lock + E.lock + ' تم تحديث صلاحيات الأمر')
+            .setDescription(`الأمر: \`/${command}\`\nالرتبة: <@&${role.id}>\nالحالة: **${sub === 'allow' ? 'مسموح ' + E.success + E.success : 'ممنوع ' + E.error + E.error}**`)
             .setTimestamp();
 
         return interaction.reply({ embeds: [embed], ephemeral: true });

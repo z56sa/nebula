@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
 const db = require('../../database');
@@ -146,7 +147,7 @@ module.exports = {
       const _umCallerOwner = interaction.user.id === interaction.guild.ownerId;
       if (!_umCallerOwner && interaction.user.id !== member.id) {
         if (member.id === interaction.guild.ownerId || member.roles.highest.position >= interaction.member.roles.highest.position) {
-          return interaction.editReply({ content: '🔒 ما تنفع تفك كتم عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر ملّا العضو نفسه.' });
+          return interaction.editReply({ content: E.lock + E.lock + ' ما تنفع تفك كتم عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر ملّا العضو نفسه.' });
         }
       }
 
@@ -205,7 +206,7 @@ module.exports = {
       // 🔒 تدرج الرتب (بريفكس، سد M5): لا فك كتم فوق أو من تركة المالك (إلا مالك السيرفر/العضو نفسه)
       if (message.author.id !== guild.ownerId && message.author.id !== member.id) {
         if (member.id === guild.ownerId || member.roles.highest.position >= message.member.roles.highest.position) {
-          return message.reply('🔒 ما تنفع تفك كتم عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر ملّا العضو نفسه.');
+          return message.reply(E.lock + E.lock + ' ما تنفع تفك كتم عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر ملّا العضو نفسه.');
         }
       }
 

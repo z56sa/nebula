@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * @module tursoSync
  * @description Background synchronization between local SQLite (better-sqlite3) and remote Turso database.
@@ -126,13 +127,13 @@ class TursoSync {
           authToken: authToken || undefined,
         });
         this.enabled = true;
-        console.log('[TURSO] 🌐 Turso Cloud Database Sync initialized on Render successfully.');
-        console.log('[TURSO] 🔐 URL configured: yes | Auth token configured: ' + (authToken ? 'yes' : 'no'));
+        console.log('[TURSO] ' + E.language + E.language + ' Turso Cloud Database Sync initialized on Render successfully.');
+        console.log('[TURSO] ' + E.lock + E.lock + ' URL configured: yes | Auth token configured: ' + (authToken ? 'yes' : 'no'));
       } catch (err) {
-        console.error('[TURSO] ⚠️ Failed to initialize Turso client on Render:', err.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Failed to initialize Turso client on Render:', err.message);
       }
     } else {
-      console.log('[TURSO] ℹ️ Turso credentials not detected. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to BOTH Render services (nebula-bot AND nebula-dashboard).');
+      console.log('[TURSO] ' + E.info + E.info + ' Turso credentials not detected. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to BOTH Render services (nebula-bot AND nebula-dashboard).');
     }
   }
 
@@ -147,7 +148,7 @@ class TursoSync {
       try {
         await this.client.execute('SELECT 1');
       } catch (authErr) {
-        console.error('[TURSO] ⛔ Auth/connection check FAILED on this service — TURSO_AUTH_TOKEN/TURSO_DATABASE_URL are missing or wrong here; purchases cannot be confirmed durable until fixed:', authErr && authErr.message);
+        console.error('[TURSO] ' + E.error + E.error + ' Auth/connection check FAILED on this service — TURSO_AUTH_TOKEN/TURSO_DATABASE_URL are missing or wrong here; purchases cannot be confirmed durable until fixed:', authErr && authErr.message);
       }
       // 1. Create essential persistent tables in Turso
       await this.client.execute(`
@@ -185,7 +186,7 @@ class TursoSync {
         const sch = await this.client.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'");
         const schSql = String(sch?.rows?.[0]?.sql || sch?.rows?.[0]?.Sql || '');
         if (schSql && !/PRIMARY\s+KEY\s*\(\s*user_id\s*,\s*guild_id\s*\)/i.test(schSql)) {
-          console.error('[TURSO] ⚠️ users table in Turso has an OLD schema without PRIMARY KEY(user_id, guild_id) — migrating automatically...');
+          console.error('[TURSO] ' + E.warn + E.warn + ' users table in Turso has an OLD schema without PRIMARY KEY(user_id, guild_id) — migrating automatically...');
           await this.client.execute(`
             CREATE TABLE users_fixed_sync (
               user_id TEXT NOT NULL,
@@ -215,7 +216,7 @@ class TursoSync {
           }
           await this.client.execute('DROP TABLE users');
           await this.client.execute('ALTER TABLE users_fixed_sync RENAME TO users');
-          console.log('[TURSO] ✅ users table schema fixed and data preserved.');
+          console.log('[TURSO] ' + E.success + E.success + ' users table schema fixed and data preserved.');
         }
       } catch (pkErr) {
         console.error('[TURSO] PK schema check/fix error:', pkErr.message);
@@ -311,7 +312,7 @@ class TursoSync {
           name TEXT NOT NULL,
           description TEXT,
           item_type TEXT DEFAULT 'role',
-          icon TEXT DEFAULT '🎁',
+          icon TEXT DEFAULT '${E.giveaway}',
           image_url TEXT,
           price INTEGER DEFAULT 0,
           original_price INTEGER DEFAULT 0,
@@ -609,14 +610,14 @@ class TursoSync {
         );
       `);
 
-      console.log('[TURSO] ✅ Turso remote tables verified.');
+      console.log('[TURSO] ' + E.success + E.success + ' Turso remote tables verified.');
 
 
       // 2. Restore users data from Turso to local SQLite (Restoring coins/streak/XP after container restart)
       try {
       const usersResult = await this.client.execute('SELECT * FROM users');
       if (usersResult.rows && usersResult.rows.length > 0) {
-        console.log(`[TURSO] 🔄 Restoring ${usersResult.rows.length} users from Turso into local SQLite...`);
+        console.log(`[TURSO] ${E.refresh} Restoring ${usersResult.rows.length} users from Turso into local SQLite...`);
         const insertOrReplace = localDb.prepare(`
           INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
           VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @last_work, @last_game_reward, @last_message_xp, @wallpaper, @warnings, @streak)
@@ -653,21 +654,21 @@ class TursoSync {
         });
 
         restoreTransaction(usersResult.rows);
-        console.log('[TURSO] 🎉 Data restoration complete! All gold and users successfully preserved.');
+        console.log('[TURSO] ' + E.party + E.party + ' Data restoration complete! All gold and users successfully preserved.');
       } else {
         // If Turso is currently empty, push existing local users to Turso
-        console.log('[TURSO] ℹ️ Turso is currently empty. Initializing remote database with local data...');
+        console.log('[TURSO] ' + E.info + E.info + ' Turso is currently empty. Initializing remote database with local data...');
         this.backupAllLocalUsers(localDb);
       }
       } catch (usersErr) {
-        console.error('[TURSO] ⚠️ Error restoring users table:', usersErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring users table:', usersErr.message);
       }
 
       // 3. Restore user_profiles from Turso into local SQLite
       try {
         const profilesResult = await this.client.execute('SELECT * FROM user_profiles');
         if (profilesResult.rows && profilesResult.rows.length > 0) {
-          console.log(`[TURSO] 🔄 Restoring ${profilesResult.rows.length} user profiles from Turso into local SQLite...`);
+          console.log(`[TURSO] ${E.refresh} Restoring ${profilesResult.rows.length} user profiles from Turso into local SQLite...`);
           const insertProfile = localDb.prepare(`
             INSERT INTO user_profiles (user_id, username, display_name, avatar, avatar_url, updated_at)
             VALUES (@user_id, @username, @display_name, @avatar, @avatar_url, @updated_at)
@@ -693,12 +694,12 @@ class TursoSync {
           });
 
           restoreProfilesTx(profilesResult.rows);
-          console.log('[TURSO] 🎉 User profiles successfully restored from Turso!');
+          console.log('[TURSO] ' + E.party + E.party + ' User profiles successfully restored from Turso!');
         } else {
           this.backupAllLocalProfiles(localDb);
         }
       } catch (profErr) {
-        console.error('[TURSO] ⚠️ Error restoring user profiles:', profErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring user profiles:', profErr.message);
       }
 
       // 4. ✅ Restore guild_settings (including command_configs/aliases) from Turso into local SQLite
@@ -707,7 +708,7 @@ class TursoSync {
           "SELECT guild_id, settings_json FROM guild_settings WHERE settings_json IS NOT NULL AND settings_json != '{}'"
         );
         if (guildSettingsResult.rows && guildSettingsResult.rows.length > 0) {
-          console.log(`[TURSO] 🔄 Restoring ${guildSettingsResult.rows.length} guild settings from Turso into local SQLite...`);
+          console.log(`[TURSO] ${E.refresh} Restoring ${guildSettingsResult.rows.length} guild settings from Turso into local SQLite...`);
           const restoreSettingsTx = localDb.transaction((rows) => {
             for (const row of rows) {
               try {
@@ -738,12 +739,12 @@ class TursoSync {
                   }
                 }
               } catch (parseErr) {
-                console.error(`[TURSO] ⚠️ Failed to parse settings_json for guild ${row.guild_id}:`, parseErr.message);
+                console.error(`[TURSO] ${E.warn} Failed to parse settings_json for guild ${row.guild_id}:`, parseErr.message);
               }
             }
           });
           restoreSettingsTx(guildSettingsResult.rows);
-          console.log('[TURSO] ✅ Guild settings (including command aliases) restored from Turso!');
+          console.log('[TURSO] ' + E.success + E.success + ' Guild settings (including command aliases) restored from Turso!');
           // ✅ Restore ticket system + autoresponders (user content must survive restarts)
           try { await this.restoreTable(localDb, 'auto_responders', 'id'); } catch (e) {}
           try { await this.restoreTable(localDb, 'ticket_panels', 'panel_id'); } catch (e) {}
@@ -782,11 +783,11 @@ class TursoSync {
           try { await this.backupTable(localDb, 'staff_shifts', 'id'); } catch (e) {}
         } else {
           // Turso has no guild settings yet — push local ones to Turso
-          console.log('[TURSO] ℹ️ No guild settings in Turso yet. Pushing local guild settings to Turso...');
+          console.log('[TURSO] ' + E.info + E.info + ' No guild settings in Turso yet. Pushing local guild settings to Turso...');
           this.backupAllLocalGuildSettings(localDb);
         }
       } catch (gsErr) {
-        console.error('[TURSO] ⚠️ Error restoring guild settings:', gsErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring guild settings:', gsErr.message);
       }
 
       // 🔒 إعدادات الخصوصية: استعادة من Turso + دفع المحلي (حتى لا تضيع عند إعادة تشغيل Render)
@@ -807,7 +808,7 @@ class TursoSync {
       try {
         const bannerRes = await this.client.execute('SELECT guild_id, mime, data_b64 FROM guild_banners');
         if (bannerRes?.rows?.length > 0) {
-          console.log(`[TURSO] 🔄 Restoring ${bannerRes.rows.length} guild banners from Turso...`);
+          console.log(`[TURSO] ${E.refresh} Restoring ${bannerRes.rows.length} guild banners from Turso...`);
           const upBanner = localDb.prepare(`
             INSERT INTO guild_banners (guild_id, mime, data_b64, updated_at)
             VALUES (@guild_id, @mime, @data_b64, @updated_at)
@@ -840,7 +841,7 @@ class TursoSync {
                         (_b.toString('ascii', 0, 3) === 'GIF') ||                                      // GIF
                         (_b.toString('ascii', 0, 4) === 'RIFF' && _b.toString('ascii', 8, 12) === 'WEBP') // WEBP
                       );
-                      if (_isImage) fs.writeFileSync(fp, _b); else console.log('[TURSO] ⚠️ Banner restore skipped — payload is not a real image (guild ' + gid + ').');
+                      if (_isImage) fs.writeFileSync(fp, _b); else console.log('[TURSO] ' + E.warn + E.warn + ' Banner restore skipped — payload is not a real image (guild ' + gid + ').');
                     }
                   }
                 } catch {}
@@ -848,19 +849,19 @@ class TursoSync {
             }
           });
           txB(bannerRes.rows);
-          console.log('[TURSO] ✅ Guild banners restored (bytes + files).');
+          console.log('[TURSO] ' + E.success + E.success + ' Guild banners restored (bytes + files).');
         } else {
           this.backupAllLocalBanners(localDb);
         }
       } catch (bErr) {
-        console.error('[TURSO] ⚠️ Error restoring guild banners:', bErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring guild banners:', bErr.message);
       }
 
       // 5. Restore staff_activity from Turso
       try {
         const staffRes = await this.client.execute('SELECT * FROM staff_activity');
         if (staffRes?.rows?.length > 0) {
-          console.log(`[TURSO] 🔄 Restoring ${staffRes.rows.length} staff activity records from Turso into local SQLite...`);
+          console.log(`[TURSO] ${E.refresh} Restoring ${staffRes.rows.length} staff activity records from Turso into local SQLite...`);
           const insStaff = localDb.prepare(`
             INSERT INTO staff_activity (guild_id, user_id, tickets_closed, mod_actions, bans_count, kicks_count, mutes_count, warns_count, messages_count, voice_seconds, streak_days, last_active_day, points, shift_seconds, total_shifts)
             VALUES (@guild_id, @user_id, @tickets_closed, @mod_actions, @bans_count, @kicks_count, @mutes_count, @warns_count, @messages_count, @voice_seconds, @streak_days, @last_active_day, @points, @shift_seconds, @total_shifts)
@@ -893,12 +894,12 @@ class TursoSync {
             }
           });
           tx(staffRes.rows);
-          console.log('[TURSO] ✅ Staff activity successfully restored from Turso!');
+          console.log('[TURSO] ' + E.success + E.success + ' Staff activity successfully restored from Turso!');
         } else {
           this.backupAllLocalStaffActivity(localDb);
         }
       } catch (staffErr) {
-        console.error('[TURSO] ⚠️ Error restoring staff activity:', staffErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring staff activity:', staffErr.message);
       }
 
       // 6. Restore staff_ranks from Turso
@@ -923,12 +924,12 @@ class TursoSync {
             }
           });
           rTx(ranksRes.rows);
-          console.log('[TURSO] ✅ Staff ranks successfully restored from Turso!');
+          console.log('[TURSO] ' + E.success + E.success + ' Staff ranks successfully restored from Turso!');
         } else {
           this.backupAllLocalStaffRanks(localDb);
         }
       } catch (rankErr) {
-        console.error('[TURSO] ⚠️ Error restoring staff ranks:', rankErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring staff ranks:', rankErr.message);
       }
 
       // 7. Restore invite_rewards from Turso
@@ -951,12 +952,12 @@ class TursoSync {
             }
           });
           rewTx(rewardsRes.rows);
-          console.log('[TURSO] ✅ Invite rewards successfully restored from Turso!');
+          console.log('[TURSO] ' + E.success + E.success + ' Invite rewards successfully restored from Turso!');
         } else {
           this.backupAllLocalInviteRewards(localDb);
         }
       } catch (rewErr) {
-        console.error('[TURSO] ⚠️ Error restoring invite rewards:', rewErr.message);
+        console.error('[TURSO] ' + E.warn + E.warn + ' Error restoring invite rewards:', rewErr.message);
       }
 
       // ✅ بعد انتهاء كل الاستعادة — مسح cache الداشبورد حتى يظهر الـ leaderboard بالبيانات الصحيحة
@@ -967,7 +968,7 @@ class TursoSync {
       }
 
     } catch (err) {
-      console.error('[TURSO] ⚠️ Error during initAndRestore:', err.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' Error during initAndRestore:', err.message);
     } finally {
       // ⏱️ المزامنة الدورية تبدأ دائماً حتى لو فشلت خطوة من خطوات الاستعادة
       try { this._startPeriodicPull(localDb); } catch (e) {}
@@ -984,7 +985,7 @@ class TursoSync {
     setInterval(() => {
       this.pullLatestFromTurso(localDb).catch(e => console.error('[TURSO] Periodic pull error:', e.message));
     }, 2 * 60 * 1000);
-    console.log('[TURSO] ⏱️ Periodic pull from Turso scheduled (every 2 minutes).');
+    console.log('[TURSO] ' + E.clock + E.clock + ' Periodic pull from Turso scheduled (every 2 minutes).');
   }
 
   /**
@@ -1000,7 +1001,7 @@ class TursoSync {
       const before = localDb.prepare('SELECT COUNT(*) as n FROM users').get()?.n || 0;
       await this.pullLatestFromTurso(localDb);
       const after = localDb.prepare('SELECT COUNT(*) as n FROM users').get()?.n || 0;
-      if (after > before) console.log(`[TURSO] 🩹 Self-heal pull: +${after - before} users pulled into local DB.`);
+      if (after > before) console.log(`[TURSO] ${E.welcome} Self-heal pull: +${after - before} users pulled into local DB.`);
       return true;
     } catch (e) {
       return false;
@@ -1162,7 +1163,7 @@ class TursoSync {
       this.lastPull = { at: Date.now(), rows: this._lastPullRows || 0, ok: true, err: null };
     } catch (e) {
       this.lastPull = { at: Date.now(), rows: 0, ok: false, err: e.message };
-      console.error('[TURSO] ⚠️ Pull from Turso failed:', e.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' Pull from Turso failed:', e.message);
     }
   }
 
@@ -1265,7 +1266,7 @@ class TursoSync {
         delay = Math.min(4000, delay * 2);
       }
     }
-    console.error('[TURSO] ⛔ upsertRowNow failed for', table, 'after', attempts, 'attempts:', lastErr && lastErr.message);
+    console.error('[TURSO] ' + E.error + E.error + ' upsertRowNow failed for', table, 'after', attempts, 'attempts:', lastErr && lastErr.message);
     return false;
   }
 
@@ -1281,7 +1282,7 @@ class TursoSync {
       const affected = r && (r.rowsAffected !== undefined ? r.rowsAffected : (r.changes !== undefined ? r.changes : 1));
       return Number(affected) > 0;
     } catch (e) {
-      console.error('[TURSO] ⚠️ claimOnce unavailable, allowing send (in-process guard still applies):', e && e.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' claimOnce unavailable, allowing send (in-process guard still applies):', e && e.message);
       return true; // عند تعذر Turso: لا نمنع الرسالة (الحارس داخل العملية يبقى)
     }
   }
@@ -1334,7 +1335,7 @@ class TursoSync {
           n++;
         } catch (e) {}
       }
-      if (n > 0) console.log(`[TURSO] 📤 Pushed ${n} local rows of ${table} to Turso.`);
+      if (n > 0) console.log(`[TURSO] ${E.send} Pushed ${n} local rows of ${table} to Turso.`);
       return n;
     } catch (e) { return 0; }
   }
@@ -1374,7 +1375,7 @@ class TursoSync {
         }
       });
       tx(res.rows);
-      if (n > 0) console.log(`[TURSO] ✅ Restored ${n} rows into ${table}.`);
+      if (n > 0) console.log(`[TURSO] ${E.success} Restored ${n} rows into ${table}.`);
       return n;
     } catch (e) { return 0; }
   }
@@ -1585,7 +1586,7 @@ class TursoSync {
       for (const row of rows) {
         if (row && row.guild_id && row.data_b64) this.queueBannerSync(row.guild_id, row.mime, String(row.data_b64));
       }
-      console.log(`[TURSO] 📤 Pushed ${rows.length} guild banners to Turso.`);
+      console.log(`[TURSO] ${E.send} Pushed ${rows.length} guild banners to Turso.`);
     } catch (e) {}
   }
 
@@ -1614,9 +1615,9 @@ class TursoSync {
           this.queueGuildSettingsSync(row.guild_id, row);
         }
       }
-      console.log(`[TURSO] 📤 Pushed ${rows.length} guild settings to Turso.`);
+      console.log(`[TURSO] ${E.send} Pushed ${rows.length} guild settings to Turso.`);
     } catch (e) {
-      console.error('[TURSO] ⚠️ Failed to backup guild settings:', e.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' Failed to backup guild settings:', e.message);
     }
   }
 
@@ -1707,9 +1708,9 @@ class TursoSync {
           this.queueStaffActivitySync(row.guild_id, row.user_id, row);
         }
       }
-      console.log(`[TURSO] 📤 Pushed ${rows.length} staff activity rows to Turso.`);
+      console.log(`[TURSO] ${E.send} Pushed ${rows.length} staff activity rows to Turso.`);
     } catch (e) {
-      console.error('[TURSO] ⚠️ Failed to backup staff activity:', e.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' Failed to backup staff activity:', e.message);
     }
   }
 
@@ -1732,9 +1733,9 @@ class TursoSync {
           this.enqueue({ sql, args: [String(row.guild_id), String(row.role_id), Number(row.required_points || 0), row.rank_name ? String(row.rank_name) : null] });
         }
       }
-      console.log(`[TURSO] 📤 Pushed ${rows.length} staff ranks to Turso.`);
+      console.log(`[TURSO] ${E.send} Pushed ${rows.length} staff ranks to Turso.`);
     } catch (e) {
-      console.error('[TURSO] ⚠️ Failed to backup staff ranks:', e.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' Failed to backup staff ranks:', e.message);
     }
   }
 
@@ -1756,9 +1757,9 @@ class TursoSync {
           this.enqueue({ sql, args: [String(row.guild_id), String(row.role_id), Number(row.required_invites || 0)] });
         }
       }
-      console.log(`[TURSO] 📤 Pushed ${rows.length} invite rewards to Turso.`);
+      console.log(`[TURSO] ${E.send} Pushed ${rows.length} invite rewards to Turso.`);
     } catch (e) {
-      console.error('[TURSO] ⚠️ Failed to backup invite rewards:', e.message);
+      console.error('[TURSO] ' + E.warn + E.warn + ' Failed to backup invite rewards:', e.message);
     }
   }
 
@@ -1767,7 +1768,7 @@ class TursoSync {
     if (this.syncQueue.length > 5000) {
       if (!this._queueOverflowWarned) {
         this._queueOverflowWarned = true;
-        console.error('[TURSO] ⛔ Sync queue overflow (>5000) — dropping new statements until the queue drains');
+        console.error('[TURSO] ' + E.error + E.error + ' Sync queue overflow (>5000) — dropping new statements until the queue drains');
       }
       return;
     }
@@ -1823,7 +1824,7 @@ class TursoSync {
           else this._droppedStatements = (this._droppedStatements || 0) + 1;
         }
         if (_retryItems.length > 0) this.syncQueue.push(..._retryItems);
-        else console.error('[TURSO] ❌ سقطت جمل مزامنة نهائياً بعد ٦ محاولات (تم تسربها):', err.message);
+        else console.error('[TURSO] ' + E.error + E.error + ' سقطت جمل مزامنة نهائياً بعد ٦ محاولات (تم تسربها):', err.message);
         // تراجع أسي بسيط بين الدفعات الفاشلة حتى لا تحرق المحاولات أثناء انقطاع عابر
         await new Promise(r => setTimeout(r, 700));
       }

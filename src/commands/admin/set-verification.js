@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -29,9 +30,9 @@ module.exports = {
         .setDescription('The required verification type')
 
         .addChoices(
-          { name: '🔘 Instant one-click button', value: 'button' },
-          { name: '🔢 Math captcha against bots', value: 'captcha' },
-          { name: '🔤 Random text code', value: 'code' }
+          { name: E.info + E.info + ' Instant one-click button', value: 'button' },
+          { name: E.logs + E.logs + ' Math captcha against bots', value: 'captcha' },
+          { name: E.textchannels + E.textchannels + ' Random text code', value: 'code' }
         )
         .setRequired(false)
     )

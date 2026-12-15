@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { t } = require('../../utils/lang');
 
@@ -27,7 +28,7 @@ module.exports = {
     try {
       created = await interaction.guild.emojis.create({ attachment: url, name: name });
     } catch (e) {
-      return interaction.reply({ content: '❌ فشل إنشاء الإيموجي — تأكد أن الاسم صالح ومن عنوان من 2 إلى 32 حرفاً (حروف إنجليزية/أرقام/شرطة سفلية) وأن لدى البوت صلاحية Manage Expressions.', flags: 64 });
+      return interaction.reply({ content: E.error + E.error + ' فشل إنشاء الإيموجي — تأكد أن الاسم صالح ومن عنوان من 2 إلى 32 حرفاً (حروف إنجليزية/أرقام/شرطة سفلية) وأن لدى البوت صلاحية Manage Expressions.', flags: 64 });
     }
     return interaction.reply({ content: t(interaction.guild.id, 'general.copy-emoji.done', { emoji: created.toString() }) });
   }

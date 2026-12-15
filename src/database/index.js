@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 // ========================================================
 // FILE: src/database/index.js
 // قاعدة بيانات SQLite متزامنة (Synchronous) باستخدام better-sqlite3
@@ -52,7 +53,7 @@ async function safeExit() {
     ]);
   } catch (e) {}
   try {
-    console.log('[DB] 💾 Flushing and closing database safely...');
+    console.log('[DB] ' + E.save + E.save + ' Flushing and closing database safely...');
     db.pragma('wal_checkpoint(TRUNCATE)');
     db.close();
   } catch (e) {}
@@ -106,9 +107,9 @@ db.exec(`
     temp_voice_channel TEXT,
     boost_enabled INTEGER DEFAULT 1,
     boost_channel TEXT,
-    boost_message TEXT DEFAULT '🎉 شكراً [user] لدعمك السيرفر بالبوست! أصبح عدد البوستات الآن [totalBoosts] بوست!',
+    boost_message TEXT DEFAULT '${E.party} شكراً [user] لدعمك السيرفر بالبوست! أصبح عدد البوستات الآن [totalBoosts] بوست!',
     boost_dm_enabled INTEGER DEFAULT 0,
-    boost_dm_message TEXT DEFAULT 'شكراً جزيلاً لدعمك سيرفر [serverName] بالبوست! 🚀',
+    boost_dm_message TEXT DEFAULT 'شكراً جزيلاً لدعمك سيرفر [serverName] بالبوست! ${E.rocket}',
     boost_embed_enabled INTEGER DEFAULT 0
   );
 
@@ -305,7 +306,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- 🎖️ Staff Auto Promotions (رتب وترقيات الإدارة التلقائية حسب النقاط)
+  -- ${E.autoroles} Staff Auto Promotions (رتب وترقيات الإدارة التلقائية حسب النقاط)
   CREATE TABLE IF NOT EXISTS staff_ranks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -316,7 +317,7 @@ db.exec(`
     UNIQUE(guild_id, role_id)
   );
 
-  -- 📋 Staff Tasks (مهام الإدارة مع النقاط والمكافآت)
+  -- ${E.copy} Staff Tasks (مهام الإدارة مع النقاط والمكافآت)
   CREATE TABLE IF NOT EXISTS staff_tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -330,7 +331,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- 🎫 Ticket Panels (لوحات التذاكر المخصصة)
+  -- ${E.ticket} Ticket Panels (لوحات التذاكر المخصصة)
   CREATE TABLE IF NOT EXISTS ticket_panels (
     panel_id TEXT PRIMARY KEY,
     guild_id TEXT NOT NULL,
@@ -350,7 +351,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- ⭐ Ticket Ratings (تقييمات موظفي الدعم)
+  -- ${E.star} Ticket Ratings (تقييمات موظفي الدعم)
   CREATE TABLE IF NOT EXISTS ticket_ratings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -362,7 +363,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- 📜 Ticket Transcripts (سجلات التذاكر)
+  -- ${E.logs} Ticket Transcripts (سجلات التذاكر)
   CREATE TABLE IF NOT EXISTS ticket_transcripts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -374,7 +375,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- 🔗 Invites System (نظام تتبع الدعوات)
+  -- ${E.invite} Invites System (نظام تتبع الدعوات)
   CREATE TABLE IF NOT EXISTS invites (
     guild_id TEXT NOT NULL,
     user_id TEXT NOT NULL,
@@ -396,7 +397,7 @@ db.exec(`
     PRIMARY KEY (guild_id, member_id)
   );
 
-  -- 🎁 Invite Role Rewards (نظام مكافآت رتب الدعوات)
+  -- ${E.giveaway} Invite Role Rewards (نظام مكافآت رتب الدعوات)
   CREATE TABLE IF NOT EXISTS invite_rewards (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -405,7 +406,7 @@ db.exec(`
     UNIQUE(guild_id, required_invites)
   );
 
-  -- 🎭 حالة البوت المحفوظة (تُستعاد تلقائياً بعد إعادة التشغيل)
+  -- ${E.fun} حالة البوت المحفوظة (تُستعاد تلقائياً بعد إعادة التشغيل)
   CREATE TABLE IF NOT EXISTS bot_presence (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     status TEXT DEFAULT 'online',
@@ -413,7 +414,7 @@ db.exec(`
     activity_text TEXT
   );
 
-  -- 🛡️ Whitelist & Anti Mod System (القائمة البيضاء ونظام الحماية من العقوبات)
+  -- ${E.shield} Whitelist & Anti Mod System (القائمة البيضاء ونظام الحماية من العقوبات)
   CREATE TABLE IF NOT EXISTS protection_whitelist (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -424,7 +425,7 @@ db.exec(`
     UNIQUE(guild_id, user_id, type)
   );
 
-  -- 📋 Security & Moderation Logs System (سجلات الأمان والإشراف)
+  -- ${E.copy} Security & Moderation Logs System (سجلات الأمان والإشراف)
   CREATE TABLE IF NOT EXISTS security_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -437,7 +438,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- ⚖️ Unban Appeals System (طلبات فك الحظر)
+  -- ${E.shield} Unban Appeals System (طلبات فك الحظر)
   CREATE TABLE IF NOT EXISTS unban_appeals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -453,7 +454,7 @@ db.exec(`
     updated_at INTEGER
   );
 
-  -- 👑 Custom Roles Store (نظام شراء وتخصيص الرتب الخاصة)
+  -- ${E.trophy} Custom Roles Store (نظام شراء وتخصيص الرتب الخاصة)
   CREATE TABLE IF NOT EXISTS custom_roles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -466,7 +467,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- 🎙️ Rented Channels (استئجار الرومات الصوتية والكتابية الخاصة)
+  -- ${E.voice} Rented Channels (استئجار الرومات الصوتية والكتابية الخاصة)
   CREATE TABLE IF NOT EXISTS rented_channels (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -479,7 +480,7 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
-  -- 🎨 Cosmetic Bundles & Avatar Frames (حزم المظهر وإطارات الهوية)
+  -- ${E.colors} Cosmetic Bundles & Avatar Frames (حزم المظهر وإطارات الهوية)
   CREATE TABLE IF NOT EXISTS user_cosmetics (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id TEXT NOT NULL,
@@ -545,7 +546,7 @@ try {
       name TEXT NOT NULL,
       description TEXT,
       item_type TEXT DEFAULT 'role',
-      icon TEXT DEFAULT '🎁',
+      icon TEXT DEFAULT '${E.giveaway}',
       image_url TEXT,
       price INTEGER DEFAULT 0,
       original_price INTEGER DEFAULT 0,
@@ -732,7 +733,7 @@ try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_ignore_deafened INTEG
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_ignore_muted INTEGER DEFAULT 1;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_ignore_afk INTEGER DEFAULT 1;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_up_msg_enabled INTEGER DEFAULT 1;"); } catch(e) {}
-try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_voice_msg TEXT DEFAULT 'مبروك {user}! وصلت للمستوى الصوتي **{level}**! 🎤';"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_voice_msg TEXT DEFAULT 'مبروك {user}! وصلت للمستوى الصوتي **{level}**! " + E.voice + E.voice + "';"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_dm_msg_enabled INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_stack_roles INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN level_exempt_channels TEXT DEFAULT '';"); } catch(e) {}
@@ -1342,7 +1343,7 @@ function getTrackedUserProfiles(userIds = []) {
   }
 }
 
-console.log('[DB] ✅ SQLite database initialized successfully');
+console.log('[DB] ' + E.success + E.success + ' SQLite database initialized successfully');
 
 // ==========================================
 // Default-OFF: كل مفاتيح التفعيل مطفأة افتراضياً — المستخدم يفعّل يدوياً من الداشبورد
@@ -1428,7 +1429,7 @@ function applyDefaultOffMigration() {
       if (row) tursoSync.queueGuildSettingsSync(gid, row);
     }
   } catch (e) {}
-  console.log(`[DB] ✅ Default-OFF migration applied to ${pending.length} guild(s).`);
+  console.log(`[DB] ${E.success} Default-OFF migration applied to ${pending.length} guild(s).`);
 }
 
 // ✅ ترحيل XP-ON: سيرفرات كانت مقفلة غصب (zeroModuleFlags القديمة) — نعيد تشغيل آليات كسب XP مرة واحدة
@@ -1448,7 +1449,7 @@ function applyXpDefaultOnMigration() {
       if (row) tursoSync.queueGuildSettingsSync(gid, row);
     }
   } catch (e) {}
-  console.log(`[DB] ✅ XP default-ON migration applied to ${pending.length} guild(s).`);
+  console.log(`[DB] ${E.success} XP default-ON migration applied to ${pending.length} guild(s).`);
 }
 
 Promise.resolve()
@@ -1477,7 +1478,7 @@ function applyAutoresponderBackfill() {
       if (row) tursoSync.queueGuildSettingsSync(gid, row);
     }
   } catch (e) {}
-  console.log(`[DB] ✅ Autoresponder backfill applied to ${changed.length} guild(s).`);
+  console.log(`[DB] ${E.success} Autoresponder backfill applied to ${changed.length} guild(s).`);
 }
 
 // تنقية القيم النصية المخزنة حرفياً كـ 'null'/'undefined' (من إصدارات قديمة) — لمرة واحدة
@@ -1511,7 +1512,7 @@ function applyNullStringPurge() {
       if (row) tursoSync.queueGuildSettingsSync(gid, row);
     }
   } catch (e) {}
-  console.log(`[DB] ✅ Null-string purge applied to ${pending.length} guild(s).`);
+  console.log(`[DB] ${E.success} Null-string purge applied to ${pending.length} guild(s).`);
 }
 
 // إزالة قفل لوحة التحكم نهائياً: تصفير القيمة لكل السيرفرات (لمرة واحدة) ودفعها إلى Turso
@@ -1533,7 +1534,7 @@ function applyLockRemoval() {
       if (row) tursoSync.queueGuildSettingsSync(gid, row);
     }
   } catch (e) {}
-  console.log(`[DB] ✅ Dashboard lock removed for ${pending.length} guild(s).`);
+  console.log(`[DB] ${E.success} Dashboard lock removed for ${pending.length} guild(s).`);
 }
 
 
@@ -1554,7 +1555,7 @@ function getGuildSettings(guildId) {
 function setGuildSetting(guildId, key, value) {
   // 🔒 حراسة SQLi: اسم المفتاح لازم يكون معرّف SQLite صالح — أي مفتاح غريب ينرفض هنا (سد ثغرة الحقن من أي مسار)
   if (!key || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(String(key))) {
-    console.error('[DB] ⛔ Rejected invalid settings key:', typeof key === 'string' ? key.slice(0, 60) : typeof key);
+    console.error('[DB] ' + E.error + E.error + ' Rejected invalid settings key:', typeof key === 'string' ? key.slice(0, 60) : typeof key);
     return;
   }
   // 🔒 سد تضخم القاعدة: قيمة نصية بلا سقف = DB bloat بأرض أحد الإداريين. حقول JSON كبيرة لها سقف أوسع والبقية بسقف 8000 حرف
@@ -1562,7 +1563,7 @@ function setGuildSetting(guildId, key, value) {
     const _bigKeys = ['command_configs', 'ticket_panel_categories', 'anti_spam_config', 'auto_responder_json', 'custom_commands_json'];
     const _cap = _bigKeys.includes(String(key)) ? 32000 : 8000;
     if (value.length > _cap) {
-      console.warn(`[DB] ⛔ Rejected oversized settings value for key "${key}" — length=${value.length} > cap=${_cap}`);
+      console.warn(`[DB] ${E.error} Rejected oversized settings value for key "${key}" — length=${value.length} > cap=${_cap}`);
       return;
     }
   }
@@ -1580,7 +1581,7 @@ function setGuildSetting(guildId, key, value) {
       try {
         const _colCount = db.prepare('PRAGMA table_info(guild_settings)').all().length;
         if (_colCount > 300) {
-          console.warn(`[DB] ⛔ Refusing to add settings column "${key}" — column budget exhausted (${_colCount})`);
+          console.warn(`[DB] ${E.error} Refusing to add settings column "${key}" — column budget exhausted (${_colCount})`);
           return;
         }
       } catch (e) {}
@@ -2063,8 +2064,8 @@ function saveTicketPanel(p) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     p.panel_id, p.guild_id, p.channel_id || null, p.message_id || null, 
-    p.title || '🎫 نظام الدعم الفني', p.description || '', p.button_label || 'فتح تذكرة', 
-    p.button_emoji || '📩', p.button_style || 'Primary', p.welcome_msg || '', 
+    p.title || E.ticket + E.ticket + ' نظام الدعم الفني', p.description || '', p.button_label || 'فتح تذكرة', 
+    p.button_emoji || E.send + E.send, p.button_style || 'Primary', p.welcome_msg || '', 
     p.support_role || null, p.category_id || null, p.naming_scheme || 'ticket-{username}', 
     p.logs_channel || null, p.categories_json ? (typeof p.categories_json === 'string' ? p.categories_json : JSON.stringify(p.categories_json)) : null
   );

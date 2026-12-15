@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
 const { getAuditActor } = require('../../utils/auditActor');
@@ -10,13 +11,13 @@ module.exports = [
       const typeNames = { 0: 'نصية', 2: 'صوتية', 4: 'فئة', 5: 'إعلانات', 13: 'منصة Stage', 15: 'منتدى' };
       const actor = await getAuditActor(channel.guild, AuditLogEvent.ChannelCreate, channel.id);
       await sendServerLog(channel.guild, 'channel_create', 'channels', {
-        title: '➕ إنشاء قناة',
+        title: E.plus + E.plus + ' إنشاء قناة',
         desc: `تم إنشاء قناة جديدة`,
         actor,
         fields: [
-          { name: '📌 القناة', value: `<#${channel.id}> (${channel.name})`, inline: true },
-          { name: '📂 النوع', value: typeNames[channel.type] || 'أخرى', inline: true },
-          { name: '🆔 الأيدي', value: channel.id, inline: true }
+          { name: E.pin + E.pin + ' القناة', value: `<#${channel.id}> (${channel.name})`, inline: true },
+          { name: E.folder + E.folder + ' النوع', value: typeNames[channel.type] || 'أخرى', inline: true },
+          { name: E.user + E.user + ' الأيدي', value: channel.id, inline: true }
         ]
       });
     }
@@ -27,12 +28,12 @@ module.exports = [
       if (!channel.guild) return;
       const actor = await getAuditActor(channel.guild, AuditLogEvent.ChannelDelete, channel.id);
       await sendServerLog(channel.guild, 'channel_delete', 'channels', {
-        title: '🗑️ حذف قناة',
+        title: E.trash + E.trash + ' حذف قناة',
         desc: `تم حذف قناة`,
         actor,
         fields: [
-          { name: '📌 اسم القناة', value: channel.name, inline: true },
-          { name: '🆔 الأيدي', value: channel.id, inline: true }
+          { name: E.pin + E.pin + ' اسم القناة', value: channel.name, inline: true },
+          { name: E.user + E.user + ' الأيدي', value: channel.id, inline: true }
         ]
       });
     }
@@ -49,12 +50,12 @@ module.exports = [
       if (!changes.length) return;
       const actor = await getAuditActor(newChannel.guild, AuditLogEvent.ChannelUpdate, newChannel.id);
       await sendServerLog(newChannel.guild, 'channel_update', 'channels', {
-        title: '✏️ تعديل قناة',
+        title: E.edit + E.edit + ' تعديل قناة',
         desc: `تم تعديل قناة **${newChannel.name}**`,
         actor,
         fields: [
-          { name: '📌 القناة', value: `<#${newChannel.id}>`, inline: true },
-          { name: '📝 التغييرات', value: changes.join('\n'), inline: false }
+          { name: E.pin + E.pin + ' القناة', value: `<#${newChannel.id}>`, inline: true },
+          { name: E.applications + E.applications + ' التغييرات', value: changes.join('\n'), inline: false }
         ]
       });
       // ✅ صلاحيات الروم: مقارنة منفصلة بسجل مستقل
@@ -64,10 +65,10 @@ module.exports = [
         if (oldPerms !== newPerms) {
           const permsActor = await getAuditActor(newChannel.guild, AuditLogEvent.ChannelOverwriteUpdate, newChannel.id);
           await sendServerLog(newChannel.guild, 'channel_perms_update', 'channels', {
-            title: '🔒 صلاحيات الروم',
+            title: E.lock + E.lock + ' صلاحيات الروم',
             desc: `تم تعديل صلاحيات قناة **${newChannel.name}**`,
             actor: permsActor,
-            fields: [{ name: '📌 القناة', value: `<#${newChannel.id}>`, inline: true }]
+            fields: [{ name: E.pin + E.pin + ' القناة', value: `<#${newChannel.id}>`, inline: true }]
           });
         }
       } catch {}
@@ -79,12 +80,12 @@ module.exports = [
       if (!thread.guild) return;
       const actor = await getAuditActor(thread.guild, AuditLogEvent.ChannelCreate, thread.id);
       await sendServerLog(thread.guild, 'thread_create', 'channels', {
-        title: '💬 إنشاء ثريد',
+        title: E.textchannels + E.textchannels + ' إنشاء ثريد',
         desc: `تم إنشاء ثريد جديد`,
         actor,
         fields: [
-          { name: '💬 الثريد', value: `<#${thread.id}> (${thread.name})`, inline: true },
-          { name: '📌 القناة الأصلية', value: thread.parentId ? `<#${thread.parentId}>` : 'غير معروف', inline: true }
+          { name: E.textchannels + E.textchannels + ' الثريد', value: `<#${thread.id}> (${thread.name})`, inline: true },
+          { name: E.pin + E.pin + ' القناة الأصلية', value: thread.parentId ? `<#${thread.parentId}>` : 'غير معروف', inline: true }
         ]
       });
     }
@@ -95,12 +96,12 @@ module.exports = [
       if (!thread.guild) return;
       const actor = await getAuditActor(thread.guild, AuditLogEvent.ChannelDelete, thread.id);
       await sendServerLog(thread.guild, 'thread_delete', 'channels', {
-        title: '🗑️ حذف ثريد',
+        title: E.trash + E.trash + ' حذف ثريد',
         desc: `تم حذف ثريد`,
         actor,
         fields: [
-          { name: '💬 اسم الثريد', value: thread.name, inline: true },
-          { name: '📌 القناة الأصلية', value: thread.parentId ? `<#${thread.parentId}>` : 'غير معروف', inline: true }
+          { name: E.textchannels + E.textchannels + ' اسم الثريد', value: thread.name, inline: true },
+          { name: E.pin + E.pin + ' القناة الأصلية', value: thread.parentId ? `<#${thread.parentId}>` : 'غير معروف', inline: true }
         ]
       });
     }
@@ -117,12 +118,12 @@ module.exports = [
       if (!changes.length) return;
       const actor = await getAuditActor(newThread.guild, AuditLogEvent.ChannelUpdate, newThread.id);
       await sendServerLog(newThread.guild, 'thread_update', 'channels', {
-        title: '✏️ تعديل ثريد',
+        title: E.edit + E.edit + ' تعديل ثريد',
         desc: `تم تعديل ثريد **${newThread.name}**`,
         actor,
         fields: [
-          { name: '💬 الثريد', value: `<#${newThread.id}>`, inline: true },
-          { name: '📝 التغييرات', value: changes.join('\n'), inline: false }
+          { name: E.textchannels + E.textchannels + ' الثريد', value: `<#${newThread.id}>`, inline: true },
+          { name: E.applications + E.applications + ' التغييرات', value: changes.join('\n'), inline: false }
         ]
       });
     }

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const {
   SlashCommandBuilder,
   EmbedBuilder,
@@ -159,24 +160,24 @@ function getGamesSettings(guildId) {
 // يرجع نص رسالة الحجب أو null إذا كله تمام
 function preflightGamesError(channelId, guildId, settings = {}, opts = {}) {
   if (!opts.skipActive && activeGames.has(channelId)) {
-    return '⚠️ هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.';
+    return E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.';
   }
   if (settings.games_enabled === 0 || settings.games_enabled === '0' || settings.games_enabled === false) {
-    return '🔒 نظام الألعاب معطل حالياً في هذا السيرفر من لوحة التحكم.';
+    return E.lock + E.lock + ' نظام الألعاب معطل حالياً في هذا السيرفر من لوحة التحكم.';
   }
   if (settings.games_channel && settings.games_channel !== channelId) {
-    return `⚠️ تم تخصيص الألعاب لتعمل فقط في روم: <#${settings.games_channel}>!`;
+    return `${E.warn} تم تخصيص الألعاب لتعمل فقط في روم: <#${settings.games_channel}>!`;
   }
   return null;
 }
 
 module.exports = {
   name: 'game',
-  description: 'ألعاب التحدي والذكاء الجماعية في الشات 🎮',
+  description: 'ألعاب التحدي والذكاء الجماعية في الشات ' + E.fun + E.fun,
   aliases: ['لعبة', 'العاب', 'ألعاب', 'games', 'play'],
   data: new SlashCommandBuilder()
     .setName('game')
-    .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!'),
+    .setDescription(E.dice + E.dice + ' لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!'),
 
   async execute(interaction) {
     const settings = getGamesSettings(interaction.guild.id);
@@ -189,7 +190,7 @@ module.exports = {
       await interaction.deferReply();
     } catch (e) {
       activeGames.delete(interaction.channel.id);
-      try { await interaction.reply({ content: '⚠️ تعذر بدء اللعبة الآن (تأخير بالشبكة) — جرّب مرة ثانية!', ephemeral: true }); } catch {}
+      try { await interaction.reply({ content: E.warn + E.warn + ' تعذر بدء اللعبة الآن (تأخير بالشبكة) — جرّب مرة ثانية!', ephemeral: true }); } catch {}
       return;
     }
     await this.startGame(interaction.channel, interaction.user, interaction.guild.id, 'random', (opts) => interaction.editReply(opts), settings);
@@ -199,7 +200,7 @@ module.exports = {
     const settings = getGamesSettings(message.guild.id);
     // البريفكس: /game لعبة عشوائية فقط — تحديد النوع متاح عبر الأوامر المنفصلة (#عواصم #كلمات #سرعة)
     if (activeGames.has(message.channel.id)) {
-      return message.reply('⚠️ هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+      return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
     }
     const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
     if (err) return message.reply(err).catch(() => {});
@@ -209,7 +210,7 @@ module.exports = {
 
     let initialMsg = null;
     try {
-      initialMsg = await message.channel.send('🎮 جارٍ بدء اللعبة العشوائية...');
+      initialMsg = await message.channel.send(E.fun + E.fun + ' جارٍ بدء اللعبة العشوائية...');
     } catch {}
 
     const replyMethod = async (opts) => {
@@ -240,7 +241,7 @@ module.exports = {
       }
     } catch (err) {
       console.error('Game error:', err);
-      channel.send('❌ حدث خطأ غير متوقع أثناء تشغيل اللعبة.').catch(() => {});
+      channel.send(E.error + E.error + ' حدث خطأ غير متوقع أثناء تشغيل اللعبة.').catch(() => {});
     } finally {
       activeGames.delete(channel.id);
     }
@@ -254,8 +255,8 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#3498db')
-      .setTitle('🌍 لعبة عواصم الدول')
-      .setDescription(`ما هي عاصمة **${item.country}**؟\n\n⏱️ معك **20 ثانية** للإجابة أول شخص في الشات!`)
+      .setTitle(E.language + E.language + ' لعبة عواصم الدول')
+      .setDescription(`ما هي عاصمة **${item.country}**؟\n\n${E.clock} معك **20 ثانية** للإجابة أول شخص في الشات!`)
       .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
       .setTimestamp();
 
@@ -283,15 +284,15 @@ module.exports = {
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
-          rewardCoins <= 0 ? '🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `💰 حصلت على **+${rewardCoins} Orbit** عملة!` :
-          claim.failed ? '⚠️ صار خلل تقني بالصرف — هالجولة بلا مكافأة 🛠️' :
-          '🎁 جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** 🎮 رجع بكره!';
+          rewardCoins <= 0 ? E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
+          claim.paid ? `${E.economy} حصلت على **+${rewardCoins} Orbit** عملة!` :
+          claim.failed ? E.warn + E.warn + ' صار خلل تقني بالصرف — هالجولة بلا مكافأة ' + E.general + E.general :
+          E.giveaway + E.giveaway + ' جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجع بكره!';
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle('🎉 إجابة صحيحة!')
-          .setDescription(`كفو يا بطل ${msg.author}! 🏆\nعاصمة **${item.country}** هي بالفعل **${item.capital}**.\n\n${rewardLine}`)
+          .setTitle(E.party + E.party + ' إجابة صحيحة!')
+          .setDescription(`كفو يا بطل ${msg.author}! ${E.trophy}\nعاصمة **${item.country}** هي بالفعل **${item.capital}**.\n\n${rewardLine}`)
           .setTimestamp();
 
         return msg.reply({ embeds: [winEmbed] });
@@ -304,8 +305,8 @@ module.exports = {
       if (!answered && reason !== 'answered') {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle('⌛ انتهى الوقت!')
-          .setDescription(`للأسف لم يعرف أحد الإجابة بالوقت المحدد!\nعاصمة **${item.country}** هي: **${item.capital}** ✨`)
+          .setTitle(E.clock + E.clock + ' انتهى الوقت!')
+          .setDescription(`للأسف لم يعرف أحد الإجابة بالوقت المحدد!\nعاصمة **${item.country}** هي: **${item.capital}** ${E.star}`)
           .setTimestamp();
 
         channel.send({ embeds: [timeoutEmbed] });
@@ -325,13 +326,13 @@ module.exports = {
     if (isUnscramble) {
       // تركيب الحروف المبعثرة
       const shuffled = word.split('').sort(() => Math.random() - 0.5).join(' - ');
-      title = '🧩 لعبة تركيب الكلمة';
+      title = E.fun + E.fun + ' لعبة تركيب الكلمة';
       question = `قم بترتيب الحروف التالية لتكوين كلمة صحيحة:\n\n# \`[ ${shuffled} ]\``;
       targetAnswer = normalizeArabicText(word);
     } else {
       // تفكيك الكلمة
       const spaced = word.split('').join(' ');
-      title = '🧩 لعبة تفكيك الكلمة';
+      title = E.fun + E.fun + ' لعبة تفكيك الكلمة';
       question = `قم بتفكيك الكلمة التالية بوضع مسافات بين كل حرف:\n\n# \`[ ${word} ]\`\n*(مثال: ك ت ا ب)*`;
       targetAnswer = normalizeArabicText(spaced);
     }
@@ -339,7 +340,7 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor('#9b59b6')
       .setTitle(title)
-      .setDescription(`${question}\n\n⏱️ معك **20 ثانية** للكتابة في الشات!`)
+      .setDescription(`${question}\n\n${E.clock} معك **20 ثانية** للكتابة في الشات!`)
       .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
       .setTimestamp();
 
@@ -367,15 +368,15 @@ module.exports = {
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
-          rewardCoins <= 0 ? '🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `💰 تمت إضافة **+${rewardCoins} Orbit** إلى رصيدك!` :
-          claim.failed ? '⚠️ صار خلل تقني بالصرف — هالجولة بلا مكافأة 🛠️' :
-          '🎁 جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** 🎮 رجع بكره!';
+          rewardCoins <= 0 ? E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
+          claim.paid ? `${E.economy} تمت إضافة **+${rewardCoins} Orbit** إلى رصيدك!` :
+          claim.failed ? E.warn + E.warn + ' صار خلل تقني بالصرف — هالجولة بلا مكافأة ' + E.general + E.general :
+          E.giveaway + E.giveaway + ' جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجع بكره!';
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle('🎉 إجابة عبقرية وسريعة!')
-          .setDescription(`مبروك ${msg.author}! 👏\nالجواب الصحيح هو: **${word}**\n\n${rewardLine}`)
+          .setTitle(E.party + E.party + ' إجابة عبقرية وسريعة!')
+          .setDescription(`مبروك ${msg.author}! ${E.party}\nالجواب الصحيح هو: **${word}**\n\n${rewardLine}`)
           .setTimestamp();
 
         return msg.reply({ embeds: [winEmbed] });
@@ -387,7 +388,7 @@ module.exports = {
       if (!answered && reason !== 'answered') {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle('⌛ انتهى الوقت!')
+          .setTitle(E.clock + E.clock + ' انتهى الوقت!')
           .setDescription(`انتهت المهلة ولم يتم حل الكلمة في الوقت المحدد!\nالكلمة المطلوبة كانت: **${word}**`)
           .setTimestamp();
 
@@ -406,8 +407,8 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#e67e22')
-      .setTitle('⚡ تحدي أسرع كاتب (Fast Typing)')
-      .setDescription(`أول شخص يكتب هذه العبارة كاملة وبدون أخطاء يفوز:\n\n>>> **${textTarget}**\n\n⏱️ لديك **25 ثانية** للانطلاق!`)
+      .setTitle(E.speed + E.speed + ' تحدي أسرع كاتب (Fast Typing)')
+      .setDescription(`أول شخص يكتب هذه العبارة كاملة وبدون أخطاء يفوز:\n\n>>> **${textTarget}**\n\n${E.clock} لديك **25 ثانية** للانطلاق!`)
       .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
       .setTimestamp();
 
@@ -437,15 +438,15 @@ module.exports = {
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
-          rewardCoins <= 0 ? '🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `💰 جائزتك: **+${rewardCoins} Orbit** عملة!` :
-          claim.failed ? '⚠️ صار خلل تقني بالصرف — هالجولة بلا مكافأة 🛠️' :
-          '🎁 جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** 🎮 رجع بكره!';
+          rewardCoins <= 0 ? E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
+          claim.paid ? `${E.economy} جائزتك: **+${rewardCoins} Orbit** عملة!` :
+          claim.failed ? E.warn + E.warn + ' صار خلل تقني بالصرف — هالجولة بلا مكافأة ' + E.general + E.general :
+          E.giveaway + E.giveaway + ' جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجع بكره!';
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle('🚀 سرعة خارقة!')
-          .setDescription(`ما شاء الله ${msg.author}! ⚡\nأنهيت الكتابة في زمن قدره: **${elapsedSec} ثانية** فقط!\n\n${rewardLine}`)
+          .setTitle(E.rocket + E.rocket + ' سرعة خارقة!')
+          .setDescription(`ما شاء الله ${msg.author}! ${E.speed}\nأنهيت الكتابة في زمن قدره: **${elapsedSec} ثانية** فقط!\n\n${rewardLine}`)
           .setTimestamp();
 
         return msg.reply({ embeds: [winEmbed] });
@@ -457,8 +458,8 @@ module.exports = {
       if (!answered && reason !== 'answered') {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle('⌛ انتهى الوقت!')
-          .setDescription(`انتهت الـ 25 ثانية ولم يكتبها أحد بالدقة المطلوبة!\nحظاً أوفر في الجولة القادمة 🎮`)
+          .setTitle(E.clock + E.clock + ' انتهى الوقت!')
+          .setDescription(`انتهت الـ 25 ثانية ولم يكتبها أحد بالدقة المطلوبة!\nحظاً أوفر في الجولة القادمة ${E.fun}`)
           .setTimestamp();
 
         channel.send({ embeds: [timeoutEmbed] });

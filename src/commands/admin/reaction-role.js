@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -71,7 +72,7 @@ module.exports = {
       new ButtonBuilder()
         .setCustomId(customId)
         .setLabel(buttonLabel)
-        .setEmoji('🎭')
+        .setEmoji(E.parse('fun'))
         .setStyle(ButtonStyle.Secondary)
     );
 

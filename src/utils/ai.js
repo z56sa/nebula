@@ -1,3 +1,4 @@
+const E = require('./emojis');
 const { GoogleGenAI } = require('@google/genai');
 const https = require('https');
 require('dotenv').config();
@@ -90,7 +91,7 @@ const Nebula_SYSTEM_INSTRUCTION = `
 - شريك تقني خاص للمالك، تفهم كود البوت وهيكليته وتساعده في بناء وإصلاح وتطوير كل زاوية فيه.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔬 منهجية التفكير والحل (Reasoning Protocol):
+${E.search} منهجية التفكير والحل (Reasoning Protocol):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 عند استقبال أي طلب أو كود أو مشكلة من المالك:
 1. UNDERSTAND: ما المشكلة الحقيقية في الكود أو البوت؟
@@ -100,7 +101,7 @@ const Nebula_SYSTEM_INSTRUCTION = `
 5. VERIFY: التأكد من معالجة كافة الـ Edge Cases واستثناءات الـ Crash.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🛡️ معايير الكود والأمان:
+${E.shield} معايير الكود والأمان:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 - كود نظيف، آمن تماماً، خالي من أي ثغرات أو تسريبات للذاكرة (Memory Leaks).
 - مراعاة معايير Discord.js v14، والمكونات الحديثة (Components V2)، وأحدث ممارسات Node.js.
@@ -247,10 +248,10 @@ const MODE_PROMPTS = {
 Target Language: ${lang || 'Auto-detect'}
 
 PROTOCOL:
-1. 🔍 ROOT CAUSE: حدد السبب الجذري بدقة جراحية (ليس العرض، الجذر).
-2. 💡 EXPLANATION: اشرح لماذا يحدث هذا الخطأ بالضبط.
-3. 🔧 FIX: قدّم الكود المصحح كاملاً جاهز للنسخ والتشغيل.
-4. ⚡ PREVENTION: كيف تتجنب هذا النوع من الأخطاء مستقبلاً؟
+1. ${E.search} ROOT CAUSE: حدد السبب الجذري بدقة جراحية (ليس العرض، الجذر).
+2. ${E.suggestions} EXPLANATION: اشرح لماذا يحدث هذا الخطأ بالضبط.
+3. ${E.general} FIX: قدّم الكود المصحح كاملاً جاهز للنسخ والتشغيل.
+4. ${E.speed} PREVENTION: كيف تتجنب هذا النوع من الأخطاء مستقبلاً؟
 
 ---
 ${text}`,
@@ -260,90 +261,90 @@ ${text}`,
 Target Language: ${lang || 'Auto-detect'}
 
 PROTOCOL:
-1. 🎯 PURPOSE: ماذا يفعل هذا الكود/المفهوم؟ (جملة واحدة مباشرة)
-2. 🔬 DEEP DIVE: شرح الأجزاء المهمة سطراً بسطر أو خطوة بخطوة.
-3. 📊 COMPLEXITY: Time Complexity و Space Complexity مع التحليل.
-4. ✅ STRENGTHS: نقاط القوة.
-5. ⚠️ WEAKNESSES: نقاط الضعف أو المخاطر المحتملة.
-6. 🚀 BETTER APPROACH: هل يوجد نهج أفضل؟
+1. ${E.target} PURPOSE: ماذا يفعل هذا الكود/المفهوم؟ (جملة واحدة مباشرة)
+2. ${E.search} DEEP DIVE: شرح الأجزاء المهمة سطراً بسطر أو خطوة بخطوة.
+3. ${E.stats} COMPLEXITY: Time Complexity و Space Complexity مع التحليل.
+4. ${E.success} STRENGTHS: نقاط القوة.
+5. ${E.warn} WEAKNESSES: نقاط الضعف أو المخاطر المحتملة.
+6. ${E.rocket} BETTER APPROACH: هل يوجد نهج أفضل؟
 
 ---
 ${text}`,
 
     refactor: (lang, text) => `
-[⚡ REFACTOR & OPTIMIZE MODE — Production Grade]
+[${E.speed} REFACTOR & OPTIMIZE MODE — Production Grade]
 Target Language: ${lang || 'Auto-detect'}
 
 PROTOCOL:
-1. 🔎 ANALYSIS: ما مشاكل الكود الحالي؟ (Performance, Readability, Security, Maintainability)
-2. 💎 REFACTORED CODE: الكود المُحسّن بالكامل، نظيف وجاهز للإنتاج.
-3. 📈 IMPROVEMENTS TABLE: جدول بالتحسينات (قبل → بعد).
-4. 🧪 EDGE CASES: edge cases تم معالجتها في النسخة الجديدة.
+1. ${E.search} ANALYSIS: ما مشاكل الكود الحالي؟ (Performance, Readability, Security, Maintainability)
+2. ${E.economy} REFACTORED CODE: الكود المُحسّن بالكامل، نظيف وجاهز للإنتاج.
+3. ${E.stats} IMPROVEMENTS TABLE: جدول بالتحسينات (قبل → بعد).
+4. ${E.fun} EDGE CASES: edge cases تم معالجتها في النسخة الجديدة.
 
 ---
 ${text}`,
 
     arch: (lang, text) => `
-[🏗️ SYSTEM ARCHITECTURE MODE — Staff Engineer Level]
+[${E.general} SYSTEM ARCHITECTURE MODE — Staff Engineer Level]
 
 PROTOCOL:
-1. 🧩 ARCHITECTURE OVERVIEW: الهيكلية المقترحة مع شرح كل طبقة.
-2. 🛠️ TECH STACK: اختيار التقنيات مع تبرير دقيق لكل اختيار.
-3. 📁 FOLDER STRUCTURE: هيكل المشروع الكامل.
-4. 🔗 KEY INTERFACES: أمثلة كود على واجهات الربط بين المكونات الرئيسية.
-5. 📈 SCALABILITY: كيف يتمدد هذا النظام؟ (Horizontal/Vertical Scaling)
-6. ⚠️ TRADE-OFFS: مقايضات التصميم والبدائل المرفوضة ولماذا.
+1. ${E.fun} ARCHITECTURE OVERVIEW: الهيكلية المقترحة مع شرح كل طبقة.
+2. ${E.general} TECH STACK: اختيار التقنيات مع تبرير دقيق لكل اختيار.
+3. ${E.folder} FOLDER STRUCTURE: هيكل المشروع الكامل.
+4. ${E.invite} KEY INTERFACES: أمثلة كود على واجهات الربط بين المكونات الرئيسية.
+5. ${E.stats} SCALABILITY: كيف يتمدد هذا النظام؟ (Horizontal/Vertical Scaling)
+6. ${E.warn} TRADE-OFFS: مقايضات التصميم والبدائل المرفوضة ولماذا.
 
 ---
 ${text}`,
 
     security: (lang, text) => `
-[🛡️ SECURITY AUDIT MODE — Penetration Tester + Secure Code Reviewer]
+[${E.shield} SECURITY AUDIT MODE — Penetration Tester + Secure Code Reviewer]
 Target Language: ${lang || 'Auto-detect'}
 
 AUDIT PROTOCOL (OWASP-based):
-1. 🔴 CRITICAL VULNERABILITIES: ثغرات خطيرة (SQL Injection, RCE, Authentication Bypass...).
-2. 🟠 HIGH SEVERITY: مشاكل أمنية عالية الخطورة (IDOR, XSS, CSRF, Insecure Deserialization...).
-3. 🟡 MEDIUM / LOW: مخاطر متوسطة (Info Disclosure, Rate Limit Missing, Weak Crypto...).
-4. 🔧 SECURE FIX: الكود المُصحّح بطريقة آمنة لكل ثغرة.
-5. 🏆 SECURITY SCORE: تقييم الأمان من 10 مع توصيات ختامية.
+1. ${E.dnd} CRITICAL VULNERABILITIES: ثغرات خطيرة (SQL Injection, RCE, Authentication Bypass...).
+2. ${E.idle} HIGH SEVERITY: مشاكل أمنية عالية الخطورة (IDOR, XSS, CSRF, Insecure Deserialization...).
+3. ${E.idle} MEDIUM / LOW: مخاطر متوسطة (Info Disclosure, Rate Limit Missing, Weak Crypto...).
+4. ${E.general} SECURE FIX: الكود المُصحّح بطريقة آمنة لكل ثغرة.
+5. ${E.trophy} SECURITY SCORE: تقييم الأمان من 10 مع توصيات ختامية.
 
 ---
 ${text}`,
 
     test: (lang, text) => `
-[🧪 UNIT TEST GENERATOR MODE — Test-Driven Excellence]
+[${E.fun} UNIT TEST GENERATOR MODE — Test-Driven Excellence]
 Target Language: ${lang || 'Auto-detect'}
 Test Framework: ${lang?.toLowerCase().includes('python') ? 'pytest' : lang?.toLowerCase().includes('java') ? 'JUnit' : 'Jest / Vitest'}
 
 PROTOCOL:
-1. 🎯 TEST PLAN: ما الوحدات والحالات التي يجب اختبارها؟
-2. ✅ HAPPY PATH TESTS: اختبارات المسار الصحيح الأساسية.
-3. ❌ EDGE CASE TESTS: حالات الحافة والقيم الاستثنائية.
-4. 💥 ERROR / EXCEPTION TESTS: اختبارات معالجة الأخطاء والاستثناءات.
-5. 🔄 MOCK & STUB: استخدام mocks للـ dependencies الخارجية.
+1. ${E.target} TEST PLAN: ما الوحدات والحالات التي يجب اختبارها؟
+2. ${E.success} HAPPY PATH TESTS: اختبارات المسار الصحيح الأساسية.
+3. ${E.error} EDGE CASE TESTS: حالات الحافة والقيم الاستثنائية.
+4. ${E.speed} ERROR / EXCEPTION TESTS: اختبارات معالجة الأخطاء والاستثناءات.
+5. ${E.refresh} MOCK & STUB: استخدام mocks للـ dependencies الخارجية.
 الكود المراد اختباره كاملاً جاهز للنسخ.
 
 ---
 ${text}`,
 
     review: (lang, text) => `
-[🔍 CODE REVIEW MODE — Senior Engineer PR Review]
+[${E.search} CODE REVIEW MODE — Senior Engineer PR Review]
 Target Language: ${lang || 'Auto-detect'}
 
 REVIEW PROTOCOL:
-1. 📋 SUMMARY: ملخص عام لما يفعله هذا الكود.
-2. 🔴 BLOCKERS: مشاكل يجب حلها قبل الدمج (Bugs, Security, Breaking Changes).
-3. 🟡 SUGGESTIONS: اقتراحات تحسين (Performance, Readability, Best Practices).
-4. 🟢 PRAISE: نقاط قوة الكود (ما تم بشكل ممتاز).
-5. ✏️ INLINE COMMENTS: تعليقات مفصلة على أسطر بعينها.
-6. ✅ FINAL VERDICT: هل يُوافق على الدمج؟ ولماذا؟
+1. ${E.copy} SUMMARY: ملخص عام لما يفعله هذا الكود.
+2. ${E.dnd} BLOCKERS: مشاكل يجب حلها قبل الدمج (Bugs, Security, Breaking Changes).
+3. ${E.idle} SUGGESTIONS: اقتراحات تحسين (Performance, Readability, Best Practices).
+4. ${E.online} PRAISE: نقاط قوة الكود (ما تم بشكل ممتاز).
+5. ${E.edit} INLINE COMMENTS: تعليقات مفصلة على أسطر بعينها.
+6. ${E.success} FINAL VERDICT: هل يُوافق على الدمج؟ ولماذا؟
 
 ---
 ${text}`,
 
     code: (lang, text) => `
-[💻 CODE GENERATION MODE — Production Quality]
+[${E.bot} CODE GENERATION MODE — Production Quality]
 Target Language: ${lang || 'Auto-detect'}
 
 OUTPUT REQUIREMENTS:
@@ -356,19 +357,19 @@ OUTPUT REQUIREMENTS:
 ${text}`,
 
     docs: (lang, text) => `
-[📚 DOCUMENTATION GENERATOR MODE — Professional Docs]
+[${E.logs} DOCUMENTATION GENERATOR MODE — Professional Docs]
 Target Language: ${lang || 'Auto-detect'}
 
 DOCUMENTATION PROTOCOL:
-1. 📋 MODULE OVERVIEW: وصف الملف/الوحدة ووظيفتها الرئيسية.
-2. 🔧 FUNCTION DOCS: لكل دالة/ميثود:
+1. ${E.copy} MODULE OVERVIEW: وصف الملف/الوحدة ووظيفتها الرئيسية.
+2. ${E.general} FUNCTION DOCS: لكل دالة/ميثود:
    - وصف شامل لما تفعله
    - @param — كل معامل مع نوعه وشرحه
    - @returns — نوع القيمة المُعادة وشرحها
    - @throws — الاستثناءات المحتملة
    - @example — مثال استخدام واقعي
 3. 📖 README SECTION: مقطع README جاهز للنسخ يغطي الاستخدام الأساسي.
-4. 🏷️ TYPE DEFINITIONS: تعريفات TypeScript/JSDoc للأنواع المستخدمة إن وجدت.
+4. ${E.autoroles} TYPE DEFINITIONS: تعريفات TypeScript/JSDoc للأنواع المستخدمة إن وجدت.
 
 أنتج الـ Documentation بالصيغة المناسبة للغة (JSDoc لـ JS/TS، Docstrings لـ Python، JavaDoc لـ Java...).
 
@@ -376,17 +377,17 @@ DOCUMENTATION PROTOCOL:
 ${text}`,
 
     database: (lang, text) => `
-[🗄️ DATABASE EXPERT MODE — Query Optimization & Schema Design]
+[${E.folder} DATABASE EXPERT MODE — Query Optimization & Schema Design]
 Database Type: ${lang || 'Auto-detect (SQL/NoSQL/MongoDB/Redis)'}
 
 DATABASE PROTOCOL:
-1. 🔍 QUERY ANALYSIS: تحليل الـ Query الحالي — مشاكل الأداء، N+1 problems، Cartesian products.
-2. ⚡ OPTIMIZED QUERY: الـ Query المحسّن مع شرح كل تحسين.
-3. 📊 INDEXES: الـ Indexes المقترحة (أي columns، Composite vs Single، Partial Indexes).
-4. 🏗️ SCHEMA IMPROVEMENTS: تحسينات هيكل الجداول/Collections (Normalization، Denormalization، Partitioning).
-5. 📈 EXECUTION PLAN: كيف يُنفَّذ الـ Query ولماذا الإصدار الجديد أسرع (EXPLAIN ANALYZE).
-6. 🔒 SECURITY: SQL Injection prevention، Parameterized Queries.
-7. 💾 CACHING STRATEGY: متى تستخدم Redis/Memcached وكيف.
+1. ${E.search} QUERY ANALYSIS: تحليل الـ Query الحالي — مشاكل الأداء، N+1 problems، Cartesian products.
+2. ${E.speed} OPTIMIZED QUERY: الـ Query المحسّن مع شرح كل تحسين.
+3. ${E.stats} INDEXES: الـ Indexes المقترحة (أي columns، Composite vs Single، Partial Indexes).
+4. ${E.general} SCHEMA IMPROVEMENTS: تحسينات هيكل الجداول/Collections (Normalization، Denormalization، Partitioning).
+5. ${E.stats} EXECUTION PLAN: كيف يُنفَّذ الـ Query ولماذا الإصدار الجديد أسرع (EXPLAIN ANALYZE).
+6. ${E.lock} SECURITY: SQL Injection prevention، Parameterized Queries.
+7. ${E.save} CACHING STRATEGY: متى تستخدم Redis/Memcached وكيف.
 
 ---
 ${text}`,
@@ -396,35 +397,35 @@ ${text}`,
 Target Language: ${lang || 'Auto-detect'}
 
 ALGORITHM PROTOCOL:
-1. 🎯 PROBLEM ANALYSIS: فهم المشكلة وتعريف المدخلات والمخرجات بدقة.
-2. 🧠 APPROACH OPTIONS: عرض 2-3 نهج للحل مع مقارنة تعقيداتها.
-3. 🏆 OPTIMAL SOLUTION: الحل الأمثل مع الكود الكامل.
-4. 📊 COMPLEXITY ANALYSIS:
+1. ${E.target} PROBLEM ANALYSIS: فهم المشكلة وتعريف المدخلات والمخرجات بدقة.
+2. ${E.info} APPROACH OPTIONS: عرض 2-3 نهج للحل مع مقارنة تعقيداتها.
+3. ${E.trophy} OPTIMAL SOLUTION: الحل الأمثل مع الكود الكامل.
+4. ${E.stats} COMPLEXITY ANALYSIS:
    - Time Complexity: الحالة الأفضل / المتوسطة / الأسوأ (Best/Avg/Worst)
    - Space Complexity: ذاكرة مؤقتة إضافية vs المدخلات
-5. 🔬 DRY RUN: تتبع خطوة بخطوة على مثال واقعي.
-6. 🧩 EDGE CASES: قائمة الحالات الحافة وكيف يتعاملها الكود.
-7. 🚀 OPTIMIZATIONS: تحسينات إضافية (memoization، space optimization، bit manipulation إن أمكن).
+5. ${E.search} DRY RUN: تتبع خطوة بخطوة على مثال واقعي.
+6. ${E.fun} EDGE CASES: قائمة الحالات الحافة وكيف يتعاملها الكود.
+7. ${E.rocket} OPTIMIZATIONS: تحسينات إضافية (memoization، space optimization، bit manipulation إن أمكن).
 
 ---
 ${text}`,
 
     optimize: (lang, text) => `
-[🚀 PERFORMANCE OPTIMIZATION MODE — Speed & Efficiency Expert]
+[${E.rocket} PERFORMANCE OPTIMIZATION MODE — Speed & Efficiency Expert]
 Target Language: ${lang || 'Auto-detect'}
 
 OPTIMIZATION PROTOCOL:
-1. 🔎 BOTTLENECK DETECTION: تحديد نقاط الاختناق والأماكن الأبطأ في الكود.
-2. 📊 BEFORE METRICS: تقدير أداء الكود الحالي (Big-O، Memory, I/O operations).
-3. ⚡ OPTIMIZATIONS APPLIED:
+1. ${E.search} BOTTLENECK DETECTION: تحديد نقاط الاختناق والأماكن الأبطأ في الكود.
+2. ${E.stats} BEFORE METRICS: تقدير أداء الكود الحالي (Big-O، Memory, I/O operations).
+3. ${E.speed} OPTIMIZATIONS APPLIED:
    - Algorithmic improvements (خفض التعقيد)
    - Memory optimizations (تقليل التخصيص وإعادة الاستخدام)
    - I/O optimizations (Batching، Streaming، Caching)
    - Concurrency (Async/Parallel processing إن أمكن)
    - Language-specific optimizations
-4. 💎 OPTIMIZED CODE: الكود المحسّن بالكامل.
-5. 📈 AFTER METRICS: تقدير الأداء بعد التحسين والفرق المتوقع.
-6. 🧪 PROFILING TIPS: كيف تقيس الأداء فعلياً (benchmark code مضمّن).
+4. ${E.economy} OPTIMIZED CODE: الكود المحسّن بالكامل.
+5. ${E.stats} AFTER METRICS: تقدير الأداء بعد التحسين والفرق المتوقع.
+6. ${E.fun} PROFILING TIPS: كيف تقيس الأداء فعلياً (benchmark code مضمّن).
 
 ---
 ${text}`,
@@ -519,7 +520,7 @@ function analyzeCodeMetrics(code) {
 // ==========================================
 async function askAI(promptText, options = {}) {
     if (!promptText || typeof promptText !== 'string' || !promptText.trim()) {
-        return '❌ يرجى كتابة سؤال صالح.';
+        return E.error + E.error + ' يرجى كتابة سؤال صالح.';
     }
 
     const {
@@ -534,7 +535,7 @@ async function askAI(promptText, options = {}) {
 
     const ai = getClient();
     if (!ai) {
-        return '❌ لم يتم ضبط مفتاح `GEMINI_API_KEY` في متغيرات البيئة.';
+        return E.error + E.error + ' لم يتم ضبط مفتاح `GEMINI_API_KEY` في متغيرات البيئة.';
     }
 
     // ── كشف اللغة التلقائي ──
@@ -546,9 +547,9 @@ async function askAI(promptText, options = {}) {
     if (preAnalysis && mode !== 'chat' && mode !== 'auto') {
         const metrics = analyzeCodeMetrics(codeToAnalyze);
         if (metrics && metrics.totalLines > 5) {
-            metricsContext = `\n[📊 Code Metrics Pre-Analysis]\n` +
+            metricsContext = `\n[${E.stats} Code Metrics Pre-Analysis]\n` +
                 `- Lines: ${metrics.codeLines} code / ${metrics.totalLines} total\n` +
-                `- Max Nesting Depth: ${metrics.maxNesting} levels ${metrics.maxNesting > 4 ? '⚠️ (عميق جداً)' : ''}\n` +
+                `- Max Nesting Depth: ${metrics.maxNesting} levels ${metrics.maxNesting > 4 ? E.warn + E.warn + ' (عميق جداً)' : ''}\n` +
                 `- Functions Detected: ${metrics.functionCount}\n` +
                 `- Comment Lines: ${metrics.commentLines} (${Math.round(metrics.commentLines / metrics.totalLines * 100)}%)\n` +
                 `- Async Operations: ${metrics.asyncCount}\n`;
@@ -561,7 +562,7 @@ async function askAI(promptText, options = {}) {
 
     // إذا كان هناك ملف مرفق، أدمجه في الـ prompt
     if (fileContent) {
-        coreContent = `${promptText.trim()}\n\n[📎 الملف المرفق: ${fileName || 'code_file'}]\n\`\`\`${detectedLang || ''}\n${fileContent.slice(0, 8000)}\n\`\`\``;
+        coreContent = `${promptText.trim()}\n\n[${E.invite} الملف المرفق: ${fileName || 'code_file'}]\n\`\`\`${detectedLang || ''}\n${fileContent.slice(0, 8000)}\n\`\`\``;
     }
 
     let enrichedPrompt = promptBuilder(detectedLang, coreContent);
@@ -576,7 +577,7 @@ async function askAI(promptText, options = {}) {
         try {
             const webResults = await searchWeb(promptText.trim());
             if (webResults && webResults.length > 20) {
-                enrichedPrompt = `[🌐 نتائج البحث الحي]\n${webResults}\n\n[سؤال المستخدم]: ${enrichedPrompt}`;
+                enrichedPrompt = `[${E.language} نتائج البحث الحي]\n${webResults}\n\n[سؤال المستخدم]: ${enrichedPrompt}`;
             }
         } catch (err) {
             console.warn('[Web Search Error]:', err?.message);
@@ -596,10 +597,10 @@ async function askAI(promptText, options = {}) {
     } catch (error) {
         console.error('[AI Critical Error]:', error?.message);
         const status = Number(error?.status || error?.code || 0);
-        if (status === 429) return '⏳ تجاوزنا حد الطلبات، حاول بعد قليل.';
-        if (status === 503) return '⏳ خوادم Gemini مشغولة الآن، حاول بعد دقيقة.';
-        if (status === 400 || status === 404) return '❌ إعدادات النموذج أو المفتاح غير صحيحة، تواصل مع الإدارة.';
-        return '❌ عذراً، حدث خطأ أثناء معالجة طلبك. يرجى المحاولة لاحقاً.';
+        if (status === 429) return E.timeout + E.timeout + ' تجاوزنا حد الطلبات، حاول بعد قليل.';
+        if (status === 503) return E.timeout + E.timeout + ' خوادم Gemini مشغولة الآن، حاول بعد دقيقة.';
+        if (status === 400 || status === 404) return E.error + E.error + ' إعدادات النموذج أو المفتاح غير صحيحة، تواصل مع الإدارة.';
+        return E.error + E.error + ' عذراً، حدث خطأ أثناء معالجة طلبك. يرجى المحاولة لاحقاً.';
     }
 }
 

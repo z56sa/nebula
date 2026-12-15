@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 
 module.exports = {
@@ -21,7 +22,7 @@ module.exports = {
         const customName = interaction.options.getString('name');
 
         if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.ManageGuildExpressions)) {
-            return interaction.reply({ content: '❌ I need the Manage Expressions permission to add emojis.', ephemeral: true });
+            return interaction.reply({ content: E.error + E.error + ' I need the Manage Expressions permission to add emojis.', ephemeral: true });
         }
 
         await interaction.deferReply({ ephemeral: true });
@@ -54,12 +55,12 @@ module.exports = {
                 failed.push(name);
             }
         } else {
-            return interaction.editReply('❌ Please provide valid custom Discord emojis or an image URL.');
+            return interaction.editReply(E.error + E.error + ' Please provide valid custom Discord emojis or an image URL.');
         }
 
         return interaction.editReply(
-            `✅ Added **${added.length}** emoji(s): ${added.join(' ') || 'None'}` +
-            (failed.length ? `\n⚠️ Failed: ${failed.join(', ')}` : '')
+            `${E.success} Added **${added.length}** emoji(s): ${added.join(' ') || 'None'}` +
+            (failed.length ? `\n${E.warn} Failed: ${failed.join(', ')}` : '')
         );
     }
 };

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const embedUtil = require('../../utils/embed');
@@ -192,7 +193,7 @@ module.exports = {
             const dup = db.prepare('SELECT id FROM escrow_trades WHERE tx_ref = ?').get(message.id);
             if (!dup) {
               db.prepare("UPDATE escrow_trades SET status = 'paid', tx_ref = ? WHERE id = ?").run(message.id, t.id);
-              await message.channel.send({ content: `✅ **تم التحقق من تحويل ProBot تلقائياً** للصفقة #${t.id}!\n🛒 <@${t.buyer_id}> → 🏷️ <@${t.seller_id}> (**${t.amount}** كريدت)\n📌 الحالة الآن: **مدفوع** — يمكنكم تسليم الطلب.` }).catch(() => {});
+              await message.channel.send({ content: `${E.success} **تم التحقق من تحويل ProBot تلقائياً** للصفقة #${t.id}!\n${E.roleshop} <@${t.buyer_id}> → ${E.autoroles} <@${t.seller_id}> (**${t.amount}** كريدت)\n${E.pin} الحالة الآن: **مدفوع** — يمكنكم تسليم الطلب.` }).catch(() => {});
             }
             break;
           }
@@ -225,11 +226,11 @@ module.exports = {
           }).catch(() => {});
           const addEmbed = new EmbedBuilder()
             .setColor('#8b5cf6')
-            .setDescription(`📥 تم سحب ${t.mention} إلى التذكرة بواسطة ${message.author}.`);
+            .setDescription(`${E.mail} تم سحب ${t.mention} إلى التذكرة بواسطة ${message.author}.`);
           const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId(`ticket_remove_mention_${t.id}`)
-              .setLabel('🗑️ إزالة من التذكرة')
+              .setLabel(E.trash + E.trash + ' إزالة من التذكرة')
               .setStyle(ButtonStyle.Danger)
           );
           await message.channel.send({ content: t.mention, embeds: [addEmbed], components: [row] }).catch(() => {});
@@ -497,10 +498,10 @@ module.exports = {
         const scamRe = /(discord\.gift\/[a-z0-9]+|free\s+(nitro|discord\s*nitro)|nitro\s*(free|gift)|steamcommunity\.com\/.*login|verify\s+(your\s+)?wallet|airdrop.*claim|double\s+(your\s+)?(crypto|eth|btc))/i;
         if (scamRe.test(message.content)) {
           await message.delete().catch(() => {});
-          await tempWarn(`⚠️ ${message.author} تم حذف رسالة سكام مشبوهة.`);
+          await tempWarn(`${E.warn} ${message.author} تم حذف رسالة سكام مشبوهة.`);
           if (settings.log_channel) {
             const logCh = message.guild.channels.cache.get(settings.log_channel);
-            if (logCh && logCh.isTextBased()) logCh.send({ embeds: [new EmbedBuilder().setColor('#ff9900').setTitle('⚠️ سكام محذوف').addFields({ name: 'العضو', value: `${message.author.tag}`, inline: true }, { name: 'القناة', value: `<#${message.channel.id}>`, inline: true }, { name: 'النص', value: '```' + message.content.substring(0, 500) + '```', inline: false }).setTimestamp()] }).catch(() => {});
+            if (logCh && logCh.isTextBased()) logCh.send({ embeds: [new EmbedBuilder().setColor('#ff9900').setTitle(E.warn + E.warn + ' سكام محذوف').addFields({ name: 'العضو', value: `${message.author.tag}`, inline: true }, { name: 'القناة', value: `<#${message.channel.id}>`, inline: true }, { name: 'النص', value: '```' + message.content.substring(0, 500) + '```', inline: false }).setTimestamp()] }).catch(() => {});
           }
           return;
         }
@@ -511,7 +512,7 @@ module.exports = {
         const nsfwRe = /\b(pornhub|xvideos|xnxx|redtube|hentai|onlyfans|nsfw\s*leak|porn\s*(video|hub|site))\b/i;
         if (nsfwRe.test(message.content)) {
           await message.delete().catch(() => {});
-          await tempWarn(`⛔ ${message.author} المحتوى الإباحي ممنوع خارج قنوات NSFW.`);
+          await tempWarn(`${E.error} ${message.author} المحتوى الإباحي ممنوع خارج قنوات NSFW.`);
           return;
         }
       }
@@ -794,8 +795,8 @@ module.exports = {
         await message.delete().catch(() => {});
         const sent = await message.channel.send({ embeds: [fbEmbed] }).catch(() => null);
         if (sent) {
-          sent.react('❤️').catch(() => {});
-          sent.react('⭐').catch(() => {});
+          sent.react(E.heart + E.heart).catch(() => {});
+          sent.react(E.star + E.star).catch(() => {});
         }
         if (feedbackLine) message.channel.send({ content: feedbackLine }).catch(() => {});
       }
@@ -822,7 +823,7 @@ module.exports = {
         const _sgLine = settings.suggestions_line || '';
         const sentMsg = _sgMode === 'text'
           // 🔒 (سد R5-4) مانيصاط @everyone/@here بأي محتوا أعضاء — النسخة النصية كانت نفس مذمرة
-          ? await message.channel.send({ content: `💡 **اقتراح من ${message.author.tag}:**\n${content}${_sgLine ? `\n${_sgLine}` : ''}`, allowedMentions: { parse: [] } }).catch(() => null)
+          ? await message.channel.send({ content: `${E.suggestions} **اقتراح من ${message.author.tag}:**\n${content}${_sgLine ? `\n${_sgLine}` : ''}`, allowedMentions: { parse: [] } }).catch(() => null)
           : await message.channel.send({ embeds: [suggEmbed], components }).catch(() => null);
 
         if (sentMsg) {

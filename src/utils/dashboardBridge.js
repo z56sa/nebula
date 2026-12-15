@@ -1,3 +1,4 @@
+const E = require('./emojis');
 /**
  * 🌉 dashboardBridge — جسر مزامنة البيانات من البوت إلى الداشبورد
  *
@@ -122,13 +123,13 @@ async function pushOnce(getLocalDb) {
     const ok = res.status === 200;
     _lastPush = { at: Date.now(), ok, rows: ok ? (res.json?.inserted || 0) : 0, err: ok ? null : `HTTP ${res.status}${res.err ? ' ' + res.err : ''}` };
     if (ok) {
-      console.log(`[BRIDGE] 📤 Pushed ${users.length} users + ${profiles.length} profiles to dashboard.`);
+      console.log(`[BRIDGE] ${E.send} Pushed ${users.length} users + ${profiles.length} profiles to dashboard.`);
     } else {
-      console.error('[BRIDGE] ⚠️ Push failed:', _lastPush.err);
+      console.error('[BRIDGE] ' + E.warn + E.warn + ' Push failed:', _lastPush.err);
     }
   } catch (e) {
     _lastPush = { at: Date.now(), ok: false, rows: 0, err: e.message };
-    console.error('[BRIDGE] ⚠️ Push error:', e.message);
+    console.error('[BRIDGE] ' + E.warn + E.warn + ' Push error:', e.message);
   } finally {
     _pushing = false;
   }
@@ -137,11 +138,11 @@ async function pushOnce(getLocalDb) {
 function start(getLocalDb) {
   const target = String(process.env.DASHBOARD_SYNC_URL || '').trim();
   if (!target) {
-    console.log('[BRIDGE] ℹ️ DASHBOARD_SYNC_URL not set — bot→dashboard bridge disabled.');
+    console.log('[BRIDGE] ' + E.info + E.info + ' DASHBOARD_SYNC_URL not set — bot→dashboard bridge disabled.');
     return;
   }
   _running = true;
-  console.log(`[BRIDGE] ✅ Bot→Dashboard bridge enabled → ${target} (every 3 minutes).`);
+  console.log(`[BRIDGE] ${E.success} Bot→Dashboard bridge enabled → ${target} (every 3 minutes).`);
   const loop = () => pushOnce(getLocalDb);
   setTimeout(loop, FIRST_PUSH_DELAY_MS);
   setInterval(loop, PUSH_INTERVAL_MS);

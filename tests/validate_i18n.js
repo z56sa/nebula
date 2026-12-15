@@ -18,7 +18,7 @@ const EN_KEYS = Object.keys(en);
 const { SUPPORTED } = require(path.join(LANG_DIR, 'locales.js'));
 const core = require(path.join(LANG_DIR, 'dict-i18n-core.js'));
 
-function ph(s) { return (String(s).match(/\{[^}]+\}/g) || []).sort().join('|'); }
+function ph(s) { return (String(s).match(/\{[^}]+\}/g) || []).filter(t => !t.includes('{E:')).sort().join('|'); }
 
 let failures = 0;
 const arMissing = EN_KEYS.filter(k => !(k in ar));

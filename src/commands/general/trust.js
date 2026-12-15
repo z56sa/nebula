@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { getUserTrust } = require('../../utils/trustShield');
 
@@ -16,13 +17,13 @@ module.exports = {
     const colorMap = { 'آمن': '#10b981', 'متوسط': '#f59e0b', 'عالي': '#ef4444', 'حرج': '#991b1b' };
     const embed = new EmbedBuilder()
       .setColor(colorMap[trust.risk_level] || '#8b5cf6')
-      .setTitle(`🛡️ فحص السمعة والثقة: ${target.username}`)
+      .setTitle(`${E.shield} فحص السمعة والثقة: ${target.username}`)
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: '📊 درجة الثقة', value: `\`${trust.trust_score}/100\``, inline: true },
-        { name: '⚠️ مستوى الخطورة', value: `**${trust.risk_level}**`, inline: true },
-        { name: '🚨 البلاغات المؤكدة', value: `\`${trust.confirmed_reports}\``, inline: true },
-        { name: '📅 تاريخ إنشاء الحساب', value: `<t:${createdTs}:D> (${ageDays} يوم)`, inline: false }
+        { name: E.stats + E.stats + ' درجة الثقة', value: `\`${trust.trust_score}/100\``, inline: true },
+        { name: E.warn + E.warn + ' مستوى الخطورة', value: `**${trust.risk_level}**`, inline: true },
+        { name: E.warn + E.warn + ' البلاغات المؤكدة', value: `\`${trust.confirmed_reports}\``, inline: true },
+        { name: E.calendar + E.calendar + ' تاريخ إنشاء الحساب', value: `<t:${createdTs}:D> (${ageDays} يوم)`, inline: false }
       )
       .setFooter({ text: 'Nebula Global Trust & Scam Shield' })
       .setTimestamp();

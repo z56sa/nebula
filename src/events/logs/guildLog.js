@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
 const { getAuditActor } = require('../../utils/auditActor');
@@ -28,11 +29,11 @@ module.exports = [
 
       const actor = await getAuditActor(newGuild, AuditLogEvent.GuildUpdate, null);
       await sendServerLog(newGuild, 'server_update', 'server', {
-        title: '✏️ تعديل السيرفر',
+        title: E.edit + E.edit + ' تعديل السيرفر',
         desc: `تم تعديل إعدادات السيرفر **${newGuild.name}**`,
         actor,
         fields: [
-          { name: '📝 التغييرات', value: changes.join('\n'), inline: false }
+          { name: E.applications + E.applications + ' التغييرات', value: changes.join('\n'), inline: false }
         ],
         thumbnail: newGuild.iconURL({ dynamic: true })
       });
@@ -43,13 +44,13 @@ module.exports = [
     async execute(invite) {
       if (!invite.guild) return;
       await sendServerLog(invite.guild, 'invite_create', 'invites', {
-        title: '➕ إنشاء دعوة',
+        title: E.plus + E.plus + ' إنشاء دعوة',
         desc: `تم إنشاء رابط دعوة جديد`,
         fields: [
-          { name: '🔗 الرمز', value: `\`${invite.code}\``, inline: true },
-          { name: '👤 المنشئ', value: invite.inviter ? `<@${invite.inviter.id}>` : 'غير معروف', inline: true },
-          { name: '⏰ تنتهي بعد', value: invite.maxAge ? `${Math.floor(invite.maxAge / 3600)} ساعة` : 'لا تنتهي', inline: true },
-          { name: '🔢 الحد الأقصى للاستخدامات', value: `${invite.maxUses || 'لا يوجد'}`, inline: true }
+          { name: E.invite + E.invite + ' الرمز', value: `\`${invite.code}\``, inline: true },
+          { name: E.user + E.user + ' المنشئ', value: invite.inviter ? `<@${invite.inviter.id}>` : 'غير معروف', inline: true },
+          { name: E.clock + E.clock + ' تنتهي بعد', value: invite.maxAge ? `${Math.floor(invite.maxAge / 3600)} ساعة` : 'لا تنتهي', inline: true },
+          { name: E.logs + E.logs + ' الحد الأقصى للاستخدامات', value: `${invite.maxUses || 'لا يوجد'}`, inline: true }
         ]
       });
     }
@@ -61,12 +62,12 @@ module.exports = [
       // الفاعل = من حذف الدعوة (سجل التدقيق) — المنشئ يبقى معروضاً
       const actor = await getAuditActor(invite.guild, AuditLogEvent.InviteDelete, invite.code);
       await sendServerLog(invite.guild, 'invite_delete', 'invites', {
-        title: '🗑️ حذف دعوة',
+        title: E.trash + E.trash + ' حذف دعوة',
         desc: `تم حذف رابط دعوة`,
         actor,
         fields: [
-          { name: '🔗 الرمز', value: `\`${invite.code}\``, inline: true },
-          { name: '👤 المنشئ', value: invite.inviter ? `<@${invite.inviter.id}>` : 'غير معروف', inline: true }
+          { name: E.invite + E.invite + ' الرمز', value: `\`${invite.code}\``, inline: true },
+          { name: E.user + E.user + ' المنشئ', value: invite.inviter ? `<@${invite.inviter.id}>` : 'غير معروف', inline: true }
         ]
       });
     }

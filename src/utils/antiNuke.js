@@ -1,3 +1,4 @@
+const E = require('./emojis');
 const { AuditLogEvent, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../database');
 const config = require('../config.json');
@@ -227,13 +228,13 @@ const antiNuke = {
           if (alertChannel) {
             const alertEmbed = new EmbedBuilder()
               .setColor('#FF0033')
-              .setTitle('🚨 إحباط محاولة تخريب أمني (Anti-Nuke Action)')
-              .setDescription('🛡️ تم رصد محاولة تخريب وتم إحباطها بواسطة نظام الحماية الذكي.')
+              .setTitle(E.warn + E.warn + ' إحباط محاولة تخريب أمني (Anti-Nuke Action)')
+              .setDescription(E.shield + E.shield + ' تم رصد محاولة تخريب وتم إحباطها بواسطة نظام الحماية الذكي.')
               .addFields(
-                { name: '👤 المشرف الفاعل', value: `<@${executor.id}> (\`${executor.tag ?? executor.id}\`)`, inline: true },
-                { name: '⚠️ نوع المخالفة', value: `\`${actionLabel}\``, inline: true },
-                { name: '📊 التكرار المسجل', value: `\`${count}/${limit}\` خلال 60 ثانية`, inline: true },
-                { name: '⚖️ العقوبة المطبقة', value: `**${punishmentLabel}**`, inline: false }
+                { name: E.user + E.user + ' المشرف الفاعل', value: `<@${executor.id}> (\`${executor.tag ?? executor.id}\`)`, inline: true },
+                { name: E.warn + E.warn + ' نوع المخالفة', value: `\`${actionLabel}\``, inline: true },
+                { name: E.stats + E.stats + ' التكرار المسجل', value: `\`${count}/${limit}\` خلال 60 ثانية`, inline: true },
+                { name: E.shield + E.shield + ' العقوبة المطبقة', value: `**${punishmentLabel}**`, inline: false }
               )
               .setThumbnail(execMember.displayAvatarURL?.({ dynamic: true }) || null)
               .setFooter({ text: 'نظام الحماية المتقدم • Anti-Nuke Shield' })
@@ -245,7 +246,7 @@ const antiNuke = {
         // 4. إشعار الأونر على الخاص
         const owner = await guild.fetchOwner().catch(() => null);
         if (owner) {
-          owner.send(`🚨 **تحذير أمني عاجل في سيرفرك: ${guild.name}**\nقام <@${executor.id}> (\`${executor.tag ?? executor.id}\`) بـ **${actionLabel}** وتجاوز الحد المسموح.\n🛡️ **العقوبة المنفذة:** ${punishmentLabel}`).catch(() => {});
+          owner.send(`${E.warn} **تحذير أمني عاجل في سيرفرك: ${guild.name}**\nقام <@${executor.id}> (\`${executor.tag ?? executor.id}\`) بـ **${actionLabel}** وتجاوز الحد المسموح.\n${E.shield} **العقوبة المنفذة:** ${punishmentLabel}`).catch(() => {});
         }
 
         // تصفير سجل هذا المستخدم لهذا الإجراء في DB بعد العقوبة

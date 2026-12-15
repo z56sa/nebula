@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * @module statChannels
  * @description خدمة قنوات الإحصائيات - تحدث قنوات صوتية بإحصائيات السيرفر كل 10 دقائق
@@ -8,34 +9,34 @@ const database = require('../database');
 
 const STAT_TYPES = {
     // ── الإحصائيات الفردية ──
-    total_members:  { label: '👥 إجمالي الأعضاء',    format: (g) => `👥 إجمالي الأعضاء: ${g.memberCount}` },
-    humans:         { label: '👤 البشر',               format: (g) => `👤 البشر: ${g.members.cache.filter(m => !m.user.bot).size}` },
-    bots:           { label: '🤖 البوتات',             format: (g) => `🤖 البوتات: ${g.members.cache.filter(m => m.user.bot).size}` },
-    online:         { label: '🟢 الأعضاء الأونلاين',  format: (g) => `🟢 أونلاين: ${g.members.cache.filter(m => m.presence?.status !== 'offline' && m.presence?.status).size}` },
-    voice:          { label: '🎙️ المتصلين صوتياً',   format: (g) => `🎙️ في الصوت: ${g.voiceStates.cache.filter(v => v.channelId).size}` },
-    text_channels:  { label: '📝 القنوات النصية',     format: (g) => `📝 قنوات نصية: ${g.channels.cache.filter(c => c.type === 0).size}` },
-    voice_channels: { label: '🔊 القنوات الصوتية',    format: (g) => `🔊 قنوات صوتية: ${g.channels.cache.filter(c => c.type === 2).size}` },
-    total_channels: { label: '📂 عدد القنوات الكلي',  format: (g) => `📂 جميع القنوات: ${g.channels.cache.size}` },
-    roles:          { label: '🏷️ الرتب الكلية',       format: (g) => `🏷️ الرتب: ${g.roles.cache.size}` },
-    boosts:         { label: '💎 عدد البوستات',        format: (g) => `💎 البوستات: ${g.premiumSubscriptionCount || 0}` },
-    boost_level:    { label: '🚀 مستوى البوست',        format: (g) => `🚀 مستوى البوست: ${g.premiumTier || 0}` },
+    total_members:  { label: E.members + E.members + ' إجمالي الأعضاء',    format: (g) => `${E.members} إجمالي الأعضاء: ${g.memberCount}` },
+    humans:         { label: E.user + E.user + ' البشر',               format: (g) => `${E.user} البشر: ${g.members.cache.filter(m => !m.user.bot).size}` },
+    bots:           { label: E.bot + E.bot + ' البوتات',             format: (g) => `${E.bot} البوتات: ${g.members.cache.filter(m => m.user.bot).size}` },
+    online:         { label: E.online + E.online + ' الأعضاء الأونلاين',  format: (g) => `${E.online} أونلاين: ${g.members.cache.filter(m => m.presence?.status !== 'offline' && m.presence?.status).size}` },
+    voice:          { label: E.voice + E.voice + ' المتصلين صوتياً',   format: (g) => `${E.voice} في الصوت: ${g.voiceStates.cache.filter(v => v.channelId).size}` },
+    text_channels:  { label: E.applications + E.applications + ' القنوات النصية',     format: (g) => `${E.applications} قنوات نصية: ${g.channels.cache.filter(c => c.type === 0).size}` },
+    voice_channels: { label: E.voice + E.voice + ' القنوات الصوتية',    format: (g) => `${E.voice} قنوات صوتية: ${g.channels.cache.filter(c => c.type === 2).size}` },
+    total_channels: { label: E.folder + E.folder + ' عدد القنوات الكلي',  format: (g) => `${E.folder} جميع القنوات: ${g.channels.cache.size}` },
+    roles:          { label: E.autoroles + E.autoroles + ' الرتب الكلية',       format: (g) => `${E.autoroles} الرتب: ${g.roles.cache.size}` },
+    boosts:         { label: E.economy + E.economy + ' عدد البوستات',        format: (g) => `${E.economy} البوستات: ${g.premiumSubscriptionCount || 0}` },
+    boost_level:    { label: E.rocket + E.rocket + ' مستوى البوست',        format: (g) => `${E.rocket} مستوى البوست: ${g.premiumTier || 0}` },
 
     // ── الإحصائيات المجمّعة (قناة واحدة لعدة إحصائيات) ──
     combined_boosts:   {
-        label: '💎🚀 البوستات ومستواها',
-        format: (g) => `💎 ${g.premiumSubscriptionCount || 0} بوست │ 🚀 مستوى ${g.premiumTier || 0}`
+        label: E.economy + E.economy + E.rocket + E.rocket + ' البوستات ومستواها',
+        format: (g) => `${E.economy} ${g.premiumSubscriptionCount || 0} بوست │ ${E.rocket} مستوى ${g.premiumTier || 0}`
     },
     combined_roles_channels: {
-        label: '🏷️📂 الرتب والقنوات الكلية',
-        format: (g) => `🏷️ ${g.roles.cache.size} رتبة │ 📂 ${g.channels.cache.size} قناة`
+        label: E.autoroles + E.autoroles + E.folder + E.folder + ' الرتب والقنوات الكلية',
+        format: (g) => `${E.autoroles} ${g.roles.cache.size} رتبة │ ${E.folder} ${g.channels.cache.size} قناة`
     },
     combined_channel_types: {
-        label: '📝🔊🎙️ أنواع القنوات والمتصلين',
-        format: (g) => `📝 ${g.channels.cache.filter(c => c.type === 0).size} │ 🔊 ${g.channels.cache.filter(c => c.type === 2).size} │ 🎙️ ${g.voiceStates.cache.filter(v => v.channelId).size}`
+        label: E.applications + E.applications + E.voice + E.voice + E.voice + E.voice + ' أنواع القنوات والمتصلين',
+        format: (g) => `${E.applications} ${g.channels.cache.filter(c => c.type === 0).size} │ ${E.voice} ${g.channels.cache.filter(c => c.type === 2).size} │ ${E.voice} ${g.voiceStates.cache.filter(v => v.channelId).size}`
     },
     combined_members: {
-        label: '👥👤🤖🟢 إحصائيات الأعضاء',
-        format: (g) => `👥 ${g.memberCount} │ 🟢 ${g.members.cache.filter(m => m.presence?.status && m.presence.status !== 'offline').size} │ 👤 ${g.members.cache.filter(m => !m.user.bot).size} │ 🤖 ${g.members.cache.filter(m => m.user.bot).size}`
+        label: E.members + E.members + E.user + E.user + E.bot + E.bot + E.online + E.online + ' إحصائيات الأعضاء',
+        format: (g) => `${E.members} ${g.memberCount} │ ${E.online} ${g.members.cache.filter(m => m.presence?.status && m.presence.status !== 'offline').size} │ ${E.user} ${g.members.cache.filter(m => !m.user.bot).size} │ ${E.bot} ${g.members.cache.filter(m => m.user.bot).size}`
     },
 };
 
@@ -53,7 +54,7 @@ class StatChannelsService {
         // Run immediately then every 10 minutes
         this._tick().catch(() => {});
         this._interval = setInterval(() => this._tick().catch(() => {}), 10 * 60 * 1000);
-        console.log('[StatChannels] ✅ Stat Channels Service started (every 10 minutes)');
+        console.log('[StatChannels] ' + E.success + E.success + ' Stat Channels Service started (every 10 minutes)');
     }
 
     stop() {

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
 const _dbMod = require('../../database');
 const db = _dbMod.db || _dbMod;
@@ -55,13 +56,13 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
-      .setTitle(`🔨 مزاد حي: ${item}`)
-      .setDescription(`📝 **التفاصيل:** ${description}${role ? `\n🎖️ **الرتبة المرفقة:** ${role}` : ''}`)
+      .setTitle(`${E.moderation} مزاد حي: ${item}`)
+      .setDescription(`${E.applications} **التفاصيل:** ${description}${role ? `\n${E.autoroles} **الرتبة المرفقة:** ${role}` : ''}`)
       .addFields(
-        { name: '💰 السعر الحالي', value: `**${startPrice}** Orbit`, inline: true },
-        { name: '📈 أقل زيادة', value: `**+${minBid}** Orbit`, inline: true },
-        { name: '👑 أعلى مزايد', value: 'لا يوجد بعد', inline: true },
-        { name: '⏳ ينتهي', value: `<t:${endsTs}:R>`, inline: false }
+        { name: E.economy + E.economy + ' السعر الحالي', value: `**${startPrice}** Orbit`, inline: true },
+        { name: E.stats + E.stats + ' أقل زيادة', value: `**+${minBid}** Orbit`, inline: true },
+        { name: E.trophy + E.trophy + ' أعلى مزايد', value: 'لا يوجد بعد', inline: true },
+        { name: E.timeout + E.timeout + ' ينتهي', value: `<t:${endsTs}:R>`, inline: false }
       )
       .setFooter({ text: `رقم المزاد #${auctionId} • تمديد تلقائي 30 ثانية لمنع القنص` });
     if (image && image.startsWith('http')) embed.setImage(image);
@@ -69,7 +70,7 @@ module.exports = {
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(`زايد +${minBid} Orbit`).setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(`زايد +${minBid * 5} Orbit`).setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(`auction_cancel_${auctionId}`).setLabel('❌ إلغاء المزاد').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`auction_cancel_${auctionId}`).setLabel(E.error + E.error + ' إلغاء المزاد').setStyle(ButtonStyle.Danger)
     );
 
     const msg = await interaction.reply({ embeds: [embed], components: [row], fetchReply: true });
@@ -91,10 +92,10 @@ module.exports = {
         }
         const endEmbed = EmbedBuilder.from(embed)
           .setColor('#10b981')
-          .setTitle(`🏆 انتهى المزاد: ${a.item_name}`)
+          .setTitle(`${E.trophy} انتهى المزاد: ${a.item_name}`)
           .setFields(
-            { name: '💰 السعر النهائي', value: `**${a.current_bid}** Orbit`, inline: true },
-            { name: '👑 الفائز', value: a.highest_bidder ? `<@${a.highest_bidder}>` : 'لا يوجد', inline: true }
+            { name: E.economy + E.economy + ' السعر النهائي', value: `**${a.current_bid}** Orbit`, inline: true },
+            { name: E.trophy + E.trophy + ' الفائز', value: a.highest_bidder ? `<@${a.highest_bidder}>` : 'لا يوجد', inline: true }
           );
         await msg.edit({ embeds: [endEmbed], components: [] }).catch(() => {});
       } catch {}

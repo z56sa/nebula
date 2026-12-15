@@ -1,3 +1,4 @@
+const E = require('./utils/emojis');
 /**
  * Nebula Bot + Dashboard entrypoint.
  *
@@ -129,7 +130,7 @@ aiAutoHealer.init(null);
     try {
         await commandHandler(client);
         eventHandler(client);
-        console.log('[Discord] Commands & Events loaded successfully ✅');
+        console.log('[Discord] Commands & Events loaded successfully ' + E.success + E.success);
     } catch(err) {
         console.error('[Discord] Failed to load handlers:', err);
     }
@@ -206,7 +207,7 @@ client.once('ready', async () => {
             const buf = await imgRes.arrayBuffer();
             const b64 = Buffer.from(buf).toString('base64');
             await client.user.setAvatar(`data:image/png;base64,${b64}`);
-            console.log('[Dashboard Discord] Bot avatar restored to App Icon ✅');
+            console.log('[Dashboard Discord] Bot avatar restored to App Icon ' + E.success + E.success);
         }
     } catch(e) {
         console.error('[Dashboard Discord] Avatar restore skipped:', e.message);

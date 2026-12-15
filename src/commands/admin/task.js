@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -124,7 +125,7 @@ module.exports = {
         callerPerms.has(PermissionFlagsBits.Administrator)
       );
       if (!isStaffing) {
-        return interaction.reply({ content: '🔒 إنجاز المهام متاح للإدارة فقط (Moderate Members أو أعلى).', flags: 64 });
+        return interaction.reply({ content: E.lock + E.lock + ' إنجاز المهام متاح للإدارة فقط (Moderate Members أو أعلى).', flags: 64 });
       }
       const taskId = interaction.options.getInteger('id');
       const result = db.completeStaffTask(taskId, guildId, interaction.user.id);

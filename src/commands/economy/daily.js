@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -79,7 +80,7 @@ module.exports = {
 
     const newUserData = db.getUser(user.id, guildId);
     const nextStreakTarget = streak < 3 ? 3 : streak < 7 ? 7 : streak < 30 ? 30 : streak < 100 ? 100 : null;
-    const streakBar = '🔥'.repeat(Math.min(streak, 10)) + (streak > 10 ? ` +${streak - 10}` : '');
+    const streakBar = E.speed + E.speed.repeat(Math.min(streak, 10)) + (streak > 10 ? ` +${streak - 10}` : '');
 
     const embed = new EmbedBuilder()
       .setColor('#f1c40f')

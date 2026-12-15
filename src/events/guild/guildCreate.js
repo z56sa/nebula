@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AuditLogEvent, ChannelType } = require('discord.js');
 const logger = require('../../utils/logger');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const config = require('../../config.json');
 module.exports = {
   name: 'guildCreate',
   async execute(guild, client) {
-    logger.info(`🎉 تم إضافة البوت إلى سيرفر جديد: ${guild.name} (${guild.id}) - عدد الأعضاء: ${guild.memberCount}`);
+    logger.info(`${E.party} تم إضافة البوت إلى سيرفر جديد: ${guild.name} (${guild.id}) - عدد الأعضاء: ${guild.memberCount}`);
     
     // تسجيل إعدادات السيرفر الافتراضية وحفظ بيانات السيرفر
     try {
@@ -45,13 +46,13 @@ module.exports = {
         })();
 
       if (!ownerId) {
-        logger.warn('⚠️ لم يتم تحديد أيدي مالك البوت. أضف ownerId في config.json أو OWNER_ID في المتغيرات.');
+        logger.warn(E.warn + E.warn + ' لم يتم تحديد أيدي مالك البوت. أضف ownerId في config.json أو OWNER_ID في المتغيرات.');
         return;
       }
 
       const botOwner = await botClient.users.fetch(ownerId).catch(() => null);
       if (!botOwner) {
-        logger.warn(`⚠️ تعذر جلب مالك البوت بالأيدي: ${ownerId}`);
+        logger.warn(`${E.warn} تعذر جلب مالك البوت بالأيدي: ${ownerId}`);
         return;
       }
 
@@ -106,22 +107,22 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor('#22c55e')
-        .setTitle(`✅ ${botName} joined a new server`)
+        .setTitle(`${E.success} ${botName} joined a new server`)
         .setDescription(`The bot has been added to **${guild.name}**.`)
         .setThumbnail(guildIcon)
         .addFields(
           {
-            name: '🏠 Server',
+            name: E.home + E.home + ' Server',
             value: `**${guild.name}**\n\`${guild.id}\``,
             inline: false
           },
           {
-            name: '👥 Members',
+            name: E.members + E.members + ' Members',
             value: `${guild.memberCount.toLocaleString()}`,
             inline: false
           },
           {
-            name: '👤 Added by',
+            name: E.user + E.user + ' Added by',
             value: addedByUser
               ? `<@${addedByUser.id}>\n${addedByUser.username} (\`${addedByUser.id}\`)`
               : (guildOwner
@@ -130,14 +131,14 @@ module.exports = {
             inline: false
           },
           {
-            name: '👑 Owner',
+            name: E.trophy + E.trophy + ' Owner',
             value: guildOwner
               ? `<@${guildOwner.id}>\n${guildOwner.user.username} (\`${guildOwner.id}\`)`
               : `<@${guild.ownerId}> (\`${guild.ownerId}\`)`,
             inline: false
           },
           {
-            name: '🔗 Server link',
+            name: E.invite + E.invite + ' Server link',
             value: inviteUrl ? `[Open invite](${inviteUrl})` : 'No invite (Missing permissions)',
             inline: false
           }
@@ -153,13 +154,13 @@ module.exports = {
               .setLabel('Open server invite')
               .setStyle(ButtonStyle.Link)
               .setURL(inviteUrl)
-              .setEmoji('🔗')
+              .setEmoji(E.parse('invite'))
           )
         );
       }
 
       await botOwner.send({ embeds: [embed], components }).catch(err => {
-        logger.warn(`⚠️ تعذر إرسال DM لمالك البوت (${botOwner.tag}): ${err.message}`);
+        logger.warn(`${E.warn} تعذر إرسال DM لمالك البوت (${botOwner.tag}): ${err.message}`);
       });
 
     } catch (e) {

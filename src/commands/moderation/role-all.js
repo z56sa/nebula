@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -21,9 +22,9 @@ module.exports = {
 
             .setRequired(false)
             .addChoices(
-              { name: '👥 Everyone (humans and bots)', value: 'all' },
-              { name: '👤 Humans only (no bots)', value: 'humans' },
-              { name: '🤖 Bots only', value: 'bots' }
+              { name: E.members + E.members + ' Everyone (humans and bots)', value: 'all' },
+              { name: E.user + E.user + ' Humans only (no bots)', value: 'humans' },
+              { name: E.bot + E.bot + ' Bots only', value: 'bots' }
             )
         )
     )
@@ -38,9 +39,9 @@ module.exports = {
 
             .setRequired(false)
             .addChoices(
-              { name: '👥 Everyone (humans and bots)', value: 'all' },
-              { name: '👤 Humans only (no bots)', value: 'humans' },
-              { name: '🤖 Bots only', value: 'bots' }
+              { name: E.members + E.members + ' Everyone (humans and bots)', value: 'all' },
+              { name: E.user + E.user + ' Humans only (no bots)', value: 'humans' },
+              { name: E.bot + E.bot + ' Bots only', value: 'bots' }
             )
         )
     )
@@ -88,7 +89,7 @@ module.exports = {
       role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
     if (!_raOwner && (_raDanger || role.position >= _raTop)) {
       return interaction.reply({ content: _raDanger
-        ? '🛑 هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.'
+        ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.'
         : t(lang, 'moderation.role_all.higher', { role: role.id }), flags: 64 });
     }
 
@@ -208,7 +209,7 @@ module.exports = {
       role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
     if (!_praOwner && (_praDanger || role.position >= _praTop)) {
       return message.reply(_praDanger
-        ? '🛑 هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.'
+        ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.'
         : t(lang, 'moderation.role_all.prefix_higher', { role: role.id }));
     }
 

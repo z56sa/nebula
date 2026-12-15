@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -123,7 +124,7 @@ module.exports = {
         return interaction.reply({ content: t(lang, 'admin.staff.lb_empty'), flags: 64 });
       }
 
-      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+      const medals = [E.trophy + E.trophy, E.trophy + E.trophy, E.trophy + E.trophy, '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
       const lines = list.map((s, i) => {
         const vHours = (s.voice_seconds / 3600).toFixed(1);
         return t(lang, 'admin.staff.lb_row', {
@@ -187,7 +188,7 @@ module.exports = {
       ];
 
       const fields = defaultGoals.map(g => ({
-        name: `🎯 ${g.title}`,
+        name: `${E.target} ${g.title}`,
         value: t(lang, 'admin.staff.goal_field', { type: g.type, target: g.target, reward: g.reward }),
         inline: false
       }));

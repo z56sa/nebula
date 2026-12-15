@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const _dbMod = require('../../database');
 const db = _dbMod.db || _dbMod;
@@ -47,7 +48,7 @@ module.exports = {
       const earned = checkAndAwardAutoBadges(target.id);
       const embed = new EmbedBuilder()
         .setColor('#8b5cf6')
-        .setTitle(`🏅 أوسمة وإنجازات ${target.username}`)
+        .setTitle(`${E.autoroles} أوسمة وإنجازات ${target.username}`)
         .setDescription(earned.length ? earned.join('\n') : 'لا توجد أوسمة مكتسبة بعد.')
         .setThumbnail(target.displayAvatarURL({ dynamic: true }));
       return interaction.reply({ embeds: [embed] });
@@ -55,29 +56,29 @@ module.exports = {
 
     if (sub === 'add') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
-        return interaction.reply({ content: '❌ تحتاج صلاحية `Manage Roles` لإضافة رتب للمتجر.', ephemeral: true });
+        return interaction.reply({ content: E.error + E.error + ' تحتاج صلاحية `Manage Roles` لإضافة رتب للمتجر.', ephemeral: true });
       }
       const role = interaction.options.getRole('role');
       const price = interaction.options.getInteger('price');
       try {
         db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, role.id);
         db.prepare('INSERT INTO store_items (guild_id, name, role_id, price) VALUES (?, ?, ?, ?)').run(guildId, role.name, role.id, price);
-        return interaction.reply({ content: `✅ تمت إضافة رتبة ${role} إلى المتجر بسعر **${price}** Orbit.` });
+        return interaction.reply({ content: `${E.success} تمت إضافة رتبة ${role} إلى المتجر بسعر **${price}** Orbit.` });
       } catch (err) {
-        return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} خطأ: ${err.message}`, ephemeral: true });
       }
     }
 
     if (sub === 'remove') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
-        return interaction.reply({ content: '❌ تحتاج صلاحية `Manage Roles` لإزالة رتب من المتجر.', ephemeral: true });
+        return interaction.reply({ content: E.error + E.error + ' تحتاج صلاحية `Manage Roles` لإزالة رتب من المتجر.', ephemeral: true });
       }
       const role = interaction.options.getRole('role');
       try {
         db.prepare('DELETE FROM store_items WHERE guild_id = ? AND role_id = ?').run(guildId, role.id);
-        return interaction.reply({ content: `🗑️ تمت إزالة رتبة ${role} من المتجر.` });
+        return interaction.reply({ content: `${E.trash} تمت إزالة رتبة ${role} من المتجر.` });
       } catch (err) {
-        return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} خطأ: ${err.message}`, ephemeral: true });
       }
     }
 
@@ -91,12 +92,12 @@ module.exports = {
 
     if (sub === 'list') {
       if (!items.length) {
-        return interaction.reply({ content: '🛒 لا توجد رتب معروضة في المتجر حالياً.', ephemeral: true });
+        return interaction.reply({ content: E.roleshop + E.roleshop + ' لا توجد رتب معروضة في المتجر حالياً.', ephemeral: true });
       }
       const lines = items.map(it => `• <@&${it.role_id}> — **${it.price || 0}** Orbit`).join('\n');
       const embed = new EmbedBuilder()
         .setColor('#8b5cf6')
-        .setTitle('🛒 متجر الرتب (Role Shop)')
+        .setTitle(E.roleshop + E.roleshop + ' متجر الرتب (Role Shop)')
         .setDescription(lines)
         .setFooter({ text: 'استخدم /roleshop buy لشراء رتبة' });
       return interaction.reply({ embeds: [embed] });
@@ -106,22 +107,22 @@ module.exports = {
       const role = interaction.options.getRole('role');
       const item = items.find(it => it.role_id === role.id);
       if (!item) {
-        return interaction.reply({ content: '❌ هذه الرتبة غير متوفرة في المتجر.', ephemeral: true });
+        return interaction.reply({ content: E.error + E.error + ' هذه الرتبة غير متوفرة في المتجر.', ephemeral: true });
       }
 
       const price = Number(item.price || 0);
       const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
       const balance = Number(userRow?.coins || 0);
       if (balance < price) {
-        return interaction.reply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.`, ephemeral: true });
       }
 
       try {
         await interaction.member.roles.add(role);
         db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
-        return interaction.reply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
+        return interaction.reply({ content: `${E.success} مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
       } catch (err) {
-        return interaction.reply({ content: `❌ تعذر منح الرتبة: ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} تعذر منح الرتبة: ${err.message}`, ephemeral: true });
       }
     }
   }

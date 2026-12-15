@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
 const { getAuditActor } = require('../../utils/auditActor');
@@ -8,13 +9,13 @@ module.exports = [
     async execute(role) {
       const actor = await getAuditActor(role.guild, AuditLogEvent.RoleCreate, role.id);
       await sendServerLog(role.guild, 'role_create', 'roles', {
-        title: '➕ إنشاء رتبة',
+        title: E.plus + E.plus + ' إنشاء رتبة',
         desc: `تم إنشاء رتبة جديدة`,
         actor,
         fields: [
-          { name: '🎖️ الرتبة', value: `<@&${role.id}> (${role.name})`, inline: true },
-          { name: '🎨 اللون', value: role.hexColor, inline: true },
-          { name: '🆔 الأيدي', value: role.id, inline: true }
+          { name: E.autoroles + E.autoroles + ' الرتبة', value: `<@&${role.id}> (${role.name})`, inline: true },
+          { name: E.colors + E.colors + ' اللون', value: role.hexColor, inline: true },
+          { name: E.user + E.user + ' الأيدي', value: role.id, inline: true }
         ]
       });
     }
@@ -24,13 +25,13 @@ module.exports = [
     async execute(role) {
       const actor = await getAuditActor(role.guild, AuditLogEvent.RoleDelete, role.id);
       await sendServerLog(role.guild, 'role_delete', 'roles', {
-        title: '🗑️ حذف رتبة',
+        title: E.trash + E.trash + ' حذف رتبة',
         desc: `تم حذف رتبة`,
         actor,
         fields: [
-          { name: '🎖️ اسم الرتبة', value: role.name, inline: true },
-          { name: '🎨 اللون', value: role.hexColor, inline: true },
-          { name: '🆔 الأيدي', value: role.id, inline: true }
+          { name: E.autoroles + E.autoroles + ' اسم الرتبة', value: role.name, inline: true },
+          { name: E.colors + E.colors + ' اللون', value: role.hexColor, inline: true },
+          { name: E.user + E.user + ' الأيدي', value: role.id, inline: true }
         ]
       });
     }
@@ -46,12 +47,12 @@ module.exports = [
       if (!changes.length) return;
       const actor = await getAuditActor(newRole.guild, AuditLogEvent.RoleUpdate, newRole.id);
       await sendServerLog(newRole.guild, 'role_update', 'roles', {
-        title: '✏️ تعديل رتبة',
+        title: E.edit + E.edit + ' تعديل رتبة',
         desc: `تم تعديل رتبة **${newRole.name}**`,
         actor,
         fields: [
-          { name: '🎖️ الرتبة', value: `<@&${newRole.id}>`, inline: true },
-          { name: '📝 التغييرات', value: changes.join('\n'), inline: false }
+          { name: E.autoroles + E.autoroles + ' الرتبة', value: `<@&${newRole.id}>`, inline: true },
+          { name: E.applications + E.applications + ' التغييرات', value: changes.join('\n'), inline: false }
         ]
       });
     }

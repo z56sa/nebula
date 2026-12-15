@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
 const db = require('../../database');
@@ -45,7 +46,7 @@ module.exports = {
     const durationMs = durationStr ? ms(durationStr) : null;
     // 🔒 setTimeout ما يشتغل صح فوق ~24.8 يوم (يفلت لـ1ms فينكشف الحظر لحظياً) — رفض صريح بدل انفجار سلوكي
     if (durationMs && durationMs > 24 * 24 * 60 * 60 * 1000) {
-      return interaction.editReply({ content: '⏳ الحظر المؤقت أقصى مدته 24 يوم — للمدد الأطول استخدم الحظر الدائم أو اختر مدة أقصر (مثال: 20d).' }).catch(() => {});
+      return interaction.editReply({ content: E.timeout + E.timeout + ' الحظر المؤقت أقصى مدته 24 يوم — للمدد الأطول استخدم الحظر الدائم أو اختر مدة أقصر (مثال: 20d).' }).catch(() => {});
     }
     const baseUrl = process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-mqwb.onrender.com';
     const appealUrl = `${baseUrl}/appeal`;

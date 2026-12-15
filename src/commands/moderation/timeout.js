@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
 const db = require('../../database');
@@ -75,7 +76,7 @@ async function doUntimeoutInteraction(interaction, lang) {
 
   if (interaction.user.id !== interaction.guild.ownerId) {
     if (member.id === interaction.guild.ownerId || member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: '🔒 ما تنفع تفك العزل على عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر لما يفك عزله نفسه.', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + ' ما تنفع تفك العزل على عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر لما يفك عزله نفسه.', flags: 64 });
     }
   }
 

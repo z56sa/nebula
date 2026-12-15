@@ -1,3 +1,4 @@
+const E = require('./emojis');
 // محرك XP الصوتي — يمنح XP كل دقيقة للأعضاء المؤهلين في الرومات الصوتية
 const { EmbedBuilder } = require('discord.js');
 const db = require('../database');
@@ -72,7 +73,7 @@ async function awardVoiceTick(client) {
 
           // رسالة المستوى الصوتي
           try {
-            const raw = settings.level_voice_msg || 'مبروك {user}! وصلت للمستوى الصوتي **{level}**! 🎤';
+            const raw = settings.level_voice_msg || 'مبروك {user}! وصلت للمستوى الصوتي **{level}**! ' + E.voice + E.voice;
             const text = String(raw)
               .replace(/[\[{](user|mention)[\]}]/gi, `<@${member.id}>`)
               .replace(/[\[{]userName[\]}]/gi, member.user.username)

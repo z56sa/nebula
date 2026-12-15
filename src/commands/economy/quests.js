@@ -1,9 +1,10 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const QUESTS = [
-    { id: 'daily_chat', title: '💬 التفاعل اليومي', desc: 'أرسل 20 رسالة في السيرفر', reward: '150 عملة + 50 XP' },
-    { id: 'daily_voice', title: '🎙️ التواجد الصوتي', desc: 'تواجد 30 دقيقة في الرومات الصوتية', reward: '200 عملة + 100 XP' },
-    { id: 'weekly_rep', title: '⭐ مساعدة الأعضاء', desc: 'احصل على 3 نقاط سمعة هذا الأسبوع', reward: '500 عملة + رتبة مؤقتة' }
+    { id: 'daily_chat', title: E.textchannels + E.textchannels + ' التفاعل اليومي', desc: 'أرسل 20 رسالة في السيرفر', reward: '150 عملة + 50 XP' },
+    { id: 'daily_voice', title: E.voice + E.voice + ' التواجد الصوتي', desc: 'تواجد 30 دقيقة في الرومات الصوتية', reward: '200 عملة + 100 XP' },
+    { id: 'weekly_rep', title: E.star + E.star + ' مساعدة الأعضاء', desc: 'احصل على 3 نقاط سمعة هذا الأسبوع', reward: '500 عملة + رتبة مؤقتة' }
 ];
 
 module.exports = {
@@ -14,9 +15,9 @@ module.exports = {
     async execute(interaction) {
         const embed = new EmbedBuilder()
             .setColor(0xf59e0b)
-            .setTitle('🎯 المهام اليومية والأسبوعية')
+            .setTitle(E.target + E.target + ' المهام اليومية والأسبوعية')
             .setDescription(
-                QUESTS.map(q => `**${q.title}**\n${q.desc}\n🎁 المكافأة: \`${q.reward}\``).join('\n\n')
+                QUESTS.map(q => `**${q.title}**\n${q.desc}\n${E.giveaway} المكافأة: \`${q.reward}\``).join('\n\n')
             )
             .setFooter({ text: 'أكمل المهام واضغط على استلام المكافأة' })
             .setTimestamp();
@@ -25,7 +26,7 @@ module.exports = {
             new ButtonBuilder()
                 .setCustomId('quests_claim_daily')
                 .setLabel('استلام مكافأة اليومي')
-                .setEmoji('🎁')
+                .setEmoji(E.parse('giveaway'))
                 .setStyle(ButtonStyle.Success)
         );
 
@@ -37,7 +38,7 @@ module.exports = {
         });
 
         collector.on('collect', async i => {
-            await i.reply({ content: '✅ تم تسجيل تقدمك في المهام وإضافة المكافآت المستحقة!', ephemeral: true });
+            await i.reply({ content: E.success + E.success + ' تم تسجيل تقدمك في المهام وإضافة المكافآت المستحقة!', ephemeral: true });
         });
     }
 };

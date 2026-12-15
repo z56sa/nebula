@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * @module giveawayService
  * @description خدمة فحص وإنهاء سحوبات القيف أواي التلقائية فور انتهاء وقتها
@@ -20,7 +21,7 @@ class GiveawayService {
         this.running = true;
         this._tick().catch(() => {});
         this._interval = setInterval(() => this._tick().catch(() => {}), 10 * 1000);
-        console.log("[GiveawayService] ✅ خدمة مراقبة وإنهاء القيف أواي تعمل بنجاح (فحص كل 10 ثوان)");
+        console.log("[GiveawayService] " + E.success + E.success + " خدمة مراقبة وإنهاء القيف أواي تعمل بنجاح (فحص كل 10 ثوان)");
     }
 
     stop() {

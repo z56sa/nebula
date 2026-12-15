@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -18,9 +19,9 @@ module.exports = {
     .addUserOption(opt => opt.setName('target').setDescription('Delete messages from a specific member only').setRequired(false))
     .addStringOption(opt => opt.setName('filter').setDescription('Message type filter').setRequired(false)
       .addChoices(
-        { name: '🤖 Bot messages only', value: 'bots' },
-        { name: '🔗 Messages with links', value: 'links' },
-        { name: '🖼️ Messages with images/files', value: 'images' }
+        { name: E.bot + E.bot + ' Bot messages only', value: 'bots' },
+        { name: E.invite + E.invite + ' Messages with links', value: 'links' },
+        { name: E.avatar + E.avatar + ' Messages with images/files', value: 'images' }
       ))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 

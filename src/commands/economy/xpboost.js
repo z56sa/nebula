@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const _dbMod = require('../../database');
 const db = _dbMod.db || _dbMod;
@@ -19,10 +20,10 @@ module.exports = {
     try {
       db.prepare('UPDATE guild_settings SET xp_booster = ? WHERE guild_id = ?').run(val, interaction.guild.id);
       return interaction.reply({
-        content: val ? '⚡ تم تفعيل **مضاعف الخبرة 2x XP** في السيرفر!' : '⏸️ تم إيقاف **مضاعف الخبرة 2x XP**.'
+        content: val ? E.speed + E.speed + ' تم تفعيل **مضاعف الخبرة 2x XP** في السيرفر!' : E.mute + E.mute + ' تم إيقاف **مضاعف الخبرة 2x XP**.'
       });
     } catch (err) {
-      return interaction.reply({ content: `❌ خطأ: ${err.message}`, ephemeral: true });
+      return interaction.reply({ content: `${E.error} خطأ: ${err.message}`, ephemeral: true });
     }
   }
 };

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { AuditLogEvent, EmbedBuilder } = require('discord.js');
 const antiNuke = require('../../utils/antiNuke');
 const db = require('../../database');
@@ -39,7 +40,7 @@ module.exports = {
           const inviterName = inviterUser ? inviterUser.username : 'غير معروف';
           const inviterCount = inviterStats ? inviterStats.total : 0;
 
-          let msg = settings.leave_message || 'وداعاً يا [userName]، نتمنى رؤيتك مجدداً 👋 (أصبح عدد الأعضاء [memberCount])';
+          let msg = settings.leave_message || 'وداعاً يا [userName]، نتمنى رؤيتك مجدداً ' + E.welcome + E.welcome + ' (أصبح عدد الأعضاء [memberCount])';
           msg = msg
             .replace(/\[user\]/gi, `${member.user.tag}`)
             .replace(/\{user\}/gi, `${member.user.tag}`)
@@ -79,13 +80,13 @@ module.exports = {
           const inviterText = inviterId ? `<@${inviterId}>` : 'غير معروف';
           const leaveLogEmbed = new EmbedBuilder()
             .setColor('#ef4444')
-            .setTitle('📤 عضو غادر السيرفر')
+            .setTitle(E.send + E.send + ' عضو غادر السيرفر')
             .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
             .addFields(
-              { name: '👤 العضو', value: `${member.user.tag} (${member.id})`, inline: true },
-              { name: '🆔 الأيدي', value: `${member.id}`, inline: true },
-              { name: '🔗 الداعي (Inviter)', value: inviterText, inline: true },
-              { name: '👥 الأعضاء المتبقين', value: `${guild.memberCount}`, inline: true }
+              { name: E.user + E.user + ' العضو', value: `${member.user.tag} (${member.id})`, inline: true },
+              { name: E.user + E.user + ' الأيدي', value: `${member.id}`, inline: true },
+              { name: E.invite + E.invite + ' الداعي (Inviter)', value: inviterText, inline: true },
+              { name: E.members + E.members + ' الأعضاء المتبقين', value: `${guild.memberCount}`, inline: true }
             )
             .setTimestamp();
 

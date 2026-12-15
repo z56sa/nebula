@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const _dbMod = require('../../database');
 const db = _dbMod.db || _dbMod;
@@ -18,13 +19,13 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
-      .setTitle(`🟢 ${interaction.client.user.username} — System Status`)
+      .setTitle(`${E.online} ${interaction.client.user.username} — System Status`)
       .addFields(
-        { name: '📡 Bot Latency', value: `\`${wsPing}ms\``, inline: true },
-        { name: '🗄️ DB Latency', value: `\`${dbPing}ms\``, inline: true },
-        { name: '⏱️ Uptime', value: `\`${hrs}h ${mins}m\``, inline: true },
-        { name: '🌐 Servers', value: `\`${interaction.client.guilds.cache.size}\``, inline: true },
-        { name: '⚙️ Subsystems', value: 'Dashboard ✅ | Tickets ✅ | Economy ✅ | Anti-Nuke ✅', inline: false }
+        { name: E.send + E.send + ' Bot Latency', value: `\`${wsPing}ms\``, inline: true },
+        { name: E.folder + E.folder + ' DB Latency', value: `\`${dbPing}ms\``, inline: true },
+        { name: E.clock + E.clock + ' Uptime', value: `\`${hrs}h ${mins}m\``, inline: true },
+        { name: E.language + E.language + ' Servers', value: `\`${interaction.client.guilds.cache.size}\``, inline: true },
+        { name: E.general + E.general + ' Subsystems', value: 'Dashboard ' + E.success + E.success + ' | Tickets ' + E.success + E.success + ' | Economy ' + E.success + E.success + ' | Anti-Nuke ' + E.success + E.success, inline: false }
       )
       .setTimestamp();
 
@@ -40,7 +41,7 @@ module.exports = {
         let intentsBits = '?';
         try { intentsBits = String(interaction.client.ws.intents?.bitfield ?? interaction.client.options?.intents?.bitfield ?? '?'); } catch (e) {}
         embed.addFields({
-          name: '🔐 Owner diag (هذه النسخة)',
+          name: E.lock + E.lock + ' Owner diag (هذه النسخة)',
           value: 'resolved=`' + resolved + '` source=' + source + '\nenvPresent=' + (!!envOwner) + ' cfgPresent=' + (!!cfgOwner) + ' appOwner=`' + (appOwner || '-') + '`\nintents=' + intentsBits + ' readyUptime=' + Math.floor(process.uptime()) + 's',
           inline: false,
         });

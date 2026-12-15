@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { ActivityType, Events } = require('discord.js');
 const logger = require('../../utils/logger');
 const inviteTracker = require('../../utils/inviteTracker');
@@ -8,7 +9,7 @@ module.exports = {
   once: true,
   async execute(client) {
     // ... باقي الكود بدون تغيير
-    logger.success(`🎉 تم تسجيل الدخول بنجاح باسم البوت: ${client.user.tag}`);
+    logger.success(`${E.party} تم تسجيل الدخول بنجاح باسم البوت: ${client.user.tag}`);
     // جلب جميع أعضاء السيرفرات لملء الكاش وحساب العدد الفعلي بدقة 100%
     try {
       for (const [_, guild] of client.guilds.cache) {
@@ -95,7 +96,7 @@ module.exports = {
               content: '<@&1561349486695948309>',
               embeds: [{
                 color: 0x8b5cf6,
-                title: isAr ? `🟢 ${client.user.username} متصل الآن!` : `🟢 ${client.user.username} is now Online!`,
+                title: isAr ? `${E.online} ${client.user.username} متصل الآن!` : `${E.online} ${client.user.username} is now Online!`,
                 description: isAr
                   ? `البوت يعمل حاليًا وبكامل كفاءته عبر **${client.guilds.cache.size}** سيرفر.`
                   : `Bot is up and running across **${client.guilds.cache.size}** server(s).`,

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -33,16 +34,16 @@ module.exports = {
 
         const ghostEmbed = new EmbedBuilder()
           .setColor('#FF4500')
-          .setTitle('👻 Ghost Ping مكتشف!')
+          .setTitle(E.bot + E.bot + ' Ghost Ping مكتشف!')
           .setDescription(`تم حذف رسالة تحتوي على ذكر في <#${message.channel.id}>`)
           .addFields(
-            { name: '👤 المرسل', value: `<@${message.author.id}> (${message.author.tag})`, inline: true },
-            { name: '💬 الروم', value: `<#${message.channel.id}>`, inline: true },
-            { name: '🏓 تم ذكر', value: [
+            { name: E.user + E.user + ' المرسل', value: `<@${message.author.id}> (${message.author.tag})`, inline: true },
+            { name: E.textchannels + E.textchannels + ' الروم', value: `<#${message.channel.id}>`, inline: true },
+            { name: E.fun + E.fun + ' تم ذكر', value: [
               ...mentionedUsers.map(u => `<@${u.id}>`),
               ...mentionedRoles.map(r => `<@&${r.id}>`)
             ].join(', ') || 'غير معروف', inline: false },
-            { name: '📄 محتوى الرسالة', value: message.content ? (message.content.length > 800 ? message.content.substring(0, 800) + '...' : message.content) : '*غير متوفر*', inline: false }
+            { name: E.logs + E.logs + ' محتوى الرسالة', value: message.content ? (message.content.length > 800 ? message.content.substring(0, 800) + '...' : message.content) : '*غير متوفر*', inline: false }
           )
           .setTimestamp()
           .setFooter({ text: 'Nebula Security • Anti-Ghost-Ping' });

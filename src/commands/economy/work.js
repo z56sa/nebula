@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { orbitCoinAttachment } = require('../../utils/coinImage');
 const db = require('../../database');
@@ -13,7 +14,7 @@ module.exports = {
   aliases: ['اشتغل', 'شغل'],
   data: new SlashCommandBuilder()
     .setName('work')
-    .setDescription('اعمل لتكسب عملة Orbit 💼'),
+    .setDescription('اعمل لتكسب عملة Orbit ' + E.economy + E.economy),
 
   async execute(interaction) {
     await interaction.deferReply();

@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * Owner Personal Assistant — DM-only AI assistant for the bot owner.
  *
@@ -140,10 +141,10 @@ async function readAttachmentText(attachment) {
 async function executePending(message, ownerId, action) {
   if (action.type === 'restart') {
     if (process.env.OWNER_ASSISTANT_DRY_RUN === '1') {
-      await message.reply('🧪 (وضع تجريبي) سيتم إعادة تشغيل البوت الآن — لم يُنفَّذ فعلياً في الاختبار.');
+      await message.reply(E.fun + E.fun + ' (وضع تجريبي) سيتم إعادة تشغيل البوت الآن — لم يُنفَّذ فعلياً في الاختبار.');
       return;
     }
-    await message.reply('🔄 جارٍ إعادة تشغيل البوت...').catch(() => {});
+    await message.reply(E.refresh + E.refresh + ' جارٍ إعادة تشغيل البوت...').catch(() => {});
     setTimeout(() => process.exit(0), 800);
     return;
   }
@@ -154,11 +155,11 @@ async function executePending(message, ownerId, action) {
       const dry = process.env.OWNER_ASSISTANT_DRY_RUN === '1';
       if (!dry) rec.resetUserFactors(targetId);
       await message.reply(dry
-        ? '🧪 (وضع تجريبي) سيتم حذف كل عوامل التحقق للمستخدم `' + targetId + '` — لم يُنفَّذ فعلياً في الاختبار.'
-        : '✅ تم حذف كل عوامل التحقق (TOTP/مفاتيح مرور) للمستخدم `' + targetId + '`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.');
+        ? E.fun + E.fun + ' (وضع تجريبي) سيتم حذف كل عوامل التحقق للمستخدم `' + targetId + '` — لم يُنفَّذ فعلياً في الاختبار.'
+        : E.success + E.success + ' تم حذف كل عوامل التحقق (TOTP/مفاتيح مرور) للمستخدم `' + targetId + '`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.');
     } catch (e) {
       console.error('[OwnerAssistant] reset2fa failed:', e && e.message);
-      await message.reply('❌ فشل إعادة ضبط عوامل التحقق.');
+      await message.reply(E.error + E.error + ' فشل إعادة ضبط عوامل التحقق.');
     }
     return;
   }
@@ -169,10 +170,10 @@ async function executePending(message, ownerId, action) {
       else if (typeof db.updateGuildSettings === 'function') db.updateGuildSettings(guildId, { bot_language: code });
       else if (typeof db.updateGuildSetting === 'function') db.updateGuildSetting(guildId, 'bot_language', code);
       else throw new Error('db unavailable');
-      await message.reply('✅ تم تغيير لغة السيرفر `' + guildId + '` إلى **' + nativeName(code) + '** (' + code + ') بنجاح.');
+      await message.reply(E.success + E.success + ' تم تغيير لغة السيرفر `' + guildId + '` إلى **' + nativeName(code) + '** (' + code + ') بنجاح.');
     } catch (e) {
       console.error('[OwnerAssistant] setlang failed:', e && e.message);
-      await message.reply('❌ فشل حفظ اللغة. تحقق من معرف السيرفر وحاول مجدداً.');
+      await message.reply(E.error + E.error + ' فشل حفظ اللغة. تحقق من معرف السيرفر وحاول مجدداً.');
     }
     return;
   }
@@ -183,7 +184,7 @@ function buildStatusText(client) {
   try { client.guilds.cache.forEach(g => { users += g.memberCount || 0; }); } catch { /* ignore */ }
   const mem = process.memoryUsage();
   return [
-    '🤖 **Nebula — حالة البوت**',
+    E.bot + E.bot + ' **Nebula — حالة البوت**',
     '• Uptime: ' + formatUptime(Date.now() - (client._startedAt || Date.now())),
     '• Servers: ' + client.guilds.cache.size,
     '• Approx users: ' + users.toLocaleString('en-US'),
@@ -196,7 +197,7 @@ function buildStatusText(client) {
 }
 
 function buildStatsText(client) {
-  const lines = ['📊 **Nebula — إحصاءات الاستخدام**'];
+  const lines = [E.stats + E.stats + ' **Nebula — إحصاءات الاستخدام**'];
   try {
     const rawDb = db.db;
     const one = (sql) => { try { const r = rawDb.prepare(sql).get(); return r ? (r.c ?? r.n ?? 0) : 0; } catch (e) { return 0; } };
@@ -224,7 +225,7 @@ function buildStatsText(client) {
 }
 
 const HELP_TEXT = [
-  '🧠 **مساعد Nebula الشخصي (DM للمالك فقط)**',
+  E.info + E.info + ' **مساعد Nebula الشخصي (DM للمالك فقط)**',
   'تحدث معي بشكل طبيعي في أي موضوع — أتذكر سياق المحادثة، ويمكنك إرفاق ملفات نصية/كود لأحللها.',
   '',
   '**أوامر تنفيذية:**',
@@ -262,12 +263,12 @@ async function handleOwnerDM(message, client) {
     return true;
   } else if (pend) {
     pending.delete(ownerId);
-    await message.reply('🚫 أُلغي الطلب المعلّق لعدم التأكيد.').catch(() => {});
+    await message.reply(E.ban + E.ban + ' أُلغي الطلب المعلّق لعدم التأكيد.').catch(() => {});
   }
 
   if (!content && !attachment) return true;
   if (busyOwners.has(ownerId)) {
-    await message.reply('⏳ ما زلت أعالج طلبك السابق...').catch(() => {});
+    await message.reply(E.timeout + E.timeout + ' ما زلت أعالج طلبك السابق...').catch(() => {});
     return true;
   }
 
@@ -284,38 +285,38 @@ async function handleOwnerDM(message, client) {
         await message.reply(buildStatusText(client)).catch(() => {});
       } else if (cmd === 'clear' || lower === 'مسح الذاكرة') {
         clearUserConversation(ownerId);
-        await message.reply('🧹 تم مسح ذاكرة المحادثة.').catch(() => {});
+        await message.reply(E.trash + E.trash + ' تم مسح ذاكرة المحادثة.').catch(() => {});
       } else if (cmd === 'logs') {
         const n = Math.min(40, Math.max(1, parseInt(rest, 10) || 15));
         const entries = LOG_BUFFER.slice(-n);
         const text = entries.length
           ? entries.map(e => '[' + e.t.slice(11, 19) + '] [' + e.level + '] ' + e.text).join('\n')
           : 'لا توجد أخطاء مسجلة حالياً.';
-        await sendLong(message, '📋 **آخر الأخطاء:**\n' + text);
+        await sendLong(message, E.copy + E.copy + ' **آخر الأخطاء:**\n' + text);
       } else if (cmd === 'sentrytest') {
         let queued = false;
         const hasDsn = !!process.env.SENTRY_DSN;
         try { queued = require('../utils/errorReporter').reportError(new Error('Sentry test event from Nebula owner DM'), 'owner-sentry-test'); } catch (e) {}
         await message.reply(hasDsn
-          ? ('✅ تم إرسال حدث اختبار إلى Sentry (queued=' + queued + '). تحقق من لوحة Sentry خلال دقيقة.')
-          : '⚠️ SENTRY_DSN غير مضبوط في بيئة خدمة البوت هذه — الحدث لم يُرسل. أضفه من Render ثم أعد النشر.').catch(() => {});
+          ? (E.success + E.success + ' تم إرسال حدث اختبار إلى Sentry (queued=' + queued + '). تحقق من لوحة Sentry خلال دقيقة.')
+          : E.warn + E.warn + ' SENTRY_DSN غير مضبوط في بيئة خدمة البوت هذه — الحدث لم يُرسل. أضفه من Render ثم أعد النشر.').catch(() => {});
       } else if (cmd === 'stats' || cmd === 'إحصاءات') {
         await sendLong(message, buildStatsText(client));
       } else if (cmd === 'guilds') {
         const lines = [];
         client.guilds.cache.forEach(g => lines.push('• **' + g.name + '** (`' + g.id + '`) — ' + (g.memberCount || '?') + ' عضو'));
-        await sendLong(message, '🗂️ **السيرفرات:**\n' + (lines.join('\n') || 'لا يوجد'));
+        await sendLong(message, E.folder + E.folder + ' **السيرفرات:**\n' + (lines.join('\n') || 'لا يوجد'));
       } else if (cmd === 'reset2fa') {
         const targetId = String(rest || '').trim();
         if (!/^\d{15,22}$/.test(targetId)) {
-          await message.reply('❌ الصيغة الصحيحة: `!reset2fa <userId>`').catch(() => {});
+          await message.reply(E.error + E.error + ' الصيغة الصحيحة: `!reset2fa <userId>`').catch(() => {});
         } else {
           pending.set(ownerId, { type: 'reset2fa', payload: { targetId }, expires: Date.now() + 120000 });
-          await message.reply('⚠️ **تأكيد مطلوب:** حذف كل عوامل التحقق بخطوتين للمستخدم `' + targetId + '`. اكتب «تأكيد» خلال 120 ثانية للتنفيذ.').catch(() => {});
+          await message.reply(E.warn + E.warn + ' **تأكيد مطلوب:** حذف كل عوامل التحقق بخطوتين للمستخدم `' + targetId + '`. اكتب «تأكيد» خلال 120 ثانية للتنفيذ.').catch(() => {});
         }
       } else if (cmd === 'restart') {
         pending.set(ownerId, { type: 'restart', payload: {}, expires: Date.now() + 120000 });
-        await message.reply('⚠️ **تأكيد مطلوب:** سيتم إعادة تشغيل البوت بالكامل. اكتب «تأكيد» خلال 120 ثانية للتنفيذ، أو أي رسالة أخرى للإلغاء.').catch(() => {});
+        await message.reply(E.warn + E.warn + ' **تأكيد مطلوب:** سيتم إعادة تشغيل البوت بالكامل. اكتب «تأكيد» خلال 120 ثانية للتنفيذ، أو أي رسالة أخرى للإلغاء.').catch(() => {});
       } else if (cmd === 'setlang') {
         const parts = rest.split(/\s+/).filter(Boolean);
         const codeRaw = parts[0] || '';
@@ -325,10 +326,10 @@ async function handleOwnerDM(message, client) {
           (SUPPORTED.map(c => c.toLowerCase()).includes(codeRaw.toLowerCase()) ||
            SUPPORTED.map(c => c.split('-')[0].toLowerCase()).includes(codeRaw.toLowerCase().split('-')[0]));
         if (!baseOk || !/^\d{15,22}$/.test(guildId)) {
-          await message.reply('❌ الصيغة الصحيحة: `!setlang <code> <guildId>`\nمثال: `!setlang FR 123456789012345678`\nالرموز المتاحة: ' + SUPPORTED.join(', ')).catch(() => {});
+          await message.reply(E.error + E.error + ' الصيغة الصحيحة: `!setlang <code> <guildId>`\nمثال: `!setlang FR 123456789012345678`\nالرموز المتاحة: ' + SUPPORTED.join(', ')).catch(() => {});
         } else {
           pending.set(ownerId, { type: 'setlang', payload: { code, guildId }, expires: Date.now() + 120000 });
-          await message.reply('⚠️ **تأكيد مطلوب:** تغيير لغة السيرفر `' + guildId + '` إلى **' + nativeName(code) + '** (' + code + '). اكتب «تأكيد» خلال 120 ثانية للتنفيذ.').catch(() => {});
+          await message.reply(E.warn + E.warn + ' **تأكيد مطلوب:** تغيير لغة السيرفر `' + guildId + '` إلى **' + nativeName(code) + '** (' + code + '). اكتب «تأكيد» خلال 120 ثانية للتنفيذ.').catch(() => {});
         }
       } else if (cmd) {
         // unknown !command → fall through to AI chat with the raw text
@@ -337,7 +338,7 @@ async function handleOwnerDM(message, client) {
       return true;
     } catch (e) {
       console.error('[OwnerAssistant] command failed:', e && e.message);
-      await message.reply('❌ حدث خطأ أثناء تنفيذ الأمر.').catch(() => {});
+      await message.reply(E.error + E.error + ' حدث خطأ أثناء تنفيذ الأمر.').catch(() => {});
       return true;
     }
   }
@@ -366,7 +367,7 @@ async function handleChat(message, ownerId, content, attachment) {
     await sendLong(message, reply);
   } catch (e) {
     console.error('[OwnerAssistant] chat failed:', e && e.message);
-    await message.reply('❌ عذراً، حدث خطأ أثناء معالجة الطلب. حاول مجدداً بعد قليل.').catch(() => {});
+    await message.reply(E.error + E.error + ' عذراً، حدث خطأ أثناء معالجة الطلب. حاول مجدداً بعد قليل.').catch(() => {});
   } finally {
     busyOwners.delete(ownerId);
   }

@@ -1,3 +1,4 @@
+const E = require('./emojis');
 // ========================================================
 // 🕵️ auditActor.js — يجيب "الفاعل" (المنفّذ) لأي فعل من سجل التدقيق Audit Log
 // ويحوّله لحقل جاهز "👤 الفاعل" لكل سجلات السيرفر
@@ -61,10 +62,10 @@ async function getAuditActor(guild, actionType, targetId = null) {
  */
 function actorField(actor) {
     if (!actor || !actor.id) {
-        return { name: '👤 الفاعل', value: 'غير معروف (البوت/النظام/صاحب الرسالة)', inline: true };
+        return { name: E.user + E.user + ' الفاعل', value: 'غير معروف (البوت/النظام/صاحب الرسالة)', inline: true };
     }
-    const reason = actor.reason ? `\n📋 السبب: ${String(actor.reason).slice(0, 120)}` : '';
-    return { name: '👤 الفاعل', value: `<@${actor.id}>\n\`${actor.tag}\`${reason}`, inline: true };
+    const reason = actor.reason ? `\n${E.copy} السبب: ${String(actor.reason).slice(0, 120)}` : '';
+    return { name: E.user + E.user + ' الفاعل', value: `<@${actor.id}>\n\`${actor.tag}\`${reason}`, inline: true };
 }
 
 /**

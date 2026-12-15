@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 
 module.exports = {
@@ -31,7 +32,7 @@ module.exports = {
         }
 
         if (!row.components.length) {
-            return interaction.reply({ content: '❌ No valid assignable roles provided.', ephemeral: true });
+            return interaction.reply({ content: E.error + E.error + ' No valid assignable roles provided.', ephemeral: true });
         }
 
         const embed = new EmbedBuilder()
@@ -40,6 +41,6 @@ module.exports = {
             .setColor(0x3b82f6);
 
         await interaction.channel.send({ embeds: [embed], components: [row] });
-        return interaction.reply({ content: '✅ Self-role panel created!', ephemeral: true });
+        return interaction.reply({ content: E.success + E.success + ' Self-role panel created!', ephemeral: true });
     }
 };

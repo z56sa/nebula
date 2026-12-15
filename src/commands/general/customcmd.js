@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 
@@ -22,7 +23,7 @@ module.exports = {
         const response = interaction.options.getString('response');
         saveCustomCmd(interaction.guild.id, trigger, response);
         return interaction.reply({
-            content: `⚡ **Custom Command** saved to database:\n• **Trigger:** \`${trigger}\`\n• **Response:** ${response}`,
+            content: `${E.speed} **Custom Command** saved to database:\n• **Trigger:** \`${trigger}\`\n• **Response:** ${response}`,
             ephemeral: true
         });
     }

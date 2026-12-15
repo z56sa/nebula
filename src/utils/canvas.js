@@ -1,3 +1,4 @@
+const E = require('./emojis');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const fs = require('fs');
 const path = require('path');
@@ -726,7 +727,7 @@ const canvasUtil = {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c084fc';
     ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('⚡ ' + _canvasT(lang, 'canvas.game_fast', 'FAST TYPE') + ' ⚡', width / 2, 45);
+    ctx.fillText(E.speed + E.speed + ' ' + _canvasT(lang, 'canvas.game_fast', 'FAST TYPE') + ' ' + E.speed + E.speed, width / 2, 45);
 
     // 5. صندوق الكلمة النيون
     const boxW = 600;
@@ -750,7 +751,7 @@ const canvasUtil = {
     // 7. التذييل
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(`⏱️ لديك ${seconds} ثانية — اكتب الكلمة في الشات الآن لتفوز بالجوائز!`, width / 2, 205);
+    ctx.fillText(`${E.clock} لديك ${seconds} ثانية — اكتب الكلمة في الشات الآن لتفوز بالجوائز!`, width / 2, 205);
 
     return canvas.toBuffer('image/png');
   },
@@ -783,7 +784,7 @@ const canvasUtil = {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#818cf8';
     ctx.font = 'bold 22px MainFontBold, sans-serif';
-    ctx.fillText('❓ ' + _canvasT(lang, 'canvas.game_trivia', 'TRIVIA QUIZ'), width / 2, 55);
+    ctx.fillText(E.info + E.info + ' ' + _canvasT(lang, 'canvas.game_trivia', 'TRIVIA QUIZ'), width / 2, 55);
 
     // صندوق السؤال
     const boxW = 680;
@@ -807,7 +808,7 @@ const canvasUtil = {
     // الإرشادات
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 15px MainFont, sans-serif';
-    ctx.fillText(`⏱️ اضغط على زر الإجابة الصحيحة بالأسفل خلال ${seconds} ثانية`, width / 2, 225);
+    ctx.fillText(`${E.clock} اضغط على زر الإجابة الصحيحة بالأسفل خلال ${seconds} ثانية`, width / 2, 225);
 
     return canvas.toBuffer('image/png');
   }

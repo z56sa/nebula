@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -58,7 +59,7 @@ module.exports = {
     if (isEnabled(settings.temp_voice_enabled, false) && settings.temp_voice_channel && newState.channelId === settings.temp_voice_channel) {
       try {
         const categoryId = settings.temp_voice_category || newState.channel?.parentId;
-        const tpl = String(settings.temp_voice_name_template || '🔊 | {name}').slice(0, 90) || '🔊 | {name}';
+        const tpl = String(settings.temp_voice_name_template || E.voice + E.voice + ' | {name}').slice(0, 90) || E.voice + E.voice + ' | {name}';
         const memberName = member.displayName || member.user.globalName || member.user.username;
         const chName = tpl
           .replace(/\{username\}|\[username\]/gi, member.user.username)
@@ -150,21 +151,21 @@ module.exports = {
     // دخول روم صوتي
     if (!oldState.channelId && newState.channelId) {
       await sendServerLog(guild, 'vc_join', 'voice', {
-        title: '🔊 دخول روم صوتي',
+        title: E.voice + E.voice + ' دخول روم صوتي',
         desc: `قام **${member.user.tag}** (<@${member.id}>) بالدخول إلى الروم الصوتي <#${newState.channelId}>`
       }).catch(() => {});
     }
     // مغادرة روم صوتي
     else if (oldState.channelId && !newState.channelId) {
       await sendServerLog(guild, 'vc_leave', 'voice', {
-        title: '🔇 مغادرة روم صوتي',
+        title: E.mute + E.mute + ' مغادرة روم صوتي',
         desc: `قام **${member.user.tag}** (<@${member.id}>) بمغادرة الروم الصوتي <#${oldState.channelId}>`
       }).catch(() => {});
     }
     // الانتقال بين الرومات الصوتية
     else if (oldState.channelId && newState.channelId && oldState.channelId !== newState.channelId) {
       await sendServerLog(guild, 'vc_switch', 'voice', {
-        title: '🔄 انتقال بين الرومات الصوتية',
+        title: E.refresh + E.refresh + ' انتقال بين الرومات الصوتية',
         desc: `انتقل **${member.user.tag}** (<@${member.id}>) من <#${oldState.channelId}> إلى <#${newState.channelId}>`
       }).catch(() => {});
     }

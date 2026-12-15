@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 const fs = require('fs');
 const path = require('path');
 const { REST, Routes, Collection } = require('discord.js');
@@ -90,7 +91,7 @@ module.exports = async (client) => {
             logger.warn(`[GUILD SLASH] تعذر تفريغ الأوامر القديمة لسيرفر ${guildId}: ${e.message}`);
           }
         }
-        logger.info(`[GUILD SLASH] 📋 تم تسجيل أوامر القائمة السياقية للسيرفرات (${client.guilds.cache.size} سيرفر).`);
+        logger.info(`[GUILD SLASH] ${E.copy} تم تسجيل أوامر القائمة السياقية للسيرفرات (${client.guilds.cache.size} سيرفر).`);
       }
 
       // 2. ✅ التسجيل العالمي الرسمي الموحد (Global) — المصدر الوحيد للأوامر، بلا تكرار
@@ -107,7 +108,7 @@ module.exports = async (client) => {
           client.slashCommandIds.set(cmd.name, cmd.id);
         }
       }
-      logger.info(`[SUCCESS] ✅ تم تسجيل ${registered?.length || slashCommandsArray.length} أمر سلاش عام بنجاح (بدون تكرار).`);
+      logger.info(`[SUCCESS] ${E.success} تم تسجيل ${registered?.length || slashCommandsArray.length} أمر سلاش عام بنجاح (بدون تكرار).`);
     } catch (err) {
       logger.error(`حدث خطأ أثناء تسجيل أوامر السلاش: ${err.message}`);
     }

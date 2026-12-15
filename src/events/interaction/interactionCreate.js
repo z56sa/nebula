@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const autoHealer = require('../../services/aiAutoHealer');
 const { t } = require('../../utils/lang');
 const { ChannelType, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, AttachmentBuilder, StringSelectMenuBuilder, UserSelectMenuBuilder } = require('discord.js');
@@ -149,7 +150,7 @@ module.exports = {
         } catch (e) {
           logger.error('خطأ في معالجة لوحة الروم الصوتي المؤقت:', e);
           if (!interaction.replied && !interaction.deferred) {
-            await interaction.reply({ content: '❌ حدث خطأ أثناء معالجة الطلب.', flags: 64 }).catch(() => {});
+            await interaction.reply({ content: E.error + E.error + ' حدث خطأ أثناء معالجة الطلب.', flags: 64 }).catch(() => {});
           }
         }
         return;
@@ -226,7 +227,7 @@ module.exports = {
               `${divider}\n` +
               `**الحالة:** ${EMOJI.pending} معلّق\n` +
               `${EMOJI.up} **0** • ${EMOJI.down} **0**\n` +
-              `${'⬛'.repeat(10)} 0%`
+              `${E.offline + E.offline.repeat(10)} 0%`
             );
           const { ButtonBuilder, ButtonStyle } = require('discord.js');
           const voteRow = new ActionRowBuilder().addComponents(
@@ -236,11 +237,11 @@ module.exports = {
           const adminRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('sp_accept').setLabel('قبول').setEmoji('<:1549579886220419172:1578726491985019042>').setStyle(ButtonStyle.Success),
             new ButtonBuilder().setCustomId('sp_reject').setLabel('رفض').setEmoji('<:1549579543105372200:1578740532648087633>').setStyle(ButtonStyle.Danger),
-            new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji('🔍').setStyle(ButtonStyle.Secondary)
+            new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji(E.parse('search')).setStyle(ButtonStyle.Secondary)
           );
           await targetChannel.send({ embeds: [embed], components: [voteRow, adminRow] });
           global._suggestCooldowns.set(submitted.user.id, Date.now());
-          await submitted.reply({ content: '✅ تم إرسال اقتراحك بنجاح!', ephemeral: true });
+          await submitted.reply({ content: E.success + E.success + ' تم إرسال اقتراحك بنجاح!', ephemeral: true });
         }
         return;
       }
@@ -268,9 +269,9 @@ module.exports = {
           else { voters.down.add(interaction.user.id); voters.up.delete(interaction.user.id); }
         } else {
           if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-            return interaction.reply({ content: '❌ هذا الإجراء متاح للإدارة فقط.', flags: 64 });
+            return interaction.reply({ content: E.error + E.error + ' هذا الإجراء متاح للإدارة فقط.', flags: 64 });
           }
-          let statusLine = '**الحالة:** ⏳ معلّق';
+          let statusLine = '**الحالة:** ' + E.timeout + E.timeout + ' معلّق';
           if (interaction.customId === 'sp_accept') {
             statusLine = `**الحالة:** <:1549579886220419172:1578726491985019042> مقبول (بواسطة <@${interaction.user.id}>)`;
             color = 0x10b981;
@@ -278,7 +279,7 @@ module.exports = {
             statusLine = `**الحالة:** <:1549579543105372200:1578740532648087633> مرفوض (بواسطة <@${interaction.user.id}>)`;
             color = 0xef4444;
           } else if (interaction.customId === 'sp_review') {
-            statusLine = `**الحالة:** 🔍 قيد الدراسة (بواسطة <@${interaction.user.id}>)`;
+            statusLine = `**الحالة:** ${E.search} قيد الدراسة (بواسطة <@${interaction.user.id}>)`;
             color = 0x3b82f6;
           }
           desc = desc.replace(/\*\*الحالة:\*\* .*/, statusLine);
@@ -289,7 +290,7 @@ module.exports = {
         const total = upCount + downCount;
         const ratio = total === 0 ? 0 : upCount / total;
         const filled = Math.round(ratio * 10);
-        const bar = `${'🟩'.repeat(filled)}${'⬛'.repeat(10 - filled)} ${Math.round(ratio * 100)}%`;
+        const bar = `${E.online + E.online.repeat(filled)}${E.offline + E.offline.repeat(10 - filled)} ${Math.round(ratio * 100)}%`;
 
         desc = desc
           .replace(/<:1549579708025540658:1578724278029918330> \*\*\d+\*\* • <:1549579491196542987:1578724344211701933> \*\*\d+\*\*/, `<:1549579708025540658:1578724278029918330> **${upCount}** • <:1549579491196542987:1578724344211701933> **${downCount}**`)
@@ -303,7 +304,7 @@ module.exports = {
         const adminRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('sp_accept').setLabel('قبول').setEmoji('<:1549579886220419172:1578726491985019042>').setStyle(ButtonStyle.Success),
           new ButtonBuilder().setCustomId('sp_reject').setLabel('رفض').setEmoji('<:1549579543105372200:1578740532648087633>').setStyle(ButtonStyle.Danger),
-          new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji('🔍').setStyle(ButtonStyle.Secondary)
+          new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji(E.parse('search')).setStyle(ButtonStyle.Secondary)
         );
 
         return interaction.update({ embeds: [updatedEmbed], components: [voteRow, adminRow] });
@@ -329,7 +330,7 @@ module.exports = {
         const balEmbed = new EmbedBuilder()
           .setColor('#2563EB')
           .setTitle('محفظتك في Nebula | رصيد السيرفر والداشبورد')
-          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة Orbit هو:\n\n✨ **${userCoins.toLocaleString()}** Orbit\n\n> 🌐 **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> 💡 يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
+          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة Orbit هو:\n\n${E.star} **${userCoins.toLocaleString()}** Orbit\n\n> ${E.language} **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> ${E.suggestions} يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
           .setFooter({ text: 'Nebula Economy System • متزامن مع تورسو' })
           .setTimestamp();
         return interaction.editReply({ embeds: [balEmbed] });
@@ -339,17 +340,17 @@ module.exports = {
       if (interaction.isButton() && interaction.customId.startsWith('selfrole_')) {
         const roleId = interaction.customId.replace('selfrole_', '');
         const role = interaction.guild.roles.cache.get(roleId);
-        if (!role) return interaction.reply({ content: '❌ Role no longer exists.', ephemeral: true });
+        if (!role) return interaction.reply({ content: E.error + E.error + ' Role no longer exists.', ephemeral: true });
         try {
           if (interaction.member.roles.cache.has(roleId)) {
             await interaction.member.roles.remove(roleId);
-            return interaction.reply({ content: `➖ Removed ${role}`, ephemeral: true });
+            return interaction.reply({ content: `${E.minus} Removed ${role}`, ephemeral: true });
           } else {
             await interaction.member.roles.add(roleId);
-            return interaction.reply({ content: `✅ Added ${role}`, ephemeral: true });
+            return interaction.reply({ content: `${E.success} Added ${role}`, ephemeral: true });
           }
         } catch {
-          return interaction.reply({ content: '❌ Missing permissions to manage this role.', ephemeral: true });
+          return interaction.reply({ content: E.error + E.error + ' Missing permissions to manage this role.', ephemeral: true });
         }
       }
 
@@ -360,7 +361,7 @@ module.exports = {
         if (rrData) {
           // 🔒 عزل سيرفر: اللوحة لازم تخص نفس السيرفر يلي انضغط فيها الزر
           if (rrData.guild_id && String(rrData.guild_id) !== String(interaction.guildId)) {
-            return interaction.editReply({ content: '🔒 هذه اللوحة تخص سيرفراً آخر.' });
+            return interaction.editReply({ content: E.lock + E.lock + ' هذه اللوحة تخص سيرفراً آخر.' });
           }
           const role = interaction.guild.roles.cache.get(rrData.role_id);
           if (!role) {
@@ -370,7 +371,7 @@ module.exports = {
           // 🔒 هيراركية البوت: ما نكمل إلا إذا رتبة البوت أعلى من رتبة اللوحة
           const _rrBotTop = interaction.guild.members.me?.roles?.highest?.position || 0;
           if (role.position >= _rrBotTop) {
-            return interaction.editReply({ content: '⚠️ رتبة البوت أدنى من رتبة اللوحة — اطلب من الإدارة رفع رتبة البوت فوق رتب الأزرار.' });
+            return interaction.editReply({ content: E.warn + E.warn + ' رتبة البوت أدنى من رتبة اللوحة — اطلب من الإدارة رفع رتبة البوت فوق رتب الأزرار.' });
           }
 
           try {
@@ -383,7 +384,7 @@ module.exports = {
             }
           } catch (_rrErr) {
             console.error('[RR] فشل تبديل الرتبة:', _rrErr?.message || _rrErr);
-            return interaction.editReply({ content: '❌ ما قدرت أطبّق الرتبة — تأكد أن رتبة البوت أعلى من رتبة اللوحة وإنها مش مُدارة.' });
+            return interaction.editReply({ content: E.error + E.error + ' ما قدرت أطبّق الرتبة — تأكد أن رتبة البوت أعلى من رتبة اللوحة وإنها مش مُدارة.' });
           }
         }
         return;
@@ -398,7 +399,7 @@ module.exports = {
         // 🔒 التصويت بعد الحسم الاداري ما ينمشي (الأزرار المعطلة client-side بس — حد JNI ذي المصير أضيق)
         const _stSugg = db.getSuggestion ? db.getSuggestion(interaction.message.id) : null;
         if (_stSugg?.status && _stSugg.status !== 'pending' && _stSugg.status !== 'considered') {
-          return interaction.editReply({ content: '🔒 الاقتراح محسوم من الإدارة — التصويت مغلق.' });
+          return interaction.editReply({ content: E.lock + E.lock + ' الاقتراح محسوم من الإدارة — التصويت مغلق.' });
         }
         const res = db.voteSuggestion(interaction.message.id, interaction.user.id, voteType);
         if (!res) {
@@ -502,7 +503,7 @@ module.exports = {
               .setCustomId(`gw_leave_confirm_${interaction.message.id}`)
               .setLabel(t(interaction.guildId, 'events.gw.leave_confirm_label'))
               .setStyle(ButtonStyle.Danger)
-              .setEmoji('🗑️'),
+              .setEmoji(E.parse('trash')),
             new ButtonBuilder()
               .setCustomId('gw_leave_cancel')
               .setLabel(t(interaction.guildId, 'events.gw.leave_cancel_label'))
@@ -678,7 +679,7 @@ module.exports = {
         captchaSessions.delete(_tok);
         const settings = db.getGuildSettings(interaction.guild.id);
         if (!_sess || _sess.userId !== interaction.user.id || _sess.guildId !== interaction.guild.id || _sess.expires < Date.now()) {
-          return interaction.editReply({ content: '⏳ انتهت صلاحية الكابتشا أو صارت غير صالحة — اضغط زر التحقق من جديد.' });
+          return interaction.editReply({ content: E.timeout + E.timeout + ' انتهت صلاحية الكابتشا أو صارت غير صالحة — اضغط زر التحقق من جديد.' });
         }
         const isCode = _sess.type === 'code';
         const userVal = isCode
@@ -750,7 +751,7 @@ module.exports = {
               .setCustomId(`slash_gw_leave_confirm_${interaction.message.id}`)
               .setLabel(t(interaction.guildId, 'events.gw.leave_confirm_label'))
               .setStyle(ButtonStyle.Danger)
-              .setEmoji('🗑️'),
+              .setEmoji(E.parse('trash')),
             new ButtonBuilder()
               .setCustomId('gw_leave_cancel')
               .setLabel(t(interaction.guildId, 'events.gw.leave_cancel_label'))
@@ -837,7 +838,7 @@ module.exports = {
         try {
           const _tSettings = db.getGuildSettings ? db.getGuildSettings(interaction.guildId) : {};
           const _tOn = (_tSettings.tickets_enabled === undefined || _tSettings.tickets_enabled === null || _tSettings.tickets_enabled === '') ? false : (!['0', 'false', 'off', 'no'].includes(String(_tSettings.tickets_enabled).toLowerCase()) && Number(_tSettings.tickets_enabled) !== 0);
-          if (!_tOn) return interaction.editReply({ content: '🎫 نظام التذاكر معطل حالياً.' }).catch(() => {});
+          if (!_tOn) return interaction.editReply({ content: E.ticket + E.ticket + ' نظام التذاكر معطل حالياً.' }).catch(() => {});
         } catch {}
 
         let panelId = null;
@@ -874,7 +875,7 @@ module.exports = {
         // منع التكرار: تذكرة مفتوحة واحدة لكل عضو (فحص القاعدة أولاً — الأسماء مرقّمة ولا تطابق النمط القديم)
         if (_ticketCreating.has(interaction.user.id)) {
           return interaction.editReply({
-            content: '⏳ تذكرتك قيد الإنشاء الآن — انتظر لحظات.'
+            content: E.timeout + E.timeout + ' تذكرتك قيد الإنشاء الآن — انتظر لحظات.'
           }).catch(() => {});
         }
         let existingTicket = null;
@@ -914,7 +915,7 @@ module.exports = {
           const _me = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
           if (!_me || !_me.permissions.has(PermissionFlagsBits.ManageChannels)) {
             _ticketCreating.delete(interaction.user.id);
-            return interaction.editReply({ content: '❌ البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — فعّلها من إعدادات السيرفر ثم أعد المحاولة.' }).catch(() => {});
+            return interaction.editReply({ content: E.error + E.error + ' البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — فعّلها من إعدادات السيرفر ثم أعد المحاولة.' }).catch(() => {});
           }
         } catch {}
         try {
@@ -1018,11 +1019,11 @@ module.exports = {
         const welcomeEmbed = new EmbedBuilder()
           .setColor('#06070a')
           .addFields(
-            { name: '[ 👤 ] : Ticket\nOwner', value: `<@${interaction.user.id}>`, inline: true },
-            { name: '[ 🛡️ ] : Ticket\nAdmins', value: adminTag, inline: true },
-            { name: '[ 📅 ] : Ticket Date', value: formattedDate, inline: false },
-            { name: '[ 🔢 ] : Ticket\nNumber', value: `\`\`\`${ticketNum}\`\`\``, inline: true },
-            { name: '[ ❓ ] : Ticket\nSection', value: `\`\`\`${categoryLabel}\`\`\``, inline: true }
+            { name: '[ ' + E.user + E.user + ' ] : Ticket\nOwner', value: `<@${interaction.user.id}>`, inline: true },
+            { name: '[ ' + E.shield + E.shield + ' ] : Ticket\nAdmins', value: adminTag, inline: true },
+            { name: '[ ' + E.calendar + E.calendar + ' ] : Ticket Date', value: formattedDate, inline: false },
+            { name: '[ ' + E.logs + E.logs + ' ] : Ticket\nNumber', value: `\`\`\`${ticketNum}\`\`\``, inline: true },
+            { name: '[ ' + E.info + E.info + ' ] : Ticket\nSection', value: `\`\`\`${categoryLabel}\`\`\``, inline: true }
           );
 
         // Set thumbnail (User Avatar or Server Icon)
@@ -1047,12 +1048,12 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId('ticket_options_menu_btn')
             .setLabel('Ticket Options')
-            .setEmoji('🗃️')
+            .setEmoji(E.parse('folder'))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId('claim_ticket')
             .setLabel('Claim')
-            .setEmoji('💼')
+            .setEmoji(E.parse('economy'))
             .setStyle(ButtonStyle.Secondary)
         );
 
@@ -1087,8 +1088,8 @@ module.exports = {
           const _status = err?.status;
           const _tag = [_code !== undefined ? `code ${_code}` : '', _status ? `http ${_status}` : ''].filter(Boolean).join(' • ');
           const msg = (_code === 50013 || _code === 50001)
-            ? '❌ فشل إنشاء التذكرة: البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — منحه الصلاحية (وتأكد أنها مفعّلة داخل فئة التذاكر) ثم أعد المحاولة.'
-            : '❌ فشل إنشاء قناة التذكرة' + (_tag ? ` [${_tag}]` : '') + (err?.message ? `: \`${String(err.message).slice(0, 200)}\`` : '') + ' — تحقق من صلاحيات البوت وفئة التذاكر.';
+            ? E.error + E.error + ' فشل إنشاء التذكرة: البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — منحه الصلاحية (وتأكد أنها مفعّلة داخل فئة التذاكر) ثم أعد المحاولة.'
+            : E.error + E.error + ' فشل إنشاء قناة التذكرة' + (_tag ? ` [${_tag}]` : '') + (err?.message ? `: \`${String(err.message).slice(0, 200)}\`` : '') + ' — تحقق من صلاحيات البوت وفئة التذاكر.';
           return interaction.editReply({ content: msg }).catch(() => {});
         } finally {
           try { _ticketCreating.delete(interaction.user.id); } catch {}
@@ -1107,25 +1108,25 @@ module.exports = {
               label: 'Close with Reason',
               description: 'Close the ticket with reason',
               value: 'action_close_reason',
-              emoji: '🔒'
+              emoji: E.parse('lock')
             },
             {
               label: 'Add User to Ticket',
               description: 'Add a user to the ticket',
               value: 'action_add_user',
-              emoji: '👥'
+              emoji: E.parse('members')
             },
             {
               label: 'Member PM Reminder',
               description: 'Send a PM reminder to the ticket creator',
               value: 'action_pm_reminder',
-              emoji: '✉️'
+              emoji: E.parse('mail')
             },
             {
               label: 'Request Ticket Copy',
               description: 'Request a copy of the ticket',
               value: 'action_request_copy',
-              emoji: '📄'
+              emoji: E.parse('logs')
             }
           ]);
 
@@ -1140,12 +1141,12 @@ module.exports = {
       // 4.1 التعامل مع اختيار خيار من قائمة خيارات التذكرة (Dropdown Actions)
       if (interaction.isButton() && interaction.customId.startsWith('ticket_remove_mention_')) {
         if (!interaction.member.permissions.has('ManageChannels') && !interaction.member.permissions.has('Administrator')) {
-          return interaction.reply({ content: '❌ هذا الزر متاح للإدارة فقط.', ephemeral: true });
+          return interaction.reply({ content: E.error + E.error + ' هذا الزر متاح للإدارة فقط.', ephemeral: true });
         }
         const targetId = interaction.customId.replace('ticket_remove_mention_', '');
         await interaction.channel.permissionOverwrites.delete(targetId).catch(() => {});
         await interaction.message.edit({ components: [] }).catch(() => {});
-        return interaction.reply({ content: `🗑️ تم سحب صلاحية <@${targetId}> من هذه التذكرة.`, ephemeral: true });
+        return interaction.reply({ content: `${E.trash} تم سحب صلاحية <@${targetId}> من هذه التذكرة.`, ephemeral: true });
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('escrow_')) {
@@ -1157,59 +1158,59 @@ module.exports = {
           const action = parts[1];
           const tradeId = Number(parts[2]);
           const t = db.prepare('SELECT * FROM escrow_trades WHERE id = ?').get(tradeId);
-          if (!t || t.status !== 'held') return interaction.editReply({ content: '⚠️ هذه الصفقة منتهية بالفعل.' });
+          if (!t || t.status !== 'held') return interaction.editReply({ content: E.warn + E.warn + ' هذه الصفقة منتهية بالفعل.' });
 
           const isAdmin = interaction.member.permissions.has('Administrator');
 
           if (action === 'confirm') {
-            if (!isAdmin) return interaction.editReply({ content: '❌ تأكيد وإتمام الصفقة متاح للإدارة فقط لمنع الاحتيال.' });
+            if (!isAdmin) return interaction.editReply({ content: E.error + E.error + ' تأكيد وإتمام الصفقة متاح للإدارة فقط لمنع الاحتيال.' });
             if ((t.currency || 'nebula') === 'nebula') {
               db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.seller_id);
             }
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('completed', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
-            return interaction.editReply({ content: `✅ تم تأكيد إتمام الصفقة #${tradeId} لصالح <@${t.seller_id}>.` });
+            return interaction.editReply({ content: `${E.success} تم تأكيد إتمام الصفقة #${tradeId} لصالح <@${t.seller_id}>.` });
           }
 
           if (action === 'cancel') {
-            if (!isAdmin) return interaction.editReply({ content: '❌ إلغاء الصفقة متاح للإدارة فقط لمنع التلاعب.' });
+            if (!isAdmin) return interaction.editReply({ content: E.error + E.error + ' إلغاء الصفقة متاح للإدارة فقط لمنع التلاعب.' });
             if ((t.currency || 'nebula') === 'nebula') {
               db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.buyer_id);
             }
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('cancelled', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
-            return interaction.editReply({ content: `♻️ تم إلغاء الصفقة #${tradeId}.` });
+            return interaction.editReply({ content: `${E.refresh} تم إلغاء الصفقة #${tradeId}.` });
           }
 
           if (action === 'dispute') {
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('disputed', tradeId);
             const modCh = interaction.guild.channels.cache.find(c => c.isTextBased() && c.name && (c.name.includes('moderator') || c.name.includes('logs') || c.name.includes('bot-status')));
             if (modCh) {
-              await modCh.send({ content: `⚖️ **نزاع في صفقة وساطة #${tradeId}** بين <@${t.buyer_id}> و <@${t.seller_id}> بمبلغ **${t.amount}** Orbit\n🔗 رابط الصفقة: ${interaction.message.url}` }).catch(() => {});
+              await modCh.send({ content: `${E.shield} **نزاع في صفقة وساطة #${tradeId}** بين <@${t.buyer_id}> و <@${t.seller_id}> بمبلغ **${t.amount}** Orbit\n${E.invite} رابط الصفقة: ${interaction.message.url}` }).catch(() => {});
             }
-            return interaction.editReply({ content: `⚖️ تم فتح نزاع للصفقة #${tradeId} وإرسال تنبيه للإدارة!` });
+            return interaction.editReply({ content: `${E.shield} تم فتح نزاع للصفقة #${tradeId} وإرسال تنبيه للإدارة!` });
           }
         } catch (err) {
-          return interaction.editReply({ content: `❌ خطأ: ${err.message}` });
+          return interaction.editReply({ content: `${E.error} خطأ: ${err.message}` });
         }
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('auction_cancel_')) {
         await interaction.deferReply({ ephemeral: true });
         if (!interaction.member.permissions.has('Administrator')) {
-          return interaction.editReply({ content: '❌ إلغاء المزاد متاح للأدمن فقط.' });
+          return interaction.editReply({ content: E.error + E.error + ' إلغاء المزاد متاح للأدمن فقط.' });
         }
         const _dbMod = require('../../database');
         const db = _dbMod.db || _dbMod;
         const auctionId = Number(interaction.customId.split('_')[2]);
         const a = db.prepare('SELECT * FROM auctions WHERE id = ?').get(auctionId);
-        if (!a || a.status !== 'active') return interaction.editReply({ content: '⚠️ المزاد منتهي بالفعل.' });
+        if (!a || a.status !== 'active') return interaction.editReply({ content: E.warn + E.warn + ' المزاد منتهي بالفعل.' });
         db.prepare('UPDATE auctions SET status = ? WHERE id = ?').run('cancelled', auctionId);
         if (a.highest_bidder) {
           db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
         }
         await interaction.message.edit({ components: [] }).catch(() => {});
-        return interaction.editReply({ content: `🗑️ تم إلغاء المزاد #${auctionId} وإرجاع Orbit للمزايد.` });
+        return interaction.editReply({ content: `${E.trash} تم إلغاء المزاد #${auctionId} وإرجاع Orbit للمزايد.` });
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('auction_bid_')) {
@@ -1222,22 +1223,22 @@ module.exports = {
           const mult = Number(parts[3] || 1);
           const a = db.prepare('SELECT * FROM auctions WHERE id = ?').get(auctionId);
           if (!a || a.status !== 'active' || Date.now() > a.ends_at) {
-            return interaction.editReply({ content: '⏰ هذا المزاد منتهي.' });
+            return interaction.editReply({ content: E.clock + E.clock + ' هذا المزاد منتهي.' });
           }
           if (a.highest_bidder === interaction.user.id) {
-            return interaction.editReply({ content: '👑 أنت بالفعل صاحب أعلى مزايدة حالياً!' });
+            return interaction.editReply({ content: E.trophy + E.trophy + ' أنت بالفعل صاحب أعلى مزايدة حالياً!' });
           }
           const newBid = Number(a.current_bid) + Number(a.min_bid) * mult;
           const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
           const bal = Number(userRow?.coins || 0);
           if (bal < newBid) {
-            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${newBid}** Orbit ولديك **${bal}** Orbit.` });
+            return interaction.editReply({ content: `${E.error} رصيدك غير كافٍ! تحتاج **${newBid}** Orbit ولديك **${bal}** Orbit.` });
           }
           // حجز المبلغ الجديد وإرجاع المبلغ للمزايد السابق
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(newBid, interaction.user.id);
           if (a.highest_bidder) {
             db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
-            interaction.client.users.fetch(a.highest_bidder).then(u => u.send(`⚠️ تم تجاوز مزايدتك في مزاد **${a.item_name}**! تم إرجاع **${a.current_bid}** Orbit لرصيدك.`).catch(() => {})).catch(() => {});
+            interaction.client.users.fetch(a.highest_bidder).then(u => u.send(`${E.warn} تم تجاوز مزايدتك في مزاد **${a.item_name}**! تم إرجاع **${a.current_bid}** Orbit لرصيدك.`).catch(() => {})).catch(() => {});
           }
           // تمديد 30 ثانية إذا بقي أقل من 30 ثانية (منع القنص)
           let newEndsAt = a.ends_at;
@@ -1247,26 +1248,26 @@ module.exports = {
           const endsTs = Math.floor(newEndsAt / 1000);
           const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
             .setFields(
-              { name: '💰 السعر الحالي', value: `**${newBid}** Orbit`, inline: true },
-              { name: '📈 أقل زيادة', value: `**+${a.min_bid}** Orbit`, inline: true },
-              { name: '👑 أعلى مزايد', value: `<@${interaction.user.id}>`, inline: true },
-              { name: '⏳ ينتهي', value: `<t:${endsTs}:R>`, inline: false }
+              { name: E.economy + E.economy + ' السعر الحالي', value: `**${newBid}** Orbit`, inline: true },
+              { name: E.stats + E.stats + ' أقل زيادة', value: `**+${a.min_bid}** Orbit`, inline: true },
+              { name: E.trophy + E.trophy + ' أعلى مزايد', value: `<@${interaction.user.id}>`, inline: true },
+              { name: E.timeout + E.timeout + ' ينتهي', value: `<t:${endsTs}:R>`, inline: false }
             );
           await interaction.message.edit({ embeds: [updatedEmbed] }).catch(() => {});
-          return interaction.editReply({ content: `✅ تمت مزايدتك بنجاح بمبلغ **${newBid}** Orbit!` });
+          return interaction.editReply({ content: `${E.success} تمت مزايدتك بنجاح بمبلغ **${newBid}** Orbit!` });
         } catch (err) {
-          return interaction.editReply({ content: `❌ خطأ: ${err.message}` });
+          return interaction.editReply({ content: `${E.error} خطأ: ${err.message}` });
         }
       }
 
       if (interaction.isButton() && interaction.customId === 'kb_solved') {
-        await interaction.reply({ content: '✅ سعيدون بحل مشكلتك! سيتم إغلاق التذكرة خلال 5 ثوانٍ...' });
+        await interaction.reply({ content: E.success + E.success + ' سعيدون بحل مشكلتك! سيتم إغلاق التذكرة خلال 5 ثوانٍ...' });
         setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
         return;
       }
 
       if (interaction.isButton() && interaction.customId === 'kb_staff') {
-        return interaction.reply({ content: '👨‍💻 تم إرسال تنبيه لفريق الدعم الفني، سيتواصل معك أحد المشرفين قريباً.' });
+        return interaction.reply({ content: E.bot + E.bot + ' تم إرسال تنبيه لفريق الدعم الفني، سيتواصل معك أحد المشرفين قريباً.' });
       }
 
       if (interaction.isStringSelectMenu() && interaction.customId === 'roleshop_buy_select') {
@@ -1276,14 +1277,14 @@ module.exports = {
           const db = _dbMod.db || _dbMod;
           const roleId = interaction.values[0];
           const role = interaction.guild.roles.cache.get(roleId);
-          if (!role) return interaction.editReply({ content: '❌ هذه الرتبة غير موجودة.' });
+          if (!role) return interaction.editReply({ content: E.error + E.error + ' هذه الرتبة غير موجودة.' });
           const item = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id = ?').get(interaction.guild.id, roleId);
-          if (!item) return interaction.editReply({ content: '❌ هذه الرتبة غير متوفرة في المتجر.' });
+          if (!item) return interaction.editReply({ content: E.error + E.error + ' هذه الرتبة غير متوفرة في المتجر.' });
           const price = Number(item.price || 0);
           const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
           const balance = Number(userRow?.coins || 0);
           if (balance < price) {
-            return interaction.editReply({ content: `❌ رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.` });
+            return interaction.editReply({ content: `${E.error} رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.` });
           }
           await interaction.member.roles.add(role);
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
@@ -1291,9 +1292,9 @@ module.exports = {
             db.prepare('CREATE TABLE IF NOT EXISTS store_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, user_id TEXT, username TEXT, role_name TEXT, price INTEGER, created_at TEXT)').run();
             db.prepare('INSERT INTO store_purchases (guild_id, user_id, username, role_name, price, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(interaction.guild.id, interaction.user.id, interaction.user.username, role.name, price, new Date().toISOString());
           } catch {}
-          return interaction.editReply({ content: `✅ مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
+          return interaction.editReply({ content: `${E.success} مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
         } catch (err) {
-          return interaction.editReply({ content: `❌ تعذر منح الرتبة: ${err.message}` });
+          return interaction.editReply({ content: `${E.error} تعذر منح الرتبة: ${err.message}` });
         }
       }
 
@@ -1321,7 +1322,7 @@ module.exports = {
         // A. Close with Reason — الطاقم أو صاحب التذكرة فقط
         if (action === 'action_close_reason') {
           if (!_tStaff && !_tOwner) {
-            return interaction.reply({ content: '🔒 هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + ' هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.', flags: 64 });
           }
           const modal = new ModalBuilder()
             .setCustomId('modal_close_ticket_reason')
@@ -1342,7 +1343,7 @@ module.exports = {
         // B. Add User to Ticket — الطاقم فقط
         if (action === 'action_add_user') {
           if (!_tStaff) {
-            return interaction.reply({ content: '🔒 إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + ' إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.', flags: 64 });
           }
           const userSelect = new UserSelectMenuBuilder()
             .setCustomId('ticket_user_add_select')
@@ -1360,7 +1361,7 @@ module.exports = {
         // C. Member PM Reminder — الطاقم فقط
         if (action === 'action_pm_reminder') {
           if (!_tStaff) {
-            return interaction.reply({ content: '🔒 تذكير صاحب التذكرة متاح للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + ' تذكير صاحب التذكرة متاح للطاقم الإداري فقط.', flags: 64 });
           }
           await interaction.deferReply({ flags: 64 });
           try {
@@ -1386,7 +1387,7 @@ module.exports = {
         // D. Request Ticket Copy (Transcript directly to user) — الطاقم فقط (ملف السجل خاص)
         if (action === 'action_request_copy') {
           if (!_tStaff) {
-            return interaction.reply({ content: '🔒 طلب نسخة السجل متاح للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + ' طلب نسخة السجل متاح للطاقم الإداري فقط.', flags: 64 });
           }
           await interaction.deferReply({ flags: 64 });
           try {
@@ -1417,10 +1418,10 @@ module.exports = {
             interaction.member.permissions.has(PermissionFlagsBits.Administrator) ||
             (_tsR && interaction.member.roles.cache.has(String(_tsR)));
           if (!_tsOk) {
-            return interaction.reply({ content: '🔒 إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + ' إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.', flags: 64 });
           }
         } catch (e) {
-          return interaction.reply({ content: '🔒 تعذر التحقق من صلاحياتك.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' تعذر التحقق من صلاحياتك.', flags: 64 });
         }
         const targetUserId = interaction.values[0];
         await interaction.deferReply({ flags: 64 });
@@ -1488,12 +1489,12 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId('ticket_options_menu_btn')
             .setLabel('Ticket Options')
-            .setEmoji('🗃️')
+            .setEmoji(E.parse('folder'))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId('unclaim_ticket')
             .setLabel('Unclaim')
-            .setEmoji('↩️')
+            .setEmoji(E.parse('refresh'))
             .setStyle(ButtonStyle.Secondary)
         );
 
@@ -1521,12 +1522,12 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId('ticket_options_menu_btn')
             .setLabel('Ticket Options')
-            .setEmoji('🗃️')
+            .setEmoji(E.parse('folder'))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId('claim_ticket')
             .setLabel('Claim')
-            .setEmoji('💼')
+            .setEmoji(E.parse('economy'))
             .setStyle(ButtonStyle.Secondary)
         );
 
@@ -1564,7 +1565,7 @@ module.exports = {
 
         const sugg = db.getSuggestion ? db.getSuggestion(msgId) : null;
         if (!sugg) {
-          return interaction.editReply({ content: '❌ لم يتم العثور على بيانات هذا الاقتراح في قاعدة البيانات.' });
+          return interaction.editReply({ content: E.error + E.error + ' لم يتم العثور على بيانات هذا الاقتراح في قاعدة البيانات.' });
         }
 
         const statusMap = { accept: 'accepted', reject: 'rejected', consider: 'considered' };
@@ -1655,7 +1656,7 @@ module.exports = {
           if (_lgSet.suggestions_log_channel) {
             const _lgCh = interaction.guild.channels.cache.get(_lgSet.suggestions_log_channel) || await interaction.guild.channels.fetch(_lgSet.suggestions_log_channel).catch(() => null);
             if (_lgCh && _lgCh.isTextBased()) {
-              await _lgCh.send({ embeds: [new EmbedBuilder().setColor(newStatus === 'accepted' ? '#22c55e' : newStatus === 'rejected' ? '#ef4444' : '#3b82f6').setTitle('💡 قرار اقتراح: ' + newStatus).addFields({ name: 'المقترح', value: `<@${sugg.user_id}>`, inline: true }, { name: 'المراجع', value: `<@${interaction.user.id}>`, inline: true }, { name: 'السبب', value: String(reason).slice(0, 1000) || '—', inline: false }).setTimestamp()] }).catch(() => {});
+              await _lgCh.send({ embeds: [new EmbedBuilder().setColor(newStatus === 'accepted' ? '#22c55e' : newStatus === 'rejected' ? '#ef4444' : '#3b82f6').setTitle(E.suggestions + E.suggestions + ' قرار اقتراح: ' + newStatus).addFields({ name: 'المقترح', value: `<@${sugg.user_id}>`, inline: true }, { name: 'المراجع', value: `<@${interaction.user.id}>`, inline: true }, { name: 'السبب', value: String(reason).slice(0, 1000) || '—', inline: false }).setTimestamp()] }).catch(() => {});
             }
           }
         } catch {}
@@ -1682,7 +1683,7 @@ module.exports = {
           (_cRole && interaction.member.roles.cache.has(String(_cRole)));
         const _closerOwner = ticketData && ticketData.user_id === interaction.user.id;
         if (!_closerStaff && !_closerOwner) {
-          return interaction.reply({ content: '🔒 هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.', flags: 64 });
         }
 
         await interaction.deferReply().catch(() => {});
@@ -1756,7 +1757,7 @@ module.exports = {
                 new ButtonBuilder()
                   .setCustomId(`view_transcript_${interaction.channel.id}`)
                   .setLabel('View Ticket')
-                  .setEmoji('↗️')
+                  .setEmoji(E.parse('point'))
                   .setStyle(ButtonStyle.Secondary)
               );
 
@@ -1783,10 +1784,10 @@ module.exports = {
               const userFiles = transcriptResult?.attachment ? [transcriptResult.attachment] : [];
               if (_trSaved) {
                 const ratingRow = new ActionRowBuilder().addComponents(
-                  new ButtonBuilder().setCustomId(`rate_ticket_1_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel('⭐ 1').setStyle(ButtonStyle.Secondary),
-                  new ButtonBuilder().setCustomId(`rate_ticket_2_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel('⭐ 2').setStyle(ButtonStyle.Secondary),
-                  new ButtonBuilder().setCustomId(`rate_ticket_3_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel('⭐ 3').setStyle(ButtonStyle.Secondary),
-                  new ButtonBuilder().setCustomId(`rate_ticket_4_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel('⭐ 4').setStyle(ButtonStyle.Primary),
+                  new ButtonBuilder().setCustomId(`rate_ticket_1_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 1').setStyle(ButtonStyle.Secondary),
+                  new ButtonBuilder().setCustomId(`rate_ticket_2_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 2').setStyle(ButtonStyle.Secondary),
+                  new ButtonBuilder().setCustomId(`rate_ticket_3_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 3').setStyle(ButtonStyle.Secondary),
+                  new ButtonBuilder().setCustomId(`rate_ticket_4_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 4').setStyle(ButtonStyle.Primary),
                   new ButtonBuilder().setCustomId(`rate_ticket_5_${interaction.channel.id}_${staffClaimerId || '0'}_${interaction.guild.id}`).setLabel(t(interaction.guildId, 'events.ticket.rate_5')).setStyle(ButtonStyle.Success)
                 );
                 await ticketOwner.send({ embeds: [ratingEmbed], components: [ratingRow], files: userFiles }).catch(() => {});
@@ -1815,7 +1816,7 @@ module.exports = {
         const trans = db.getTranscript(ticketChannelId);
         // 🔒 عزل سيرفر: السجل لازم يخص نفس سيرفر الضاغط
         if (trans && String(trans.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: '🔒 هذا السجل يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' هذا السجل يخص سيرفراً آخر.', flags: 64 });
         }
         // 🔒 بوابة مثل الداشبورد: صاحب التذكرة أو الطاقم الإداري فقط
         if (trans) {
@@ -1833,7 +1834,7 @@ module.exports = {
             }
           } catch {}
           if (!_vtOwner && !_vtStaff) {
-            return interaction.reply({ content: '🔒 هذا السجل متاح لصاحب التذكرة أو الطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + ' هذا السجل متاح لصاحب التذكرة أو الطاقم الإداري فقط.', flags: 64 });
           }
         }
         if (trans && trans.html_content) {
@@ -1890,10 +1891,10 @@ module.exports = {
           const settings = db.getGuildSettings(interaction.guild.id);
           const { isEnabled } = require('../../utils/isEnabled');
           if (!isEnabled(settings.colors_enabled, false)) {
-            return interaction.editReply({ content: '🎨 نظام الألوان معطل حالياً.' });
+            return interaction.editReply({ content: E.colors + E.colors + ' نظام الألوان معطل حالياً.' });
           }
           if (settings.colors_required_role && !interaction.member.roles.cache.has(settings.colors_required_role)) {
-            return interaction.editReply({ content: `⛔ تحتاج إلى رتبة <@&${settings.colors_required_role}> لتتمكن من اختيار الألوان.` });
+            return interaction.editReply({ content: `${E.error} تحتاج إلى رتبة <@&${settings.colors_required_role}> لتتمكن من اختيار الألوان.` });
           }
           const roleId = interaction.customId.replace('color_pick_', '');
           const pool = String(settings.color_role_ids || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
@@ -1907,19 +1908,19 @@ module.exports = {
                 removedCount++;
               }
             }
-            return interaction.editReply({ content: removedCount > 0 ? '✨ تم إزالة لونك بنجاح والرجوع للون الافتراضي.' : 'ℹ️ ليس لديك أي رتبة لون حالياً لإزالتها.' });
+            return interaction.editReply({ content: removedCount > 0 ? E.star + E.star + ' تم إزالة لونك بنجاح والرجوع للون الافتراضي.' : E.info + E.info + ' ليس لديك أي رتبة لون حالياً لإزالتها.' });
           }
 
           if (!pool.includes(roleId)) {
-            return interaction.editReply({ content: '⚠️ هذه الرتبة لم تعد ضمن قائمة الألوان المعتمدة.' });
+            return interaction.editReply({ content: E.warn + E.warn + ' هذه الرتبة لم تعد ضمن قائمة الألوان المعتمدة.' });
           }
           const role = interaction.guild.roles.cache.get(roleId) || await interaction.guild.roles.fetch(roleId).catch(() => null);
-          if (!role) return interaction.editReply({ content: '⚠️ الرتبة لم تعد موجودة في السيرفر.' });
+          if (!role) return interaction.editReply({ content: E.warn + E.warn + ' الرتبة لم تعد موجودة في السيرفر.' });
 
           // التحقق من صلاحيات البوت وترتيب الرتب
           const botHighest = interaction.guild.members.me?.roles.highest?.position || 0;
           if (role.position >= botHighest) {
-            return interaction.editReply({ content: '⚠️ رتبة البوت أدنى من هذه الرتبة — يجب رفع رتبة البوت فوق رتب الألوان في إعدادات السيرفر.' });
+            return interaction.editReply({ content: E.warn + E.warn + ' رتبة البوت أدنى من هذه الرتبة — يجب رفع رتبة البوت فوق رتب الألوان في إعدادات السيرفر.' });
           }
 
           for (const rid of pool) {
@@ -1930,10 +1931,10 @@ module.exports = {
           if (!interaction.member.roles.cache.has(roleId)) {
             await interaction.member.roles.add(role).catch(() => {});
           }
-          return interaction.editReply({ content: `🎨 تم تعيين لونك بنجاح إلى: <@&${role.id}> (${role.name})` });
+          return interaction.editReply({ content: `${E.colors} تم تعيين لونك بنجاح إلى: <@&${role.id}> (${role.name})` });
         } catch(err) {
           console.error('[Color Picker Error]', err);
-          return interaction.editReply({ content: '❌ حدث خطأ أثناء تعيين اللون: ' + err.message });
+          return interaction.editReply({ content: E.error + E.error + ' حدث خطأ أثناء تعيين اللون: ' + err.message });
         }
       }
 
@@ -1948,13 +1949,13 @@ module.exports = {
         // 🔒 بوابة تقييم: التذكرة لازم تكون موجودة، لصاحبها فقط، وتطابق سيرفر الزر — يمنع تزوير نقاط الطاقم بأزرار مضروبة
         const _rtTicket = db.getTranscript ? db.getTranscript(ticketId) : null;
         if (!_rtTicket) {
-          return interaction.reply({ content: '⚠️ التذكرة غير موجودة — ما نقدر نتحقق من صحة التقييم.', flags: 64 });
+          return interaction.reply({ content: E.warn + E.warn + ' التذكرة غير موجودة — ما نقدر نتحقق من صحة التقييم.', flags: 64 });
         }
         if (String(_rtTicket.user_id || '') !== String(interaction.user.id)) {
-          return interaction.reply({ content: '🔒 هذا الزر مخصص لصاحب التذكرة فقط.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' هذا الزر مخصص لصاحب التذكرة فقط.', flags: 64 });
         }
         if (String(_rtTicket.guild_id || '') !== String(guildId)) {
-          return interaction.reply({ content: '🔒 بيانات التقييم ما تطابق التذكرة.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' بيانات التقييم ما تطابق التذكرة.', flags: 64 });
         }
         try {
           const modal = new ModalBuilder()
@@ -1998,10 +1999,10 @@ module.exports = {
         // 🔒 نفس بوابة الزر: التذكرة موجودة + صاحبها نفس الضاغط + السيرفر مطابق — سد تزييف النقاط عبر النافذة
         const _rvTicket = db.getTranscript ? db.getTranscript(ticketId) : null;
         if (!_rvTicket || String(_rvTicket.user_id || '') !== String(interaction.user.id)) {
-          return interaction.editReply({ content: '🔒 ما نقدر نتحقق من ملكية التذكرة — التقييم أُلغي.' });
+          return interaction.editReply({ content: E.lock + E.lock + ' ما نقدر نتحقق من ملكية التذكرة — التقييم أُلغي.' });
         }
         if (String(_rvTicket.guild_id || '') !== String(guildId)) {
-          return interaction.editReply({ content: '🔒 بيانات التقييم ما تطابق التذكرة.' });
+          return interaction.editReply({ content: E.lock + E.lock + ' بيانات التقييم ما تطابق التذكرة.' });
         }
 
         if (db.addTicketRating) {
@@ -2014,7 +2015,7 @@ module.exports = {
           const targetGuild = client.guilds.cache.get(guildId);
           const feedbackChan = targetGuild?.channels.cache.get(feedbackChannelId);
           if (feedbackChan && feedbackChan.isTextBased()) {
-            const starsEmoji = '⭐'.repeat(rating) + '☆'.repeat(5 - rating);
+            const starsEmoji = E.star + E.star.repeat(rating) + '☆'.repeat(5 - rating);
             const feedbackEmbed = new EmbedBuilder()
               .setColor(rating >= 4 ? (config.colors.success || '#10b981') : (rating === 3 ? (config.colors.warning || '#f59e0b') : (config.colors.danger || '#ef4444')))
               .setTitle(t(guildId || interaction.guildId, 'events.ticket.feedback_title'))
@@ -2058,7 +2059,7 @@ module.exports = {
 
         const modal = new ModalBuilder()
           .setCustomId(`modal_submit_app_${app.id}`)
-          .setTitle(`📝 ${app.title.slice(0, 40)}`);
+          .setTitle(`${E.applications} ${app.title.slice(0, 40)}`);
 
         questions.slice(0, 5).forEach((q, idx) => {
           const qText = typeof q === 'object' ? (q.text || t(interaction.guildId, 'events.app.q_default', { n: idx + 1 })) : String(q);
@@ -2090,7 +2091,7 @@ module.exports = {
         // 🔒 سد سبام التقديم: طلب معلّق واحد لكل عضو — ما يقدر يغرق قناة المراجعة بإعادات
         const _pendSubs = db.getPendingSubmissions ? (db.getPendingSubmissions(interaction.guild.id) || []) : [];
         if (_pendSubs.some(s => String(s.user_id) === String(interaction.user.id))) {
-          return interaction.editReply({ content: '⏳ عندك طلب تقديم معلّق بالفعل — انتظر قرار الإدارة قبل الإعادة.' });
+          return interaction.editReply({ content: E.timeout + E.timeout + ' عندك طلب تقديم معلّق بالفعل — انتظر قرار الإدارة قبل الإعادة.' });
         }
 
         let questions = [];
@@ -2164,7 +2165,7 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: '🔒 هذا الطلب يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.', flags: 64 });
         }
 
         const app = db.getApplication(submission.app_id);
@@ -2196,7 +2197,7 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط — مانع قبول/رفض عابر للسيرفرات
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: '🔒 هذا الطلب يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.', flags: 64 });
         }
 
         const app = db.getApplication(submission.app_id);
@@ -2212,7 +2213,7 @@ module.exports = {
         // 🔒 سد الضغط المزدوج: التحديث شرطي status='pending' — لو الضغطة الأسبع سرقت النقطة مرتين تنرفض هني
         const _statusRes = db.updateSubmissionStatus(subId, 'accepted', interaction.user.id, interaction.guild.id, true);
         if (!_statusRes || _statusRes.changes === 0) {
-          return interaction.editReply({ content: '⚠️ سبقه موظف آخر — الطلب انقبل/انرفض قبل شوية.', components: [] }).catch(() => {});
+          return interaction.editReply({ content: E.warn + E.warn + ' سبقه موظف آخر — الطلب انقبل/انرفض قبل شوية.', components: [] }).catch(() => {});
         }
         db.addApplicationPoint(interaction.guild.id, interaction.user.id);
 
@@ -2259,7 +2260,7 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: '🔒 هذا الطلب يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.', flags: 64 });
         }
 
         const app = db.getApplication(submission.app_id);
@@ -2299,7 +2300,7 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.editReply({ content: '🔒 هذا الطلب يخص سيرفراً آخر.' });
+          return interaction.editReply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.' });
         }
 
         const reason = interaction.fields.getTextInputValue('reject_reason') || t(interaction.guildId, 'events.app.reject_default');
@@ -2316,7 +2317,7 @@ module.exports = {
         // 🔒 (سد R5-3) نفس بوابة القبول من R4: التحديث شرطي بـ pending — الضغط التوأم لاثنين موظفين ما يكسب نقطة مزدوجة
         const _rejRes = db.updateSubmissionStatus(subId, 'rejected', interaction.user.id, interaction.guild.id, true);
         if (!_rejRes || _rejRes.changes === 0) {
-          return interaction.editReply({ content: '⚠️ سبقه موظف آخر — الطلب انقبل/انرفض قبل شوية.' }).catch(() => {});
+          return interaction.editReply({ content: E.warn + E.warn + ' سبقه موظف آخر — الطلب انقبل/انرفض قبل شوية.' }).catch(() => {});
         }
         db.addApplicationPoint(interaction.guild.id, interaction.user.id);
 

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
@@ -78,7 +79,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x3b82f6)
-                .setTitle('✅ تم إنشاء النسخة الاحتياطية بنجاح')
+                .setTitle(E.success + E.success + ' تم إنشاء النسخة الاحتياطية بنجاح')
                 .addFields(
                     { name: 'معرّف النسخة (ID)', value: `\`${backupId}\``, inline: true },
                     { name: 'الرتب المحفوظة', value: `${snapshot.roles.length}`, inline: true },
@@ -92,7 +93,7 @@ module.exports = {
         if (sub === 'list') {
             const files = fs.readdirSync(guildBackupDir).filter(f => f.endsWith('.json'));
             if (files.length === 0) {
-                return interaction.reply({ content: '❌ لا توجد نسخ احتياطية محفوظة لهذا السيرفر.', ephemeral: true });
+                return interaction.reply({ content: E.error + E.error + ' لا توجد نسخ احتياطية محفوظة لهذا السيرفر.', ephemeral: true });
             }
 
             const lines = files
@@ -106,7 +107,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x3b82f6)
-                .setTitle('📦 النسخ الاحتياطية المتاحة')
+                .setTitle(E.folder + E.folder + ' النسخ الاحتياطية المتاحة')
                 .setDescription(lines.join('\n'))
                 .setFooter({ text: 'استخدم /backup restore <id> للاستعادة' });
 
@@ -117,7 +118,7 @@ module.exports = {
             const id = interaction.options.getString('id');
             const filePath = path.join(guildBackupDir, `${id}.json`);
             if (!fs.existsSync(filePath)) {
-                return interaction.reply({ content: '❌ لم يتم العثور على نسخة احتياطية بهذا المعرّف.', ephemeral: true });
+                return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على نسخة احتياطية بهذا المعرّف.', ephemeral: true });
             }
 
             await interaction.deferReply({ ephemeral: true });
@@ -156,7 +157,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x10b981)
-                .setTitle('♻️ تمت استعادة النسخة الاحتياطية')
+                .setTitle(E.refresh + E.refresh + ' تمت استعادة النسخة الاحتياطية')
                 .setDescription(`تمت استعادة العناصر الناقصة من النسخة \`${id}\`:`)
                 .addFields(
                     { name: 'الرتب المستعادة', value: `${restoredRoles}`, inline: true },

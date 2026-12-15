@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -38,8 +39,8 @@ function buildStatusEmbed(guild, lang) {
   const s = db.getGuildSettings(guild.id) || {};
   const isAr = lang !== 'en';
 
-  const on = '🟢 ' + (isAr ? 'مفعل' : 'Enabled');
-  const off = '🔴 ' + (isAr ? 'معطل' : 'Disabled');
+  const on = E.online + E.online + ' ' + (isAr ? 'مفعل' : 'Enabled');
+  const off = E.dnd + E.dnd + ' ' + (isAr ? 'معطل' : 'Disabled');
 
   const masterNuke = isEnabled(s.anti_nuke_enabled, isEnabled(s.antinuke_enabled, false));
 
@@ -61,7 +62,7 @@ function buildStatusEmbed(guild, lang) {
 
   const antiBot = isEnabled(s.anti_bot, isEnabled(s.anti_bot_add, false)) ? on : off;
   const antiRaid = isEnabled(s.antiraid_enabled, isEnabled(s.anti_raid, isEnabled(s.anti_raid_fast, false))) ? on : off;
-  const antiAlt = s.anti_alt_days && s.anti_alt_days > 0 ? `🟢 ${s.anti_alt_days} ${isAr ? 'أيام' : 'days'}` : off;
+  const antiAlt = s.anti_alt_days && s.anti_alt_days > 0 ? `${E.online} ${s.anti_alt_days} ${isAr ? 'أيام' : 'days'}` : off;
 
   const antiLink = isEnabled(s.anti_link, isEnabled(s.anti_links, false)) ? on : off;
   const antiInvites = isEnabled(s.anti_invites, isEnabled(s.anti_invite_links, false)) ? on : off;
@@ -88,15 +89,15 @@ function buildStatusEmbed(guild, lang) {
 
   const embed = new EmbedBuilder()
     .setColor('#5865F2')
-    .setTitle(isAr ? '🛡️ لوحة معلومات نظام الحماية والأمان' : '🛡️ Security Protection Shield Overview')
+    .setTitle(isAr ? E.shield + E.shield + ' لوحة معلومات نظام الحماية والأمان' : E.shield + E.shield + ' Security Protection Shield Overview')
     .setDescription(
       isAr
-        ? `الحالة العامة لدرع الحماية (Master Anti-Nuke): **${masterNuke ? '🟢 نشط ومفعل' : '🔴 متوقف'}**\nيعمل النظام برصد فوري ومنع أي محاولات تخريب أو اختراق للسيرفر.`
-        : `Master Anti-Nuke Shield: **${masterNuke ? '🟢 Active & Guarding' : '🔴 Inactive'}**\nContinuous real-time threat detection and mitigation.`
+        ? `الحالة العامة لدرع الحماية (Master Anti-Nuke): **${masterNuke ? E.online + E.online + ' نشط ومفعل' : E.dnd + E.dnd + ' متوقف'}**\nيعمل النظام برصد فوري ومنع أي محاولات تخريب أو اختراق للسيرفر.`
+        : `Master Anti-Nuke Shield: **${masterNuke ? E.online + E.online + ' Active & Guarding' : E.dnd + E.dnd + ' Inactive'}**\nContinuous real-time threat detection and mitigation.`
     )
     .addFields(
       {
-        name: isAr ? '💥 مكافحة التخريب الشامل (Anti-Nuke)' : '💥 Anti-Nuke Defense',
+        name: isAr ? E.speed + E.speed + ' مكافحة التخريب الشامل (Anti-Nuke)' : E.speed + E.speed + ' Anti-Nuke Defense',
         value: [
           `• ${isAr ? 'الحظر الجماعي' : 'Mass Ban'}: ${antiBan} \`(${s.antinuke_ban_limit || 3}/min)\``,
           `• ${isAr ? 'الطرد الجماعي' : 'Mass Kick'}: ${antiKick} \`(${s.antinuke_kick_limit || 3}/min)\``,
@@ -110,7 +111,7 @@ function buildStatusEmbed(guild, lang) {
         inline: false
       },
       {
-        name: isAr ? '🤖 حماية الانضمام والدخول (Raid & Bots)' : '🤖 Join & Raid Protection',
+        name: isAr ? E.bot + E.bot + ' حماية الانضمام والدخول (Raid & Bots)' : E.bot + E.bot + ' Join & Raid Protection',
         value: [
           `• ${isAr ? 'منع البوتات غير المصرحة' : 'Anti-Bot'}: ${antiBot}`,
           `• ${isAr ? 'كشف الهجمات السريعة (Anti-Raid)' : 'Anti-Raid'}: ${antiRaid} \`(${s.raid_threshold || 5}/10s)\``,
@@ -119,7 +120,7 @@ function buildStatusEmbed(guild, lang) {
         inline: false
       },
       {
-        name: isAr ? '💬 الرقابة التلقائية للدردشة (Chat Auto-Mod)' : '💬 Chat Auto-Mod',
+        name: isAr ? E.textchannels + E.textchannels + ' الرقابة التلقائية للدردشة (Chat Auto-Mod)' : E.textchannels + E.textchannels + ' Chat Auto-Mod',
         value: [
           `• ${isAr ? 'منع الروابط' : 'Anti-Link'}: ${antiLink}`,
           `• ${isAr ? 'منع دعوات الديسكورد' : 'Anti-Invites'}: ${antiInvites}`,
@@ -131,7 +132,7 @@ function buildStatusEmbed(guild, lang) {
         inline: false
       },
       {
-        name: isAr ? '⚙️ تفاصيل التكوين والقائمة البيضاء' : '⚙️ Configuration & Whitelist',
+        name: isAr ? E.general + E.general + ' تفاصيل التكوين والقائمة البيضاء' : E.general + E.general + ' Configuration & Whitelist',
         value: [
           `• ${isAr ? 'العقوبة عند المخالفة' : 'Punishment'}: **${punishmentText}**`,
           `• ${isAr ? 'رتبة الاستثناء' : 'Whitelist Role'}: ${wlRole}`,

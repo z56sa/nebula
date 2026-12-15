@@ -1,3 +1,4 @@
+const E = require('./emojis');
 // ========================================================
 // FILE: src/utils/inviteTracker.js
 // متتبع الدعوات المتقدم (Advanced Invite Tracker Cache, Resolver & Rewards)
@@ -238,18 +239,18 @@ class InviteTracker {
       const stats = db.getInvites(guild.id, inviterUser.id);
       const dmEmbed = new EmbedBuilder()
         .setColor('#10B981')
-        .setTitle('🎉 عضو جديد انضم عبر رابط دعوتك!')
+        .setTitle(E.party + E.party + ' عضو جديد انضم عبر رابط دعوتك!')
         .setDescription(`مرحباً **${inviterUser.username}**، انضم العضو <@${joinedMember.id}> (\`${joinedMember.user.tag}\`) إلى سيرفر **${guild.name}** باستخدام رابط دعوتك!`)
         .addFields(
-          { name: '📊 مجموع دعواتك الآن', value: `\`${stats.total}\` دعوة صالحة`, inline: true },
-          { name: '👥 السيرفر', value: `${guild.name}`, inline: true }
+          { name: E.stats + E.stats + ' مجموع دعواتك الآن', value: `\`${stats.total}\` دعوة صالحة`, inline: true },
+          { name: E.members + E.members + ' السيرفر', value: `${guild.name}`, inline: true }
         )
         .setThumbnail(guild.iconURL({ dynamic: true }) || undefined)
         .setFooter({ text: 'Nebula Invite Notifications' })
         .setTimestamp();
 
       if (isRejoin) {
-        dmEmbed.addFields({ name: 'ℹ️ ملاحظة', value: 'هذا العضو كان في السيرفر سابقاً وتم تسجيل إعادة انضمامه.', inline: false });
+        dmEmbed.addFields({ name: E.info + E.info + ' ملاحظة', value: 'هذا العضو كان في السيرفر سابقاً وتم تسجيل إعادة انضمامه.', inline: false });
       }
 
       await inviterUser.send({ embeds: [dmEmbed] }).catch(() => {});
@@ -325,36 +326,36 @@ class InviteTracker {
     const logCh = guild.channels.cache.get(logChannelId) || await guild.channels.fetch(logChannelId).catch(() => null);
     if (!logCh || !logCh.isTextBased()) return;
 
-    let statusText = '🟢 عضو جديد (حقيقي)';
+    let statusText = E.online + E.online + ' عضو جديد (حقيقي)';
     let color = '#10B981';
 
     if (isSelf) {
-      statusText = '⚠️ دعوة شخصية (Self Invite)';
+      statusText = E.warn + E.warn + ' دعوة شخصية (Self Invite)';
       color = '#F59E0B';
     } else if (isFake) {
-      statusText = `🔞 حساب وهمي (عمره ${Math.floor(accountAgeDays)} يوم فقط)`;
+      statusText = `${E.shield} حساب وهمي (عمره ${Math.floor(accountAgeDays)} يوم فقط)`;
       color = '#EF4444';
     } else if (isRejoin) {
-      statusText = '🔄 إعادة انضمام (Rejoin)';
+      statusText = E.refresh + E.refresh + ' إعادة انضمام (Rejoin)';
       color = '#3B82F6';
     } else if (isVanity) {
-      statusText = '🌐 رابط السيرفر المخصص (Vanity URL)';
+      statusText = E.language + E.language + ' رابط السيرفر المخصص (Vanity URL)';
       color = '#8B5CF6';
     }
 
     const embed = new EmbedBuilder()
       .setColor(color)
-      .setTitle('📥 متتبع الدعوات | انضمام عضو جديد')
+      .setTitle(E.mail + E.mail + ' متتبع الدعوات | انضمام عضو جديد')
       .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
       .addFields(
-        { name: '👤 العضو المنضم', value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
-        { name: '🔗 الداعي', value: inviter ? `<@${inviter.id}> (\`${inviter.tag}\`)` : (code ? `رابط (\`${code}\`)` : 'غير معروف'), inline: true },
-        { name: '📋 حالة الدعوة', value: statusText, inline: true }
+        { name: E.user + E.user + ' العضو المنضم', value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
+        { name: E.invite + E.invite + ' الداعي', value: inviter ? `<@${inviter.id}> (\`${inviter.tag}\`)` : (code ? `رابط (\`${code}\`)` : 'غير معروف'), inline: true },
+        { name: E.copy + E.copy + ' حالة الدعوة', value: statusText, inline: true }
       );
 
     if (stats) {
       embed.addFields({
-        name: '📊 إحصائيات الداعي الحالية',
+        name: E.stats + E.stats + ' إحصائيات الداعي الحالية',
         value: `**المجموع:** \`${stats.total}\` | عادية: \`${stats.regular}\` | غادروا: \`${stats.leaves}\` | وهمية: \`${stats.fake}\` | إضافية: \`${stats.bonus}\``,
         inline: false
       });
@@ -378,16 +379,16 @@ class InviteTracker {
 
     const embed = new EmbedBuilder()
       .setColor('#EF4444')
-      .setTitle('📤 متتبع الدعوات | مغادرة عضو')
+      .setTitle(E.send + E.send + ' متتبع الدعوات | مغادرة عضو')
       .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
       .addFields(
-        { name: '👤 العضو المغادر', value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
-        { name: '🔗 كان مدعواً بواسطة', value: inviterId ? `<@${inviterId}>` : 'غير معروف', inline: true }
+        { name: E.user + E.user + ' العضو المغادر', value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
+        { name: E.invite + E.invite + ' كان مدعواً بواسطة', value: inviterId ? `<@${inviterId}>` : 'غير معروف', inline: true }
       );
 
     if (stats) {
       embed.addFields({
-        name: '📊 إحصائيات الداعي بعد الخصم',
+        name: E.stats + E.stats + ' إحصائيات الداعي بعد الخصم',
         value: `**المجموع:** \`${stats.total}\` | عادية: \`${stats.regular}\` | غادروا: \`${stats.leaves}\` | وهمية: \`${stats.fake}\` | إضافية: \`${stats.bonus}\``,
         inline: false
       });

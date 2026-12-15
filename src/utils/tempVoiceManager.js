@@ -1,3 +1,4 @@
+const E = require('./emojis');
 const { 
   EmbedBuilder, 
   ActionRowBuilder, 
@@ -19,18 +20,18 @@ const db = require('../database');
 function buildTempVoicePanel(channelId, ownerId) {
   const embed = new EmbedBuilder()
     .setColor('#5865F2')
-    .setTitle('🎙️ لوحة تحكم الروم الصوتي المؤقت')
+    .setTitle(E.voice + E.voice + ' لوحة تحكم الروم الصوتي المؤقت')
     .setDescription(
       `مرحباً بك في رومك المؤقت <#${channelId}>!\n` +
       `أنت صاحب هذا الروم (<@${ownerId}>)، يمكنك التحكم بإعداداته عبر الأزرار أدناه:`
     )
     .addFields(
-      { name: '🔒 قفل / فتح', value: 'منع أو السماح للجميع بالدخول', inline: true },
-      { name: '👁️ إخفاء / إظهار', value: 'إخفاء الروم عن غير المتواجدين', inline: true },
-      { name: '👥 تحديد العدد', value: 'تحديد الحد الأقصى للمستخدمين', inline: true },
-      { name: '✏️ تغيير الاسم', value: 'تعديل اسم الروم الصوتي', inline: true },
-      { name: '🚫 طرد عضو', value: 'طرد مستخدم من الروم الصوتي', inline: true },
-      { name: '👑 نقل الملكية', value: 'نقل ملكية الروم لشخص آخر', inline: true }
+      { name: E.lock + E.lock + ' قفل / فتح', value: 'منع أو السماح للجميع بالدخول', inline: true },
+      { name: E.eye + E.eye + ' إخفاء / إظهار', value: 'إخفاء الروم عن غير المتواجدين', inline: true },
+      { name: E.members + E.members + ' تحديد العدد', value: 'تحديد الحد الأقصى للمستخدمين', inline: true },
+      { name: E.edit + E.edit + ' تغيير الاسم', value: 'تعديل اسم الروم الصوتي', inline: true },
+      { name: E.ban + E.ban + ' طرد عضو', value: 'طرد مستخدم من الروم الصوتي', inline: true },
+      { name: E.trophy + E.trophy + ' نقل الملكية', value: 'نقل ملكية الروم لشخص آخر', inline: true }
     )
     .setFooter({ text: 'Nebula Voice System • التحكم متاح لصاحب الروم فقط' })
     .setTimestamp();
@@ -39,17 +40,17 @@ function buildTempVoicePanel(channelId, ownerId) {
     new ButtonBuilder()
       .setCustomId(`tv_lock_${channelId}`)
       .setLabel('قفل / فتح')
-      .setEmoji('🔒')
+      .setEmoji(E.parse('lock'))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`tv_hide_${channelId}`)
       .setLabel('إخفاء / إظهار')
-      .setEmoji('👁️')
+      .setEmoji(E.parse('eye'))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`tv_limit_${channelId}`)
       .setLabel('تحديد العدد')
-      .setEmoji('👥')
+      .setEmoji(E.parse('members'))
       .setStyle(ButtonStyle.Primary)
   );
 
@@ -57,17 +58,17 @@ function buildTempVoicePanel(channelId, ownerId) {
     new ButtonBuilder()
       .setCustomId(`tv_rename_${channelId}`)
       .setLabel('تغيير الاسم')
-      .setEmoji('✏️')
+      .setEmoji(E.parse('edit'))
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(`tv_kick_${channelId}`)
       .setLabel('طرد عضو')
-      .setEmoji('🚫')
+      .setEmoji(E.parse('ban'))
       .setStyle(ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId(`tv_transfer_${channelId}`)
       .setLabel('نقل الملكية')
-      .setEmoji('👑')
+      .setEmoji(E.parse('trophy'))
       .setStyle(ButtonStyle.Success)
   );
 
@@ -88,7 +89,7 @@ async function handleTempVoiceInteraction(interaction) {
 
   const channel = guild.channels.cache.get(channelId);
   if (!channel) {
-    return interaction.reply({ content: '❌ لم يتم العثور على هذا الروم الصوتي، ربما تم حذفه.', ephemeral: true });
+    return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على هذا الروم الصوتي، ربما تم حذفه.', ephemeral: true });
   }
 
   // Verify ownership
@@ -98,7 +99,7 @@ async function handleTempVoiceInteraction(interaction) {
 
   if (!isOwner) {
     return interaction.reply({ 
-      content: `❌ أنت لست صاحب هذا الروم الصوتي! المالك الحالي هو: <@${tempVoiceRecord?.user_id || 'مجهول'}>`, 
+      content: `${E.error} أنت لست صاحب هذا الروم الصوتي! المالك الحالي هو: <@${tempVoiceRecord?.user_id || 'مجهول'}>`, 
       ephemeral: true 
     });
   }
@@ -114,11 +115,11 @@ async function handleTempVoiceInteraction(interaction) {
         Connect: isLocked ? null : false
       });
       return interaction.reply({
-        content: isLocked ? '🔓 تم فتح الروم الصوتي للجميع.' : '🔒 تم قفل الروم الصوتي ومنع الدخول.',
+        content: isLocked ? E.unlock + E.unlock + ' تم فتح الروم الصوتي للجميع.' : E.lock + E.lock + ' تم قفل الروم الصوتي ومنع الدخول.',
         ephemeral: true
       });
     } catch (err) {
-      return interaction.reply({ content: `❌ فشل تعديل الأذونات: ${err.message}`, ephemeral: true });
+      return interaction.reply({ content: `${E.error} فشل تعديل الأذونات: ${err.message}`, ephemeral: true });
     }
   }
 
@@ -133,11 +134,11 @@ async function handleTempVoiceInteraction(interaction) {
         ViewChannel: isHidden ? null : false
       });
       return interaction.reply({
-        content: isHidden ? '👁️ أصبح الروم مرئياً للجميع الآن.' : '🕶️ تم إخفاء الروم الصوتي عن الأعضاء الآخرين.',
+        content: isHidden ? E.eye + E.eye + ' أصبح الروم مرئياً للجميع الآن.' : '🕶️ تم إخفاء الروم الصوتي عن الأعضاء الآخرين.',
         ephemeral: true
       });
     } catch (err) {
-      return interaction.reply({ content: `❌ فشل تعديل الرؤية: ${err.message}`, ephemeral: true });
+      return interaction.reply({ content: `${E.error} فشل تعديل الرؤية: ${err.message}`, ephemeral: true });
     }
   }
 
@@ -222,38 +223,38 @@ async function handleTempVoiceModalOrSelect(interaction) {
     if (customId.startsWith('tv_mdl_limit_')) {
       const channelId = customId.replace('tv_mdl_limit_', '');
       const channel = guild.channels.cache.get(channelId);
-      if (!channel) return interaction.reply({ content: '❌ لم يتم العثور على الروم.', ephemeral: true });
+      if (!channel) return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على الروم.', ephemeral: true });
 
       const rawLimit = interaction.fields.getTextInputValue('limit_input').trim();
       const limit = parseInt(rawLimit);
       if (isNaN(limit) || limit < 0 || limit > 99) {
-        return interaction.reply({ content: '❌ الرجاء إدخال رقم صحيح بين 0 و 99.', ephemeral: true });
+        return interaction.reply({ content: E.error + E.error + ' الرجاء إدخال رقم صحيح بين 0 و 99.', ephemeral: true });
       }
 
       try {
         await channel.setUserLimit(limit);
         return interaction.reply({
-          content: limit === 0 ? '✅ تم إلغاء الحد الأقصى للمستخدمين (مفتوح).' : `✅ تم ضبط الحد الأقصى إلى: **${limit}** عضو.`,
+          content: limit === 0 ? E.success + E.success + ' تم إلغاء الحد الأقصى للمستخدمين (مفتوح).' : `${E.success} تم ضبط الحد الأقصى إلى: **${limit}** عضو.`,
           ephemeral: true
         });
       } catch (err) {
-        return interaction.reply({ content: `❌ فشل تحديث العدد: ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} فشل تحديث العدد: ${err.message}`, ephemeral: true });
       }
     }
 
     if (customId.startsWith('tv_mdl_rename_')) {
       const channelId = customId.replace('tv_mdl_rename_', '');
       const channel = guild.channels.cache.get(channelId);
-      if (!channel) return interaction.reply({ content: '❌ لم يتم العثور على الروم.', ephemeral: true });
+      if (!channel) return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على الروم.', ephemeral: true });
 
       const newName = interaction.fields.getTextInputValue('rename_input').trim();
-      if (!newName) return interaction.reply({ content: '❌ لا يمكن أن يكون الاسم فارغاً.', ephemeral: true });
+      if (!newName) return interaction.reply({ content: E.error + E.error + ' لا يمكن أن يكون الاسم فارغاً.', ephemeral: true });
 
       try {
         await channel.setName(newName);
-        return interaction.reply({ content: `✅ تم تغيير اسم الروم الصوتي إلى: **${newName}**`, ephemeral: true });
+        return interaction.reply({ content: `${E.success} تم تغيير اسم الروم الصوتي إلى: **${newName}**`, ephemeral: true });
       } catch (err) {
-        return interaction.reply({ content: `❌ فشل تغيير الاسم (قد يكون هناك قيود معدل من ديسكورد): ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} فشل تغيير الاسم (قد يكون هناك قيود معدل من ديسكورد): ${err.message}`, ephemeral: true });
       }
     }
   }
@@ -263,31 +264,31 @@ async function handleTempVoiceModalOrSelect(interaction) {
     if (customId.startsWith('tv_sel_kick_')) {
       const channelId = customId.replace('tv_sel_kick_', '');
       const channel = guild.channels.cache.get(channelId);
-      if (!channel) return interaction.reply({ content: '❌ لم يتم العثور على الروم.', ephemeral: true });
+      if (!channel) return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على الروم.', ephemeral: true });
 
       const targetId = interaction.values[0];
       const targetMember = guild.members.cache.get(targetId);
 
       if (!targetMember || targetMember.voice.channelId !== channelId) {
-        return interaction.reply({ content: '❌ هذا العضو غير متواجد حالياً داخل رومك الصوتي.', ephemeral: true });
+        return interaction.reply({ content: E.error + E.error + ' هذا العضو غير متواجد حالياً داخل رومك الصوتي.', ephemeral: true });
       }
 
       try {
         await targetMember.voice.disconnect('طرده صاحب الروم المؤقت');
-        return interaction.reply({ content: `✅ تم طرد <@${targetId}> من الروم الصوتي بنجاح.`, ephemeral: true });
+        return interaction.reply({ content: `${E.success} تم طرد <@${targetId}> من الروم الصوتي بنجاح.`, ephemeral: true });
       } catch (err) {
-        return interaction.reply({ content: `❌ فشل طرد العضو: ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} فشل طرد العضو: ${err.message}`, ephemeral: true });
       }
     }
 
     if (customId.startsWith('tv_sel_transfer_')) {
       const channelId = customId.replace('tv_sel_transfer_', '');
       const channel = guild.channels.cache.get(channelId);
-      if (!channel) return interaction.reply({ content: '❌ لم يتم العثور على الروم.', ephemeral: true });
+      if (!channel) return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على الروم.', ephemeral: true });
 
       const targetId = interaction.values[0];
       if (targetId === interaction.user.id) {
-        return interaction.reply({ content: '❌ أنت المالك بالفعل!', ephemeral: true });
+        return interaction.reply({ content: E.error + E.error + ' أنت المالك بالفعل!', ephemeral: true });
       }
 
       try {
@@ -305,9 +306,9 @@ async function handleTempVoiceModalOrSelect(interaction) {
           Speak: true
         }).catch(() => {});
 
-        return interaction.reply({ content: `👑 تم نقل ملكية الروم الصوتي إلى <@${targetId}> بنجاح!`, ephemeral: true });
+        return interaction.reply({ content: `${E.trophy} تم نقل ملكية الروم الصوتي إلى <@${targetId}> بنجاح!`, ephemeral: true });
       } catch (err) {
-        return interaction.reply({ content: `❌ فشل نقل الملكية: ${err.message}`, ephemeral: true });
+        return interaction.reply({ content: `${E.error} فشل نقل الملكية: ${err.message}`, ephemeral: true });
       }
     }
   }

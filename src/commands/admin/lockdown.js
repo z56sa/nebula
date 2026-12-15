@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 
 module.exports = {
@@ -28,8 +29,8 @@ module.exports = {
 
     return interaction.editReply({
       content: lock
-        ? `🚨 تم تفعيل **وضع الطوارئ (Lockdown)** وقفل **${count}** روم عام.`
-        : `✅ تم إيقاف **وضع الطوارئ** وفتح **${count}** روم عام.`
+        ? `${E.warn} تم تفعيل **وضع الطوارئ (Lockdown)** وقفل **${count}** روم عام.`
+        : `${E.success} تم إيقاف **وضع الطوارئ** وفتح **${count}** روم عام.`
     });
   }
 };

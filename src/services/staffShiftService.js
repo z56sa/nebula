@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * @module staffShiftService
  * @description خلفية مراقبة ساعات الإدارة وتسجيل الخروج التلقائي بعد مدة معينة
@@ -18,7 +19,7 @@ class StaffShiftService {
         if (this.running) return;
         this.running = true;
         this._interval = setInterval(() => this._tick(), 60 * 1000);
-        console.log('[StaffShiftService] ✅ خدمة مراقبة شفتات الإدارة تعمل بنجاح (فحص كل دقيقة)');
+        console.log('[StaffShiftService] ' + E.success + E.success + ' خدمة مراقبة شفتات الإدارة تعمل بنجاح (فحص كل دقيقة)');
     }
 
     stop() {
@@ -59,12 +60,12 @@ class StaffShiftService {
                                 const { EmbedBuilder } = require('discord.js');
                                 const embed = new EmbedBuilder()
                                     .setColor('#ef4444')
-                                    .setTitle('⚠️ تسجيل خروج تلقائي (خروج من ديسكورد)')
+                                    .setTitle(E.warn + E.warn + ' تسجيل خروج تلقائي (خروج من ديسكورد)')
                                     .setDescription(`تم تسجيل خروج <@${user_id}> تلقائياً لأنه خرج من ديسكورد.`)
                                     .addFields(
-                                        { name: '👤 الإداري', value: `<@${user_id}>`, inline: true },
-                                        { name: '⏱️ المدة', value: `\`${durationStr}\``, inline: true },
-                                        { name: '⭐ النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
+                                        { name: E.user + E.user + ' الإداري', value: `<@${user_id}>`, inline: true },
+                                        { name: E.clock + E.clock + ' المدة', value: `\`${durationStr}\``, inline: true },
+                                        { name: E.star + E.star + ' النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
                                     )
                                     .setFooter({ text: 'نظام مراقبة نشاط الإدارة • Nebula' })
                                     .setTimestamp();
@@ -97,12 +98,12 @@ class StaffShiftService {
                         if (logChannel && logChannel.isTextBased()) {
                             const embed = new EmbedBuilder()
                                 .setColor('#e11d48')
-                                .setTitle('⏰ تسجيل خروج تلقائي (انتهاء الحد الأقصى للشفت)')
+                                .setTitle(E.clock + E.clock + ' تسجيل خروج تلقائي (انتهاء الحد الأقصى للشفت)')
                                 .setDescription(`تم تسجيل خروج الإداري <@${user_id}> تلقائياً بعد بلوغ الحد الأقصى للمدة المسموحة (${maxHours} ساعات متواصلة) لحفظ الساعات بدقة.`)
                                 .addFields(
-                                    { name: '👤 الإداري', value: `<@${user_id}>`, inline: true },
-                                    { name: '⏱️ المدة المحتسبة', value: `\`${durationStr}\``, inline: true },
-                                    { name: '⭐ النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
+                                    { name: E.user + E.user + ' الإداري', value: `<@${user_id}>`, inline: true },
+                                    { name: E.clock + E.clock + ' المدة المحتسبة', value: `\`${durationStr}\``, inline: true },
+                                    { name: E.star + E.star + ' النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
                                 )
                                 .setFooter({ text: 'نظام حماية ساعات الإدارة • Nebula' })
                                 .setTimestamp();
@@ -127,12 +128,12 @@ class StaffShiftService {
                         if (logChannel && logChannel.isTextBased()) {
                             const embed = new EmbedBuilder()
                                 .setColor('#f59e0b')
-                                .setTitle('💤 تسجيل خروج تلقائي (عدم تفاعل)')
+                                .setTitle(E.idle + E.idle + ' تسجيل خروج تلقائي (عدم تفاعل)')
                                 .setDescription(`تم تسجيل خروج الإداري <@${user_id}> تلقائياً لعدم التفاعل في الشات أو استلام التذاكر لمدة (${inactivityMins} دقيقة).`)
                                 .addFields(
-                                    { name: '👤 الإداري', value: `<@${user_id}>`, inline: true },
-                                    { name: '⏱️ المدة المحتسبة', value: `\`${durationStr}\``, inline: true },
-                                    { name: '⭐ النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
+                                    { name: E.user + E.user + ' الإداري', value: `<@${user_id}>`, inline: true },
+                                    { name: E.clock + E.clock + ' المدة المحتسبة', value: `\`${durationStr}\``, inline: true },
+                                    { name: E.star + E.star + ' النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
                                 )
                                 .setFooter({ text: 'نظام حماية ساعات الإدارة • Nebula' })
                                 .setTimestamp();
@@ -226,8 +227,8 @@ class StaffShiftService {
                                     const promoChannel = promoChannelId ? guild.channels.cache.get(promoChannelId) : null;
                                     const promoEmbed = new EmbedBuilder()
                                         .setColor('#10b981')
-                                        .setTitle('🎖️ ترقية تلقائية لإداري!')
-                                        .setDescription(`تهانينا للإداري <@${member.id}>! حصل على ترقية تلقائية إلى رتبة <@&${r.role_id}> (${r.rank_name || roleToAdd.name}) بعد بلوغ نقاطه **${staffMember.points}** نقطة 🚀`)
+                                        .setTitle(E.autoroles + E.autoroles + ' ترقية تلقائية لإداري!')
+                                        .setDescription(`تهانينا للإداري <@${member.id}>! حصل على ترقية تلقائية إلى رتبة <@&${r.role_id}> (${r.rank_name || roleToAdd.name}) بعد بلوغ نقاطه **${staffMember.points}** نقطة ${E.rocket}`)
                                         .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
                                         .setFooter({ text: 'Nebula Staff Auto-Promotion System' })
                                         .setTimestamp();
@@ -239,8 +240,8 @@ class StaffShiftService {
                                             embeds: [
                                                 new EmbedBuilder()
                                                     .setColor('#10b981')
-                                                    .setTitle(`🎖️ ترقية جديدة في سيرفر ${guild.name}!`)
-                                                    .setDescription(`مبارك! لقد تمت ترقيتك تلقائياً إلى رتبة **${r.rank_name || roleToAdd.name}** نظير تفاعلك وجهدك الإداري المتميز ببلوغ **${staffMember.points}** نقطة.\n\nاستمر في العطاء والتألق! 🌟`)
+                                                    .setTitle(`${E.autoroles} ترقية جديدة في سيرفر ${guild.name}!`)
+                                                    .setDescription(`مبارك! لقد تمت ترقيتك تلقائياً إلى رتبة **${r.rank_name || roleToAdd.name}** نظير تفاعلك وجهدك الإداري المتميز ببلوغ **${staffMember.points}** نقطة.\n\nاستمر في العطاء والتألق! ${E.star}`)
                                                     .setTimestamp()
                                             ]
                                         }).catch(() => {});

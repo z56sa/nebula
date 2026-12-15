@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t, normalizeLang, nativeName, LOCALES, SUPPORTED, ALIASES } = require('../../utils/lang');
@@ -91,8 +92,8 @@ module.exports = {
 
     if (!chosenLang) {
       const header = lang === 'AR'
-        ? '❌ يرجى اختيار لغة صحيحة بالرمز أو الاسم الأصلي:'
-        : '❌ Please specify a valid language by code or native name:';
+        ? E.error + E.error + ' يرجى اختيار لغة صحيحة بالرمز أو الاسم الأصلي:'
+        : E.error + E.error + ' Please specify a valid language by code or native name:';
       const list = LOCALES.map(l => `\`${l.code.toLowerCase()}\` ${l.native}`).join(' · ');
       return message.reply(header + '\n' + list);
     }

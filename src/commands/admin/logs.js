@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -6,15 +7,15 @@ const dictAdmin = require('../../lang/dict-admin');
 
 // 9 Category definitions (matches trimmed dashboard logs section: 32 logs)
 const LOG_CATEGORIES = {
-  members: { title: 'الأعضاء', icon: '🎯', color: '#5865F2', channelName: '🎯┃سجل-الأعضاء' },
-  roles: { title: 'الرتب', icon: '🎖️', color: '#9333ea', channelName: '🎖️┃سجل-الرتب' },
-  channels: { title: 'القنوات', icon: '📌', color: '#3b82f6', channelName: '📌┃سجل-القنوات' },
-  messages: { title: 'الرسائل', icon: '💬', color: '#10b981', channelName: '💬┃سجل-الرسائل' },
-  server: { title: 'السيرفر', icon: '⚙️', color: '#f59e0b', channelName: '⚙️┃سجل-السيرفر' },
-  emojis: { title: 'الإيموجي والستيكرز', icon: '😃', color: '#8b5cf6', channelName: '😃┃سجل-الإيموجي' },
-  invites: { title: 'الدعوات', icon: '🔗', color: '#06b6d4', channelName: '🔗┃سجل-الدعوات' },
-  voice: { title: 'الصوت', icon: '🎙️', color: '#ec4899', channelName: '🎙️┃سجل-الصوتيات' },
-  integrations: { title: 'التكاملات', icon: '🔌', color: '#6366f1', channelName: '🔌┃سجل-التكاملات' }
+  members: { title: 'الأعضاء', icon: E.target + E.target, color: '#5865F2', channelName: E.target + E.target + '┃سجل-الأعضاء' },
+  roles: { title: 'الرتب', icon: E.autoroles + E.autoroles, color: '#9333ea', channelName: E.autoroles + E.autoroles + '┃سجل-الرتب' },
+  channels: { title: 'القنوات', icon: E.pin + E.pin, color: '#3b82f6', channelName: E.pin + E.pin + '┃سجل-القنوات' },
+  messages: { title: 'الرسائل', icon: E.textchannels + E.textchannels, color: '#10b981', channelName: E.textchannels + E.textchannels + '┃سجل-الرسائل' },
+  server: { title: 'السيرفر', icon: E.general + E.general, color: '#f59e0b', channelName: E.general + E.general + '┃سجل-السيرفر' },
+  emojis: { title: 'الإيموجي والستيكرز', icon: E.fun + E.fun, color: '#8b5cf6', channelName: E.fun + E.fun + '┃سجل-الإيموجي' },
+  invites: { title: 'الدعوات', icon: E.invite + E.invite, color: '#06b6d4', channelName: E.invite + E.invite + '┃سجل-الدعوات' },
+  voice: { title: 'الصوت', icon: E.voice + E.voice, color: '#ec4899', channelName: E.voice + E.voice + '┃سجل-الصوتيات' },
+  integrations: { title: 'التكاملات', icon: E.general + E.general, color: '#6366f1', channelName: E.general + E.general + '┃سجل-التكاملات' }
 };
 
 // Event id prefixes per category (must match dashboard LOG_CATEGORIES ids)
@@ -33,12 +34,12 @@ const CATEGORY_EVENT_PREFIXES = {
 // Detailed mode: extra channels for the busiest categories
 const DETAILED_SUBCHANNELS = {
   members: [
-    { name: '🪓┃سجل-الحظر-والطرد', prefixes: ['member_ban', 'member_unban', 'member_kick', 'member_timeout'] },
-    { name: '📥┃سجل-الدخول-والخروج', prefixes: ['member_join', 'member_leave', 'member_nick_change'] }
+    { name: E.ban + E.ban + '┃سجل-الحظر-والطرد', prefixes: ['member_ban', 'member_unban', 'member_kick', 'member_timeout'] },
+    { name: E.mail + E.mail + '┃سجل-الدخول-والخروج', prefixes: ['member_join', 'member_leave', 'member_nick_change'] }
   ],
   messages: [
-    { name: '🗑️┃سجل-حذف-الرسائل', prefixes: ['msg_delete', 'msg_purge'] },
-    { name: '✏️┃سجل-تعديل-الرسائل', prefixes: ['msg_update'] }
+    { name: E.trash + E.trash + '┃سجل-حذف-الرسائل', prefixes: ['msg_delete', 'msg_purge'] },
+    { name: E.edit + E.edit + '┃سجل-تعديل-الرسائل', prefixes: ['msg_update'] }
   ]
 };
 
@@ -170,7 +171,7 @@ function buildStatusEmbed(guild, logsConfig, settings, lang) {
     const chId = settings['log_channel_' + k];
     const chStr = chId ? `<#${chId}>` : '`—`';
     const anyEnabled = Object.keys(logsConfig).some(id => logsConfig[id] && logsConfig[id].enabled && categoryMatchesEvent(k, id));
-    return `${cat.icon} ${t(lang, 'admin.logs.cat.' + k)} — ${chStr} ${anyEnabled ? '✅' : '⬜'}`;
+    return `${cat.icon} ${t(lang, 'admin.logs.cat.' + k)} — ${chStr} ${anyEnabled ? E.success + E.success : E.offline + E.offline}`;
   });
   embed.addFields({ name: t(lang, 'admin.logs.f_channels'), value: catLines.join('\n').slice(0, 1024) || '—' });
   embed.setFooter({ text: t(lang, 'admin.logs.footer') }).setTimestamp();
@@ -264,8 +265,8 @@ module.exports = {
 
             .setRequired(true)
             .addChoices(
-              { name: '✅ Enable', value: 'on' },
-              { name: '❌ Disable', value: 'off' }
+              { name: E.success + E.success + ' Enable', value: 'on' },
+              { name: E.error + E.error + ' Disable', value: 'off' }
             )
         )
     )

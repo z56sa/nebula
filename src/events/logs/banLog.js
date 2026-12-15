@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
 
@@ -15,13 +16,13 @@ module.exports = [
         if (entry && entry.target?.id === user.id) { executor = entry.executor; reason = entry.reason; }
       } catch (e) {}
       await sendServerLog(guild, 'member_ban', 'members', {
-        title: '🪓 حظر عضو',
+        title: E.ban + E.ban + ' حظر عضو',
         desc: `**${user.tag}** تم حظره من السيرفر`,
         fields: [
-          { name: '👤 العضو', value: `${user.tag}`, inline: true },
-          { name: '🆔 الأيدي', value: user.id, inline: true },
-          { name: '👮 المنفذ', value: executor ? `<@${executor.id}>` : 'غير معروف', inline: true },
-          { name: '📝 السبب', value: reason || 'لا يوجد سبب', inline: false }
+          { name: E.user + E.user + ' العضو', value: `${user.tag}`, inline: true },
+          { name: E.user + E.user + ' الأيدي', value: user.id, inline: true },
+          { name: E.moderation + E.moderation + ' المنفذ', value: executor ? `<@${executor.id}>` : 'غير معروف', inline: true },
+          { name: E.applications + E.applications + ' السبب', value: reason || 'لا يوجد سبب', inline: false }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
       });
@@ -40,12 +41,12 @@ module.exports = [
         if (entry && entry.target?.id === user.id) executor = entry.executor;
       } catch (e) {}
       await sendServerLog(guild, 'member_unban', 'members', {
-        title: '🔓 فك حظر عضو',
+        title: E.unlock + E.unlock + ' فك حظر عضو',
         desc: `**${user.tag}** تم فك حظره`,
         fields: [
-          { name: '👤 العضو', value: `${user.tag}`, inline: true },
-          { name: '🆔 الأيدي', value: user.id, inline: true },
-          { name: '👮 المنفذ', value: executor ? `<@${executor.id}>` : 'غير معروف', inline: true }
+          { name: E.user + E.user + ' العضو', value: `${user.tag}`, inline: true },
+          { name: E.user + E.user + ' الأيدي', value: user.id, inline: true },
+          { name: E.moderation + E.moderation + ' المنفذ', value: executor ? `<@${executor.id}>` : 'غير معروف', inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
       });

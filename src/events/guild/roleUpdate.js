@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { AuditLogEvent, PermissionFlagsBits } = require('discord.js');
 const antiNuke = require('../../utils/antiNuke');
 const db = require('../../database');
@@ -29,7 +30,7 @@ module.exports = {
           await newRole.setPermissions(oldRole.permissions).catch(() => {});
           const logId = settings.antinuke_alert_channel || settings.antiraid_log_channel || settings.log_channel;
           const ch = logId ? newRole.guild.channels.cache.get(logId) : null;
-          if (ch && ch.isTextBased()) ch.send(`🚨 **محاولة خطيرة:** تم منع منح صلاحيات حساسة وإدارية لرتبة \`@everyone\` وإرجاعها فوراً.`).catch(() => {});
+          if (ch && ch.isTextBased()) ch.send(`${E.warn} **محاولة خطيرة:** تم منع منح صلاحيات حساسة وإدارية لرتبة \`@everyone\` وإرجاعها فوراً.`).catch(() => {});
         }
       } else {
         const hadAdmin = oldRole.permissions.has(PermissionFlagsBits.Administrator);
@@ -38,7 +39,7 @@ module.exports = {
           await newRole.setPermissions(oldRole.permissions).catch(() => {});
           const logId = settings.antinuke_alert_channel || settings.log_channel;
           const ch = logId ? newRole.guild.channels.cache.get(logId) : null;
-          if (ch && ch.isTextBased()) ch.send(`⚠️ تم منع منح صلاحية الإدارة لرتبة **${newRole.name}** (حماية الصلاحيات الخطرة).`).catch(() => {});
+          if (ch && ch.isTextBased()) ch.send(`${E.warn} تم منع منح صلاحية الإدارة لرتبة **${newRole.name}** (حماية الصلاحيات الخطرة).`).catch(() => {});
         }
       }
     } catch {}

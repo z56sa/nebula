@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { orbitCoinAttachment } = require('../../utils/coinImage');
 const db = require('../../database');
@@ -9,7 +10,7 @@ module.exports = {
   aliases: ['بنك'],
   data: new SlashCommandBuilder()
     .setName('bank')
-    .setDescription('نظام البنك 🏦')
+    .setDescription('نظام البنك ' + E.bank + E.bank)
     .addSubcommand(sub => sub.setName('balance').setDescription('عرض رصيد المحفظة والبنك'))
     .addSubcommand(sub => sub.setName('deposit').setDescription('إيداع في البنك')
       .addStringOption(opt => opt.setName('amount').setDescription('المبلغ أو "all"').setRequired(true)))

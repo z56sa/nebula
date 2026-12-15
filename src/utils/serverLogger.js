@@ -1,3 +1,4 @@
+const E = require('./emojis');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../database');
 const { isEnabled } = require('./isEnabled');
@@ -75,19 +76,19 @@ async function sendServerLog(guild, eventId, catKey, embedData = {}, opts = {}) 
         if (!targetChannelId) {
             // Find in categorized channels
             const catChannelNameMap = {
-                members: '🎯┃سجل-الأعضاء',
-                roles: '🎖️┃سجل-الرتب',
-                channels: '📌┃سجل-القنوات',
-                messages: '💬┃سجل-الرسائل',
-                voice: '🎙️┃سجل-الصوتيات',
-                moderation: '🛡️┃سجل-الإشراف',
-                server: '⚙️┃سجل-السيرفر',
-                invites: '🔗┃سجل-الدعوات',
-                emojis: '😃┃سجل-الإيموجي',
-                events: '📅┃سجل-الفعاليات',
-                integrations: '🔌┃سجل-التكاملات',
-                automod: '🤖┃سجل-الرقابة',
-                stage: '📢┃سجل-المنصة'
+                members: E.target + E.target + '┃سجل-الأعضاء',
+                roles: E.autoroles + E.autoroles + '┃سجل-الرتب',
+                channels: E.pin + E.pin + '┃سجل-القنوات',
+                messages: E.textchannels + E.textchannels + '┃سجل-الرسائل',
+                voice: E.voice + E.voice + '┃سجل-الصوتيات',
+                moderation: E.shield + E.shield + '┃سجل-الإشراف',
+                server: E.general + E.general + '┃سجل-السيرفر',
+                invites: E.invite + E.invite + '┃سجل-الدعوات',
+                emojis: E.fun + E.fun + '┃سجل-الإيموجي',
+                events: E.calendar + E.calendar + '┃سجل-الفعاليات',
+                integrations: E.general + E.general + '┃سجل-التكاملات',
+                automod: E.bot + E.bot + '┃سجل-الرقابة',
+                stage: E.megaphone + E.megaphone + '┃سجل-المنصة'
             };
             const matchName = catChannelNameMap[catKey];
             if (matchName) {
@@ -156,7 +157,7 @@ async function sendServerLog(guild, eventId, catKey, embedData = {}, opts = {}) 
         }
 
         await targetChannel.send(sendOptions).catch((err) => {
-            console.error(`[SERVER LOGS] ❌ Failed to send log [${eventId}] to channel #${targetChannel.name} (${targetChannel.id}):`, err.message);
+            console.error(`[SERVER LOGS] ${E.error} Failed to send log [${eventId}] to channel #${targetChannel.name} (${targetChannel.id}):`, err.message);
         });
     } catch(err) {
         console.error('[SERVER LOGS] Error dispatching log event [' + eventId + ']:', err);

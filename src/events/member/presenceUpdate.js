@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { isEnabled } = require('../../utils/isEnabled');
@@ -37,13 +38,13 @@ module.exports = {
           if (logChannel && logChannel.isTextBased()) {
             const autoLogoutEmbed = new EmbedBuilder()
               .setColor(isAfk ? '#f59e0b' : '#ef4444')
-              .setTitle(isAfk ? '🌙 تسجيل خروج تلقائي (Auto Logout - خامل / AFK)' : '⚠️ تسجيل خروج تلقائي (Auto Logout - غير متصل)')
+              .setTitle(isAfk ? E.dnd + E.dnd + ' تسجيل خروج تلقائي (Auto Logout - خامل / AFK)' : E.warn + E.warn + ' تسجيل خروج تلقائي (Auto Logout - غير متصل)')
               .setDescription(`تم تسجيل خروج <@${userId}> تلقائياً بسبب (${isAfk ? 'الخمول وعدم التفاعل / AFK' : 'الخروج من ديسكورد'}) لضمان دقة ساعات العمل.`)
               .addFields(
-                { name: '👤 الإداري', value: `<@${userId}>`, inline: true },
-                { name: '⏱️ مدة التواجد الفعلي', value: `\`${durationStr}\``, inline: true },
-                { name: '⭐ النقاط المحتسبة', value: `+${result.pointsEarned} نقطة`, inline: true },
-                { name: '📌 السبب', value: isAfk ? 'خامل / وضع الـ AFK (Idle)' : 'خروج من الديسكورد (Offline / Invisible)', inline: false }
+                { name: E.user + E.user + ' الإداري', value: `<@${userId}>`, inline: true },
+                { name: E.clock + E.clock + ' مدة التواجد الفعلي', value: `\`${durationStr}\``, inline: true },
+                { name: E.star + E.star + ' النقاط المحتسبة', value: `+${result.pointsEarned} نقطة`, inline: true },
+                { name: E.pin + E.pin + ' السبب', value: isAfk ? 'خامل / وضع الـ AFK (Idle)' : 'خروج من الديسكورد (Offline / Invisible)', inline: false }
               )
               .setFooter({ text: 'نظام مراقبة نشاط الإدارة الذكي • Nebula' })
               .setTimestamp();

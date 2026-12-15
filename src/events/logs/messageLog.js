@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const db = require('../../database');
 const { AuditLogEvent } = require('discord.js');
@@ -119,17 +120,17 @@ module.exports = [
       }
 
       const fields = [
-        { name: '👤 الكاتب', value: authorValue, inline: true },
-        { name: '📌 القناة', value: `<#${message.channelId}>`, inline: true }
+        { name: E.user + E.user + ' الكاتب', value: authorValue, inline: true },
+        { name: E.pin + E.pin + ' القناة', value: `<#${message.channelId}>`, inline: true }
       ];
 
       // حقل: من حذف الرسالة؟
       if (deletedBy) {
-        fields.push({ name: '🗑️ حُذفت بواسطة', value: `<@${deletedBy.id}> (${deletedBy.tag || deletedBy.username})`, inline: true });
+        fields.push({ name: E.trash + E.trash + ' حُذفت بواسطة', value: `<@${deletedBy.id}> (${deletedBy.tag || deletedBy.username})`, inline: true });
       } else if (selfDeleted && authorId) {
-        fields.push({ name: '🗑️ حُذفت بواسطة', value: `<@${authorId}> *(حذف ذاتي)*`, inline: true });
+        fields.push({ name: E.trash + E.trash + ' حُذفت بواسطة', value: `<@${authorId}> *(حذف ذاتي)*`, inline: true });
       } else {
-        fields.push({ name: '🗑️ حُذفت بواسطة', value: '*غير معروف*', inline: true });
+        fields.push({ name: E.trash + E.trash + ' حُذفت بواسطة', value: '*غير معروف*', inline: true });
       }
 
       // ── معالجة الصورة المرفقة ──
@@ -140,19 +141,19 @@ module.exports = [
       // المحتوى: نص أو إشارة لصورة
       const hasAnyImage = !!liveImageAtt || !!imageAtt;
       fields.push({
-        name: '📝 المحتوى',
+        name: E.applications + E.applications + ' المحتوى',
         value: content ? (content.length > 1000 ? content.slice(0, 1000) + '...' : content) : (hasAnyImage ? '*[صورة مرفقة]*' : '*[لا يوجد محتوى مسجل]*'),
         inline: false
       });
 
       if (liveImageAtt) {
         // إشارة اسم الملف في المحتوى كمعلومة إضافية
-        fields.push({ name: '📎 اسم الملف', value: `\`${liveImageAtt.name || 'image'}\``, inline: true });
+        fields.push({ name: E.invite + E.invite + ' اسم الملف', value: `\`${liveImageAtt.name || 'image'}\``, inline: true });
       }
 
       const eventId = 'msg_delete';
       await sendServerLog(guild, eventId, 'messages', {
-        title: hasAnyImage ? '🖼️ حذف صورة' : '🗑️ حذف رسالة',
+        title: hasAnyImage ? E.avatar + E.avatar + ' حذف صورة' : E.trash + E.trash + ' حذف رسالة',
         desc: `تم حذف رسالة في <#${message.channelId}>`,
         fields,
         // نضع الصورة فقط إذا كانت من Discord مباشرة (رابط حي غير منتهي الصلاحية)
@@ -182,14 +183,14 @@ module.exports = [
       const authorAvatar = newMessage.author?.displayAvatarURL({ dynamic: true }) || cached?.author?.avatarURL || null;
 
       await sendServerLog(newMessage.guild, 'msg_update', 'messages', {
-        title: '✏️ تعديل رسالة',
+        title: E.edit + E.edit + ' تعديل رسالة',
         desc: `تم تعديل رسالة في <#${newMessage.channelId}>`,
         fields: [
-          { name: '👤 الكاتب', value: authorText, inline: true },
-          { name: '📌 القناة', value: `<#${newMessage.channelId}>`, inline: true },
-          { name: '📝 قبل', value: oldContent.slice(0, 500) || '*[لا يوجد]*', inline: false },
-          { name: '📝 بعد', value: newContent.slice(0, 500) || '*[لا يوجد]*', inline: false },
-          { name: '🔗 الرابط', value: `[اضغط هنا](${newMessage.url})`, inline: true }
+          { name: E.user + E.user + ' الكاتب', value: authorText, inline: true },
+          { name: E.pin + E.pin + ' القناة', value: `<#${newMessage.channelId}>`, inline: true },
+          { name: E.applications + E.applications + ' قبل', value: oldContent.slice(0, 500) || '*[لا يوجد]*', inline: false },
+          { name: E.applications + E.applications + ' بعد', value: newContent.slice(0, 500) || '*[لا يوجد]*', inline: false },
+          { name: E.invite + E.invite + ' الرابط', value: `[اضغط هنا](${newMessage.url})`, inline: true }
         ],
         thumbnail: authorAvatar
       });
@@ -208,12 +209,12 @@ module.exports = [
         if (entry?.executor) actor = { id: entry.executor.id, tag: entry.executor.tag || entry.executor.username, reason: entry.reason || null };
       } catch {}
       await sendServerLog(channel.guild, 'msg_purge', 'messages', {
-        title: 'ℹ️ حذف رسائل جماعي',
+        title: E.info + E.info + ' حذف رسائل جماعي',
         desc: `تم حذف **${messages.size}** رسالة دفعة واحدة`,
         actor,
         fields: [
-          { name: '📌 القناة', value: `<#${channel.id}>`, inline: true },
-          { name: '🔢 عدد الرسائل المحذوفة', value: `${messages.size}`, inline: true }
+          { name: E.pin + E.pin + ' القناة', value: `<#${channel.id}>`, inline: true },
+          { name: E.logs + E.logs + ' عدد الرسائل المحذوفة', value: `${messages.size}`, inline: true }
         ]
       });
     }
@@ -233,7 +234,7 @@ module.exports = [
           title: isPin ? 'تثبيت رسالة' : 'إلغاء تثبيت رسالة',
           desc: `${isPin ? 'تم تثبيت رسالة' : 'تم إلغاء تثبيت رسالة'} في <#${channel.id}>`,
           actor,
-          fields: [{ name: '📌 القناة', value: `<#${channel.id}>`, inline: true }]
+          fields: [{ name: E.pin + E.pin + ' القناة', value: `<#${channel.id}>`, inline: true }]
         });
       } catch {}
     }

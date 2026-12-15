@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -62,8 +63,8 @@ module.exports = {
 
       return interaction.reply({
         content: enabled
-          ? '🛡️ **تم تفعيل درع الحماية من التخريب (Anti-Nuke) بنجاح.** السيرفر محمي الآن من أي محاولات تخريب أو تصفية.'
-          : '⚠️ **تم تعطيل درع الحماية من التخريب (Anti-Nuke).**'
+          ? E.shield + E.shield + ' **تم تفعيل درع الحماية من التخريب (Anti-Nuke) بنجاح.** السيرفر محمي الآن من أي محاولات تخريب أو تصفية.'
+          : E.warn + E.warn + ' **تم تعطيل درع الحماية من التخريب (Anti-Nuke).**'
       });
     }
 
@@ -80,7 +81,7 @@ module.exports = {
       };
 
       return interaction.reply({
-        content: `⚖️ **تم ضبط عقوبة Anti-Nuke التلقائية إلى:** \`${labels[action] || action}\`.`
+        content: `${E.shield} **تم ضبط عقوبة Anti-Nuke التلقائية إلى:** \`${labels[action] || action}\`.`
       });
     }
 
@@ -97,7 +98,7 @@ module.exports = {
 
       const updated = db.getGuildSettings(guildId) || {};
       return interaction.reply({
-        content: `⚙️ **تم تحديث حدود الإجراءات الإدارية المسموحة خلال دقيقة:**\n• الحظر: \`${updated.antinuke_ban_limit || 3}\`\n• الطرد: \`${updated.antinuke_kick_limit || 3}\`\n• القنوات: \`${updated.antinuke_channel_limit || 3}\`\n• الرتب: \`${updated.antinuke_role_limit || 3}\``
+        content: `${E.general} **تم تحديث حدود الإجراءات الإدارية المسموحة خلال دقيقة:**\n• الحظر: \`${updated.antinuke_ban_limit || 3}\`\n• الطرد: \`${updated.antinuke_kick_limit || 3}\`\n• القنوات: \`${updated.antinuke_channel_limit || 3}\`\n• الرتب: \`${updated.antinuke_role_limit || 3}\``
       });
     }
 
@@ -115,9 +116,9 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(active ? '#2ECC71' : '#E74C3C')
-        .setTitle('🛡️ إعدادات نظام مكافحة التخريب (Anti-Nuke Settings)')
+        .setTitle(E.shield + E.shield + ' إعدادات نظام مكافحة التخريب (Anti-Nuke Settings)')
         .addFields(
-          { name: 'الحالة العامة', value: active ? '🟢 مفعل ونشط' : '🔴 معطل', inline: true },
+          { name: 'الحالة العامة', value: active ? E.online + E.online + ' مفعل ونشط' : E.dnd + E.dnd + ' معطل', inline: true },
           { name: 'العقوبة المحددة', value: `\`${labels[s.antinuke_punishment] || s.antinuke_punishment || 'سحب الرتب'}\``, inline: true },
           { name: 'قناة سجلات الطوارئ', value: s.antinuke_alert_channel ? `<#${s.antinuke_alert_channel}>` : 'غير محددة', inline: true },
           {
@@ -145,33 +146,33 @@ module.exports = {
     if (sub === 'on' || sub === 'enable' || sub === 'تفعيل') {
       db.updateGuildSetting(guildId, 'antinuke_enabled', 1);
       db.updateGuildSetting(guildId, 'anti_nuke_enabled', 1);
-      return message.reply('🛡️ **تم تفعيل درع الحماية من التخريب (Anti-Nuke) بنجاح.**');
+      return message.reply(E.shield + E.shield + ' **تم تفعيل درع الحماية من التخريب (Anti-Nuke) بنجاح.**');
     }
 
     if (sub === 'off' || sub === 'disable' || sub === 'تعطيل') {
       db.updateGuildSetting(guildId, 'antinuke_enabled', 0);
       db.updateGuildSetting(guildId, 'anti_nuke_enabled', 0);
-      return message.reply('⚠️ **تم تعطيل درع الحماية من التخريب (Anti-Nuke).**');
+      return message.reply(E.warn + E.warn + ' **تم تعطيل درع الحماية من التخريب (Anti-Nuke).**');
     }
 
     if (sub === 'punish' || sub === 'punishment' || sub === 'عقوبة') {
       const choice = (args[1] || '').toLowerCase();
       const valid = ['strip_roles', 'ban', 'kick', 'timeout', 'jail'];
       if (!valid.includes(choice)) {
-        return message.reply('❌ يرجى اختيار نوع عقوبة صحيح: `strip_roles`, `ban`, `kick`, `timeout`, `jail`\nمثال: `#anti-nuke punish ban`');
+        return message.reply(E.error + E.error + ' يرجى اختيار نوع عقوبة صحيح: `strip_roles`, `ban`, `kick`, `timeout`, `jail`\nمثال: `#anti-nuke punish ban`');
       }
       db.updateGuildSetting(guildId, 'antinuke_punishment', choice);
-      return message.reply(`⚖️ تم تحديد العقوبة إلى: \`${choice}\`.`);
+      return message.reply(`${E.shield} تم تحديد العقوبة إلى: \`${choice}\`.`);
     }
 
     // Default status
     const s = db.getGuildSettings(guildId) || {};
     const active = isEnabled(s.anti_nuke_enabled, isEnabled(s.antinuke_enabled, false));
     return message.reply(
-      `🛡️ **حالة Anti-Nuke:** ${active ? '🟢 مفعل' : '🔴 معطل'}\n` +
-      `⚖️ **العقوبة:** \`${s.antinuke_punishment || 'strip_roles'}\`\n` +
-      `📊 **الحدود:** حظر (${s.antinuke_ban_limit || 3}) | طرد (${s.antinuke_kick_limit || 3}) | قنوات (${s.antinuke_channel_limit || 3}) | رتب (${s.antinuke_role_limit || 3})\n` +
-      `💡 الأوامر: \`#anti-nuke on\` | \`#anti-nuke off\` | \`#anti-nuke punish <action>\``
+      `${E.shield} **حالة Anti-Nuke:** ${active ? E.online + E.online + ' مفعل' : E.dnd + E.dnd + ' معطل'}\n` +
+      `${E.shield} **العقوبة:** \`${s.antinuke_punishment || 'strip_roles'}\`\n` +
+      `${E.stats} **الحدود:** حظر (${s.antinuke_ban_limit || 3}) | طرد (${s.antinuke_kick_limit || 3}) | قنوات (${s.antinuke_channel_limit || 3}) | رتب (${s.antinuke_role_limit || 3})\n` +
+      `${E.suggestions} الأوامر: \`#anti-nuke on\` | \`#anti-nuke off\` | \`#anti-nuke punish <action>\``
     );
   }
 };

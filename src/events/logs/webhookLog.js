@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
 
@@ -13,17 +14,17 @@ module.exports = {
       if (!entry) return;
       
       let eventId, title;
-      if (entry.action === AuditLogEvent.WebhookCreate) { eventId = 'webhook_create'; title = 'ℹ️ إنشاء ويب هوك'; }
-      else if (entry.action === AuditLogEvent.WebhookDelete) { eventId = 'webhook_delete'; title = '🗑️ حذف ويب هوك'; }
-      else if (entry.action === AuditLogEvent.WebhookUpdate) { eventId = 'webhook_update'; title = '✏️ تعديل ويب هوك'; }
+      if (entry.action === AuditLogEvent.WebhookCreate) { eventId = 'webhook_create'; title = E.info + E.info + ' إنشاء ويب هوك'; }
+      else if (entry.action === AuditLogEvent.WebhookDelete) { eventId = 'webhook_delete'; title = E.trash + E.trash + ' حذف ويب هوك'; }
+      else if (entry.action === AuditLogEvent.WebhookUpdate) { eventId = 'webhook_update'; title = E.edit + E.edit + ' تعديل ويب هوك'; }
       else return;
 
       await sendServerLog(guild, eventId, 'integrations', {
         title,
         desc: `${title} في <#${channel.id}>`,
         fields: [
-          { name: '📌 القناة', value: `<#${channel.id}>`, inline: true },
-          { name: '👮 المنفذ', value: entry.executor ? `<@${entry.executor.id}>` : 'غير معروف', inline: true }
+          { name: E.pin + E.pin + ' القناة', value: `<#${channel.id}>`, inline: true },
+          { name: E.moderation + E.moderation + ' المنفذ', value: entry.executor ? `<@${entry.executor.id}>` : 'غير معروف', inline: true }
         ]
       });
     } catch (e) {}

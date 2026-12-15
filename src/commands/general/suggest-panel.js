@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const {
     SlashCommandBuilder,
     PermissionFlagsBits,
@@ -19,7 +20,7 @@ const EMOJI = {
     up: '<:1549579708025540658:1578724278029918330>',
     accept: '<:1549579886220419172:1578726491985019042>',
     reject: '<:1549579543105372200:1578740532648087633>',
-    review: '🔍',
+    review: E.search + E.search,
     panel: '<:1549579552299155497:1579117332213670061>'
 };
 
@@ -27,7 +28,7 @@ function buildProgressBar(up, down, length = 10) {
     const total = up + down;
     const ratio = total === 0 ? 0 : up / total;
     const filled = Math.round(ratio * length);
-    return `${'🟩'.repeat(filled)}${'⬛'.repeat(length - filled)} ${Math.round(ratio * 100)}%`;
+    return `${E.online + E.online.repeat(filled)}${E.offline + E.offline.repeat(length - filled)} ${Math.round(ratio * 100)}%`;
 }
 
 module.exports = {
@@ -62,7 +63,7 @@ module.exports = {
         );
 
         const panelMsg = await interaction.channel.send({ embeds: [panelEmbed], components: [panelRow] });
-        await interaction.reply({ content: '✅ تم إرسال لوحة الاقتراحات بنجاح.', ephemeral: true });
+        await interaction.reply({ content: E.success + E.success + ' تم إرسال لوحة الاقتراحات بنجاح.', ephemeral: true });
 
         const panelCollector = panelMsg.createMessageComponentCollector({ time: 30 * 24 * 60 * 60 * 1000 });
 
@@ -139,7 +140,7 @@ module.exports = {
             ];
 
             const sent = await targetChannel.send({ embeds: [renderEmbed()], components: renderRows() });
-            await submitted.reply({ content: '✅ تم إرسال اقتراحك بنجاح!', ephemeral: true });
+            await submitted.reply({ content: E.success + E.success + ' تم إرسال اقتراحك بنجاح!', ephemeral: true });
 
             const voteCollector = sent.createMessageComponentCollector({ time: 7 * 24 * 60 * 60 * 1000 });
             voteCollector.on('collect', async i => {
@@ -154,7 +155,7 @@ module.exports = {
                     return i.update({ embeds: [renderEmbed()], components: renderRows() });
                 }
                 if (!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-                    return i.reply({ content: '❌ هذا الإجراء متاح للإدارة فقط.', ephemeral: true });
+                    return i.reply({ content: E.error + E.error + ' هذا الإجراء متاح للإدارة فقط.', ephemeral: true });
                 }
 
                 if (i.customId === 'sp_accept') {

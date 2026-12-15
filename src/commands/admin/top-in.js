@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -94,7 +95,7 @@ module.exports = {
         });
       }
 
-      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+      const medals = [E.trophy + E.trophy, E.trophy + E.trophy, E.trophy + E.trophy, '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
       const lines = list.map((s, i) => {
         const hours = Math.floor((s.shift_seconds || 0) / 3600);
         const mins = Math.floor(((s.shift_seconds || 0) % 3600) / 60);
@@ -127,7 +128,7 @@ module.exports = {
         });
       }
 
-      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+      const medals = [E.trophy + E.trophy, E.trophy + E.trophy, E.trophy + E.trophy, '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
       const lines = list.map((s, i) => {
         const hours = Math.floor((s.shift_seconds || 0) / 3600);
         return t(lang, 'admin.topin.points_row', {

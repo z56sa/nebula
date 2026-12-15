@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
 
 function buildProgressBar(up, down, length = 10) {
@@ -6,7 +7,7 @@ function buildProgressBar(up, down, length = 10) {
     const filled = Math.round(ratio * length);
     const empty = length - filled;
     const percent = Math.round(ratio * 100);
-    return `${'🟩'.repeat(filled)}${'⬛'.repeat(empty)} ${percent}%`;
+    return `${E.online + E.online.repeat(filled)}${E.offline + E.offline.repeat(empty)} ${percent}%`;
 }
 
 const EMOJI = {
@@ -18,7 +19,7 @@ const EMOJI = {
     up: '<:1549579708025540658:1578724278029918330>',
     accept: '<:1549579886220419172:1578726491985019042>',
     reject: '<:1549579543105372200:1578740532648087633>',
-    review: '🔍'
+    review: E.search + E.search
 };
 
 function buildEmbed({ userId, username, ts, shortId, title, idea, statusText, color, up, down }) {
@@ -153,7 +154,7 @@ module.exports = {
             }
 
             if (!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-                return i.reply({ content: '❌ هذا الإجراء متاح للإدارة فقط.', ephemeral: true });
+                return i.reply({ content: E.error + E.error + ' هذا الإجراء متاح للإدارة فقط.', ephemeral: true });
             }
 
             if (i.customId === 'suggest_accept') {

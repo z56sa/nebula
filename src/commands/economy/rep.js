@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
@@ -42,17 +43,17 @@ module.exports = {
 
         if (sub === 'give') {
             if (target.id === interaction.user.id) {
-                return interaction.reply({ content: '❌ لا يمكنك منح نقطة سمعة لنفسك.', ephemeral: true });
+                return interaction.reply({ content: E.error + E.error + ' لا يمكنك منح نقطة سمعة لنفسك.', ephemeral: true });
             }
             if (target.bot) {
-                return interaction.reply({ content: '❌ لا يمكنك منح نقطة سمعة لبوت.', ephemeral: true });
+                return interaction.reply({ content: E.error + E.error + ' لا يمكنك منح نقطة سمعة لبوت.', ephemeral: true });
             }
 
             const lastUsed = db.cooldowns[interaction.user.id] || 0;
             const now = Date.now();
             if (now - lastUsed < COOLDOWN_MS) {
                 const remainingHours = Math.ceil((COOLDOWN_MS - (now - lastUsed)) / (60 * 60 * 1000));
-                return interaction.reply({ content: `⏳ يمكنك منح نقطة سمعة جديدة بعد **${remainingHours} ساعة**.`, ephemeral: true });
+                return interaction.reply({ content: `${E.timeout} يمكنك منح نقطة سمعة جديدة بعد **${remainingHours} ساعة**.`, ephemeral: true });
             }
 
             db.scores[target.id] = (db.scores[target.id] || 0) + 1;
@@ -61,8 +62,8 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x10b981)
-                .setTitle('⭐ تم منح نقطة سمعة!')
-                .setDescription(`منح <@${interaction.user.id}> نقطة سمعة إلى <@${target.id}>.\nالرصيد الحالي: **${db.scores[target.id]}** ⭐`)
+                .setTitle(E.star + E.star + ' تم منح نقطة سمعة!')
+                .setDescription(`منح <@${interaction.user.id}> نقطة سمعة إلى <@${target.id}>.\nالرصيد الحالي: **${db.scores[target.id]}** ${E.star}`)
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -72,8 +73,8 @@ module.exports = {
             const score = db.scores[target.id] || 0;
             const embed = new EmbedBuilder()
                 .setColor(0x3b82f6)
-                .setTitle(`⭐ سمعة ${target.username}`)
-                .setDescription(`إجمالي نقاط السمعة: **${score}** ⭐`)
+                .setTitle(`${E.star} سمعة ${target.username}`)
+                .setDescription(`إجمالي نقاط السمعة: **${score}** ${E.star}`)
                 .setThumbnail(target.displayAvatarURL());
 
             return interaction.reply({ embeds: [embed] });

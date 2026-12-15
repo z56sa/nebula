@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * @module reminderService
  * @description فحص دوري (كل 15 ثانية) للتذكيرات الشخصية المستحقة وإرسالها
@@ -18,7 +19,7 @@ class ReminderService {
     this.running = true;
     this._tick().catch(() => {});
     this._interval = setInterval(() => this._tick().catch(() => {}), 15 * 1000);
-    console.log('[ReminderService] ✅ خدمة التذكيرات تعمل (فحص كل 15 ثانية)');
+    console.log('[ReminderService] ' + E.success + E.success + ' خدمة التذكيرات تعمل (فحص كل 15 ثانية)');
   }
 
   stop() {

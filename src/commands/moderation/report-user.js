@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { submitTrustReport } = require('../../utils/trustShield');
 
@@ -32,11 +33,11 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
-      .setTitle('📨 تم رفع البلاغ للمراجعة')
+      .setTitle(E.mail + E.mail + ' تم رفع البلاغ للمراجعة')
       .setDescription(`تم تسجيل بلاغ ضد **${target.tag}** (\`${target.id}\`) بنجاح.\nلن تتأثر درجة الثقة عالمياً إلا بعد مراجعة الدليل واعتماده.`)
       .addFields(
         { name: 'المخالفة', value: reason, inline: true },
-        { name: 'الحالة', value: 'قيد المراجعة ⏳', inline: true }
+        { name: 'الحالة', value: 'قيد المراجعة ' + E.timeout + E.timeout, inline: true }
       );
 
     return interaction.reply({ embeds: [embed], ephemeral: true });

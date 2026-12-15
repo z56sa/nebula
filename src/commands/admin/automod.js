@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -79,7 +80,7 @@ module.exports = {
     const canManage = callerPerms && (callerPerms.has(PermissionFlagsBits.Administrator) || callerPerms.has(PermissionFlagsBits.ManageGuild));
     if (!canManage) {
       const lang = getGuildLang(interaction.guild.id);
-      return interaction.reply({ content: '🔒 هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator أو Manage Server.', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + ' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator أو Manage Server.', flags: 64 });
     }
     const lang = getGuildLang(interaction.guild.id);
     const sub = interaction.options.getSubcommand();

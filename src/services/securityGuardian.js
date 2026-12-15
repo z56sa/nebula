@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 const crypto = require('crypto');
 const path = require('path');
 const { EmbedBuilder } = require('discord.js');
@@ -164,7 +165,7 @@ class SecurityGuardian {
     }
 
     const embed = new EmbedBuilder()
-      .setTitle(`🛡️ Nebula Guardian • ${title}`)
+      .setTitle(`${E.shield} Nebula Guardian • ${title}`)
       .setColor(severity === 'critical' ? 0xE74C3C : severity === 'warning' ? 0xF59E0B : 0x22C55E)
       .addFields(
         { name: 'Severity', value: severity, inline: true },

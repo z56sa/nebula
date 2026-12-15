@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { isEnabled } = require('../../utils/isEnabled');
@@ -32,7 +33,7 @@ module.exports = {
             for (const [, r] of gained) await newMember.roles.remove(r).catch(() => {});
             const _logId = settings.antinuke_alert_channel || settings.log_channel;
             const _ch = _logId ? guild.channels.cache.get(_logId) : null;
-            if (_ch && _ch.isTextBased()) _ch.send(`⚠️ تم سحب رتبة إدارية مُنحت حديثاً لـ <@${newMember.id}> تلقائياً (حماية رتب الانضمام).`).catch(() => {});
+            if (_ch && _ch.isTextBased()) _ch.send(`${E.warn} تم سحب رتبة إدارية مُنحت حديثاً لـ <@${newMember.id}> تلقائياً (حماية رتب الانضمام).`).catch(() => {});
             return;
           }
         }
@@ -86,18 +87,18 @@ module.exports = {
         const channel = guild.channels.cache.get(settings.boost_channel);
         // 🔒 (سد R7-2) روم البوست ممكن يضبط قناة غير نصية — الفحص يمنع الكراش ويحفظ عمل البوت
         if (channel && channel.isTextBased()) {
-          const rawMessage = settings.boost_message || '🎉 شكراً [user] لدعمك السيرفر بالبوست! أصبح عدد البوستات الآن [totalBoosts]!';
+          const rawMessage = settings.boost_message || E.party + E.party + ' شكراً [user] لدعمك السيرفر بالبوست! أصبح عدد البوستات الآن [totalBoosts]!';
           const formattedMessage = formatText(rawMessage);
 
           if (isEnabled(settings.boost_embed_enabled, false)) {
             const embed = new EmbedBuilder()
               .setColor('#f47fff') // Nitro Pink
-              .setTitle('🚀 دفعة بوست جديدة!')
+              .setTitle(E.rocket + E.rocket + ' دفعة بوست جديدة!')
               .setDescription(formattedMessage)
               .setThumbnail(user.displayAvatarURL({ dynamic: true }))
               .addFields(
-                { name: '✨ الداعم', value: `<@${user.id}>`, inline: true },
-                { name: '💎 إجمالي البوستات', value: `${totalBoosts}`, inline: true }
+                { name: E.star + E.star + ' الداعم', value: `<@${user.id}>`, inline: true },
+                { name: E.economy + E.economy + ' إجمالي البوستات', value: `${totalBoosts}`, inline: true }
               )
               .setTimestamp();
 
@@ -111,7 +112,7 @@ module.exports = {
       // 2. إرسال رسالة شكر في الخاص إذا كانت مفعلة
       if (isEnabled(settings.boost_dm_enabled, false)) {
         try {
-          const dmRaw = settings.boost_dm_message || 'شكراً جزيلاً لدعمك سيرفر [serverName] بالبوست! 🚀';
+          const dmRaw = settings.boost_dm_message || 'شكراً جزيلاً لدعمك سيرفر [serverName] بالبوست! ' + E.rocket + E.rocket;
           const dmFormatted = formatText(dmRaw);
           await newMember.send(dmFormatted).catch(() => {});
         } catch (e) {

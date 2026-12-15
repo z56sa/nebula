@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
@@ -9,7 +10,7 @@ const { t } = require('../../utils/lang');
 // =============================================
 const CATEGORIES = {
   mod: {
-    emoji: '🛡️',
+    emoji: E.shield + E.shield,
     color: '#ef4444',
     commands: [
       'ban', 'unban', 'unbanall', 'kick', 'mute', 'timeout', 'untimeout',
@@ -19,7 +20,7 @@ const CATEGORIES = {
     ]
   },
   protection: {
-    emoji: '🔐',
+    emoji: E.lock + E.lock,
     color: '#f97316',
     commands: [
       'anti-ban', 'anti-bots', 'anti-delete-roles', 'anti-delete-rooms',
@@ -27,7 +28,7 @@ const CATEGORIES = {
     ]
   },
   tickets: {
-    emoji: '🎫',
+    emoji: E.ticket + E.ticket,
     color: '#8b5cf6',
     commands: [
       'setup-ticket', 'add-ticket-button', 'add-button', 'close', 'delete',
@@ -36,22 +37,22 @@ const CATEGORIES = {
     ]
   },
   giveaway: {
-    emoji: '🎉',
+    emoji: E.party + E.party,
     color: '#ec4899',
     commands: ['gstart', 'gend', 'greroll']
   },
   economy: {
-    emoji: '💰',
+    emoji: E.economy + E.economy,
     color: '#eab308',
     commands: ['daily', 'balance', 'tax', 'profile', 'rank', 'top']
   },
   games: {
-    emoji: '🎮',
+    emoji: E.fun + E.fun,
     color: '#00d26a',
     commands: ['game']
   },
   autoline: {
-    emoji: '📏',
+    emoji: E.edit + E.edit,
     color: '#06b6d4',
     commands: [
       'add-autoline-channel', 'remove-autoline-channel', 'set-autoline-line',
@@ -61,7 +62,7 @@ const CATEGORIES = {
     ]
   },
   settings: {
-    emoji: '⚙️',
+    emoji: E.general + E.general,
     color: '#10b981',
     commands: [
       'greet', 'setup-welcome', 'set-message', 'autorole', 'settempvoice',

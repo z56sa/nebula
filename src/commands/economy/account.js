@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder } = require('discord.js');
 const database = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -85,7 +86,7 @@ function buildBadgesEmbed(guildId, userId) {
     return embed;
   }
   const lines = owned.slice(0, 30).map(b => {
-    const star = equipped.includes(String(b.id)) ? ' ⭐' : '';
+    const star = equipped.includes(String(b.id)) ? ' ' + E.star + E.star : '';
     return '• ' + badgeNameFor(String(b.id), String(b.name || b.id), lang) + ' (`' + b.id + '`)' + star;
   });
   embed.setDescription(t(lang, 'account.badges_owned') + ' (' + owned.length + ')\n' + lines.join('\n'));
@@ -106,7 +107,7 @@ function buildCosmeticsEmbed(guildId, userId, typeFilter) {
     return embed;
   }
   const lines = rows.slice(0, 30).map(r => {
-    const star = Number(r.is_equipped || 0) === 1 ? ' ⭐' : '';
+    const star = Number(r.is_equipped || 0) === 1 ? ' ' + E.star + E.star : '';
     return '• [' + r.item_type + '] ' + (r.item_name || r.item_id) + ' (`' + r.item_id + '`)' + star;
   });
   embed.setDescription(lines.join('\n'));

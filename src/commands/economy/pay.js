@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { orbitCoinAttachment } = require('../../utils/coinImage');
 const db = require('../../database');
@@ -38,7 +39,7 @@ module.exports = {
     // 🔒 المستلم لازم يكون عضو فعلي بهذا السيرفر — لا تحويلات لحسابات خارجية/وهمية
     const _recipientMember = await interaction.guild.members.fetch(recipient.id).catch(() => null);
     if (!_recipientMember) {
-      return interaction.reply({ content: '❌ التحويل لأعضاء السيرفر فقط!', flags: 64 });
+      return interaction.reply({ content: E.error + E.error + ' التحويل لأعضاء السيرفر فقط!', flags: 64 });
     }
 
     try {
@@ -63,7 +64,7 @@ module.exports = {
       await interaction.reply(_coinA ? { embeds: [embed], files: [_coinA] } : { embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
-        return interaction.reply({ content: '❌ لا يمكن تحويل Orbit من حساب رصيده لا نهائي!', flags: 64 });
+        return interaction.reply({ content: E.error + E.error + ' لا يمكن تحويل Orbit من حساب رصيده لا نهائي!', flags: 64 });
       }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);
@@ -98,7 +99,7 @@ module.exports = {
     // 🔒 المستلم لازم يكون عضو فعلي بهذا السيرفر — لا تحويلات لحسابات خارجية/وهمية
     const _recipientMember = await message.guild.members.fetch(recipient.id).catch(() => null);
     if (!_recipientMember) {
-      return message.reply({ content: '❌ التحويل لأعضاء السيرفر فقط!' });
+      return message.reply({ content: E.error + E.error + ' التحويل لأعضاء السيرفر فقط!' });
     }
 
     try {
@@ -123,7 +124,7 @@ module.exports = {
       await message.reply(_coinP ? { embeds: [embed], files: [_coinP] } : { embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
-        return message.reply({ content: '❌ لا يمكن تحويل Orbit من حساب رصيده لا نهائي!' });
+        return message.reply({ content: E.error + E.error + ' لا يمكن تحويل Orbit من حساب رصيده لا نهائي!' });
       }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);

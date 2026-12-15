@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -16,7 +17,7 @@ module.exports = {
         .setDescription('نوع الترتيب')
         .setRequired(false)
         .addChoices(
-          { name: '🏆 المستويات (XP)', value: 'xp' },
+          { name: E.trophy + E.trophy + ' المستويات (XP)', value: 'xp' },
           { name: 'Orbit', value: 'credits' }
         )
     ),
@@ -55,7 +56,7 @@ module.exports = {
       }
 
       const list = topUsers.map((u, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**#${i + 1}**`;
+        const medal = i === 0 ? E.trophy + E.trophy : i === 1 ? E.trophy + E.trophy : i === 2 ? E.trophy + E.trophy : `**#${i + 1}**`;
         return `${medal} <@${u.user_id}> • ` + t(lang, 'economy.leaderboard.row_xp', { level: u.level || 1, xp: (u.xp || 0).toLocaleString() });
       }).join('\n');
 
@@ -70,7 +71,7 @@ module.exports = {
       }
 
       const list = topUsers.map((u, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**#${i + 1}**`;
+        const medal = i === 0 ? E.trophy + E.trophy : i === 1 ? E.trophy + E.trophy : i === 2 ? E.trophy + E.trophy : `**#${i + 1}**`;
         const coins = u.coins || u.credits || 0;
         return `${medal} <@${u.user_id}> • ` + t(lang, 'economy.leaderboard.row_coins', { coins: coins.toLocaleString() });
       }).join('\n');

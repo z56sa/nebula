@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const db = require('../../database');
 
 // دخول السحب عبر التفاعل (لوضع reaction من الداشبورد)
@@ -12,7 +13,7 @@ module.exports = {
       const gw = db.getGiveaway ? db.getGiveaway(message.id) : null;
       if (!gw || gw.status !== 'active') return;
       if ((gw.entry_mode || 'button') !== 'reaction') return;
-      const gwEmoji = gw.emoji || '🎉';
+      const gwEmoji = gw.emoji || E.party + E.party;
       const reacted = reaction.emoji.name || reaction.emoji.toString();
       if (reacted !== gwEmoji && reaction.emoji.toString() !== gwEmoji) return;
       if (gw.required_role) {

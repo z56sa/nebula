@@ -1,3 +1,4 @@
+const E = require('./emojis');
 // ========================================================
 // FILE: src/utils/transcript.js
 // منشئ سجلات التذاكر بتصميم HTML حديث وداكن (Dark Modern HTML Transcript)
@@ -37,7 +38,7 @@ async function generateHtmlTranscript(channel, options = {}) {
         if (isImg) {
           attachmentsHtml += `<div class="attachment" style="margin-top:8px;"><a href="${_attUrl}" target="_blank"><img src="${_attUrl}" alt="Attachment" class="att-img" /></a></div>`;
         } else {
-          attachmentsHtml += `<div class="attachment-file" style="margin-top:6px;"><a href="${_attUrl}" target="_blank" style="color:#38bdf8;text-decoration:none;">📎 ${escapeHtml(att.name)} (${(att.size / 1024).toFixed(1)} KB)</a></div>`;
+          attachmentsHtml += `<div class="attachment-file" style="margin-top:6px;"><a href="${_attUrl}" target="_blank" style="color:#38bdf8;text-decoration:none;">${E.invite} ${escapeHtml(att.name)} (${(att.size / 1024).toFixed(1)} KB)</a></div>`;
         }
       });
     }

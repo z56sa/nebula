@@ -1,3 +1,4 @@
+const E = require('../utils/emojis');
 /**
  * AI Error Monitor & Owner Consultant for Nebula (v2)
  *
@@ -24,10 +25,10 @@ const PING_LIMIT_MS = Number(process.env.HEALER_PING_MS) || 1500;
 const MAX_CACHE_ENTRIES = 500;
 
 const SEVERITY = {
-    critical: { color: 0xef4444, label: '🔴 حرج' },
-    high: { color: 0xf97316, label: '🟠 عالٍ' },
-    medium: { color: 0xf59e0b, label: '🟡 متوسط' },
-    low: { color: 0x3b82f6, label: '🔵 منخفض' }
+    critical: { color: 0xef4444, label: E.dnd + E.dnd + ' حرج' },
+    high: { color: 0xf97316, label: E.idle + E.idle + ' عالٍ' },
+    medium: { color: 0xf59e0b, label: E.idle + E.idle + ' متوسط' },
+    low: { color: 0x3b82f6, label: E.info + E.info + ' منخفض' }
 };
 
 // أخطاء معروفة: تشخيص محلي فوري بدون ذكاء اصطناعي
@@ -207,7 +208,7 @@ class AIAutoHealer {
         if (this.listenersAttached) return;
         this.listenersAttached = true;
 
-        console.log('[AI AutoHealer] Initialized and monitoring for errors 🛡️');
+        console.log('[AI AutoHealer] Initialized and monitoring for errors ' + E.shield + E.shield);
 
         process.on('uncaughtException', (err) => {
             console.error('[AI AutoHealer] Uncaught Exception caught:', err);
@@ -360,7 +361,7 @@ class AIAutoHealer {
     async analyzeWithAI(message, stack, context) {
         const ai = getAI();
         if (!ai) {
-            return '⚠️ لم يتم ضبط `GEMINI_API_KEY` — تم رصد الخطأ لكن لا يوجد تحليل ذكاء اصطناعي متاح.';
+            return E.warn + E.warn + ' لم يتم ضبط `GEMINI_API_KEY` — تم رصد الخطأ لكن لا يوجد تحليل ذكاء اصطناعي متاح.';
         }
 
         const prompt = `أنت مستشار برمجي لبوت Discord اسمه Nebula مكتوب بـ Node.js وdiscord.js ويعمل على Render.
@@ -417,21 +418,21 @@ ${stack.slice(0, 800)}
         const cleanStack = stack.split('\n').slice(0, 5).join('\n') || message;
 
         const fields = [
-            { name: '⚠️ الخطورة', value: sev.label, inline: true },
-            { name: '📍 المصدر', value: `\`${context}\``, inline: true },
-            { name: '🔁 التكرار', value: `${repeats} مرة منذ آخر تقرير`, inline: true }
+            { name: E.warn + E.warn + ' الخطورة', value: sev.label, inline: true },
+            { name: E.pin + E.pin + ' المصدر', value: `\`${context}\``, inline: true },
+            { name: E.refresh + E.refresh + ' التكرار', value: `${repeats} مرة منذ آخر تقرير`, inline: true }
         ];
-        if (source) fields.push({ name: '📂 الملف المشتبه', value: `\`${source}\``, inline: false });
-        if (extra) fields.push({ name: 'ℹ️ تفاصيل', value: extra.slice(0, 300), inline: false });
+        if (source) fields.push({ name: E.folder + E.folder + ' الملف المشتبه', value: `\`${source}\``, inline: false });
+        if (extra) fields.push({ name: E.info + E.info + ' تفاصيل', value: extra.slice(0, 300), inline: false });
         fields.push(
-            { name: '📄 رسالة الخطأ', value: `\`\`\`${message.slice(0, 300)}\`\`\`` },
-            { name: '🧠 التشخيص واقتراح الحل', value: analysis.slice(0, 1000) },
-            { name: '📑 Stack Trace', value: `\`\`\`js\n${cleanStack.slice(0, 500)}\n\`\`\`` }
+            { name: E.logs + E.logs + ' رسالة الخطأ', value: `\`\`\`${message.slice(0, 300)}\`\`\`` },
+            { name: E.info + E.info + ' التشخيص واقتراح الحل', value: analysis.slice(0, 1000) },
+            { name: E.logs + E.logs + ' Stack Trace', value: `\`\`\`js\n${cleanStack.slice(0, 500)}\n\`\`\`` }
         );
 
         const embed = new EmbedBuilder()
             .setColor(sev.color)
-            .setTitle('🔍 رصد مشكلة في البوت/الداشبورد — يحتاج مراجعتك')
+            .setTitle(E.search + E.search + ' رصد مشكلة في البوت/الداشبورد — يحتاج مراجعتك')
             .setDescription('تم رصد خطأ في بوت **Nebula**.\n**لم يتم اتخاذ أي إجراء تلقائي — القرار بيدك.**')
             .addFields(fields)
             .setFooter({
@@ -443,11 +444,11 @@ ${stack.slice(0, 800)}
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`healer_ack:${key}`)
-                .setLabel('✅ تم الاطلاع، شكراً')
+                .setLabel(E.success + E.success + ' تم الاطلاع، شكراً')
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
                 .setCustomId(`healer_ignore:${key}`)
-                .setLabel('🚫 تجاهل هذا النوع ساعة')
+                .setLabel(E.ban + E.ban + ' تجاهل هذا النوع ساعة')
                 .setStyle(ButtonStyle.Secondary)
         );
 
@@ -473,7 +474,7 @@ ${stack.slice(0, 800)}
             }
         }
 
-        if (sent) console.log('[AI AutoHealer] Report sent to owner ✅');
+        if (sent) console.log('[AI AutoHealer] Report sent to owner ' + E.success + E.success);
     }
 
     // ───────── معالج الأزرار ─────────
@@ -485,7 +486,7 @@ ${stack.slice(0, 800)}
             if (!interaction.isButton() || !interaction.customId.startsWith('healer_')) return false;
 
             if (interaction.user.id !== this.ownerId) {
-                await interaction.reply({ content: '❌ هذا الزر للمالك فقط.', flags: 64 }).catch(() => {});
+                await interaction.reply({ content: E.error + E.error + ' هذا الزر للمالك فقط.', flags: 64 }).catch(() => {});
                 return true;
             }
 
@@ -495,9 +496,9 @@ ${stack.slice(0, 800)}
 
             if (action === 'healer_ignore') {
                 if (entry) entry.ignoredUntil = Date.now() + IGNORE_MS;
-                note = 'تم التجاهل لمدة ساعة 🚫';
+                note = 'تم التجاهل لمدة ساعة ' + E.ban + E.ban;
             } else {
-                note = 'تم الاطلاع ✅';
+                note = 'تم الاطلاع ' + E.success + E.success;
             }
 
             const base = interaction.message.embeds[0];

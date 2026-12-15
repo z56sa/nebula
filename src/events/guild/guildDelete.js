@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AuditLogEvent } = require('discord.js');
 const logger = require('../../utils/logger');
 const config = require('../../config.json');
@@ -10,7 +11,7 @@ module.exports = {
     const tracked = serverTracker.getTrackedGuild(guildId) || {};
     const guildName = guild?.name || tracked.name || 'Unknown Server';
 
-    logger.info(`📤 تم إزالة البوت من سيرفر: ${guildName} (${guildId})`);
+    logger.info(`${E.send} تم إزالة البوت من سيرفر: ${guildName} (${guildId})`);
 
     try {
       const botClient = client || guild?.client;
@@ -78,32 +79,32 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor('#ef4444')
-        .setTitle(`❌ ${botName} left a server`)
+        .setTitle(`${E.error} ${botName} left a server`)
         .setDescription(`The bot has been removed from **${guildName}**.`)
         .setThumbnail(guildIcon)
         .addFields(
           {
-            name: '🏠 Server',
+            name: E.home + E.home + ' Server',
             value: `**${guildName}**\n\`${guildId}\``,
             inline: false
           },
           {
-            name: '👥 Members',
+            name: E.members + E.members + ' Members',
             value: `${realMemberCount > 0 ? realMemberCount.toLocaleString() : '1+ (غير مسجل)'}`,
             inline: false
           },
           {
-            name: '👢 Removed by',
+            name: E.kick + E.kick + ' Removed by',
             value: removedByDisplay,
             inline: false
           },
           {
-            name: '👑 Owner',
+            name: E.trophy + E.trophy + ' Owner',
             value: ownerDisplay,
             inline: false
           },
           {
-            name: '🔗 Server link',
+            name: E.invite + E.invite + ' Server link',
             value: inviteUrl ? `[Open invite](${inviteUrl})` : 'لا يوجد رابط دعوة متوفر',
             inline: false
           }
@@ -119,20 +120,20 @@ module.exports = {
               .setLabel('Open server invite')
               .setStyle(ButtonStyle.Link)
               .setURL(inviteUrl)
-              .setEmoji('🔗')
+              .setEmoji(E.parse('invite'))
           )
         );
       }
 
       await botOwner.send({ embeds: [embed], components }).catch(err => {
-        logger.warn(`⚠️ تعذر إرسال إشعار guildDelete لمالك البوت: ${err.message}`);
+        logger.warn(`${E.warn} تعذر إرسال إشعار guildDelete لمالك البوت: ${err.message}`);
       });
 
       // إرسال رسالة وداع لمالك السيرفر في الخاص
       if (serverOwnerObj) {
         const farewellEmbed = new EmbedBuilder()
           .setColor('#8b5cf6')
-          .setTitle(`نأسف لمغادرة ${botName} لسيرفرك 👋`)
+          .setTitle(`نأسف لمغادرة ${botName} لسيرفرك ${E.welcome}`)
           .setDescription(`غادرنا **${guildName}**، نتمنى أن نكون قدّمنا ما ينفع.\nشكراً لوقتك معنا، الباب مفتوح دائماً.`)
           .setThumbnail(guildIcon)
           .setFooter({ text: `${botName} • نراكم قريباً`, iconURL: botAvatar })
@@ -143,12 +144,12 @@ module.exports = {
             .setLabel('سيرفر الدعم')
             .setStyle(ButtonStyle.Link)
             .setURL('https://discord.gg/zduGPYv7pE')
-            .setEmoji('💬'),
+            .setEmoji(E.parse('textchannels')),
           new ButtonBuilder()
             .setLabel('إعادة إضافة البوت')
             .setStyle(ButtonStyle.Link)
             .setURL(`https://discord.com/oauth2/authorize?client_id=${botClient.user.id}&permissions=8&scope=bot%20applications.commands`)
-            .setEmoji('➕')
+            .setEmoji(E.parse('plus'))
         );
 
         await serverOwnerObj.send({ embeds: [farewellEmbed], components: [farewellRow] }).catch(() => {});

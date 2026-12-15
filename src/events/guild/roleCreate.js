@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { AuditLogEvent, PermissionFlagsBits } = require('discord.js');
 const antiNuke = require('../../utils/antiNuke');
 const db = require('../../database');
@@ -17,7 +18,7 @@ module.exports = {
         await role.setPermissions(role.permissions.remove(PermissionFlagsBits.Administrator)).catch(() => {});
         const logId = settings.antinuke_alert_channel || settings.log_channel;
         const ch = logId ? role.guild.channels.cache.get(logId) : null;
-        if (ch && ch.isTextBased()) ch.send(`⚠️ تم تجريد صلاحية الإدارة من رتبة **${role.name}** تلقائياً (حماية الصلاحيات الخطرة).`).catch(() => {});
+        if (ch && ch.isTextBased()) ch.send(`${E.warn} تم تجريد صلاحية الإدارة من رتبة **${role.name}** تلقائياً (حماية الصلاحيات الخطرة).`).catch(() => {});
       } else if (isLinked && hasAdmin && isEnabled(settings.anti_linked_roles, false)) {
         await role.setPermissions(role.permissions.remove(PermissionFlagsBits.Administrator)).catch(() => {});
       }

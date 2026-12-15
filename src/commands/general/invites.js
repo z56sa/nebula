@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 
 module.exports = {
@@ -17,7 +18,7 @@ module.exports = {
             }
         }
         const embed = new EmbedBuilder()
-            .setTitle(`📨 Invite Stats — ${target.username}`)
+            .setTitle(`${E.mail} Invite Stats — ${target.username}`)
             .setDescription(`**Total Invites:** \`${uses}\``)
             .setColor(0x3b82f6);
         return interaction.editReply({ embeds: [embed] });

@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 // ========================================================
 // FILE: src/commands/tickets/ticket.js
 // أوامر إدارة التذاكر المتقدمة (Close, Claim, Unclaim, Transfer, Transcript, Add, Remove)
@@ -128,10 +129,10 @@ module.exports = {
               .setTimestamp();
 
             const ratingRow = new ActionRowBuilder().addComponents(
-              new ButtonBuilder().setCustomId(`rate_ticket_1_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel('⭐ 1').setStyle(ButtonStyle.Secondary),
-              new ButtonBuilder().setCustomId(`rate_ticket_2_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel('⭐ 2').setStyle(ButtonStyle.Secondary),
-              new ButtonBuilder().setCustomId(`rate_ticket_3_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel('⭐ 3').setStyle(ButtonStyle.Secondary),
-              new ButtonBuilder().setCustomId(`rate_ticket_4_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel('⭐ 4').setStyle(ButtonStyle.Primary),
+              new ButtonBuilder().setCustomId(`rate_ticket_1_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 1').setStyle(ButtonStyle.Secondary),
+              new ButtonBuilder().setCustomId(`rate_ticket_2_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 2').setStyle(ButtonStyle.Secondary),
+              new ButtonBuilder().setCustomId(`rate_ticket_3_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 3').setStyle(ButtonStyle.Secondary),
+              new ButtonBuilder().setCustomId(`rate_ticket_4_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel(E.star + E.star + ' 4').setStyle(ButtonStyle.Primary),
               new ButtonBuilder().setCustomId(`rate_ticket_5_${interaction.channel.id}_${staffId}_${interaction.guild.id}`).setLabel(t(lang, 'tickets.ticket.rate_5')).setStyle(ButtonStyle.Success)
             );
 

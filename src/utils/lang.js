@@ -10,6 +10,7 @@
  */
 const db = require('../database');
 const { LOCALES, SUPPORTED, RTL_CODES, localeByCode } = require('../lang/locales');
+const E = require('./emojis');
 
 const ALIASES = {
   NB: 'NO', NN: 'NO',
@@ -111,6 +112,9 @@ function t(langOrGuildId, key, vars) {
     for (const [name, value] of Object.entries(vars)) {
       text = text.split('{' + name + '}').join(String(value));
     }
+  }
+  if (typeof text === 'string' && text.indexOf('{{E:') !== -1) {
+    text = text.replace(/\{\{E:([a-z]+)\}\}/g, (m, n) => E[n] || m);
   }
   return text;
 }

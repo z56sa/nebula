@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 
@@ -22,7 +23,7 @@ module.exports = {
         const minDays = interaction.options.getInteger('min_days') || 7;
         saveFeature(interaction.guild.id, 'anti_new_accounts', { enabled, minDays });
         return interaction.reply({
-            content: `✅ **New Account Filter** is now **${enabled ? 'ENABLED' : 'DISABLED'}** (Minimum age: **${minDays} days**) — saved to database.`,
+            content: `${E.success} **New Account Filter** is now **${enabled ? 'ENABLED' : 'DISABLED'}** (Minimum age: **${minDays} days**) — saved to database.`,
             ephemeral: true
         });
     }

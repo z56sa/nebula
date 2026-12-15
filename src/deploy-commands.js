@@ -1,4 +1,5 @@
 const { REST, Routes } = require('discord.js');
+const E = require('./utils/emojis');
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
@@ -7,7 +8,7 @@ const token = process.env.DASHBOARD_BOT_TOKEN || process.env.DISCORD_BOT_TOKEN |
 let clientId = process.env.CLIENT_ID;
 
 if (!token) {
-    console.error('❌ خطأ: لم يتم العثور على التوكن');
+    console.error(E.error + ' خطأ: لم يتم العثور على التوكن');
     process.exit(0);
 }
 
@@ -32,7 +33,7 @@ for (const folder of commandFolders) {
             try {
                 command = require(filePath);
             } catch (e) {
-                console.error(`⚠️ تعذر تحميل ${folder}/${file}: ${e.message}`);
+                console.error(`${E.warn} تعذر تحميل ${folder}/${file}: ${e.message}`);
                 continue;
             }
             if ('data' in command && 'execute' in command) {
@@ -44,7 +45,7 @@ for (const folder of commandFolders) {
         try {
             command = require(commandsPath);
         } catch (e) {
-            console.error(`⚠️ تعذر تحميل ${commandFolders}/${path.basename(commandsPath)}: ${e.message}`);
+            console.error(`${E.warn} تعذر تحميل ${commandFolders}/${path.basename(commandsPath)}: ${e.message}`);
             return;
         }
         if ('data' in command && 'execute' in command) {
@@ -88,10 +89,10 @@ const rest = new REST({ version: '10' }).setToken(token);
                 console.log(`Registered ${ctxCommands.length} context commands in ${(guilds || []).length} guild(s).`);
             }
         } catch (e) {
-            console.error('❌ فشل تسجيل أوامر القائمة السياقية للسيرفرات:', e.message);
+            console.error(E.error + ' فشل تسجيل أوامر القائمة السياقية للسيرفرات:', e.message);
         }
     } catch (error) {
-        console.error('❌ حدث خطأ أثناء رفع الأوامر:', error);
+        console.error(E.error + ' حدث خطأ أثناء رفع الأوامر:', error);
     } finally {
         process.exit(0);
     }

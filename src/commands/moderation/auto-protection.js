@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 
@@ -20,7 +21,7 @@ module.exports = {
         const enabled = interaction.options.getBoolean('enabled');
         saveFeature(interaction.guild.id, 'auto_protection', { enabled });
         return interaction.reply({
-            content: `🛡️ **Auto Protection Lockdown** is now **${enabled ? 'ENABLED' : 'DISABLED'}** — saved to database.`,
+            content: `${E.shield} **Auto Protection Lockdown** is now **${enabled ? 'ENABLED' : 'DISABLED'}** — saved to database.`,
             ephemeral: true
         });
     }

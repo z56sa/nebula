@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { AuditLogEvent } = require('discord.js');
 const db = require('../../database');
 const { isEnabled } = require('../../utils/isEnabled');
@@ -27,7 +28,7 @@ module.exports = {
           const logId = settings.antinuke_alert_channel || settings.log_channel;
           const ch = logId ? newGuild.channels.cache.get(logId) : null;
           if (ch && ch.isTextBased()) {
-            ch.send('⚠️ تم رصد تغيير أيقونة السيرفر وتم تسجيله في الحماية.').catch(() => {});
+            ch.send(E.warn + E.warn + ' تم رصد تغيير أيقونة السيرفر وتم تسجيله في الحماية.').catch(() => {});
           }
         }
       } catch {}

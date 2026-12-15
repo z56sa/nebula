@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 
@@ -24,7 +25,7 @@ module.exports = {
         saveFeature(interaction.guild.id, 'ticket_form', { questions });
         const list = questions.map((q, i) => `**${i + 1}.** ${q}`).join('\n');
         return interaction.reply({
-            content: `✅ **Pre-Ticket Intake Form** saved to database:\n${list}`,
+            content: `${E.success} **Pre-Ticket Intake Form** saved to database:\n${list}`,
             ephemeral: true
         });
     }

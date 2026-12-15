@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 const { AuditLogEvent, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { isEnabled } = require('../../utils/isEnabled');
@@ -27,7 +28,7 @@ module.exports = {
       const logId = settings.antinuke_alert_channel || settings.antiraid_log_channel || settings.log_channel;
       const ch = logId ? guild.channels.cache.get(logId) : null;
       if (ch && ch.isTextBased()) {
-        ch.send(`🚨 **تقليم جماعي مشبوه (Prune):** <@${executorId}> أزال **${count}** عضواً — تم سحب الرتب الإدارية تلقائياً.`).catch(() => {});
+        ch.send(`${E.warn} **تقليم جماعي مشبوه (Prune):** <@${executorId}> أزال **${count}** عضواً — تم سحب الرتب الإدارية تلقائياً.`).catch(() => {});
       }
     } catch {}
   }

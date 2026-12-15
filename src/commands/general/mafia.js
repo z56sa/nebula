@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 /**
  * 🔪 لعبة المافيا (Mafia) — جماعية بالأدوار السرية
  * الأعضاء يتجندون بزر، ثم كل لاعب يكشف دور **حده فقط** بزر سري داخل القناة
@@ -24,17 +25,17 @@ const MAX_ROUNDS = 8;
 
 const COLORS = { mafia: '#E74C3C', det: '#3498DB', doc: '#2ECC71', town: '#95A5A6' };
 const ROLE_INFO = {
-  mafia: { name: '🔪 مافيا', color: COLORS.mafia },
-  det:   { name: '🕵️ محقق', color: COLORS.det },
+  mafia: { name: E.ban + E.ban + ' مافيا', color: COLORS.mafia },
+  det:   { name: E.search + E.search + ' محقق', color: COLORS.det },
   doc:   { name: '💉 طبيب', color: COLORS.doc },
-  town:  { name: '👤 مواطن', color: COLORS.town }
+  town:  { name: E.user + E.user + ' مواطن', color: COLORS.town }
 };
 
 const GOAL_TEXT = {
-  mafia: '🔪 **هدفك:** امحو الأبرياء حتى يصير عدكم يساوي عددهم. اتفقوا على ضحية واحدة وكل واحد يصوّت من لوحته!',
-  det:   '🕵️ **هدفك:** افحص لاعباً واحداً كل ليل واكتشف هل هو مافيا — ابقَ حيّاً ووجّه المدينة بالتصويت!',
+  mafia: E.ban + E.ban + ' **هدفك:** امحو الأبرياء حتى يصير عدكم يساوي عددهم. اتفقوا على ضحية واحدة وكل واحد يصوّت من لوحته!',
+  det:   E.search + E.search + ' **هدفك:** افحص لاعباً واحداً كل ليل واكتشف هل هو مافيا — ابقَ حيّاً ووجّه المدينة بالتصويت!',
   doc:   '💉 **هدفك:** اختر شخصاً كل ليل تنقذه من الموت (تقدر تنقذ نفسك).',
-  town:  '👤 **هدفك:** انتبه للحديث والسلوك؛ اتصوّت ضد المشتبهين واقضوا على المافيا بالنهار!'
+  town:  E.user + E.user + ' **هدفك:** انتبه للحديث والسلوك؛ اتصوّت ضد المشتبهين واقضوا على المافيا بالنهار!'
 };
 
 // ✅ القفل وصّل بباقي عائلة الألعاب (كويز/روفيت/غارتيك/الأغلفة) — لعبة وحدة بالقناة عبر كل الألعاب
@@ -78,11 +79,11 @@ async function ephReply(i, payload) {
 
 module.exports = {
   name: 'mafia',
-  description: 'لعبة المافيا الجماعية: أدوار سرية تُكشف بأزرار بالقناة (كل واحد يشوف دوره لحاله) 🔪',
+  description: 'لعبة المافيا الجماعية: أدوار سرية تُكشف بأزرار بالقناة (كل واحد يشوف دوره لحاله) ' + E.ban + E.ban,
   aliases: ['مافيا', 'mafia'],
   data: new SlashCommandBuilder()
     .setName('mafia')
-    .setDescription('🔪 لعبة المافيا الجماعية بالأدوار السرية (5 لاعبين على الأقل)')
+    .setDescription(E.ban + E.ban + ' لعبة المافيا الجماعية بالأدوار السرية (5 لاعبين على الأقل)')
     .setDMPermission(false),
 
   async execute(interaction) {
@@ -95,7 +96,7 @@ module.exports = {
 
   async startLobby(interaction, channel, host, client) {
     if (activeGames.has(channel.id)) {
-      const warn = '⚠️ هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.';
+      const warn = E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.';
       if (interaction) return ephReply(interaction, { content: warn });
       return channel.send(warn).catch(() => {});
     }
@@ -124,32 +125,32 @@ module.exports = {
       const players = [...game.players.values()];
       const list = players.map((p, i) => `${i + 1}. **${p.name}**`).join('\n') || '—';
       const need = Math.max(0, MIN_PLAYERS - players.length);
-      return `**👑 صاحب اللعبة:** <@${game.hostId}>\n` +
-        `**👥 المجندون (${players.length}/${MAX_PLAYERS}):**\n${list}\n\n` +
+      return `**${E.trophy} صاحب اللعبة:** <@${game.hostId}>\n` +
+        `**${E.members} المجندون (${players.length}/${MAX_PLAYERS}):**\n${list}\n\n` +
         (need > 0
-          ? `⏳ ناقص **${need}** لاعبين على الأقل!\nاللعبة تبدأ تلقائياً عند اكتمال العدد أو عند ضغط المالك زر «ابدأ».\n⏱️ مهلة التجنيد: **دقيقتان**.`
-          : '✅ العدد يكفي — المالك يقدر يبدأ اللعبة الآن!');
+          ? `${E.timeout} ناقص **${need}** لاعبين على الأقل!\nاللعبة تبدأ تلقائياً عند اكتمال العدد أو عند ضغط المالك زر «ابدأ».\n${E.clock} مهلة التجنيد: **دقيقتان**.`
+          : E.success + E.success + ' العدد يكفي — المالك يقدر يبدأ اللعبة الآن!');
     };
 
     const lobbyEmbed = new EmbedBuilder()
       .setColor('#8E44AD')
-      .setTitle('🔪 لعبة المافيا — التجنيد مفتوح!')
+      .setTitle(E.ban + E.ban + ' لعبة المافيا — التجنيد مفتوح!')
       .setDescription(refreshDescription())
       .addFields({
-        name: '📜 القوانين السريعة',
-        value: '• دورك يظهر لك **سرّياً داخل القناة**: بعد البدء ينزل زر باسمك — اضغطه وراح تشوف دورك وحدك (مافيا / محقق / طبيب / مواطن) 🔒\n' +
-               '• 🌙 بالليل: المافيا تختار ضحية، الطبيب ينقذ، المحقق يفحص — كلها **بأزرار كل واحد يشوف لوحته لحاله**\n' +
-               '• ☀️ بالنهار: نقاش ثم تصويت لإعدام مشتبه واحد — وزر «معلوماتي» يوريك دورك ونتيجة الفحص (سرّي)\n' +
+        name: E.logs + E.logs + ' القوانين السريعة',
+        value: '• دورك يظهر لك **سرّياً داخل القناة**: بعد البدء ينزل زر باسمك — اضغطه وراح تشوف دورك وحدك (مافيا / محقق / طبيب / مواطن) ' + E.lock + E.lock + '\n' +
+               '• ' + E.dnd + E.dnd + ' بالليل: المافيا تختار ضحية، الطبيب ينقذ، المحقق يفحص — كلها **بأزرار كل واحد يشوف لوحته لحاله**\n' +
+               '• ' + E.party + E.party + ' بالنهار: نقاش ثم تصويت لإعدام مشتبه واحد — وزر «معلوماتي» يوريك دورك ونتيجة الفحص (سرّي)\n' +
                '• المافيا تفوز إذا صار عددهم يساوي عدد الأبرياء — والأبرياء يفوزون بتصفية كل المافيا'
       })
       .setFooter({ text: `ID: ${gid} | بدأها: ${host.username}` })
       .setTimestamp();
 
     const lobbyRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`mafia:join:${gid}`).setLabel('🎯 انضم للعبة').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(`mafia:leave:${gid}`).setLabel('🚪 خروج').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`mafia:start:${gid}`).setLabel('ابدأ اللعبة ▶').setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId(`mafia:end:${gid}`).setLabel('إلغاء ✖').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`mafia:join:${gid}`).setLabel(E.target + E.target + ' انضم للعبة').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(`mafia:leave:${gid}`).setLabel(E.logout + E.logout + ' خروج').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`mafia:start:${gid}`).setLabel('ابدأ اللعبة ' + E.point + E.point).setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId(`mafia:end:${gid}`).setLabel('إلغاء ' + E.error + E.error).setStyle(ButtonStyle.Danger)
     );
 
     const payload = { embeds: [lobbyEmbed], components: [lobbyRow] };
@@ -163,7 +164,7 @@ module.exports = {
     } catch (e) {
       activeGames.delete(channel.id);
       // ✅ فشل إرسال التجنيد → رد سرّي واضح بدل «التطبيق ما رد» (لو التوكين لسا حي)
-      if (interaction) await ephReply(interaction, { content: '⚠️ تعذر فتح تجنيد المافيا الآن (تأخير بالشبكة) — جرّب مرة ثانية!' });
+      if (interaction) await ephReply(interaction, { content: E.warn + E.warn + ' تعذر فتح تجنيد المافيا الآن (تأخير بالشبكة) — جرّب مرة ثانية!' });
       return;
     }
 
@@ -175,13 +176,13 @@ module.exports = {
 
       if (btn.customId === `mafia:join:${gid}`) {
         if (game.players.has(btn.user.id)) {
-          return ephReply(btn, { content: '✅ أنت مسجّل مسبقاً في اللعبة!' });
+          return ephReply(btn, { content: E.success + E.success + ' أنت مسجّل مسبقاً في اللعبة!' });
         }
         if (game.players.size >= MAX_PLAYERS) {
-          return ephReply(btn, { content: '⚠️ اللعبة ممتلئة (الحد الأقصى 25 لاعباً)!' });
+          return ephReply(btn, { content: E.warn + E.warn + ' اللعبة ممتلئة (الحد الأقصى 25 لاعباً)!' });
         }
         game.players.set(btn.user.id, { id: btn.user.id, name: btn.user.username, role: null, alive: true });
-        await ephReply(btn, { content: '🎯 تمت إضافتك للعبة! بعد بدء اللعبة اضغط **زر اسمك** داخل القناة وراح يشافك دورك سرّياً 🔒' });
+        await ephReply(btn, { content: E.target + E.target + ' تمت إضافتك للعبة! بعد بدء اللعبة اضغط **زر اسمك** داخل القناة وراح يشافك دورك سرّياً ' + E.lock + E.lock });
         return this._refreshLobbyEmbed(game, refreshDescription);
       }
 
@@ -191,25 +192,25 @@ module.exports = {
           if (game.players.size === 0) {
             await btn.deferUpdate().catch(() => {});
             lobbyCollector.stop('cancelled');
-            return this.endGame(game, '🚫 تم إلغاء اللعبة (خرج المالك ولم يبق لاعبين).');
+            return this.endGame(game, E.ban + E.ban + ' تم إلغاء اللعبة (خرج المالك ولم يبق لاعبين).');
           }
           // نقل الملكية لأول لاعب متبقٍ
           game.hostId = [...game.players.keys()][0];
           await btn.deferUpdate().catch(() => {});
-          await channel.send(`👑 المالك خرج — الملكية انتقلت إلى <@${game.hostId}>!`).catch(() => {});
+          await channel.send(`${E.trophy} المالك خرج — الملكية انتقلت إلى <@${game.hostId}>!`).catch(() => {});
           return this._refreshLobbyEmbed(game, refreshDescription);
         }
         game.players.delete(btn.user.id);
-        await ephReply(btn, { content: '🚪 تم حذفك من اللعبة.' });
+        await ephReply(btn, { content: E.logout + E.logout + ' تم حذفك من اللعبة.' });
         return this._refreshLobbyEmbed(game, refreshDescription);
       }
 
       if (btn.customId === `mafia:start:${gid}`) {
         if (btn.user.id !== game.hostId) {
-          return ephReply(btn, { content: '👑 فقط صاحب اللعبة يقدر يبدأها!' });
+          return ephReply(btn, { content: E.trophy + E.trophy + ' فقط صاحب اللعبة يقدر يبدأها!' });
         }
         if (game.players.size < MIN_PLAYERS) {
-          return ephReply(btn, { content: `⚠️ تحتاج ${MIN_PLAYERS} لاعبين على الأقل للبدء (الحاليون: ${game.players.size}).` });
+          return ephReply(btn, { content: `${E.warn} تحتاج ${MIN_PLAYERS} لاعبين على الأقل للبدء (الحاليون: ${game.players.size}).` });
         }
         await btn.deferUpdate().catch(() => {});
         lobbyCollector.stop('started');
@@ -218,11 +219,11 @@ module.exports = {
 
       if (btn.customId === `mafia:end:${gid}`) {
         if (btn.user.id !== game.hostId && !isAdmin(btn.member)) {
-          return ephReply(btn, { content: '👑 فقط صاحب اللعبة أو الإدارة يقدرون يلغونها!' });
+          return ephReply(btn, { content: E.trophy + E.trophy + ' فقط صاحب اللعبة أو الإدارة يقدرون يلغونها!' });
         }
         await btn.deferUpdate().catch(() => {});
         lobbyCollector.stop('cancelled');
-        return this.endGame(game, '🚫 تم إلغاء اللعبة من قبل المالك.');
+        return this.endGame(game, E.ban + E.ban + ' تم إلغاء اللعبة من قبل المالك.');
       }
     });
 
@@ -231,7 +232,7 @@ module.exports = {
       if (game.players.size >= MIN_PLAYERS) {
         return this.beginGame(game);
       }
-      this.endGame(game, '⌛ انتهت مهلة التجنيد وعدد اللاعبين غير كافٍ.');
+      this.endGame(game, E.clock + E.clock + ' انتهت مهلة التجنيد وعدد اللاعبين غير كافٍ.');
     });
   },
 
@@ -248,8 +249,8 @@ module.exports = {
   // ================== بدء اللعبة وتوزيع الأدوار ==================
   async beginGame(game) {
     const channel = this._channel(game);
-    if (!channel) return this.endGame(game, '❌ القناة غير متوفرة.');
-    if (game.players.size < MIN_PLAYERS) return this.endGame(game, '⚠️ عدد اللاعبين غير كافٍ.');
+    if (!channel) return this.endGame(game, E.error + E.error + ' القناة غير متوفرة.');
+    if (game.players.size < MIN_PLAYERS) return this.endGame(game, E.warn + E.warn + ' عدد اللاعبين غير كافٍ.');
 
     const ids = shuffle([...game.players.keys()]);
     const mafiaCount = Math.max(1, Math.floor(ids.length / 3));
@@ -274,8 +275,8 @@ module.exports = {
     await channel.send({
       embeds: [new EmbedBuilder()
         .setColor(COLORS.mafia)
-        .setTitle('🔪 بدأت لعبة المافيا!')
-        .setDescription(`🎭 **عدد اللاعبين:** ${ids.length}\n🔪 **عدد المافيا السرية:** ${mafiaCount}\n\n⬇️ **زر كشف الأدوار راح ينزل بحظة** — كل واحد يضغط زر اسمه ودوره يطلع إياه **سرّياً** ما يشفه أحد 🔒\n🌙 الليل الأول يبدأ بعد لحظات…`)
+        .setTitle(E.ban + E.ban + ' بدأت لعبة المافيا!')
+        .setDescription(`${E.fun} **عدد اللاعبين:** ${ids.length}\n${E.ban} **عدد المافيا السرية:** ${mafiaCount}\n\n${E.download} **زر كشف الأدوار راح ينزل بحظة** — كل واحد يضغط زر اسمه ودوره يطلع إياه **سرّياً** ما يشفه أحد ${E.lock}\n${E.dnd} الليل الأول يبدأ بعد لحظات…`)
         .setTimestamp()]
     }).catch(() => {});
 
@@ -297,8 +298,8 @@ module.exports = {
     );
     const embed = new EmbedBuilder()
       .setColor('#8E44AD')
-      .setTitle('🎭 كشف الأدوار السرّية')
-      .setDescription('اضغط على **زر اسمك** 👇 — دورك يظهر لك **وحدك** (رسالة سرّية ما يشفه أحد) 🔒\n⚠️ ما تضغط زر أحد ثاني 😅')
+      .setTitle(E.fun + E.fun + ' كشف الأدوار السرّية')
+      .setDescription('اضغط على **زر اسمك** ' + E.point + E.point + ' — دورك يظهر لك **وحدك** (رسالة سرّية ما يشفه أحد) ' + E.lock + E.lock + '\n' + E.warn + E.warn + ' ما تضغط زر أحد ثاني ' + E.fun + E.fun)
       .setFooter({ text: `تقدر تفحص دورك أي وقت طول اللعبة • ID: ${game.id}` })
       .setTimestamp();
     try {
@@ -332,7 +333,7 @@ module.exports = {
           await this._handleGameInteraction(game, i);
         } catch (e) {
           console.error('[MAFIA] Interaction error:', e);
-          if (!i.replied && !i.deferred) await ephReply(i, { content: '⚠️ صار خطأ مؤقت — جرّب مرة ثانية.' });
+          if (!i.replied && !i.deferred) await ephReply(i, { content: E.warn + E.warn + ' صار خطأ مؤقت — جرّب مرة ثانية.' });
         }
       });
     } catch (e) {
@@ -342,7 +343,7 @@ module.exports = {
 
   async _handleGameInteraction(game, i) {
     if (game.over) {
-      return ephReply(i, { content: '🎮 اللعبة انتهت — الأدوار كلها مكشوفة في رسالة النهاية فوق.' });
+      return ephReply(i, { content: E.fun + E.fun + ' اللعبة انتهت — الأدوار كلها مكشوفة في رسالة النهاية فوق.' });
     }
     const parts = String(i.customId).split(':'); // mafia:<action>:<gid>[:<uid أو tid>]
     const action = parts[1];
@@ -351,18 +352,18 @@ module.exports = {
     if (action === 'myrole' || action === 'info') {
       const uid = action === 'myrole' ? parts[3] : i.user.id;
       if (i.user.id !== uid) {
-        return ephReply(i, { content: '😉 هذا الزر مو مالك — دورك زرك اللي باسمك، ما تطنطق 😅' });
+        return ephReply(i, { content: E.fun + E.fun + ' هذا الزر مو مالك — دورك زرك اللي باسمك، ما تطنطق ' + E.fun + E.fun });
       }
       const p = game.players.get(uid);
-      if (!p) return ephReply(i, { content: '🚪 أنت مو مسجّل بهذي اللعبة.' });
-      if (game.phase === 'lobby') return ephReply(i, { content: '⏳ الأدوار توزّع بعد بدء اللعبة — اصبر شوي!' });
+      if (!p) return ephReply(i, { content: E.logout + E.logout + ' أنت مو مسجّل بهذي اللعبة.' });
+      if (game.phase === 'lobby') return ephReply(i, { content: E.timeout + E.timeout + ' الأدوار توزّع بعد بدء اللعبة — اصبر شوي!' });
       return ephReply(i, this._rolePayload(game, p));
     }
 
     // زر فتح اللوحة الليلية
     if (action === 'panel') {
       if (i.user.id !== parts[3]) {
-        return ephReply(i, { content: '😉 هذا الزر مو مالك!' });
+        return ephReply(i, { content: E.fun + E.fun + ' هذا الزر مو مالك!' });
       }
       return this._openNightPanel(game, i);
     }
@@ -372,19 +373,19 @@ module.exports = {
       return this._handleNightAction(game, i, action, parts[3]);
     }
 
-    return ephReply(i, { content: '❔ زر غير معروف.' });
+    return ephReply(i, { content: E.info + E.info + ' زر غير معروف.' });
   },
 
   // محتوى الرسالة السرّية: الدور + الهدف + حالتك
   _rolePayload(game, p) {
     const info = ROLE_INFO[p.role] || { name: 'بدون دور', color: COLORS.town };
     const statusLine = p.alive
-      ? '🔎 **أنت حي — كمّل لعب!**'
-      : '☠️ **أنت مُت في اللعبة** — جم مشاهده النهاية معنا 🕯️';
+      ? E.search + E.search + ' **أنت حي — كمّل لعب!**'
+      : E.ban + E.ban + ' **أنت مُت في اللعبة** — جم مشاهده النهاية معنا ' + E.dnd + E.dnd;
 
     let extra = '';
     if (p.role === 'det' && game.detResult) {
-      extra += `\n\n🔎 **فحصك الأخير:** **${game.detResult.name}** — ${game.detResult.mafia ? '🔪 **مافيا!**' : '✅ **بريء!**'}`;
+      extra += `\n\n${E.search} **فحصك الأخير:** **${game.detResult.name}** — ${game.detResult.mafia ? E.ban + E.ban + ' **مافيا!**' : E.success + E.success + ' **بريء!**'}`;
     }
     if (p.role === 'mafia') {
       const counts = {};
@@ -392,16 +393,16 @@ module.exports = {
       const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
       if (top) {
         const tName = game.players.get(top[0])?.name || '؟';
-        extra += `\n\n🗳️ **تصويت المافيا حالياً:** ${tName} (${top[1]} صوت)`;
+        extra += `\n\n${E.applications} **تصويت المافيا حالياً:** ${tName} (${top[1]} صوت)`;
       }
       const mates = aliveList(game, { onlyRole: 'mafia' }).filter(m => m.id !== p.id).map(m => m.name);
-      if (mates.length) extra += `\n👥 **حلفاؤك المافيا:** ${mates.join('، ')}`;
+      if (mates.length) extra += `\n${E.members} **حلفاؤك المافيا:** ${mates.join('، ')}`;
     }
 
     const embed = new EmbedBuilder()
       .setColor(info.color)
-      .setTitle(`🪪 حالتك السرّية — دورك: ${info.name}`)
-      .setDescription(`🔒 **هذا الدور سرّي! لا تكشفه لأحد إلا إذا مُتّ أو انكشف بالتصويت.**\n\n${statusLine}\n\n${GOAL_TEXT[p.role] || ''}\n👥 **عدد اللاعبين:** ${game.players.size}${extra}`)
+      .setTitle(`${E.user} حالتك السرّية — دورك: ${info.name}`)
+      .setDescription(`${E.lock} **هذا الدور سرّي! لا تكشفه لأحد إلا إذا مُتّ أو انكشف بالتصويت.**\n\n${statusLine}\n\n${GOAL_TEXT[p.role] || ''}\n${E.members} **عدد اللاعبين:** ${game.players.size}${extra}`)
       .setFooter({ text: 'لعبة المافيا • Nebula' });
 
     return { embeds: [embed] };
@@ -411,19 +412,19 @@ module.exports = {
   async _openNightPanel(game, i) {
     const uid = i.user.id;
     const p = game.players.get(uid);
-    if (!p) return ephReply(i, { content: '🚪 أنت مو مسجّل بهذي اللعبة.' });
-    if (!p.alive) return ephReply(i, { content: '☠️ أنت خارج اللعبة — نام بسلام يا بطلي 😴' });
-    if (game.phase !== 'night') return ephReply(i, { content: '🌙 الفعّالات الليلية تشتغل **بالليل فقط** — انتظر رسالة الليل!' });
+    if (!p) return ephReply(i, { content: E.logout + E.logout + ' أنت مو مسجّل بهذي اللعبة.' });
+    if (!p.alive) return ephReply(i, { content: E.ban + E.ban + ' أنت خارج اللعبة — نام بسلام يا بطلي ' + E.idle + E.idle });
+    if (game.phase !== 'night') return ephReply(i, { content: E.dnd + E.dnd + ' الفعّالات الليلية تشتغل **بالليل فقط** — انتظر رسالة الليل!' });
 
     if (p.role === 'mafia') {
       const targets = aliveList(game, { excludeRole: 'mafia' });
-      if (!targets.length) return ephReply(i, { content: '🌙 ما بقي أهداف — نام!' });
+      if (!targets.length) return ephReply(i, { content: E.dnd + E.dnd + ' ما بقي أهداف — نام!' });
       const mates = aliveList(game, { onlyRole: 'mafia' }).filter(m => m.id !== p.id).map(m => m.name);
-      const matesNote = mates.length ? `\n👥 **حلفاؤك المافيا:** ${mates.join('، ')} — اتفقوا على ضحية واحدة وكل واحد يصوّت من لوحته.` : '';
+      const matesNote = mates.length ? `\n${E.members} **حلفاؤك المافيا:** ${mates.join('، ')} — اتفقوا على ضحية واحدة وكل واحد يصوّت من لوحته.` : '';
       const embed = new EmbedBuilder()
         .setColor(COLORS.mafia)
-        .setTitle('🌙 المافيا مستيقظة — اختاروا الضحية')
-        .setDescription(`اضغط زر الضحية.\n⏱️ **45 ثانية** — إذا ما أحد اختار، تُختار الضحية عشوائياً عند الفجر.${matesNote}`)
+        .setTitle(E.dnd + E.dnd + ' المافيا مستيقظة — اختاروا الضحية')
+        .setDescription(`اضغط زر الضحية.\n${E.clock} **45 ثانية** — إذا ما أحد اختار، تُختار الضحية عشوائياً عند الفجر.${matesNote}`)
         .setTimestamp();
       const buttons = targets.slice(0, 25).map(t =>
         new ButtonBuilder().setCustomId(`mafia:kill:${game.id}:${t.id}`).setLabel(String(t.name).slice(0, 80)).setStyle(ButtonStyle.Danger)
@@ -433,11 +434,11 @@ module.exports = {
 
     if (p.role === 'doc') {
       const targets = aliveList(game, {});
-      if (!targets.length) return ephReply(i, { content: '🌙 ما بقي أحياء لنقذهم!' });
+      if (!targets.length) return ephReply(i, { content: E.dnd + E.dnd + ' ما بقي أحياء لنقذهم!' });
       const embed = new EmbedBuilder()
         .setColor(COLORS.doc)
-        .setTitle('🌙 الطبيب مستيقظ — اختار من تنقذه')
-        .setDescription('اضغط زر الشخص.\n⏱️ **45 ثانية** — تقدر تنقذ نفسك.')
+        .setTitle(E.dnd + E.dnd + ' الطبيب مستيقظ — اختار من تنقذه')
+        .setDescription('اضغط زر الشخص.\n' + E.clock + E.clock + ' **45 ثانية** — تقدر تنقذ نفسك.')
         .setTimestamp();
       const buttons = targets.slice(0, 25).map(t =>
         new ButtonBuilder().setCustomId(`mafia:save:${game.id}:${t.id}`).setLabel(String(t.name).slice(0, 80)).setStyle(ButtonStyle.Success)
@@ -447,14 +448,14 @@ module.exports = {
 
     if (p.role === 'det') {
       const targets = aliveList(game, { excludeSelf: uid });
-      if (!targets.length) return ephReply(i, { content: '🌙 ما في أحد تفحصه الليلة!' });
+      if (!targets.length) return ephReply(i, { content: E.dnd + E.dnd + ' ما في أحد تفحصه الليلة!' });
       const last = game.detResult
-        ? `\n\n🔎 **فحصك الأخير:** **${game.detResult.name}** — ${game.detResult.mafia ? '🔪 مافيا!' : '✅ بريء!'}`
+        ? `\n\n${E.search} **فحصك الأخير:** **${game.detResult.name}** — ${game.detResult.mafia ? E.ban + E.ban + ' مافيا!' : E.success + E.success + ' بريء!'}`
         : '';
       const embed = new EmbedBuilder()
         .setColor(COLORS.det)
-        .setTitle('🌙 المحقق مستيقظ — اختار من تفحص')
-        .setDescription(`اضغط زر المشتبه — **النتيجة تظهر عند الفجر داخل زر «معلوماتي»**.\n⏱️ **45 ثانية**${last}`)
+        .setTitle(E.dnd + E.dnd + ' المحقق مستيقظ — اختار من تفحص')
+        .setDescription(`اضغط زر المشتبه — **النتيجة تظهر عند الفجر داخل زر «معلوماتي»**.\n${E.clock} **45 ثانية**${last}`)
         .setTimestamp();
       const buttons = targets.slice(0, 25).map(t =>
         new ButtonBuilder().setCustomId(`mafia:inspect:${game.id}:${t.id}`).setLabel(String(t.name).slice(0, 80)).setStyle(ButtonStyle.Primary)
@@ -465,8 +466,8 @@ module.exports = {
     // مواطن — ما فعل له الليلة
     const embed = new EmbedBuilder()
       .setColor(COLORS.town)
-      .setTitle('😴 مواطن — نامت المدينة')
-      .setDescription('الليل ما يحتاج فعل منك.\nالمافيا والطبيب والمحقق أول من يستيقظ الآن… احزر مع الباقين بالنهار! 🤫')
+      .setTitle(E.idle + E.idle + ' مواطن — نامت المدينة')
+      .setDescription('الليل ما يحتاج فعل منك.\nالمافيا والطبيب والمحقق أول من يستيقظ الآن… احزر مع الباقين بالنهار! ' + E.mute + E.mute)
       .setFooter({ text: 'لعبة المافيا • Nebula' });
     return ephReply(i, { embeds: [embed] });
   },
@@ -477,16 +478,16 @@ module.exports = {
     const actor = game.players.get(uid);
     const roleByAction = { kill: 'mafia', save: 'doc', inspect: 'det' };
     if (!actor || actor.role !== roleByAction[action]) {
-      return ephReply(i, { content: '🚫 هذا الفعل ما يخصك!' });
+      return ephReply(i, { content: E.ban + E.ban + ' هذا الفعل ما يخصك!' });
     }
-    if (!actor.alive) return ephReply(i, { content: '☠️ أنت خارج اللعبة!' });
-    if (game.phase !== 'night') return ephReply(i, { content: '⌛ الليلة انتهت بالفعل.' });
+    if (!actor.alive) return ephReply(i, { content: E.ban + E.ban + ' أنت خارج اللعبة!' });
+    if (game.phase !== 'night') return ephReply(i, { content: E.clock + E.clock + ' الليلة انتهت بالفعل.' });
 
     const target = game.players.get(targetId);
-    if (!target || !target.alive) return ephReply(i, { content: '❌ هذا الهدف غير صالح، اختر ثاني.' });
+    if (!target || !target.alive) return ephReply(i, { content: E.error + E.error + ' هذا الهدف غير صالح، اختر ثاني.' });
 
     if (action === 'kill') {
-      if (target.role === 'mafia') return ephReply(i, { content: '🚫 ما تقتلون بعضكم 😅 — اختار من الأبرياء!' });
+      if (target.role === 'mafia') return ephReply(i, { content: E.ban + E.ban + ' ما تقتلون بعضكم ' + E.fun + E.fun + ' — اختار من الأبرياء!' });
       game.mafiaVotes.set(uid, targetId);
     } else if (action === 'save') {
       game.doctorTarget = targetId;
@@ -494,12 +495,12 @@ module.exports = {
       game.detTarget = targetId;
     }
 
-    const labels = { kill: '🔪 ضحيتك الليلة', save: '💉 سترفع المستشفى عنه الليلة', inspect: '🕵️ هدف فحصك' };
+    const labels = { kill: E.ban + E.ban + ' ضحيتك الليلة', save: '💉 سترفع المستشفى عنه الليلة', inspect: E.search + E.search + ' هدف فحصك' };
     let note = '';
     if (action === 'kill') {
-      note = `\n🗳️ **${game.mafiaVotes.size} من المافيا صوّتوا** — إذا ما اتفقوا، تنحط الضحية عشوائياً عند الفجر.`;
+      note = `\n${E.applications} **${game.mafiaVotes.size} من المافيا صوّتوا** — إذا ما اتفقوا، تنحط الضحية عشوائياً عند الفجر.`;
     }
-    return ephReply(i, { content: `${labels[action]}: **${target.name}** ✅${note}` });
+    return ephReply(i, { content: `${labels[action]}: **${target.name}** ${E.success}${note}` });
   },
 
   // ================== الليل: عمليات سرية ==================
@@ -512,12 +513,12 @@ module.exports = {
     game.detTarget = null;
 
     const channel = this._channel(game);
-    if (!channel) return this.endGame(game, '❌ القناة غير متوفرة.');
+    if (!channel) return this.endGame(game, E.error + E.error + ' القناة غير متوفرة.');
 
     const nightEmbed = new EmbedBuilder()
       .setColor('#1a1a2e')
-      .setTitle(`🌙 الليل رقم ${game.round}`)
-      .setDescription('المدينة تنام… 🔒\n**لوحة الأفعال الليلية انزلت تحت — كل واحد يفتح زر اسمه ولوحته تطلع إياه سرّياً.**\n🤫 الأبرياء ينامون في أمانهم المزيف…\n\n⏱️ الليل يستمر **45 ثانية**.')
+      .setTitle(`${E.dnd} الليل رقم ${game.round}`)
+      .setDescription('المدينة تنام… ' + E.lock + E.lock + '\n**لوحة الأفعال الليلية انزلت تحت — كل واحد يفتح زر اسمه ولوحته تطلع إياه سرّياً.**\n' + E.mute + E.mute + ' الأبرياء ينامون في أمانهم المزيف…\n\n' + E.clock + E.clock + ' الليل يستمر **45 ثانية**.')
       .setFooter({ text: `الجولة: ${game.round}/${MAX_ROUNDS}` })
       .setTimestamp();
 
@@ -537,8 +538,8 @@ module.exports = {
         game.nightMsg = await channel.send({
           embeds: [new EmbedBuilder()
             .setColor('#1a1a2e')
-            .setTitle('🌙 لوحة الأفعال الليلية')
-            .setDescription('اضغط **زر اسمك** لتفتح لوحة عملياتك **سرّياً** 🔒\n(المافيا / الطبيب / المحقق عندهم فعل الليلة — الباقي يفتح وينام 😴)\n⚠️ ما تضغط زر أحد ثاني')
+            .setTitle(E.dnd + E.dnd + ' لوحة الأفعال الليلية')
+            .setDescription('اضغط **زر اسمك** لتفتح لوحة عملياتك **سرّياً** ' + E.lock + E.lock + '\n(المافيا / الطبيب / المحقق عندهم فعل الليلة — الباقي يفتح وينام ' + E.idle + E.idle + ')\n' + E.warn + E.warn + ' ما تضغط زر أحد ثاني')
             .setFooter({ text: 'سرّي — كل شخص يشوف لوحته لحاله' })
             .setTimestamp()],
           components: chunkButtons(panelButtons)
@@ -558,7 +559,7 @@ module.exports = {
     game.phase = 'dawn';
 
     const channel = this._channel(game);
-    if (!channel) return this.endGame(game, '❌ القناة غير متوفرة.');
+    if (!channel) return this.endGame(game, E.error + E.error + ' القناة غير متوفرة.');
 
     const counts = {};
     for (const tid of game.mafiaVotes.values()) counts[tid] = (counts[tid] || 0) + 1;
@@ -577,12 +578,12 @@ module.exports = {
     let outcome;
     const victim = victimId ? game.players.get(victimId) : null;
     if (victim && game.doctorTarget === victimId) {
-      outcome = `💉🌙 **المافيا اقتل ${victim.name} الليلة… لكن الطبيب أنقذه!** المدينة استيقظت صباحاً آمنة.`;
+      outcome = `💉${E.dnd} **المافيا اقتل ${victim.name} الليلة… لكن الطبيب أنقذه!** المدينة استيقظت صباحاً آمنة.`;
     } else if (victim) {
       victim.alive = false;
-      outcome = `☠️ **عند الفجر: وجدنا جثة ${victim.name}!**\n يا للعجب — المافيا هاجمت الليلة الماضية…`;
+      outcome = `${E.ban} **عند الفجر: وجدنا جثة ${victim.name}!**\n يا للعجب — المافيا هاجمت الليلة الماضية…`;
     } else {
-      outcome = '🌙 **مرّت الليلة بهدوء — لا ضحايا!**';
+      outcome = E.dnd + E.dnd + ' **مرّت الليلة بهدوء — لا ضحايا!**';
     }
 
     // نتيجة فحص المحقق — تُخزّن وتظهر له بـزر «معلوماتي» (بدون رسائل خاصة)
@@ -593,19 +594,19 @@ module.exports = {
       if (target && target.id !== det.id) {
         const isMafia = target.role === 'mafia';
         game.detResult = { name: target.name, mafia: isMafia };
-        detNote = '\n\n🕵️ **المحقق** أنهى فحصه الليلة — النتيجة ظاهرة له بـزر «معلوماتي» 🔒';
+        detNote = '\n\n' + E.search + E.search + ' **المحقق** أنهى فحصه الليلة — النتيجة ظاهرة له بـزر «معلوماتي» ' + E.lock + E.lock;
       }
     }
 
     await channel.send({
-      embeds: [new EmbedBuilder().setColor('#F39C12').setTitle('☀️ فجر جديد!')
-        .setDescription(outcome + detNote + '\n\n⏱️ **النهار يبدأ بعد لحظات…**')
+      embeds: [new EmbedBuilder().setColor('#F39C12').setTitle(E.party + E.party + ' فجر جديد!')
+        .setDescription(outcome + detNote + '\n\n' + E.clock + E.clock + ' **النهار يبدأ بعد لحظات…**')
         .setTimestamp()]
     }).catch(() => {});
 
     const win = this.checkWin(game);
     if (win) return this.endGame(game, win.message, win.winner);
-    if (game.round >= MAX_ROUNDS) return this.endGame(game, `⌛ انتهت الجولات (${MAX_ROUNDS}) ولم يتحدد فائز — **تعادل غريب!**`);
+    if (game.round >= MAX_ROUNDS) return this.endGame(game, `${E.clock} انتهت الجولات (${MAX_ROUNDS}) ولم يتحدد فائز — **تعادل غريب!**`);
 
     await this.startDay(game);
   },
@@ -625,13 +626,13 @@ module.exports = {
 
     const dayEmbed = new EmbedBuilder()
       .setColor('#F1C40F')
-      .setTitle(`☀️ النهار رقم ${game.round} — ناقشوا وصوّتوا!`)
-      .setDescription(`👥 **الأحياء (${alive.length}):**\n${aliveDisplay}\n\n☠️ **القتلى:** ${deadList}\n\n🗳️ **صرّح بصوتك من القائمة بالأسفل!** الأصوات الأكثر يُعدم صاحبها (التعادل = لا إعدام).\n🪪 زر «معلوماتي» يوريك دورك ونتيجة فحص المحقق — سرّي ما يشفه أحد غيرك.\n⏱️ مدة النهار: **90 ثانية**.`)
+      .setTitle(`${E.party} النهار رقم ${game.round} — ناقشوا وصوّتوا!`)
+      .setDescription(`${E.members} **الأحياء (${alive.length}):**\n${aliveDisplay}\n\n${E.ban} **القتلى:** ${deadList}\n\n${E.applications} **صرّح بصوتك من القائمة بالأسفل!** الأصوات الأكثر يُعدم صاحبها (التعادل = لا إعدام).\n${E.user} زر «معلوماتي» يوريك دورك ونتيجة فحص المحقق — سرّي ما يشفه أحد غيرك.\n${E.clock} مدة النهار: **90 ثانية**.`)
       .setTimestamp();
 
     const menu = new StringSelectMenuBuilder()
       .setCustomId(`mafia:vote:${game.id}`)
-      .setPlaceholder('🗳️ اختر المشتبه به…')
+      .setPlaceholder(E.applications + E.applications + ' اختر المشتبه به…')
       .addOptions(alive.slice(0, 25).map(p => ({
         label: String(p.name).slice(0, 80),
         value: p.id
@@ -639,8 +640,8 @@ module.exports = {
 
     const row = new ActionRowBuilder().addComponents(menu);
     const endRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`mafia:info:${game.id}`).setLabel('🪪 معلوماتي').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`mafia:end:${game.id}`).setLabel('إنهاء اللعبة ✖ (للمالك)').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`mafia:info:${game.id}`).setLabel(E.user + E.user + ' معلوماتي').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`mafia:end:${game.id}`).setLabel('إنهاء اللعبة ' + E.error + E.error + ' (للمالك)').setStyle(ButtonStyle.Danger)
     );
 
     game.phaseMsg = await channel.send({ embeds: [dayEmbed], components: [row, endRow] }).catch(() => null);
@@ -658,17 +659,17 @@ module.exports = {
         if (game.over || game.phase !== 'day') return;
         const voter = game.players.get(i.user.id);
         if (!voter || !voter.alive) {
-          return ephReply(i, { content: '☠️ الأحياء فقط يصوتون!' });
+          return ephReply(i, { content: E.ban + E.ban + ' الأحياء فقط يصوتون!' });
         }
         if (game.votes.has(voter.id)) {
-          return ephReply(i, { content: '🗳️ صوّتت بالفعل! صوتك الواحد فقط.' });
+          return ephReply(i, { content: E.applications + E.applications + ' صوّتت بالفعل! صوتك الواحد فقط.' });
         }
         const target = game.players.get(i.values[0]);
         if (!target || !target.alive) {
-          return ephReply(i, { content: '❌ خيار غير صالح.' });
+          return ephReply(i, { content: E.error + E.error + ' خيار غير صالح.' });
         }
         game.votes.set(voter.id, target.id);
-        await ephReply(i, { content: `✅ صوتك مسجّل ضد **${target.name}**.` });
+        await ephReply(i, { content: `${E.success} صوتك مسجّل ضد **${target.name}**.` });
 
         if (game.votes.size >= alive.length) voteCollector.stop('all_voted');
       });
@@ -689,7 +690,7 @@ module.exports = {
     game.phase = 'dusk';
 
     const channel = this._channel(game);
-    if (!channel) return this.endGame(game, '❌ القناة غير متوفرة.');
+    if (!channel) return this.endGame(game, E.error + E.error + ' القناة غير متوفرة.');
 
     const counts = {};
     for (const tid of game.votes.values()) counts[tid] = (counts[tid] || 0) + 1;
@@ -704,26 +705,26 @@ module.exports = {
 
     let outcome;
     if (!eliminatedId || tie || Object.keys(counts).length === 0) {
-      outcome = '⚖️ **لم يتفقوا على أحد — لا إعدام اليوم!**';
+      outcome = E.shield + E.shield + ' **لم يتفقوا على أحد — لا إعدام اليوم!**';
     } else {
       const target = game.players.get(eliminatedId);
       if (target) target.alive = false;
       const roleInfo = ROLE_INFO[target?.role] || { name: '؟' };
       const wasMafia = target?.role === 'mafia';
       outcome = wasMafia
-        ? `🎉 **قرار المدينة: إعدام ${target.name}!** (${roleInfo.name})\nكفو! كنتم محقّين — كان مافيا فعلاً 🔪`
-        : `😱 **قرار المدينة: إعدام ${target?.name}!** (${roleInfo.name})\nللأسف… كان بريئاً 😭`;
+        ? `${E.party} **قرار المدينة: إعدام ${target.name}!** (${roleInfo.name})\nكفو! كنتم محقّين — كان مافيا فعلاً ${E.ban}`
+        : `${E.warn} **قرار المدينة: إعدام ${target?.name}!** (${roleInfo.name})\nللأسف… كان بريئاً ${E.error}`;
     }
 
     await channel.send({
-      embeds: [new EmbedBuilder().setColor('#E67E22').setTitle('🗳️ نتيجة التصويت')
-        .setDescription(outcome + '\n\n🌙 **الليل القادم يبدأ بعد لحظات…**')
+      embeds: [new EmbedBuilder().setColor('#E67E22').setTitle(E.applications + E.applications + ' نتيجة التصويت')
+        .setDescription(outcome + '\n\n' + E.dnd + E.dnd + ' **الليل القادم يبدأ بعد لحظات…**')
         .setTimestamp()]
     }).catch(() => {});
 
     const win = this.checkWin(game);
     if (win) return this.endGame(game, win.message, win.winner);
-    if (game.round >= MAX_ROUNDS) return this.endGame(game, `⌛ انتهت الجولات (${MAX_ROUNDS}) — **تعادل غريب!**`);
+    if (game.round >= MAX_ROUNDS) return this.endGame(game, `${E.clock} انتهت الجولات (${MAX_ROUNDS}) — **تعادل غريب!**`);
 
     await this.startNight(game);
   },
@@ -733,10 +734,10 @@ module.exports = {
     const aliveMafia = [...game.players.values()].filter(p => p.alive && p.role === 'mafia').length;
     const aliveOthers = [...game.players.values()].filter(p => p.alive && p.role !== 'mafia').length;
     if (aliveMafia === 0) {
-      return { winner: 'town', message: '🏙️ **المدينة انتصرت!** تمت تصفية كل المافيا 🔪❌ — الأبرياء رجعوا ينامون بأمان.' };
+      return { winner: 'town', message: E.home + E.home + ' **المدينة انتصرت!** تمت تصفية كل المافيا ' + E.ban + E.ban + E.error + E.error + ' — الأبرياء رجعوا ينامون بأمان.' };
     }
     if (aliveMafia >= aliveOthers) {
-      return { winner: 'mafia', message: '🔪 **المافيا استولت على المدينة!** صار رقمهم يساوي الأبرياء — لا أمل بعد اليوم…' };
+      return { winner: 'mafia', message: E.ban + E.ban + ' **المافيا استولت على المدينة!** صار رقمهم يساوي الأبرياء — لا أمل بعد اليوم…' };
     }
     return null;
   },
@@ -767,7 +768,7 @@ module.exports = {
         let skippedDaily = 0;
         if (winningTeam && game.guildId) {
           if (rewardCoins <= 0) {
-            rewardsNote = '\n\n🏆 فوز بلا عملات (الجوائز مقفلة من الإدارة)';
+            rewardsNote = '\n\n' + E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)';
           } else {
             for (const p of game.players.values()) {
               if (p.alive && p.role === winningTeam) {
@@ -781,11 +782,11 @@ module.exports = {
               }
             }
             if (rewarded > 0 && skippedDaily > 0) {
-              rewardsNote = `\n\n**مكافأة الفوز:** ${rewarded} من الفائزين حصلوا على **+${rewardCoins} Orbit** — و${skippedDaily} صرفوا مكافأتهم اليومية بلعبة ثانية ⏳`;
+              rewardsNote = `\n\n**مكافأة الفوز:** ${rewarded} من الفائزين حصلوا على **+${rewardCoins} Orbit** — و${skippedDaily} صرفوا مكافأتهم اليومية بلعبة ثانية ${E.timeout}`;
             } else if (rewarded > 0) {
               rewardsNote = `\n\n**مكافأة الفوز:** كل فائز حي حصل على **+${rewardCoins} Orbit** عملة!`;
             } else if (skippedDaily > 0) {
-              rewardsNote = '\n\n⏳ **مكافأة الفوز اليوم خلصت:** الفائزون صرفوا مكافأتهم اليومية بلعبة ثانية — **الألعاب تدفع مرة وحدة باليوم** 🎮 رجعوا بكره!';
+              rewardsNote = '\n\n' + E.timeout + E.timeout + ' **مكافأة الفوز اليوم خلصت:** الفائزون صرفوا مكافأتهم اليومية بلعبة ثانية — **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجعوا بكره!';
             }
             // كلهم فشل تقني → بدون أي وعد مكافأة (نفس فلسفة باقي الألعاب)
           }
@@ -794,13 +795,13 @@ module.exports = {
     }
 
     const rolesTable = [...game.players.values()].map(p =>
-      `${p.alive ? '🟢' : '☠️'} **${p.name}** — ${ROLE_INFO[p.role]?.name || 'بدون دور'}`
+      `${p.alive ? E.online + E.online : E.ban + E.ban} **${p.name}** — ${ROLE_INFO[p.role]?.name || 'بدون دور'}`
     ).join('\n') || '—';
 
     const endEmbed = new EmbedBuilder()
       .setColor(winner === 'mafia' ? COLORS.mafia : winner === 'town' ? COLORS.doc : '#95A5A6')
-      .setTitle('🎮 انتهت لعبة المافيا!')
-      .setDescription(`${messageText}\n\n🎭 **كشف الأدوار:**\n${rolesTable}${rewardsNote}`)
+      .setTitle(E.fun + E.fun + ' انتهت لعبة المافيا!')
+      .setDescription(`${messageText}\n\n${E.fun} **كشف الأدوار:**\n${rolesTable}${rewardsNote}`)
       .setFooter({ text: 'لعبة المافيا • Nebula' })
       .setTimestamp();
 
@@ -830,11 +831,11 @@ module.exports = {
         try {
           if (game.over) return;
           if (i.user.id !== game.hostId && !isAdmin(i.member)) {
-            return ephReply(i, { content: '👑 فقط صاحب اللعبة أو الإدارة يقدرون ينهونها!' });
+            return ephReply(i, { content: E.trophy + E.trophy + ' فقط صاحب اللعبة أو الإدارة يقدرون ينهونها!' });
           }
           await i.deferUpdate().catch(() => {});
           collector.stop('ended');
-          this.endGame(game, '✋ تم إنهاء اللعبة يدوياً.');
+          this.endGame(game, E.welcome + E.welcome + ' تم إنهاء اللعبة يدوياً.');
         } catch (e) {}
       });
     } catch (e) {}

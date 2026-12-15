@@ -1,3 +1,4 @@
+const E = require('../../utils/emojis');
 // ============================================================
 // FILE: src/commands/general/apply.js
 // نظام التقديمات التفاعلي الشامل (Discord Embed + Button + Modal)
@@ -76,7 +77,7 @@ module.exports = {
               label: a.title.slice(0, 50),
               description: (a.description || t(guildId, "general.apply.job_default")).slice(0, 80),
               value: String(a.id),
-              emoji: "📝"
+              emoji: E.parse('applications')
             }))
           );
         const row = new ActionRowBuilder().addComponents(selectMenu);
@@ -110,7 +111,7 @@ module.exports = {
           label: a.title.slice(0, 50),
           description: (a.description || t(guildId, "general.apply.job_default")).slice(0, 80),
           value: String(a.id),
-          emoji: "📝"
+          emoji: E.parse('applications')
         }))
       );
 
@@ -130,7 +131,7 @@ function openModalForApp(interaction, app) {
 
   const modal = new ModalBuilder()
     .setCustomId(`modal_submit_app_${app.id}`)
-    .setTitle(`📝 ${app.title.slice(0, 40)}`);
+    .setTitle(`${E.applications} ${app.title.slice(0, 40)}`);
 
   const fields = questions.slice(0, 5).map((q, i) => {
     const qText = typeof q === 'object' ? (q.text || t(guildId, "general.apply.modal_fallback_label", { n: i + 1 })) : String(q);

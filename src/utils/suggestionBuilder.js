@@ -1,3 +1,4 @@
+const E = require('./emojis');
 /**
  * Suggestion System Helpers (Fanu / Modern Pro Style)
  * Renders embeds with dynamic progress bar, percentage calculation, status styling,
@@ -10,31 +11,31 @@ const { t } = require('./lang');
 const STATUS_CONFIG = {
   pending: {
     labelKey: 'suggest.status.pending',
-    emoji: '⏳',
+    emoji: E.timeout + E.timeout,
     color: '#eab308', // Amber / Orbit
     barColor: 'green'
   },
   considered: {
     labelKey: 'suggest.status.considered',
-    emoji: '🔍',
+    emoji: E.search + E.search,
     color: '#3b82f6', // Blue
     barColor: 'blue'
   },
   accepted: {
     labelKey: 'suggest.status.accepted',
-    emoji: '✅',
+    emoji: E.success + E.success,
     color: '#22c55e', // Green
     barColor: 'green'
   },
   rejected: {
     labelKey: 'suggest.status.rejected',
-    emoji: '❌',
+    emoji: E.error + E.error,
     color: '#ef4444', // Red
     barColor: 'red'
   },
   implemented: {
     labelKey: 'suggest.status.implemented',
-    emoji: '🚀',
+    emoji: E.rocket + E.rocket,
     color: '#8b5cf6', // Purple
     barColor: 'purple'
   }
@@ -47,7 +48,7 @@ const STATUS_CONFIG = {
 function buildProgressBar(upvotes, downvotes, totalBars = 12) {
   const total = upvotes + downvotes;
   if (total === 0) {
-    const emptyBar = '⬛'.repeat(totalBars);
+    const emptyBar = E.offline + E.offline.repeat(totalBars);
     return `${emptyBar} 0%`;
   }
 
@@ -55,7 +56,7 @@ function buildProgressBar(upvotes, downvotes, totalBars = 12) {
   const greenBars = Math.round((percent / 100) * totalBars);
   const blackBars = totalBars - greenBars;
 
-  const barStr = '🟩'.repeat(Math.max(0, greenBars)) + '⬛'.repeat(Math.max(0, blackBars));
+  const barStr = E.online + E.online.repeat(Math.max(0, greenBars)) + E.offline + E.offline.repeat(Math.max(0, blackBars));
   return `${barStr} ${percent}%`;
 }
 
@@ -93,8 +94,8 @@ function buildSuggestionEmbed({
 
   // Top header info: user tag + relative timestamp + code badge
   const headerLines = [
-    `👤 **${user.tag || user.username}** \`@${user.username || user.tag}\``,
-    `📅 <t:${timeSeconds}:R> · \`${displayCode}\``
+    `${E.user} **${user.tag || user.username}** \`@${user.username || user.tag}\``,
+    `${E.calendar} <t:${timeSeconds}:R> · \`${displayCode}\``
   ].join('\n');
 
   // Body content: title (bold) + text
@@ -112,7 +113,7 @@ function buildSuggestionEmbed({
   }
 
   // استخدام علامات LTR (\u200E) لعزل الأرقام والإيموجيات حتى لا يعكسها ديسكورد العربي من اليمين لليسار
-  const votesDisplay = `\u200E👍 **${upvotes}** \u200E· \u200E👎 **${downvotes}**\u200E`;
+  const votesDisplay = `\u200E${E.success} **${upvotes}** \u200E· \u200E${E.error} **${downvotes}**\u200E`;
 
   const footerBlock = [
     '──────────────────────────────',
@@ -156,13 +157,13 @@ function buildSuggestionComponents({
     new ButtonBuilder()
       .setCustomId('sugg_upvote')
       .setLabel(String(upvotes))
-      .setEmoji('👍')
+      .setEmoji(E.parse('success'))
       .setStyle(ButtonStyle.Success)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('sugg_downvote')
       .setLabel(String(downvotes))
-      .setEmoji('👎')
+      .setEmoji(E.parse('error'))
       .setStyle(ButtonStyle.Danger)
       .setDisabled(disabled)
   );
@@ -172,19 +173,19 @@ function buildSuggestionComponents({
     new ButtonBuilder()
       .setCustomId('sugg_accept_btn')
       .setLabel(t(lang, 'suggest.button.accept'))
-      .setEmoji('✅')
+      .setEmoji(E.parse('success'))
       .setStyle(ButtonStyle.Success)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('sugg_reject_btn')
       .setLabel(t(lang, 'suggest.button.reject'))
-      .setEmoji('❌')
+      .setEmoji(E.parse('error'))
       .setStyle(ButtonStyle.Danger)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('sugg_consider_btn')
       .setLabel(t(lang, 'suggest.button.consider'))
-      .setEmoji('🔍')
+      .setEmoji(E.parse('search'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled)
   );
