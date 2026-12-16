@@ -147,10 +147,10 @@ module.exports = {
       .setTimestamp();
 
     const lobbyRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`mafia:join:${gid}`).setLabel(E.target + E.target + ' انضم للعبة').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(`mafia:leave:${gid}`).setLabel(E.logout + E.logout + ' خروج').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`mafia:start:${gid}`).setLabel('ابدأ اللعبة ' + E.point + E.point).setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId(`mafia:end:${gid}`).setLabel('إلغاء ' + E.error + E.error).setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`mafia:join:${gid}`).setLabel('✅' + ' انضم للعبة').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(`mafia:leave:${gid}`).setLabel('🚪' + ' خروج').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`mafia:start:${gid}`).setLabel('ابدأ اللعبة ' + '👉').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId(`mafia:end:${gid}`).setLabel('إلغاء ' + '❌').setStyle(ButtonStyle.Danger)
     );
 
     const payload = { embeds: [lobbyEmbed], components: [lobbyRow] };
@@ -640,8 +640,8 @@ module.exports = {
 
     const row = new ActionRowBuilder().addComponents(menu);
     const endRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`mafia:info:${game.id}`).setLabel(E.user + E.user + ' معلوماتي').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`mafia:end:${game.id}`).setLabel('إنهاء اللعبة ' + E.error + E.error + ' (للمالك)').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`mafia:info:${game.id}`).setLabel('👤' + ' معلوماتي').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`mafia:end:${game.id}`).setLabel('إنهاء اللعبة ' + '❌' + ' (للمالك)').setStyle(ButtonStyle.Danger)
     );
 
     game.phaseMsg = await channel.send({ embeds: [dayEmbed], components: [row, endRow] }).catch(() => null);
