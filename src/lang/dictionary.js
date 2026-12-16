@@ -24,8 +24,8 @@ module.exports = {
     'economy.daily.field_reward': '{{E:giveaway}} Reward',
     'economy.daily.field_new_balance': '{{E:wallet}} New balance',
     'economy.daily.field_streak': '{{E:speed}} Streak: {streak} days',
-    'economy.daily.footer_next': '{{E:target}} {left} days left for the next bonus',
-    'economy.daily.footer_top': '{{E:trophy}} You are at the top!',
+    'economy.daily.footer_next': '🎯 {left} day(s) left for the next bonus',
+    'economy.daily.footer_top': '🏆 You are at the top!',
     // ===== economy.leaderboard =====
     'economy.leaderboard.disabled': '{{E:error}} The leveling system is currently disabled in this server.',
     'economy.leaderboard.title_xp': '{{E:trophy}} Top XP leaders | {guild}',
@@ -335,8 +335,8 @@ module.exports = {
     'economy.daily.field_reward': '{{E:giveaway}} المكافأة',
     'economy.daily.field_new_balance': '{{E:wallet}} رصيدك الجديد',
     'economy.daily.field_streak': '{{E:speed}} الـ Streak: {streak} يوم',
-    'economy.daily.footer_next': '{{E:target}} {left} يوم متبقٍ للمكافأة التالية',
-    'economy.daily.footer_top': '{{E:trophy}} أنت على القمة!',
+    'economy.daily.footer_next': '🎯 {left} يوم متبقٍ للمكافأة التالية',
+    'economy.daily.footer_top': '🏆 أنت على القمة!',
 
     // ===== economy.leaderboard =====
     'economy.leaderboard.disabled': '{{E:error}} نظام المستويات واللفل معطل في هذا السيرفر حالياً.',
