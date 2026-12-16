@@ -177,7 +177,7 @@ module.exports = {
   aliases: ['لعبة', 'العاب', 'ألعاب', 'games', 'play'],
   data: new SlashCommandBuilder()
     .setName('game')
-    .setDescription(E.dice + E.dice + ' لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!'),
+    .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!'),
 
   async execute(interaction) {
     const settings = getGamesSettings(interaction.guild.id);

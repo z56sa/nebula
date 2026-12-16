@@ -25,24 +25,24 @@ module.exports = {
 
         .setRequired(true)
         .addChoices(
-          { name: E.info + E.info + ' Normal interactive button (Button Panel)', value: 'button' },
-          { name: E.logs + E.logs + ' Custom multi-category list (Dropdown Categories)', value: 'dropdown' }
+          { name: 'ℹ️ Normal interactive button (Button Panel)', value: 'button' },
+          { name: '📋 Custom multi-category list (Dropdown Categories)', value: 'dropdown' }
         )
     )
     .addStringOption(opt => opt.setName('title').setDescription('Ticket panel title').setRequired(false))
     .addStringOption(opt => opt.setName('description').setDescription('Ticket panel description').setRequired(false))
     .addStringOption(opt => opt.setName('button_label').setDescription('Text shown on the ticket open button').setRequired(false))
-    .addStringOption(opt => opt.setName('button_emoji').setDescription('Button emoji (e.g. ' + E.send + E.send + ', ' + E.ticket + E.ticket + ', ' + E.roleshop + E.roleshop + ')').setRequired(false))
+    .addStringOption(opt => opt.setName('button_emoji').setDescription('Button emoji (e.g. 📨, 🎫, 🛒)').setRequired(false))
     .addStringOption(opt =>
       opt.setName('button_color')
         .setDescription('Button color')
 
         .setRequired(false)
         .addChoices(
-          { name: E.info + E.info + ' Blue (Primary)', value: 'Primary' },
-          { name: E.online + E.online + ' Green (Success)', value: 'Success' },
-          { name: E.dnd + E.dnd + ' Red (Danger)', value: 'Danger' },
-          { name: E.offline + E.offline + ' Gray (Secondary)', value: 'Secondary' }
+          { name: '🔵 Blue (Primary)', value: 'Primary' },
+          { name: '🟢 Green (Success)', value: 'Success' },
+          { name: '🔴 Red (Danger)', value: 'Danger' },
+          { name: '⚪ Gray (Secondary)', value: 'Secondary' }
         )
     )
     .addStringOption(opt => opt.setName('welcome_message').setDescription('Welcome message inside the ticket (use {user} to mention the member)').setRequired(false))

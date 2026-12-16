@@ -83,7 +83,7 @@ module.exports = {
   aliases: ['مافيا', 'mafia'],
   data: new SlashCommandBuilder()
     .setName('mafia')
-    .setDescription(E.ban + E.ban + ' لعبة المافيا الجماعية بالأدوار السرية (5 لاعبين على الأقل)')
+    .setDescription('🔪 لعبة المافيا الجماعية بالأدوار السرية (5 لاعبين على الأقل)')
     .setDMPermission(false),
 
   async execute(interaction) {
