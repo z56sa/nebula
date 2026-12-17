@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
+const caseService = require('../../services/caseService');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
@@ -52,8 +53,16 @@ module.exports = {
       return interaction.editReply({ content: t(lang, 'moderation.kick.not_kickable') }).catch(() => {});
     }
 
+    let caseNo = null;
     if (db.recordStaffAction) {
-      db.recordStaffAction(interaction.guild.id, interaction.user.id, 'kick', targetUser.id, reason);
+      db.recordStaffAction(interaction.guild.id, interaction.user.id, 'kick', targetUser.id, reason, null, {
+        targetTag: targetUser.tag,
+        moderatorTag: interaction.user.tag,
+      });
+      try {
+        const row = caseService.listCases(db.db, interaction.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+        if (row) caseNo = row.case_no;
+      } catch (e) {}
     }
 
     const embed = new EmbedBuilder()
@@ -63,6 +72,7 @@ module.exports = {
       .addFields(
         { name: t(lang, 'moderation.kick.field_member'), value: `${targetUser.tag} (\`${targetUser.id}\`)`, inline: true },
         { name: t(lang, 'moderation.kick.field_mod'), value: interaction.user.tag, inline: true },
+        { name: t(lang, 'moderation.cases.field_case_id'), value: caseNo ? `#${caseNo}` : '—', inline: true },
         { name: t(lang, 'moderation.kick.field_reason'), value: reason, inline: false }
       )
       .setTimestamp();
@@ -98,12 +108,25 @@ module.exports = {
       return message.reply(t(lang, 'moderation.kick.not_kickable'));
     }
 
+    let caseNo = null;
+    if (db.recordStaffAction) {
+      db.recordStaffAction(message.guild.id, message.author.id, 'kick', targetUser.id, reason, null, {
+        targetTag: targetUser.tag,
+        moderatorTag: message.author.tag,
+      });
+      try {
+        const row = caseService.listCases(db.db, message.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+        if (row) caseNo = row.case_no;
+      } catch (e) {}
+    }
+
     const embed = new EmbedBuilder()
       .setColor(config.colors?.warning || '#f39c12')
       .setTitle(t(lang, 'moderation.kick.title'))
       .addFields(
         { name: t(lang, 'moderation.kick.field_member'), value: targetUser.tag, inline: true },
         { name: t(lang, 'moderation.kick.field_by'), value: message.author.tag, inline: true },
+        { name: t(lang, 'moderation.cases.field_case_id'), value: caseNo ? `#${caseNo}` : '—', inline: true },
         { name: t(lang, 'moderation.kick.field_reason'), value: reason, inline: false }
       )
       .setTimestamp();

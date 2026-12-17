@@ -43,8 +43,16 @@ module.exports = {
       }
       const count = db.addWarning(interaction.guild.id, targetUser.id, interaction.user.id, reason);
 
+      let warnCaseNo = null;
       if (db.recordStaffAction) {
-        db.recordStaffAction(interaction.guild.id, interaction.user.id, 'warn', targetUser.id, reason, `تحذير رقم ${count}`);
+        db.recordStaffAction(interaction.guild.id, interaction.user.id, 'warn', targetUser.id, reason, `تحذير رقم ${count}`, {
+          targetTag: targetUser.tag,
+          moderatorTag: interaction.user.tag,
+        });
+        try {
+          const row = caseService.listCases(db.db, interaction.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+          if (row) warnCaseNo = row.case_no;
+        } catch (e) {}
       }
 
       // DM للعضو
@@ -70,22 +78,22 @@ module.exports = {
             content: t(lang, 'moderation.warn.auto_ban_dm', { guild: interaction.guild.name, count, appealUrl })
           }).catch(() => {});
           const _okBan = await interaction.guild.bans.create(targetUser.id, { reason: t(lang, 'moderation.warn.auto_ban_audit', { count }) }).then(() => true).catch(() => false);
-          if (_okBan) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'ban', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_ban_audit', { count }), details: 'auto-threshold:' + count, settings: db.getGuildSettings(interaction.guild.id) });
+          if (_okBan) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'ban', targetId: targetUser.id, moderatorId: 'AUTO', moderatorTag: 'AUTO', targetTag: targetUser.tag, reason: t(lang, 'moderation.warn.auto_ban_audit', { count }), details: 'auto-threshold:' + count, settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_ban', { appealUrl });
         } else if (count >= 4) {
           await member.send({
             content: t(lang, 'moderation.warn.auto_kick_dm', { guild: interaction.guild.name, count })
           }).catch(() => {});
           const _okKick = await member.kick(t(lang, 'moderation.warn.auto_kick_audit', { count })).then(() => true).catch(() => false);
-          if (_okKick) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'kick', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_kick_audit', { count }), details: 'auto-threshold:' + count, settings: db.getGuildSettings(interaction.guild.id) });
+          if (_okKick) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'kick', targetId: targetUser.id, moderatorId: 'AUTO', moderatorTag: 'AUTO', targetTag: targetUser.tag, reason: t(lang, 'moderation.warn.auto_kick_audit', { count }), details: 'auto-threshold:' + count, settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_kick');
         } else if (count >= 3) {
           const _okT3 = await member.timeout(30 * 60 * 1000, t(lang, 'moderation.warn.auto_mute_audit_3')).then(() => true).catch(() => false);
-          if (_okT3) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'timeout', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_mute_audit_3'), details: 'auto-threshold:' + count + ':30m', settings: db.getGuildSettings(interaction.guild.id) });
+          if (_okT3) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'timeout', targetId: targetUser.id, moderatorId: 'AUTO', moderatorTag: 'AUTO', targetTag: targetUser.tag, reason: t(lang, 'moderation.warn.auto_mute_audit_3'), details: 'auto-threshold:' + count + ':30m', duration: '30m', durationSeconds: 1800, expiresAt: Math.floor(Date.now() / 1000) + 1800, settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_mute_30');
         } else if (count >= 2) {
           const _okT2 = await member.timeout(5 * 60 * 1000, t(lang, 'moderation.warn.auto_mute_audit_2')).then(() => true).catch(() => false);
-          if (_okT2) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'timeout', targetId: targetUser.id, moderatorId: 'AUTO', reason: t(lang, 'moderation.warn.auto_mute_audit_2'), details: 'auto-threshold:' + count + ':5m', settings: db.getGuildSettings(interaction.guild.id) });
+          if (_okT2) caseService.recordCase(db.db, { guildId: interaction.guild.id, action: 'timeout', targetId: targetUser.id, moderatorId: 'AUTO', moderatorTag: 'AUTO', targetTag: targetUser.tag, reason: t(lang, 'moderation.warn.auto_mute_audit_2'), details: 'auto-threshold:' + count + ':5m', duration: '5m', durationSeconds: 300, expiresAt: Math.floor(Date.now() / 1000) + 300, settings: db.getGuildSettings(interaction.guild.id) });
           autoPunishment = t(lang, 'moderation.warn.auto_mute_5');
         }
       }
@@ -98,6 +106,7 @@ module.exports = {
           { name: t(lang, 'moderation.warn.field_member'), value: `${targetUser.tag}`, inline: true },
           { name: t(lang, 'moderation.warn.field_mod'), value: interaction.user.tag, inline: true },
           { name: t(lang, 'moderation.warn.field_count'), value: `\`${count}\``, inline: true },
+          { name: t(lang, 'moderation.cases.field_case_id'), value: warnCaseNo ? `#${warnCaseNo}` : '—', inline: true },
           { name: t(lang, 'moderation.warn.field_reason'), value: reason }
         )
         .setTimestamp();
@@ -214,11 +223,23 @@ module.exports = {
     if (member && member.roles.highest.position >= message.member.roles.highest.position && message.author.id !== message.guild.ownerId)
       return message.reply(t(lang, 'moderation.warn.higher'));
     const count = db.addWarning(message.guild.id, target.id, message.author.id, reason);
+    let warnCaseNo = null;
+    if (db.recordStaffAction) {
+      db.recordStaffAction(message.guild.id, message.author.id, 'warn', target.id, reason, `warn #${count}`, {
+        targetTag: target.tag,
+        moderatorTag: message.author.tag,
+      });
+      try {
+        const row = caseService.listCases(db.db, message.guild.id, { targetId: target.id, limit: 1 }).rows[0];
+        if (row) warnCaseNo = row.case_no;
+      } catch (e) {}
+    }
     if (member) await member.send(t(lang, 'moderation.warn.prefix_dm', { guild: message.guild.name, reason })).catch(() => {});
     const embed = new EmbedBuilder().setColor('#f39c12').setTitle(t(lang, 'moderation.warn.title_add'))
       .addFields(
         { name: t(lang, 'moderation.warn.field_member'), value: target.tag, inline: true },
         { name: t(lang, 'moderation.warn.field_count'), value: `${count}`, inline: true },
+        { name: t(lang, 'moderation.cases.field_case_id'), value: warnCaseNo ? `#${warnCaseNo}` : '—', inline: true },
         { name: t(lang, 'moderation.warn.field_reason'), value: reason }
       ).setTimestamp();
     await message.reply({ embeds: [embed] });

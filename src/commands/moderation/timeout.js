@@ -3,6 +3,7 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('disc
 const ms = require('ms');
 const db = require('../../database');
 const config = require('../../config.json');
+const caseService = require('../../services/caseService');
 const { getGuildLang, t } = require('../../utils/lang');
 
 function sendToLog(guild, embed) {
@@ -49,8 +50,19 @@ async function doTimeoutInteraction(interaction, lang) {
     return interaction.editReply({ content: t(lang, 'moderation.timeout.higher') }).catch(() => {});
   }
 
+  let caseNo = null;
   if (db.recordStaffAction) {
-    db.recordStaffAction(interaction.guild.id, interaction.user.id, 'timeout', targetUser.id, reason, durationStr);
+    db.recordStaffAction(interaction.guild.id, interaction.user.id, 'timeout', targetUser.id, reason, durationStr, {
+      duration: durationStr,
+      durationSeconds: Math.floor(durationMs / 1000),
+      expiresAt: Math.floor((Date.now() + durationMs) / 1000),
+      targetTag: targetUser.tag,
+      moderatorTag: interaction.user.tag,
+    });
+    try {
+      const row = caseService.listCases(db.db, interaction.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+      if (row) caseNo = row.case_no;
+    } catch (e) {}
   }
 
   const embed = new EmbedBuilder()
@@ -61,6 +73,7 @@ async function doTimeoutInteraction(interaction, lang) {
       { name: t(lang, 'moderation.timeout.field_member'), value: `${targetUser.tag} (<@${targetUser.id}>)`, inline: true },
       { name: t(lang, 'moderation.timeout.field_duration'), value: durationStr, inline: true },
       { name: t(lang, 'moderation.timeout.field_mod'), value: interaction.user.tag, inline: true },
+      { name: t(lang, 'moderation.cases.field_case_id'), value: caseNo ? `#${caseNo}` : '—', inline: true },
       { name: t(lang, 'moderation.timeout.field_reason'), value: reason }
     ).setTimestamp();
 
@@ -126,8 +139,19 @@ async function doTimeoutPrefix(message, lang) {
     return message.reply(t(lang, 'moderation.timeout.higher'));
   }
 
+  let caseNo = null;
   if (db.recordStaffAction) {
-    db.recordStaffAction(message.guild.id, message.author.id, 'timeout', targetUser.id, reason, durationStr);
+    db.recordStaffAction(message.guild.id, message.author.id, 'timeout', targetUser.id, reason, durationStr, {
+      duration: durationStr,
+      durationSeconds: Math.floor(durationMs / 1000),
+      expiresAt: Math.floor((Date.now() + durationMs) / 1000),
+      targetTag: targetUser.tag,
+      moderatorTag: message.author.tag,
+    });
+    try {
+      const row = caseService.listCases(db.db, message.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+      if (row) caseNo = row.case_no;
+    } catch (e) {}
   }
 
   const embed = new EmbedBuilder().setColor('#f39c12').setTitle(t(lang, 'moderation.timeout.title'))
@@ -136,6 +160,7 @@ async function doTimeoutPrefix(message, lang) {
       { name: t(lang, 'moderation.timeout.field_member'), value: `${targetUser.tag} (<@${targetUser.id}>)`, inline: true },
       { name: t(lang, 'moderation.timeout.field_duration'), value: durationStr, inline: true },
       { name: t(lang, 'moderation.timeout.field_mod'), value: message.author.tag, inline: true },
+      { name: t(lang, 'moderation.cases.field_case_id'), value: caseNo ? `#${caseNo}` : '—', inline: true },
       { name: t(lang, 'moderation.timeout.field_reason'), value: reason }
     ).setTimestamp();
   await message.reply({ embeds: [embed] });

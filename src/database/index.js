@@ -160,9 +160,17 @@ db.exec(`
     details TEXT,
     notes TEXT,
     expires_at INTEGER,
+    duration TEXT,
+    duration_seconds INTEGER DEFAULT 0,
+    target_tag TEXT,
+    moderator_tag TEXT,
+    edit_history TEXT,
+    updated_at INTEGER,
+    updated_by TEXT,
     created_at INTEGER DEFAULT (strftime('%s','now')),
     UNIQUE(guild_id, case_no)
   );
+  CREATE INDEX IF NOT EXISTS idx_mod_cases_action ON mod_cases(guild_id, action);
   CREATE INDEX IF NOT EXISTS idx_mod_cases_target ON mod_cases(guild_id, target_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_mod_cases_created ON mod_cases(guild_id, created_at DESC);
 
@@ -879,6 +887,15 @@ try { db.exec("ALTER TABLE guild_settings ADD COLUMN mod_mention_spam_enabled IN
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN mod_emoji_spam_enabled INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN mod_staff_roles TEXT DEFAULT '';"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN mod_exempt_roles TEXT DEFAULT '';"); } catch(e) {}
+// Extended moderation case records (durations, member/moderator tags, edit audit trail)
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN duration TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN duration_seconds INTEGER DEFAULT 0;"); } catch(e) {}
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN target_tag TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN moderator_tag TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN edit_history TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN updated_at INTEGER;"); } catch(e) {}
+try { db.exec("ALTER TABLE mod_cases ADD COLUMN updated_by TEXT;"); } catch(e) {}
+try { db.exec("CREATE INDEX IF NOT EXISTS idx_mod_cases_action ON mod_cases(guild_id, action);"); } catch(e) {}
 
 // نظام الاقتراحات والشكاوي المتقدم (Suggestions System)
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN suggestions_enabled INTEGER DEFAULT 1;"); } catch(e) {}
@@ -3106,7 +3123,7 @@ function updateStaffActivityStreak(guildId, userId) {
     .run(newStreak, today, guildId, userId);
 }
 
-function recordStaffAction(guildId, staffId, actionType, targetId = null, reason = null, details = null) {
+function recordStaffAction(guildId, staffId, actionType, targetId = null, reason = null, details = null, extra = null) {
   try {
     getStaffMember(guildId, staffId);
     updateStaffActivityStreak(guildId, staffId);
@@ -3120,7 +3137,8 @@ function recordStaffAction(guildId, staffId, actionType, targetId = null, reason
     // 📋 حالة إشراف تلقائية لكل عقوبة مسجلة (Phase A)
     try {
       const _cs = require('../services/caseService');
-      _cs.recordCase(db, { guildId, action: actionType, targetId, moderatorId: staffId, reason, details, settings: getGuildSettings(guildId) });
+      const _extra = (extra && typeof extra === 'object') ? extra : {};
+      _cs.recordCase(db, { guildId, action: actionType, targetId, moderatorId: staffId, reason, details, settings: getGuildSettings(guildId), ..._extra });
     } catch (e) {}
 
     // تحديث العدادات والنقاط

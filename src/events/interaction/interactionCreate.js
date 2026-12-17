@@ -7,6 +7,7 @@ const embedUtil = require('../../utils/embed');
 const logger = require('../../utils/logger');
 const config = require('../../config.json');
 const caseService = require('../../services/caseService');
+const moderationCenter = require('../../services/moderationCenter');
 
 // قفل لحظي ضد الضغط المزدوج: يمنع إنشاء تذكرتين بنفس اللحظة لنفس العضو
 const _ticketCreating = new Set();
@@ -32,6 +33,12 @@ module.exports = {
         try { caseService.logVerificationAttempt(db.db, interaction.guildId, interaction.user.id, 'started', 'button', interaction.customId); } catch (e) {}
       }
       if (await autoHealer.handleInteraction(interaction)) return;
+
+      // Interactive moderation records center (buttons / selects / modals)
+      if (String(interaction.customId || '').startsWith('mcase_')) {
+        const handled = await moderationCenter.handleInteraction(interaction);
+        if (handled) return;
+      }
 
       // Autocomplete (اختيارات اللغة في set-language / set language)
       if (interaction.isAutocomplete()) {

@@ -18065,7 +18065,7 @@ ${embedScriptHtml}
             if (body.reason !== undefined) fields.reason = String(body.reason).slice(0, 1000);
             if (body.notes !== undefined) fields.notes = String(body.notes).slice(0, 4000);
             if (!Object.keys(fields).length) return res.status(400).json({ success: false, error: 'لا توجد تعديلات' });
-            const updated = caseService.editCase(rawDb, guildId, caseNo, fields);
+            const updated = caseService.editCase(rawDb, guildId, caseNo, fields, { id: req.session.user.id, tag: req.session.user.username });
             if (!updated) return res.status(404).json({ success: false, error: 'الحالة غير موجودة' });
             _logDashboardAction(guildId, req, 'case.edit', String(updated.target_id), 'case#' + caseNo + ' fields=' + Object.keys(fields).join(','));
             return res.json({ success: true, case: updated });

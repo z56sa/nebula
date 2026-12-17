@@ -3,6 +3,7 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('disc
 const ms = require('ms');
 const db = require('../../database');
 const config = require('../../config.json');
+const caseService = require('../../services/caseService');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
@@ -44,9 +45,12 @@ module.exports = {
       return interaction.editReply({ content: t(lang, 'moderation.ban.higher') });
 
     const durationMs = durationStr ? ms(durationStr) : null;
+    if (durationStr && !durationMs) {
+      return interaction.editReply({ content: t(lang, 'moderation.ban.bad_duration') }).catch(() => {});
+    }
     // 🔒 setTimeout ما يشتغل صح فوق ~24.8 يوم (يفلت لـ1ms فينكشف الحظر لحظياً) — رفض صريح بدل انفجار سلوكي
     if (durationMs && durationMs > 24 * 24 * 60 * 60 * 1000) {
-      return interaction.editReply({ content: E.timeout + E.timeout + ' الحظر المؤقت أقصى مدته 24 يوم — للمدد الأطول استخدم الحظر الدائم أو اختر مدة أقصر (مثال: 20d).' }).catch(() => {});
+      return interaction.editReply({ content: t(lang, 'moderation.ban.max_temp') }).catch(() => {});
     }
     const baseUrl = process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-mqwb.onrender.com';
     const appealUrl = `${baseUrl}/appeal`;
@@ -75,8 +79,19 @@ module.exports = {
       return interaction.editReply({ content: t(lang, 'moderation.ban.no_perm') }).catch(() => {});
     }
 
+    let caseNo = null;
     if (db.recordStaffAction) {
-      db.recordStaffAction(interaction.guild.id, interaction.user.id, 'ban', targetUser.id, reason, durationStr || 'دائم');
+      db.recordStaffAction(interaction.guild.id, interaction.user.id, 'ban', targetUser.id, reason, durationStr || t(lang, 'moderation.ban.permanent'), {
+        duration: durationStr || null,
+        durationSeconds: durationMs ? Math.floor(durationMs / 1000) : 0,
+        expiresAt: durationMs ? Math.floor((Date.now() + durationMs) / 1000) : null,
+        targetTag: targetUser.tag,
+        moderatorTag: interaction.user.tag,
+      });
+      try {
+        const row = caseService.listCases(db.db, interaction.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+        if (row) caseNo = row.case_no;
+      } catch (e) {}
     }
 
     const banEmbed = new EmbedBuilder()
@@ -87,6 +102,7 @@ module.exports = {
         { name: t(lang, 'moderation.ban.field_member'), value: `${targetUser.tag} (\`${targetUser.id}\`)`, inline: true },
         { name: t(lang, 'moderation.ban.field_mod'), value: interaction.user.tag, inline: true },
         { name: t(lang, 'moderation.ban.field_duration'), value: durationStr || t(lang, 'moderation.ban.permanent'), inline: true },
+        { name: t(lang, 'moderation.cases.field_case_id'), value: caseNo ? `#${caseNo}` : '—', inline: true },
         { name: t(lang, 'moderation.ban.field_reason'), value: reason, inline: false }
       )
       .setTimestamp();
@@ -144,12 +160,25 @@ module.exports = {
 
     await message.guild.bans.create(targetUser.id, { reason: t(lang, 'moderation.ban.audit_by', { reason, tag: message.author.tag }) });
 
+    let caseNo = null;
+    if (db.recordStaffAction) {
+      db.recordStaffAction(message.guild.id, message.author.id, 'ban', targetUser.id, reason, null, {
+        targetTag: targetUser.tag,
+        moderatorTag: message.author.tag,
+      });
+      try {
+        const row = caseService.listCases(db.db, message.guild.id, { targetId: targetUser.id, limit: 1 }).rows[0];
+        if (row) caseNo = row.case_no;
+      } catch (e) {}
+    }
+
     const embed = new EmbedBuilder()
       .setColor(config.colors?.danger || '#e74c3c')
       .setTitle(t(lang, 'moderation.ban.prefix_title'))
       .addFields(
         { name: t(lang, 'moderation.ban.field_member'), value: `${targetUser.tag}`, inline: true },
         { name: t(lang, 'moderation.ban.field_by'), value: message.author.tag, inline: true },
+        { name: t(lang, 'moderation.cases.field_case_id'), value: caseNo ? `#${caseNo}` : '—', inline: true },
         { name: t(lang, 'moderation.ban.field_reason'), value: reason, inline: false }
       )
       .setTimestamp();
