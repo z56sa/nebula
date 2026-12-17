@@ -10,6 +10,7 @@ const db = require('../database');
 const {
   MINIGAME_TYPES,
   MINIGAME_TYPE_MAP,
+  resolveMinigameType,
   buildMinigameChallenge
 } = require('./minigameData');
 
@@ -566,6 +567,7 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
 module.exports = {
   MINIGAME_TYPES,
   MINIGAME_TYPE_MAP,
+  resolveMinigameType,
   getMinigameReward,
   getXoReward,
   isFeatureDisabled,
