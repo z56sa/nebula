@@ -10,6 +10,7 @@ const {
 } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
+const { t, getGuildLang } = require('../../utils/lang');
 const {
   MINIGAME_TYPES,
   resolveMinigameType,
@@ -17,6 +18,7 @@ const {
   runMinigame,
   runXoGame
 } = require('../../utils/minigames');
+const { PHRASES_BY_LANG, WORDS_BY_LANG, getContentLang } = require('../../utils/minigameData');
 
 // بنك الأسئلة الغني للألعاب
 const CAPITALS_DATA = [
@@ -170,13 +172,13 @@ function getGamesSettings(guildId) {
 // يرجع نص رسالة الحجب أو null إذا كله تمام
 function preflightGamesError(channelId, guildId, settings = {}, opts = {}) {
   if (!opts.skipActive && activeGames.has(channelId)) {
-    return E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.';
+    return t(guildId, 'game.err.active');
   }
   if (settings.games_enabled === 0 || settings.games_enabled === '0' || settings.games_enabled === false) {
-    return E.lock + E.lock + ' نظام الألعاب معطل حالياً في هذا السيرفر من لوحة التحكم.';
+    return t(guildId, 'game.err.disabled');
   }
   if (settings.games_channel && settings.games_channel !== channelId) {
-    return `${E.warn} تم تخصيص الألعاب لتعمل فقط في روم: <#${settings.games_channel}>!`;
+    return t(guildId, 'game.err.restricted', { channel: settings.games_channel });
   }
   return null;
 }
@@ -235,25 +237,45 @@ function normalizeGameType(value) {
   return Object.prototype.hasOwnProperty.call(GAME_TYPE_LABELS, v) ? v : 'all';
 }
 
+function getGameTypeLabel(guildId, type) {
+  const key = Object.prototype.hasOwnProperty.call(GAME_TYPE_LABELS, type) ? type : 'all';
+  return t(guildId, `game.type.${key}`);
+}
+
+function getMinigameLabel(guildId, type) {
+  return t(guildId, `game.mg.${type}.label`);
+}
+
+function getMinigameDescription(guildId, type) {
+  return t(guildId, `game.mg.${type}.desc`);
+}
+
 function buildGameLeaderboardEmbed(guildId, gameType, season) {
   const rows = db.getGameLeaderboard ? db.getGameLeaderboard(guildId, gameType, season, 10) : [];
+  const label = getGameTypeLabel(guildId, gameType);
   if (!rows.length) {
     return new EmbedBuilder()
       .setColor('#5865F2')
-      .setTitle(`🏆 لوحة صدارة ${GAME_TYPE_LABELS[gameType]}`)
-      .setDescription(`لا توجد نتائج مسجلة لهذا الموسم (**${season}**) بعد — العب \`/game\` أو \`/mafia\` لتبدأ!`)
+      .setTitle(t(guildId, 'game.lb.empty_title', { label }))
+      .setDescription(t(guildId, 'game.lb.empty_desc', { season }))
       .setTimestamp();
   }
   const lines = rows.map((r, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**${i + 1}.**`;
     const name = r.display_name || r.username || `<@${r.user_id}>`;
-    return `${medal} ${name} — 🏆 ${Number(r.wins || 0)} فوز | 🎮 ${Number(r.games_played || 0)} لعبة | 🪙 ${Number(r.coins_earned || 0)} Orbit`;
+    return t(guildId, 'game.lb.row', {
+      medal,
+      name,
+      wins: Number(r.wins || 0),
+      games: Number(r.games_played || 0),
+      coins: Number(r.coins_earned || 0)
+    });
   }).join('\n');
   return new EmbedBuilder()
     .setColor('#f59e0b')
-    .setTitle(`🏆 لوحة صدارة ${GAME_TYPE_LABELS[gameType]} — موسم ${season}`)
+    .setTitle(t(guildId, 'game.lb.title', { label, season }))
     .setDescription(lines.slice(0, 4000))
-    .setFooter({ text: `الموسم الحالي: ${db.getGameSeasonKey ? db.getGameSeasonKey() : season}` })
+    .setFooter({ text: t(guildId, 'game.lb.footer', { season: db.getGameSeasonKey ? db.getGameSeasonKey() : season }) })
     .setTimestamp();
 }
 
@@ -264,21 +286,27 @@ function buildGameStatsEmbed(target, guildId, gameType, season) {
   const totalGames = filtered.reduce((s, r) => s + Number(r.games_played || 0), 0);
   const totalCoins = filtered.reduce((s, r) => s + Number(r.coins_earned || 0), 0);
   const lines = filtered.length
-    ? filtered.map(r => `• **${GAME_TYPE_LABELS[r.game_type] || r.game_type}** — 🏆 ${Number(r.wins || 0)}/${Number(r.games_played || 0)} | 🪙 ${Number(r.coins_earned || 0)} Orbit | أفضل نتيجة: ${Number(r.best_score || 0)}`).join('\n')
-    : 'لا توجد إحصائيات مسجلة لهذا الموسم.';
+    ? filtered.map(r => t(guildId, 'game.stats.row', {
+        label: getGameTypeLabel(guildId, r.game_type),
+        wins: Number(r.wins || 0),
+        games: Number(r.games_played || 0),
+        coins: Number(r.coins_earned || 0),
+        best: Number(r.best_score || 0)
+      })).join('\n')
+    : t(guildId, 'game.stats.empty');
   const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
   return new EmbedBuilder()
     .setColor('#8b5cf6')
-    .setAuthor({ name: `إحصائيات ${target.username}`, iconURL: target.displayAvatarURL({ dynamic: true }) })
-    .setTitle(`🎮 إحصائيات الألعاب — موسم ${season}`)
+    .setAuthor({ name: t(guildId, 'game.stats.author', { user: target.username }), iconURL: target.displayAvatarURL({ dynamic: true }) })
+    .setTitle(t(guildId, 'game.stats.title', { season }))
     .setDescription(lines.slice(0, 4000))
     .addFields(
-      { name: '🏆 الانتصارات', value: String(totalWins), inline: true },
-      { name: '🎮 الألعاب', value: String(totalGames), inline: true },
-      { name: '📈 نسبة الفوز', value: `${winRate}%`, inline: true },
-      { name: '🪙 عملات من الألعاب', value: String(totalCoins), inline: true }
+      { name: t(guildId, 'game.stats.wins'), value: String(totalWins), inline: true },
+      { name: t(guildId, 'game.stats.games'), value: String(totalGames), inline: true },
+      { name: t(guildId, 'game.stats.winrate'), value: `${winRate}%`, inline: true },
+      { name: t(guildId, 'game.stats.coins'), value: String(totalCoins), inline: true }
     )
-    .setFooter({ text: `الموسم الحالي: ${db.getGameSeasonKey ? db.getGameSeasonKey() : season}` })
+    .setFooter({ text: t(guildId, 'game.lb.footer', { season: db.getGameSeasonKey ? db.getGameSeasonKey() : season }) })
     .setTimestamp();
 }
 
@@ -350,42 +378,45 @@ function parseEventRounds(raw) {
   return Math.max(1, Math.min(20, n));
 }
 
-function buildMinigameHelpEmbed() {
-  const lines = MINIGAME_TYPES.map(t => `${t.emoji} \`${t.value}\` — ${t.description}`).join('\n');
+function buildMinigameHelpEmbed(guildId) {
+  const lines = MINIGAME_TYPES.map(m => `${m.emoji} \`${m.value}\` — ${getMinigameDescription(guildId, m.value)}`).join('\n');
   return new EmbedBuilder()
     .setColor('#8b5cf6')
-    .setTitle('🎮 الألعاب المصغرة')
-    .setDescription(
-      `${lines}\n\n` +
-      `**الاستخدام:** \`/game minigame:<النوع>\` أو \`#minigame <النوع>\`\n` +
-      `**إكس-أو:** \`/game action:xo opponent:@عضو\` أو \`#xo @عضو\` (اترك الخصم فارغاً للعب ضد البوت)\n` +
-      `**أيفنت الألعاب:** \`/game action:event-start rounds:5\` أو \`#game-event start 5\`\n` +
-      `**إيقاف الأيفنت:** \`/game action:event-stop\` أو \`#game-event stop\``
-    )
+    .setTitle(t(guildId, 'game.help.title'))
+    .setDescription(`${lines}\n\n${t(guildId, 'game.help.usage')}`)
     .setTimestamp();
 }
 
-function buildEventStartEmbed(rounds, starter) {
-  const list = MINIGAME_TYPES.map(t => `${t.emoji} ${t.label}`).join(' | ');
+function buildEventStartEmbed(rounds, starter, guildId) {
+  const list = MINIGAME_TYPES.map(m => getMinigameLabel(guildId, m.value)).join(' | ');
   return new EmbedBuilder()
     .setColor('#8b5cf6')
-    .setTitle('🎮 بدأ أيفنت الألعاب المصغرة!')
-    .setDescription(`عدد الجولات: **${rounds}**\nستبدأ الجولة الأولى الآن...\n\n**الألعاب المشاركة:**\n${list}`)
-    .setFooter({ text: `بدأه: ${starter.username} | للإيقاف: #game-event stop أو /game action:event-stop` })
+    .setTitle(t(guildId, 'game.event.start_title'))
+    .setDescription(t(guildId, 'game.event.start_desc', { rounds, list }))
+    .setFooter({ text: t(guildId, 'game.event.start_footer', { starter: starter.username }) })
     .setTimestamp();
 }
 
 function buildEventSummaryEmbed(event, stopped) {
+  const guildId = event.guildId;
   const sorted = [...event.scores.values()].sort((a, b) => b.points - a.points).slice(0, 10);
   const medals = ['🥇', '🥈', '🥉'];
   const lines = sorted.length
-    ? sorted.map((s, i) => `${medals[i] || `**${i + 1}.**`} <@${s.id}> — ${s.points} نقطة`).join('\n')
-    : 'لم يفز أحد بأي جولة.';
+    ? sorted.map((s, i) => t(guildId, 'game.event.summary_row', {
+        medal: medals[i] || `**${i + 1}.**`,
+        id: s.id,
+        points: s.points
+      })).join('\n')
+    : t(guildId, 'game.event.summary_none');
   return new EmbedBuilder()
     .setColor(stopped ? '#f39c12' : '#2ecc71')
-    .setTitle(stopped ? '⏹️ تم إيقاف أيفنت الألعاب' : '🏁 انتهى أيفنت الألعاب!')
-    .setDescription(`الجولات المكتملة: **${Number(event.currentRound) || 0}/${event.rounds}**\n\n**لوحة النتائج:**\n${lines}`)
-    .setFooter({ text: `بدأه: ${event.startedBy}` })
+    .setTitle(t(guildId, stopped ? 'game.event.summary_stopped_title' : 'game.event.summary_done_title'))
+    .setDescription(t(guildId, 'game.event.summary_desc', {
+      current: Number(event.currentRound) || 0,
+      total: event.rounds,
+      lines
+    }))
+    .setFooter({ text: t(guildId, 'game.event.summary_footer', { starter: event.startedBy }) })
     .setTimestamp();
 }
 
@@ -410,7 +441,7 @@ async function runEventLoop(channel, event, starter, guildId, settings) {
         { signal: event.controller.signal, roundInfo: { current: round, total: event.rounds } }
       );
       if (result && result.winnerId) {
-        const prev = event.scores.get(result.winnerId) || { id: result.winnerId, name: result.winnerName || 'لاعب', points: 0 };
+        const prev = event.scores.get(result.winnerId) || { id: result.winnerId, name: result.winnerName || t(guildId, 'game.xo.default_player1'), points: 0 };
         prev.points += Number(result.points) || 1;
         prev.name = result.winnerName || prev.name;
         event.scores.set(result.winnerId, prev);
@@ -430,10 +461,10 @@ async function handleMinigameSlash(interaction, typeRaw) {
   const type = resolveMinigameType(typeRaw);
   const settings = getGamesSettings(interaction.guild.id);
   if (!type) {
-    return interaction.reply({ embeds: [buildMinigameHelpEmbed()], flags: 64 }).catch(() => {});
+    return interaction.reply({ embeds: [buildMinigameHelpEmbed(interaction.guild.id)], flags: 64 }).catch(() => {});
   }
   if (isMinigameDisabled(settings, type)) {
-    return interaction.reply({ content: `${E.lock} هذه اللعبة معطلة من لوحة التحكم.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(interaction.guild.id, 'game.mg.disabled'), flags: 64 }).catch(() => {});
   }
   const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
   if (err) return interaction.reply({ content: err, flags: 64 }).catch(() => {});
@@ -448,46 +479,48 @@ async function handleMinigameSlash(interaction, typeRaw) {
     await runMinigame(type, interaction.channel, interaction.user, interaction.guild.id, replyMethod, settings);
   } catch (e) {
     console.error('Minigame error:', e);
-    try { await interaction.followUp({ content: `${E.error}${E.error} حدث خطأ أثناء تشغيل اللعبة.`, flags: 64 }); } catch (ee) {}
+    try { await interaction.followUp({ content: t(interaction.guild.id, 'game.err.minigame'), flags: 64 }); } catch (ee) {}
   } finally {
     activeGames.delete(interaction.channel.id);
   }
 }
 
 async function handleMinigamePrefix(message, typeRaw, settings) {
+  const guildId = message.guild.id;
   const type = typeRaw ? resolveMinigameType(typeRaw) : null;
   if (!type) {
-    return message.reply({ embeds: [buildMinigameHelpEmbed()] }).catch(() => {});
+    return message.reply({ embeds: [buildMinigameHelpEmbed(guildId)] }).catch(() => {});
   }
   if (isMinigameDisabled(settings, type)) {
-    return message.reply(`${E.lock} هذه اللعبة معطلة من لوحة التحكم.`).catch(() => {});
+    return message.reply(t(guildId, 'game.mg.disabled')).catch(() => {});
   }
   if (activeGames.has(message.channel.id)) {
-    return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+    return message.reply(t(guildId, 'game.err.active')).catch(() => {});
   }
-  const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
+  const err = preflightGamesError(message.channel.id, guildId, settings, { skipActive: true });
   if (err) return message.reply(err).catch(() => {});
 
   activeGames.add(message.channel.id);
   try {
     await message.channel.sendTyping().catch(() => {});
-    await runMinigame(type, message.channel, message.author, message.guild.id, (payload) => message.channel.send(payload), settings);
+    await runMinigame(type, message.channel, message.author, guildId, (payload) => message.channel.send(payload), settings);
   } catch (e) {
     console.error('Minigame error:', e);
-    message.channel.send(`${E.error}${E.error} حدث خطأ أثناء تشغيل اللعبة.`).catch(() => {});
+    message.channel.send(t(guildId, 'game.err.minigame')).catch(() => {});
   } finally {
     activeGames.delete(message.channel.id);
   }
 }
 
 async function handleXoSlash(interaction) {
-  const settings = getGamesSettings(interaction.guild.id);
+  const guildId = interaction.guild.id;
+  const settings = getGamesSettings(guildId);
   if (isXoDisabled(settings)) {
-    return interaction.reply({ content: `${E.lock} لعبة إكس-أو معطلة من لوحة التحكم.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.xo.disabled'), flags: 64 }).catch(() => {});
   }
   const opponent = interaction.options.getUser('opponent');
   if (opponent && opponent.id === interaction.user.id) {
-    return interaction.reply({ content: `${E.warn} لا يمكنك اللعب ضد نفسك — اختر عضواً آخر أو اترك الخيار فارغاً للعب ضد البوت.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.xo.self'), flags: 64 }).catch(() => {});
   }
   const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
   if (err) return interaction.reply({ content: err, flags: 64 }).catch(() => {});
@@ -502,7 +535,7 @@ async function handleXoSlash(interaction) {
     await runXoGame(interaction.channel, interaction.user, interaction.guild.id, opponent || null, replyMethod, settings);
   } catch (e) {
     console.error('XO error:', e);
-    try { await interaction.followUp({ content: `${E.error}${E.error} حدث خطأ أثناء تشغيل لعبة إكس-أو.`, flags: 64 }); } catch (ee) {}
+    try { await interaction.followUp({ content: t(guildId, 'game.err.xo'), flags: 64 }); } catch (ee) {}
   } finally {
     activeGames.delete(interaction.channel.id);
   }
@@ -523,41 +556,43 @@ async function resolvePrefixOpponent(message, args = []) {
 }
 
 async function handleXoPrefix(message, args = [], settings) {
+  const guildId = message.guild.id;
   if (isXoDisabled(settings)) {
-    return message.reply(`${E.lock} لعبة إكس-أو معطلة من لوحة التحكم.`).catch(() => {});
+    return message.reply(t(guildId, 'game.xo.disabled')).catch(() => {});
   }
   const opponent = await resolvePrefixOpponent(message, args);
   if (opponent && opponent.id === message.author.id) {
-    return message.reply(`${E.warn} لا يمكنك اللعب ضد نفسك — اختر عضواً آخر أو اترك الخيار فارغاً للعب ضد البوت.`).catch(() => {});
+    return message.reply(t(guildId, 'game.xo.self')).catch(() => {});
   }
   if (activeGames.has(message.channel.id)) {
-    return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+    return message.reply(t(guildId, 'game.err.active')).catch(() => {});
   }
-  const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
+  const err = preflightGamesError(message.channel.id, guildId, settings, { skipActive: true });
   if (err) return message.reply(err).catch(() => {});
 
   activeGames.add(message.channel.id);
   try {
     await message.channel.sendTyping().catch(() => {});
-    await runXoGame(message.channel, message.author, message.guild.id, opponent || null, (payload) => message.channel.send(payload), settings);
+    await runXoGame(message.channel, message.author, guildId, opponent || null, (payload) => message.channel.send(payload), settings);
   } catch (e) {
     console.error('XO error:', e);
-    message.channel.send(`${E.error}${E.error} حدث خطأ أثناء تشغيل لعبة إكس-أو.`).catch(() => {});
+    message.channel.send(t(guildId, 'game.err.xo')).catch(() => {});
   } finally {
     activeGames.delete(message.channel.id);
   }
 }
 
 async function handleEventStartSlash(interaction, roundsRaw) {
-  const settings = getGamesSettings(interaction.guild.id);
+  const guildId = interaction.guild.id;
+  const settings = getGamesSettings(guildId);
   if (isEventDisabled(settings, 'start')) {
-    return interaction.reply({ content: `${E.lock} أيفنت الألعاب معطل من لوحة التحكم.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.disabled_start'), flags: 64 }).catch(() => {});
   }
   if (!isAdminMember(interaction.member)) {
-    return interaction.reply({ content: `${E.lock} بدء أيفنت الألعاب متاح لمن لديه صلاحية إدارة السيرفر فقط.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.admin_only'), flags: 64 }).catch(() => {});
   }
   if (activeEvents.has(interaction.channel.id)) {
-    return interaction.reply({ content: `${E.warn} يوجد أيفنت ألعاب نشط بالفعل في هذه القناة!`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.active_exists'), flags: 64 }).catch(() => {});
   }
   const rounds = parseEventRounds(roundsRaw);
   const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
@@ -576,29 +611,30 @@ async function handleEventStartSlash(interaction, roundsRaw) {
   activeEvents.set(interaction.channel.id, event);
   try {
     await interaction.deferReply();
-    await interaction.editReply({ embeds: [buildEventStartEmbed(rounds, interaction.user)] });
-    runEventLoop(interaction.channel, event, interaction.user, interaction.guild.id, settings)
+    await interaction.editReply({ embeds: [buildEventStartEmbed(rounds, interaction.user, guildId)] });
+    runEventLoop(interaction.channel, event, interaction.user, guildId, settings)
       .catch(e => console.error('Event loop error:', e));
   } catch (e) {
     console.error('Event start error:', e);
     if (activeEvents.get(interaction.channel.id) === event) activeEvents.delete(interaction.channel.id);
     activeGames.delete(interaction.channel.id);
-    try { await interaction.followUp({ content: `${E.error}${E.error} تعذر بدء أيفنت الألعاب.`, flags: 64 }); } catch (ee) {}
+    try { await interaction.followUp({ content: t(guildId, 'game.err.event_start'), flags: 64 }); } catch (ee) {}
   }
 }
 
 async function handleEventStartPrefix(message, roundsRaw, settings) {
+  const guildId = message.guild.id;
   if (isEventDisabled(settings, 'start')) {
-    return message.reply(`${E.lock} أيفنت الألعاب معطل من لوحة التحكم.`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.disabled_start')).catch(() => {});
   }
   if (!isAdminMember(message.member)) {
-    return message.reply(`${E.lock} بدء أيفنت الألعاب متاح لمن لديه صلاحية إدارة السيرفر فقط.`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.admin_only')).catch(() => {});
   }
   if (activeEvents.has(message.channel.id)) {
-    return message.reply(`${E.warn} يوجد أيفنت ألعاب نشط بالفعل في هذه القناة!`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.active_exists')).catch(() => {});
   }
   if (activeGames.has(message.channel.id)) {
-    return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+    return message.reply(t(guildId, 'game.err.active')).catch(() => {});
   }
   const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
   if (err) return message.reply(err).catch(() => {});
@@ -616,54 +652,56 @@ async function handleEventStartPrefix(message, roundsRaw, settings) {
   };
   activeEvents.set(message.channel.id, event);
   try {
-    await message.channel.send({ embeds: [buildEventStartEmbed(rounds, message.author)] });
-    runEventLoop(message.channel, event, message.author, message.guild.id, settings)
+    await message.channel.send({ embeds: [buildEventStartEmbed(rounds, message.author, guildId)] });
+    runEventLoop(message.channel, event, message.author, guildId, settings)
       .catch(e => console.error('Event loop error:', e));
   } catch (e) {
     console.error('Event start error:', e);
     if (activeEvents.get(message.channel.id) === event) activeEvents.delete(message.channel.id);
     activeGames.delete(message.channel.id);
-    message.channel.send(`${E.error}${E.error} تعذر بدء أيفنت الألعاب.`).catch(() => {});
+    message.channel.send(t(guildId, 'game.err.event_start')).catch(() => {});
   }
 }
 
 async function handleEventStopSlash(interaction) {
-  const settings = getGamesSettings(interaction.guild.id);
+  const guildId = interaction.guild.id;
+  const settings = getGamesSettings(guildId);
   if (isEventDisabled(settings, 'stop')) {
-    return interaction.reply({ content: `${E.lock} إيقاف أيفنت الألعاب معطل من لوحة التحكم.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.disabled_stop'), flags: 64 }).catch(() => {});
   }
   const event = activeEvents.get(interaction.channel.id);
   if (!event) {
-    return interaction.reply({ content: `${E.warn} لا يوجد أيفنت ألعاب نشط في هذه القناة حالياً.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.none'), flags: 64 }).catch(() => {});
   }
   if (!isAdminMember(interaction.member) && interaction.user.id !== event.startedBy) {
-    return interaction.reply({ content: `${E.lock} فقط من بدأ الأيفنت أو الإدارة يمكنه إيقافه.`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.stop_forbidden'), flags: 64 }).catch(() => {});
   }
   if (event.controller.signal.aborted) {
-    return interaction.reply({ content: `${E.clock} الأيفنت قيد الإيقاف بالفعل...`, flags: 64 }).catch(() => {});
+    return interaction.reply({ content: t(guildId, 'game.event.stopping'), flags: 64 }).catch(() => {});
   }
   event.stopped = true;
   event.controller.abort();
-  return interaction.reply({ content: `${E.success} تم إيقاف أيفنت الألعاب وسيتم إرسال النتائج النهائية الآن.` }).catch(() => {});
+  return interaction.reply({ content: t(guildId, 'game.event.stopped') }).catch(() => {});
 }
 
 async function handleEventStopPrefix(message, settings) {
+  const guildId = message.guild.id;
   if (isEventDisabled(settings, 'stop')) {
-    return message.reply(`${E.lock} إيقاف أيفنت الألعاب معطل من لوحة التحكم.`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.disabled_stop')).catch(() => {});
   }
   const event = activeEvents.get(message.channel.id);
   if (!event) {
-    return message.reply(`${E.warn} لا يوجد أيفنت ألعاب نشط في هذه القناة حالياً.`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.none')).catch(() => {});
   }
   if (!isAdminMember(message.member) && message.author.id !== event.startedBy) {
-    return message.reply(`${E.lock} فقط من بدأ الأيفنت أو الإدارة يمكنه إيقافه.`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.stop_forbidden')).catch(() => {});
   }
   if (event.controller.signal.aborted) {
-    return message.reply(`${E.clock} الأيفنت قيد الإيقاف بالفعل...`).catch(() => {});
+    return message.reply(t(guildId, 'game.event.stopping')).catch(() => {});
   }
   event.stopped = true;
   event.controller.abort();
-  return message.reply(`${E.success} تم إيقاف أيفنت الألعاب وسيتم إرسال النتائج النهائية الآن.`).catch(() => {});
+  return message.reply(t(guildId, 'game.event.stopped')).catch(() => {});
 }
 
 module.exports = {
@@ -706,8 +744,9 @@ module.exports = {
     const minigameOpt = interaction.options.getString('minigame');
     if (minigameOpt) return handleMinigameSlash(interaction, minigameOpt);
 
-    const settings = getGamesSettings(interaction.guild.id);
-    const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
+    const guildId = interaction.guild.id;
+    const settings = getGamesSettings(guildId);
+    const err = preflightGamesError(interaction.channelId, guildId, settings);
     if (err) return interaction.reply({ content: err, ephemeral: true });
 
     // ✅ إغلاق سباق البدء: القفل يفتح ملاصقاً للفحص قبل أي await — نافذة defer ما تسمح بلقطة مزدوجة
@@ -716,10 +755,10 @@ module.exports = {
       await interaction.deferReply();
     } catch (e) {
       activeGames.delete(interaction.channel.id);
-      try { await interaction.reply({ content: E.warn + E.warn + ' تعذر بدء اللعبة الآن (تأخير بالشبكة) — جرّب مرة ثانية!', ephemeral: true }); } catch {}
+      try { await interaction.reply({ content: t(guildId, 'game.err.start_failed'), ephemeral: true }); } catch {}
       return;
     }
-    await this.startGame(interaction.channel, interaction.user, interaction.guild.id, 'random', (opts) => interaction.editReply(opts), settings);
+    await this.startGame(interaction.channel, interaction.user, guildId, 'random', (opts) => interaction.editReply(opts), settings);
   },
 
   async executePrefix(message, args = []) {
@@ -777,7 +816,7 @@ module.exports = {
 
     // البريفكس: /game لعبة عشوائية فقط — تحديد النوع متاح عبر الأوامر المنفصلة (#عواصم #كلمات #سرعة)
     if (activeGames.has(message.channel.id)) {
-      return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+      return message.reply(t(message.guild.id, 'game.err.active')).catch(() => {});
     }
     const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
     if (err) return message.reply(err).catch(() => {});
@@ -787,7 +826,7 @@ module.exports = {
 
     let initialMsg = null;
     try {
-      initialMsg = await message.channel.send(E.fun + E.fun + ' جارٍ بدء اللعبة العشوائية...');
+      initialMsg = await message.channel.send(t(message.guild.id, 'game.starting_random'));
     } catch {}
 
     const replyMethod = async (opts) => {
@@ -818,7 +857,7 @@ module.exports = {
       }
     } catch (err) {
       console.error('Game error:', err);
-      channel.send(E.error + E.error + ' حدث خطأ غير متوقع أثناء تشغيل اللعبة.').catch(() => {});
+      channel.send(t(guildId, 'game.err.unexpected')).catch(() => {});
     } finally {
       activeGames.delete(channel.id);
     }
@@ -832,9 +871,9 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#3498db')
-      .setTitle(E.language + E.language + ' لعبة عواصم الدول')
-      .setDescription(`ما هي عاصمة **${item.country}**؟\n\n${E.clock} معك **20 ثانية** للإجابة أول شخص في الشات!`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
+      .setTitle(t(guildId, 'game.capitals.title'))
+      .setDescription(t(guildId, 'game.capitals.desc', { country: item.country }))
+      .setFooter({ text: t(guildId, 'game.footer', { reward: rewardCoins, starter: starter.username }) })
       .setTimestamp();
 
     await replyMethod({ embeds: [embed] });
@@ -866,15 +905,20 @@ module.exports = {
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
-          rewardCoins <= 0 ? E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `${E.economy} حصلت على **+${rewardCoins} Orbit** عملة!` :
-          claim.failed ? E.warn + E.warn + ' صار خلل تقني بالصرف — هالجولة بلا مكافأة ' + E.general + E.general :
-          E.giveaway + E.giveaway + ' جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجع بكره!';
+          rewardCoins <= 0 ? t(guildId, 'game.reward.none') :
+          claim.paid ? t(guildId, 'game.reward.paid', { reward: rewardCoins }) :
+          claim.failed ? t(guildId, 'game.reward.failed') :
+          t(guildId, 'game.reward.daily_used');
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle(E.party + E.party + ' إجابة صحيحة!')
-          .setDescription(`كفو يا بطل ${msg.author}! ${E.trophy}\nعاصمة **${item.country}** هي بالفعل **${item.capital}**.\n\n${rewardLine}`)
+          .setTitle(t(guildId, 'game.capitals.win_title'))
+          .setDescription(t(guildId, 'game.capitals.win_desc', {
+            user: msg.author,
+            country: item.country,
+            capital: item.capital,
+            rewardLine
+          }))
           .setTimestamp();
 
         return msg.reply({ embeds: [winEmbed] });
@@ -887,8 +931,8 @@ module.exports = {
       if (!answered && reason !== 'answered') {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle(E.clock + E.clock + ' انتهى الوقت!')
-          .setDescription(`للأسف لم يعرف أحد الإجابة بالوقت المحدد!\nعاصمة **${item.country}** هي: **${item.capital}** ${E.star}`)
+          .setTitle(t(guildId, 'game.timeout_title'))
+          .setDescription(t(guildId, 'game.capitals.timeout_desc', { country: item.country, capital: item.capital }))
           .setTimestamp();
 
         channel.send({ embeds: [timeoutEmbed] });
@@ -899,7 +943,9 @@ module.exports = {
 
   // 2. لعبة تفكيك وتركيب الكلمات
   async runWordsGame(channel, starter, guildId, replyMethod, settings = {}) {
-    const word = WORDS_DATA[Math.floor(Math.random() * WORDS_DATA.length)];
+    const contentLang = getContentLang(getGuildLang(guildId));
+    const words = WORDS_BY_LANG[contentLang] || WORDS_BY_LANG.AR;
+    const word = words[Math.floor(Math.random() * words.length)];
     const isUnscramble = Math.random() > 0.5; // تركيب أو تفكيك
     const rewardCoins = Number(settings.game_reward_words) || 60;
 
@@ -908,22 +954,22 @@ module.exports = {
     if (isUnscramble) {
       // تركيب الحروف المبعثرة
       const shuffled = word.split('').sort(() => Math.random() - 0.5).join(' - ');
-      title = E.fun + E.fun + ' لعبة تركيب الكلمة';
-      question = `قم بترتيب الحروف التالية لتكوين كلمة صحيحة:\n\n# \`[ ${shuffled} ]\``;
+      title = t(guildId, 'game.words.unscramble.title');
+      question = t(guildId, 'game.words.unscramble.question', { shuffled });
       targetAnswer = normalizeArabicText(word);
     } else {
       // تفكيك الكلمة
       const spaced = word.split('').join(' ');
-      title = E.fun + E.fun + ' لعبة تفكيك الكلمة';
-      question = `قم بتفكيك الكلمة التالية بوضع مسافات بين كل حرف:\n\n# \`[ ${word} ]\`\n*(مثال: ك ت ا ب)*`;
+      title = t(guildId, 'game.words.split.title');
+      question = t(guildId, 'game.words.split.question', { word });
       targetAnswer = normalizeArabicText(spaced);
     }
 
     const embed = new EmbedBuilder()
       .setColor('#9b59b6')
       .setTitle(title)
-      .setDescription(`${question}\n\n${E.clock} معك **20 ثانية** للكتابة في الشات!`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
+      .setDescription(`${question}\n\n${t(guildId, 'game.words.time_left')}`)
+      .setFooter({ text: t(guildId, 'game.footer', { reward: rewardCoins, starter: starter.username }) })
       .setTimestamp();
 
     await replyMethod({ embeds: [embed] });
@@ -955,15 +1001,15 @@ module.exports = {
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
-          rewardCoins <= 0 ? E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `${E.economy} تمت إضافة **+${rewardCoins} Orbit** إلى رصيدك!` :
-          claim.failed ? E.warn + E.warn + ' صار خلل تقني بالصرف — هالجولة بلا مكافأة ' + E.general + E.general :
-          E.giveaway + E.giveaway + ' جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجع بكره!';
+          rewardCoins <= 0 ? t(guildId, 'game.reward.none') :
+          claim.paid ? t(guildId, 'game.reward.paid', { reward: rewardCoins }) :
+          claim.failed ? t(guildId, 'game.reward.failed') :
+          t(guildId, 'game.reward.daily_used');
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle(E.party + E.party + ' إجابة عبقرية وسريعة!')
-          .setDescription(`مبروك ${msg.author}! ${E.party}\nالجواب الصحيح هو: **${word}**\n\n${rewardLine}`)
+          .setTitle(t(guildId, 'game.words.win_title'))
+          .setDescription(t(guildId, 'game.words.win_desc', { user: msg.author, word, rewardLine }))
           .setTimestamp();
 
         return msg.reply({ embeds: [winEmbed] });
@@ -975,8 +1021,8 @@ module.exports = {
       if (!answered && reason !== 'answered') {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle(E.clock + E.clock + ' انتهى الوقت!')
-          .setDescription(`انتهت المهلة ولم يتم حل الكلمة في الوقت المحدد!\nالكلمة المطلوبة كانت: **${word}**`)
+          .setTitle(t(guildId, 'game.timeout_title'))
+          .setDescription(t(guildId, 'game.words.timeout_desc', { word }))
           .setTimestamp();
 
         channel.send({ embeds: [timeoutEmbed] });
@@ -987,16 +1033,18 @@ module.exports = {
 
   // 3. لعبة أسرع واحد يكتب
   async runFastGame(channel, starter, guildId, replyMethod, settings = {}) {
-    const textTarget = FAST_TYPING_DATA[Math.floor(Math.random() * FAST_TYPING_DATA.length)];
+    const contentLang = getContentLang(getGuildLang(guildId));
+    const phrases = PHRASES_BY_LANG[contentLang] || PHRASES_BY_LANG.AR;
+    const textTarget = phrases[Math.floor(Math.random() * phrases.length)];
     const normalizedTarget = normalizeArabicText(textTarget);
     const rewardCoins = Number(settings.game_reward_fast) || 85;
     const startTime = Date.now();
 
     const embed = new EmbedBuilder()
       .setColor('#e67e22')
-      .setTitle(E.speed + E.speed + ' تحدي أسرع كاتب (Fast Typing)')
-      .setDescription(`أول شخص يكتب هذه العبارة كاملة وبدون أخطاء يفوز:\n\n>>> **${textTarget}**\n\n${E.clock} لديك **25 ثانية** للانطلاق!`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}` })
+      .setTitle(t(guildId, 'game.fast.title'))
+      .setDescription(t(guildId, 'game.fast.desc', { text: textTarget }))
+      .setFooter({ text: t(guildId, 'game.footer', { reward: rewardCoins, starter: starter.username }) })
       .setTimestamp();
 
     await replyMethod({ embeds: [embed] });
@@ -1030,15 +1078,15 @@ module.exports = {
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
-          rewardCoins <= 0 ? E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)' :
-          claim.paid ? `${E.economy} جائزتك: **+${rewardCoins} Orbit** عملة!` :
-          claim.failed ? E.warn + E.warn + ' صار خلل تقني بالصرف — هالجولة بلا مكافأة ' + E.general + E.general :
-          E.giveaway + E.giveaway + ' جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجع بكره!';
+          rewardCoins <= 0 ? t(guildId, 'game.reward.none') :
+          claim.paid ? t(guildId, 'game.reward.paid', { reward: rewardCoins }) :
+          claim.failed ? t(guildId, 'game.reward.failed') :
+          t(guildId, 'game.reward.daily_used');
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle(E.rocket + E.rocket + ' سرعة خارقة!')
-          .setDescription(`ما شاء الله ${msg.author}! ${E.speed}\nأنهيت الكتابة في زمن قدره: **${elapsedSec} ثانية** فقط!\n\n${rewardLine}`)
+          .setTitle(t(guildId, 'game.fast.win_title'))
+          .setDescription(t(guildId, 'game.fast.win_desc', { user: msg.author, seconds: elapsedSec, rewardLine }))
           .setTimestamp();
 
         return msg.reply({ embeds: [winEmbed] });
@@ -1050,8 +1098,8 @@ module.exports = {
       if (!answered && reason !== 'answered') {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle(E.clock + E.clock + ' انتهى الوقت!')
-          .setDescription(`انتهت الـ 25 ثانية ولم يكتبها أحد بالدقة المطلوبة!\nحظاً أوفر في الجولة القادمة ${E.fun}`)
+          .setTitle(t(guildId, 'game.timeout_title'))
+          .setDescription(t(guildId, 'game.fast.timeout_desc'))
           .setTimestamp();
 
         channel.send({ embeds: [timeoutEmbed] });

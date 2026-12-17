@@ -1,11 +1,29 @@
 // بيانات وأسئلة الألعاب المصغرة (بدون اعتماد على Discord أو قاعدة البيانات)
 // تُستخدم من src/utils/minigames.js ومن اختبارات المنطق.
+const GAME_DICT = require('../lang/dict-games');
+
+function localize(lang, key, vars) {
+  const norm = String(lang || 'AR').toUpperCase();
+  const base = norm.split('-')[0].toLowerCase();
+  const table = GAME_DICT[base] || GAME_DICT.en;
+  let text = table[key];
+  if (text == null) text = GAME_DICT.en[key];
+  if (text == null) text = key;
+  if (vars && typeof vars === 'object') {
+    for (const [name, value] of Object.entries(vars)) {
+      text = text.split('{' + name + '}').join(String(value));
+    }
+  }
+  return text;
+}
 
 function normalizeArabicText(text) {
   if (!text) return '';
   return String(text)
     .trim()
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
@@ -206,6 +224,152 @@ const EMOJI_LIST = [
   '🚀', '⚽', '🎮', '🎯', '🔥', '💎', '🌙', '🌈', '⭐', '🎁'
 ];
 
+const PHRASES_BY_LANG = {
+  AR: FAST_PHRASES,
+  EN: [
+    'Knowledge is light and ignorance is darkness',
+    'Time is like a sword if you do not cut it it cuts you',
+    'The best speech is little and meaningful',
+    'Whoever strives finds and whoever sows harvests',
+    'Patience is the key to relief',
+    'Do not postpone today work until tomorrow',
+    'Reading is food for the mind and soul',
+    'Whoever walks the path arrives',
+    'A friend in need is a friend indeed',
+    'Cleanliness is part of faith',
+    'Glory be to God and praise be to Him',
+    'A sound mind in a sound body',
+    'Cooperation is the foundation of success',
+    'Hope lights our way',
+    'Success needs continuous work'
+  ],
+  FR: [
+    'La patience est la cle du bonheur',
+    'Le temps passe vite quand on travaille dur',
+    'Le savoir est un tresor precieux',
+    'La lecture nourrit le cerveau et le coeur',
+    'Le travail serieux mene toujours au succes',
+    'La cooperation est la base du succes',
+    'Les amis sont presents dans les moments difficiles',
+    'La proprete fait partie de la foi',
+    'Un esprit sain dans un corps sain',
+    'Un grand espoir eclaire notre chemin',
+    'Le succes demande un travail continu',
+    'Ne remets pas ton travail au lendemain',
+    'Le temps est precieux ne le perds pas',
+    'La nature est belle et genereuse',
+    'Chaque jour est une nouvelle chance'
+  ]
+};
+
+const WORDS_BY_LANG = {
+  AR: WORDS_DATA,
+  EN: [
+    'computer', 'discord', 'ship', 'plane', 'hospital', 'school', 'rocket', 'space',
+    'coding', 'internet', 'kingdom', 'storm', 'island', 'ocean', 'television',
+    'coffee', 'car', 'truck', 'nature', 'garden', 'book', 'library', 'sky',
+    'technology', 'algorithm', 'future', 'desert', 'waterfall', 'volcano', 'galaxy', 'planet',
+    'moon', 'star', 'cloud', 'rain', 'snow', 'forest', 'mountain', 'river',
+    'lake', 'harbor', 'airport', 'train', 'bicycle', 'clock', 'phone', 'screen',
+    'board', 'key', 'battery', 'camera', 'microphone', 'headphones', 'printer', 'network',
+    'glasses', 'bag', 'umbrella', 'pillow', 'window', 'pool', 'stadium', 'ball',
+    'bat', 'submarine', 'lighthouse', 'castle', 'bridge', 'tunnel', 'street', 'sidewalk',
+    'signal', 'elevator', 'ladder', 'lamp'
+  ],
+  FR: [
+    'ordinateur', 'discord', 'bateau', 'avion', 'hopital', 'ecole', 'fusee', 'espace',
+    'programme', 'internet', 'royaume', 'tempete', 'ile', 'ocean', 'television',
+    'cafe', 'voiture', 'camion', 'nature', 'jardin', 'livre', 'bibliotheque', 'ciel',
+    'technologie', 'algorithme', 'futur', 'desert', 'cascade', 'volcan', 'galaxie', 'planete',
+    'lune', 'etoile', 'nuage', 'pluie', 'neige', 'foret', 'montagne', 'riviere',
+    'lac', 'port', 'aeroport', 'train', 'velo', 'horloge', 'telephone', 'ecran',
+    'tableau', 'cle', 'batterie', 'camera', 'microphone', 'casque', 'imprimante', 'reseau',
+    'lunettes', 'sac', 'parapluie', 'oreiller', 'fenetre', 'piscine', 'stade', 'ballon',
+    'raquette', 'sous-marin', 'phare', 'chateau', 'pont', 'tunnel', 'rue', 'trottoir',
+    'signal', 'ascenseur', 'echelle', 'lampe'
+  ]
+};
+
+const FLAGS_LOCALIZED = {
+  'السعودية': { en: 'Saudi Arabia', fr: 'Arabie saoudite' },
+  'مصر': { en: 'Egypt', fr: 'Egypte' },
+  'الإمارات': { en: 'United Arab Emirates', fr: 'Emirats arabes unis' },
+  'قطر': { en: 'Qatar', fr: 'Qatar' },
+  'الكويت': { en: 'Kuwait', fr: 'Koweit' },
+  'البحرين': { en: 'Bahrain', fr: 'Bahrein' },
+  'العراق': { en: 'Iraq', fr: 'Irak' },
+  'المغرب': { en: 'Morocco', fr: 'Maroc' },
+  'الجزائر': { en: 'Algeria', fr: 'Algerie' },
+  'تونس': { en: 'Tunisia', fr: 'Tunisie' },
+  'الأردن': { en: 'Jordan', fr: 'Jordanie' },
+  'عُمان': { en: 'Oman', fr: 'Oman' },
+  'فلسطين': { en: 'Palestine', fr: 'Palestine' },
+  'لبنان': { en: 'Lebanon', fr: 'Liban' },
+  'سوريا': { en: 'Syria', fr: 'Syrie' },
+  'اليمن': { en: 'Yemen', fr: 'Yemen' },
+  'السودان': { en: 'Sudan', fr: 'Soudan' },
+  'ليبيا': { en: 'Libya', fr: 'Libye' },
+  'موريتانيا': { en: 'Mauritania', fr: 'Mauritanie' },
+  'الصومال': { en: 'Somalia', fr: 'Somalie' },
+  'جيبوتي': { en: 'Djibouti', fr: 'Djibouti' },
+  'اليابان': { en: 'Japan', fr: 'Japon' },
+  'فرنسا': { en: 'France', fr: 'France' },
+  'ألمانيا': { en: 'Germany', fr: 'Allemagne' },
+  'بريطانيا': { en: 'United Kingdom', fr: 'Royaume-Uni' },
+  'إسبانيا': { en: 'Spain', fr: 'Espagne' },
+  'إيطاليا': { en: 'Italy', fr: 'Italie' },
+  'روسيا': { en: 'Russia', fr: 'Russie' },
+  'الصين': { en: 'China', fr: 'Chine' },
+  'تركيا': { en: 'Turkey', fr: 'Turquie' },
+  'البرازيل': { en: 'Brazil', fr: 'Bresil' },
+  'كندا': { en: 'Canada', fr: 'Canada' },
+  'كوريا الجنوبية': { en: 'South Korea', fr: 'Coree du Sud' },
+  'أمريكا': { en: 'United States', fr: 'Etats-Unis' },
+  'الهند': { en: 'India', fr: 'Inde' },
+  'أستراليا': { en: 'Australia', fr: 'Australie' },
+  'الأرجنتين': { en: 'Argentina', fr: 'Argentine' },
+  'المكسيك': { en: 'Mexico', fr: 'Mexique' },
+  'البرتغال': { en: 'Portugal', fr: 'Portugal' },
+  'هولندا': { en: 'Netherlands', fr: 'Pays-Bas' },
+  'بلجيكا': { en: 'Belgium', fr: 'Belgique' },
+  'سويسرا': { en: 'Switzerland', fr: 'Suisse' },
+  'السويد': { en: 'Sweden', fr: 'Suede' },
+  'النرويج': { en: 'Norway', fr: 'Norvege' },
+  'الدنمارك': { en: 'Denmark', fr: 'Danemark' },
+  'اليونان': { en: 'Greece', fr: 'Grece' },
+  'بولندا': { en: 'Poland', fr: 'Pologne' },
+  'النمسا': { en: 'Austria', fr: 'Autriche' },
+  'إندونيسيا': { en: 'Indonesia', fr: 'Indonesie' },
+  'ماليزيا': { en: 'Malaysia', fr: 'Malaisie' },
+  'تايلاند': { en: 'Thailand', fr: 'Thailande' },
+  'باكستان': { en: 'Pakistan', fr: 'Pakistan' },
+  'جنوب أفريقيا': { en: 'South Africa', fr: 'Afrique du Sud' },
+  'نيجيريا': { en: 'Nigeria', fr: 'Nigeria' },
+  'كينيا': { en: 'Kenya', fr: 'Kenya' },
+  'إثيوبيا': { en: 'Ethiopia', fr: 'Ethiopie' },
+  'أوكرانيا': { en: 'Ukraine', fr: 'Ukraine' },
+  'رومانيا': { en: 'Romania', fr: 'Roumanie' },
+  'التشيك': { en: 'Czechia', fr: 'Tchequie' },
+  'المجر': { en: 'Hungary', fr: 'Hongrie' },
+  'أيرلندا': { en: 'Ireland', fr: 'Irlande' },
+  'فنلندا': { en: 'Finland', fr: 'Finlande' },
+  'كولومبيا': { en: 'Colombia', fr: 'Colombie' },
+  'تشيلي': { en: 'Chile', fr: 'Chili' },
+  'بيرو': { en: 'Peru', fr: 'Perou' },
+  'نيوزيلندا': { en: 'New Zealand', fr: 'Nouvelle-Zelande' },
+  'سنغافورة': { en: 'Singapore', fr: 'Singapour' },
+  'الفلبين': { en: 'Philippines', fr: 'Philippines' },
+  'فيتنام': { en: 'Vietnam', fr: 'Vietnam' },
+  'بنغلاديش': { en: 'Bangladesh', fr: 'Bangladesh' }
+};
+
+function getContentLang(lang) {
+  const base = String(lang || 'AR').toUpperCase().split('-')[0];
+  if (base === 'AR') return 'AR';
+  if (base === 'FR') return 'FR';
+  return 'EN';
+}
+
 function randomItem(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -219,7 +383,14 @@ function shuffleList(list) {
   return arr;
 }
 
-function buildFlagMatcher(entry) {
+function getFlagName(entry, lang) {
+  const contentLang = getContentLang(lang);
+  if (contentLang === 'AR') return entry.name;
+  const loc = FLAGS_LOCALIZED[entry.name];
+  return (loc && loc[contentLang.toLowerCase()]) || entry.name;
+}
+
+function buildFlagMatcher(entry, lang) {
   const targets = new Set();
   const add = (v) => {
     const norm = normalizeArabicText(v);
@@ -229,11 +400,15 @@ function buildFlagMatcher(entry) {
   };
   add(entry.name);
   for (const alias of entry.aliases || []) add(alias);
+  const loc = FLAGS_LOCALIZED[entry.name] || {};
+  add(getFlagName(entry, lang));
+  if (loc.en) add(loc.en);
+  if (loc.fr) add(loc.fr);
   return (content) => targets.has(normalizeArabicText(content));
 }
 
-function pickShuffledWord() {
-  const word = randomItem(WORDS_DATA);
+function pickShuffledWord(words) {
+  const word = randomItem(words);
   if (word.length < 2) return word;
   const chars = [...word];
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -243,60 +418,63 @@ function pickShuffledWord() {
   return shuffleList(chars).join(' ');
 }
 
-function buildMinigameChallenge(type) {
+function buildMinigameChallenge(type, lang = 'AR') {
   const meta = MINIGAME_TYPE_MAP[type];
+  const contentLang = getContentLang(lang);
+  const seconds = Math.round(meta.timeMs / 1000);
+  const timeLabel = localize(lang, 'game.time.label', { seconds });
 
   if (type === 'fast-type') {
-    const phrase = randomItem(FAST_PHRASES);
+    const phrase = randomItem(PHRASES_BY_LANG[contentLang]);
     const expected = normalizeArabicText(phrase);
     return {
       type,
-      title: `${meta.emoji} تحدي أسرع كاتب`,
-      prompt: `اكتب هذه العبارة كاملة وبدون أخطاء:\n\n>>> **${phrase}**`,
-      timeLabel: '30 ثانية',
+      title: localize(lang, 'game.challenge.fast-type.title', { emoji: meta.emoji }),
+      prompt: localize(lang, 'game.challenge.fast-type.prompt', { phrase }),
+      timeLabel,
       timeMs: meta.timeMs,
       answerDisplay: phrase,
-      winTitle: '⚡ سرعة خارقة!',
-      winText: 'أنهيت كتابة النص بسرعة رائعة!',
-      timeoutText: 'انتهى الوقت ولم يكتب أحد العبارة بشكل صحيح.',
+      winTitle: localize(lang, 'game.challenge.fast-type.win_title'),
+      winText: localize(lang, 'game.challenge.fast-type.win_text'),
+      timeoutText: localize(lang, 'game.challenge.fast-type.timeout'),
       isAnswer: (content) => normalizeArabicText(content) === expected,
       score: (content, elapsedMs) => Math.max(1, Math.round(1000 / Math.max(0.5, elapsedMs / 1000)))
     };
   }
 
   if (type === 'split-text') {
-    const word = randomItem(WORDS_DATA);
+    const word = randomItem(WORDS_BY_LANG[contentLang]);
     const expectedSpaced = word.split('').join(' ');
     const expected = normalizeArabicText(expectedSpaced);
     return {
       type,
-      title: `${meta.emoji} لعبة تقسيم النص`,
-      prompt: `قم بتقسيم الكلمة التالية إلى حروف منفصلة (ضع مسافة بين كل حرف):\n\n# \`[ ${word} ]\`\n*(مثال: ك ت ا ب)*`,
-      timeLabel: '25 ثانية',
+      title: localize(lang, 'game.challenge.split-text.title', { emoji: meta.emoji }),
+      prompt: localize(lang, 'game.challenge.split-text.prompt', { word }),
+      timeLabel,
       timeMs: meta.timeMs,
       answerDisplay: expectedSpaced,
-      winTitle: '✂️ تقسيم صحيح!',
-      winText: 'قسمت الكلمة إلى حروف بشكل صحيح!',
-      timeoutText: `انتهى الوقت! الكلمة كانت: **${word}**`,
+      winTitle: localize(lang, 'game.challenge.split-text.win_title'),
+      winText: localize(lang, 'game.challenge.split-text.win_text'),
+      timeoutText: localize(lang, 'game.challenge.split-text.timeout', { word }),
       isAnswer: (content) => normalizeArabicText(content) === expected,
       score: () => 1
     };
   }
 
   if (type === 'merge-text') {
-    const word = randomItem(WORDS_DATA);
-    const scattered = pickShuffledWord();
+    const word = randomItem(WORDS_BY_LANG[contentLang]);
+    const scattered = pickShuffledWord(WORDS_BY_LANG[contentLang]);
     const expected = normalizeArabicText(word);
     return {
       type,
-      title: `${meta.emoji} لعبة دمج النص`,
-      prompt: `ادمج الأحرف المتفرقة التالية لتكوين الكلمة الصحيحة:\n\n# \`[ ${scattered} ]\``,
-      timeLabel: '25 ثانية',
+      title: localize(lang, 'game.challenge.merge-text.title', { emoji: meta.emoji }),
+      prompt: localize(lang, 'game.challenge.merge-text.prompt', { scattered }),
+      timeLabel,
       timeMs: meta.timeMs,
       answerDisplay: word,
-      winTitle: '🧩 دمج صحيح!',
-      winText: 'جمعت الأحرف وكوّنت الكلمة الصحيحة!',
-      timeoutText: `انتهى الوقت! الكلمة الصحيحة كانت: **${word}**`,
+      winTitle: localize(lang, 'game.challenge.merge-text.win_title'),
+      winText: localize(lang, 'game.challenge.merge-text.win_text'),
+      timeoutText: localize(lang, 'game.challenge.merge-text.timeout', { word }),
       isAnswer: (content) => normalizeArabicText(content) === expected,
       score: () => 1
     };
@@ -304,17 +482,18 @@ function buildMinigameChallenge(type) {
 
   if (type === 'guess-flag') {
     const entry = randomItem(FLAGS_DATA);
+    const countryName = getFlagName(entry, lang);
     return {
       type,
-      title: `${meta.emoji} خمن الدولة من العلم`,
-      prompt: `ما هي الدولة صاحبة هذا العلم؟\n\n# ${entry.flag}\n\nاكتب اسم الدولة في الشات!`,
-      timeLabel: '25 ثانية',
+      title: localize(lang, 'game.challenge.guess-flag.title', { emoji: meta.emoji }),
+      prompt: localize(lang, 'game.challenge.guess-flag.prompt', { flag: entry.flag }),
+      timeLabel,
       timeMs: meta.timeMs,
-      answerDisplay: entry.name,
-      winTitle: '🚩 إجابة صحيحة!',
-      winText: `العلم كان لدولة **${entry.name}**!`,
-      timeoutText: `انتهى الوقت! الدولة كانت: **${entry.name}**`,
-      isAnswer: buildFlagMatcher(entry),
+      answerDisplay: countryName,
+      winTitle: localize(lang, 'game.challenge.guess-flag.win_title'),
+      winText: localize(lang, 'game.challenge.guess-flag.win_text', { name: countryName }),
+      timeoutText: localize(lang, 'game.challenge.guess-flag.timeout', { name: countryName }),
+      isAnswer: buildFlagMatcher(entry, lang),
       score: () => 1
     };
   }
@@ -334,16 +513,17 @@ function buildMinigameChallenge(type) {
       if (!matches || matches.length !== count) return null;
       return matches.map(n => Number(n)).join(',');
     };
+    const sortedDisplay = sorted.join(' ');
     return {
       type,
-      title: `${meta.emoji} لعبة ترتيب الأرقام`,
-      prompt: `رتب الأرقام التالية من الأصغر إلى الأكبر بأسرع وقت:\n\n# \`${numbers.join(' - ')}\`\n\nاكتب الأرقام المرتبة في الشات (مثال: 10 20 30 40 50)`,
-      timeLabel: '25 ثانية',
+      title: localize(lang, 'game.challenge.sort-numbers.title', { emoji: meta.emoji }),
+      prompt: localize(lang, 'game.challenge.sort-numbers.prompt', { numbers: numbers.join(' - ') }),
+      timeLabel,
       timeMs: meta.timeMs,
-      answerDisplay: sorted.join(' '),
-      winTitle: '🔢 ترتيب صحيح!',
-      winText: `الترتيب الصحيح هو: **${sorted.join(' ')}**`,
-      timeoutText: `انتهى الوقت! الترتيب الصحيح: **${sorted.join(' ')}**`,
+      answerDisplay: sortedDisplay,
+      winTitle: localize(lang, 'game.challenge.sort-numbers.win_title'),
+      winText: localize(lang, 'game.challenge.sort-numbers.win_text', { sorted: sortedDisplay }),
+      timeoutText: localize(lang, 'game.challenge.sort-numbers.timeout', { sorted: sortedDisplay }),
       isAnswer: (content) => parseAnswer(content) === expectedKey,
       score: (content, elapsedMs) => Math.max(1, Math.round(1000 / Math.max(0.5, elapsedMs / 1000)))
     };
@@ -354,14 +534,14 @@ function buildMinigameChallenge(type) {
     const normalizedEmoji = normalizeEmoji(emoji);
     return {
       type,
-      title: `${meta.emoji} ابحث عن الإيموجي`,
-      prompt: `أول لاعب يرسل نفس هذا الإيموجي تماماً في الشات يفوز:\n\n# ${emoji}`,
-      timeLabel: '20 ثانية',
+      title: localize(lang, 'game.challenge.find-emoji.title', { emoji: meta.emoji }),
+      prompt: localize(lang, 'game.challenge.find-emoji.prompt', { emoji }),
+      timeLabel,
       timeMs: meta.timeMs,
       answerDisplay: emoji,
-      winTitle: '😀 إيموجي صحيح!',
-      winText: `أرسلت الإيموجي الصحيح: ${emoji}`,
-      timeoutText: `انتهى الوقت! الإيموجي المطلوب كان: ${emoji}`,
+      winTitle: localize(lang, 'game.challenge.find-emoji.win_title'),
+      winText: localize(lang, 'game.challenge.find-emoji.win_text', { emoji }),
+      timeoutText: localize(lang, 'game.challenge.find-emoji.timeout', { emoji }),
       isAnswer: (content) => normalizeEmoji(content) === normalizedEmoji,
       score: () => 1
     };
@@ -378,8 +558,11 @@ module.exports = {
   normalizeEmoji,
   shuffleList,
   buildMinigameChallenge,
+  getContentLang,
   FAST_PHRASES,
+  PHRASES_BY_LANG,
   WORDS_DATA,
+  WORDS_BY_LANG,
   FLAGS_DATA,
   EMOJI_LIST
 };

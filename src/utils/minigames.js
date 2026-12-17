@@ -7,6 +7,7 @@ const {
 } = require('discord.js');
 const E = require('./emojis');
 const db = require('../database');
+const { t, getGuildLang } = require('./lang');
 const {
   MINIGAME_TYPES,
   MINIGAME_TYPE_MAP,
@@ -55,17 +56,17 @@ function claimReward(guildId, userId, rewardCoins, source) {
   return claim || { paid: false, failed: true };
 }
 
-function buildRewardLine(rewardCoins, claim) {
+function buildRewardLine(rewardCoins, claim, guildId) {
   if (Number(rewardCoins) <= 0) {
-    return `${E.trophy}${E.trophy} فوز بلا عملات (الجوائز مقفلة من الإدارة)`;
+    return t(guildId, 'game.reward.none');
   }
   if (claim && claim.paid && !claim.skipped) {
-    return `${E.economy} حصلت على **+${Number(rewardCoins)} Orbit** عملة!`;
+    return t(guildId, 'game.reward.paid', { reward: Number(rewardCoins) });
   }
   if (claim && claim.failed) {
-    return `${E.warn}${E.warn} صار خلل تقني بالصرف — هالجولة بلا مكافأة ${E.general}${E.general}`;
+    return t(guildId, 'game.reward.failed');
   }
-  return `${E.giveaway}${E.giveaway} جائزتك اليوم صرفت… **الألعاب تدفع مرة وحدة باليوم** ${E.fun}${E.fun} رجع بكره!`;
+  return t(guildId, 'game.reward.daily_used');
 }
 
 function getRewardSetting(settings, type, fallbackKey, defaultReward) {
@@ -125,10 +126,10 @@ function attachAbort(signal, collector) {
   return () => signal.removeEventListener('abort', onAbort);
 }
 
-function buildRoundSuffix(opts = {}) {
+function buildRoundSuffix(opts = {}, guildId) {
   const info = opts.roundInfo;
   if (!info) return '';
-  return ` | الجولة ${info.current}/${info.total}`;
+  return t(guildId, 'game.round_suffix', { current: info.current, total: info.total });
 }
 
 async function runTextMinigame(type, channel, starter, guildId, replyMethod, settings, opts, challenge) {
@@ -137,8 +138,8 @@ async function runTextMinigame(type, channel, starter, guildId, replyMethod, set
   const embed = new EmbedBuilder()
     .setColor(MINIGAME_COLORS[type] || '#5865F2')
     .setTitle(challenge.title)
-    .setDescription(`${challenge.prompt}\n\n${E.clock} معك **${challenge.timeLabel}** للإجابة في الشات!`)
-    .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}${buildRoundSuffix(opts)}` })
+    .setDescription(`${challenge.prompt}\n\n${t(guildId, 'game.text.time_left', { time: challenge.timeLabel })}`)
+    .setFooter({ text: t(guildId, 'game.footer', { reward: rewardCoins, starter: starter.username }) + buildRoundSuffix(opts, guildId) })
     .setTimestamp();
 
   let startedAt = Date.now();
@@ -171,13 +172,13 @@ async function runTextMinigame(type, channel, starter, guildId, replyMethod, set
         const claim = claimReward(guildId, msg.author.id, rewardCoins, `game:${type}`);
         const paidCoins = Number(rewardCoins) > 0 && claim.paid && !claim.skipped ? Number(rewardCoins) : 0;
         recordGameStats(guildId, msg.author.id, type, { won: true, coins: paidCoins, score });
-        const rewardLine = buildRewardLine(rewardCoins, claim);
+        const rewardLine = buildRewardLine(rewardCoins, claim, guildId);
         const elapsedSec = (elapsedMs / 1000).toFixed(2);
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
           .setTitle(challenge.winTitle)
-          .setDescription(`مبروك ${msg.author}! ${E.party}\n${challenge.winText}\n⏱️ الزمن: **${elapsedSec} ثانية**\n\n${rewardLine}`)
+          .setDescription(t(guildId, 'game.text.win_desc', { user: msg.author, winText: challenge.winText, seconds: elapsedSec, rewardLine }))
           .setTimestamp();
 
         await msg.reply({ embeds: [winEmbed] }).catch(() => sendToChannel(channel, { embeds: [winEmbed] }));
@@ -194,8 +195,8 @@ async function runTextMinigame(type, channel, starter, guildId, replyMethod, set
 
       const timeoutEmbed = new EmbedBuilder()
         .setColor('#e74c3c')
-        .setTitle(`${E.clock}${E.clock} انتهى الوقت!`)
-        .setDescription(`${challenge.timeoutText}\nالإجابة الصحيحة: **${challenge.answerDisplay}**`)
+        .setTitle(t(guildId, 'game.timeout_title'))
+        .setDescription(challenge.timeoutText)
         .setTimestamp();
       await sendToChannel(channel, { embeds: [timeoutEmbed] });
       resolve(null);
@@ -230,9 +231,9 @@ async function runFastClickMinigame(type, channel, starter, guildId, replyMethod
 
   const embed = new EmbedBuilder()
     .setColor(MINIGAME_COLORS[type] || '#e74c3c')
-    .setTitle(`${meta.emoji} الضغط السريع`)
-    .setDescription(`اضغط على الزر ${targetEmoji} المميز قبل أي شخص آخر!\n\n${E.clock} معك **20 ثانية**`)
-    .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${starter.username}${buildRoundSuffix(opts)}` })
+    .setTitle(t(guildId, 'game.fastclick.title', { emoji: meta.emoji }))
+    .setDescription(t(guildId, 'game.fastclick.desc', { emoji: targetEmoji }))
+    .setFooter({ text: t(guildId, 'game.footer', { reward: rewardCoins, starter: starter.username }) + buildRoundSuffix(opts, guildId) })
     .setTimestamp();
 
   const sent = await replyMethod({ embeds: [embed], components: rows });
@@ -240,7 +241,13 @@ async function runFastClickMinigame(type, channel, starter, guildId, replyMethod
   if (!msg || opts.signal?.aborted) {
     if (msg) {
       rows.forEach(row => row.components.forEach(b => { try { b.setDisabled(true); } catch (e) {} }));
-      msg.edit({ embeds: [new EmbedBuilder().setColor('#95a5a6').setTitle('تم إيقاف اللعبة').setDescription('تم إيقاف لعبة الضغط السريع.')], components: rows }).catch(() => {});
+      msg.edit({
+        embeds: [new EmbedBuilder()
+          .setColor('#95a5a6')
+          .setTitle(t(guildId, 'game.fastclick.stopped_title'))
+          .setDescription(t(guildId, 'game.fastclick.stopped_desc'))],
+        components: rows
+      }).catch(() => {});
     }
     return null;
   }
@@ -261,7 +268,7 @@ async function runFastClickMinigame(type, channel, starter, guildId, replyMethod
         const m = /_(\d+)$/.exec(interaction.customId || '');
         const clicked = m ? Number(m[1]) : -1;
         if (clicked !== specialIndex) {
-          await interaction.reply({ content: `${E.warn} ليس الزر المميز!`, flags: 64 }).catch(() => {});
+          await interaction.reply({ content: t(guildId, 'game.fastclick.wrong'), flags: 64 }).catch(() => {});
           return;
         }
 
@@ -275,12 +282,12 @@ async function runFastClickMinigame(type, channel, starter, guildId, replyMethod
         const claim = claimReward(guildId, interaction.user.id, rewardCoins, `game:${type}`);
         const paidCoins = Number(rewardCoins) > 0 && claim.paid && !claim.skipped ? Number(rewardCoins) : 0;
         recordGameStats(guildId, interaction.user.id, type, { won: true, coins: paidCoins, score });
-        const rewardLine = buildRewardLine(rewardCoins, claim);
+        const rewardLine = buildRewardLine(rewardCoins, claim, guildId);
 
         const winEmbed = new EmbedBuilder()
           .setColor('#2ecc71')
-          .setTitle(`${meta.emoji} سرعة بديهة!`)
-          .setDescription(`مبروك ${interaction.user}! ${E.party}\nضغطت الزر المميز في **${elapsedSec} ثانية**.\n\n${rewardLine}`)
+          .setTitle(t(guildId, 'game.fastclick.win_title', { emoji: meta.emoji }))
+          .setDescription(t(guildId, 'game.fastclick.win_desc', { user: interaction.user, seconds: elapsedSec, rewardLine }))
           .setTimestamp();
 
         const payload = { content: `<@${interaction.user.id}>`, embeds: [winEmbed], components: rows };
@@ -299,13 +306,19 @@ async function runFastClickMinigame(type, channel, starter, guildId, replyMethod
       disableAll();
       if (reason === 'aborted') {
         await msg.edit({
-          embeds: [new EmbedBuilder().setColor('#95a5a6').setTitle('تم إيقاف اللعبة').setDescription('تم إيقاف لعبة الضغط السريع.')],
+          embeds: [new EmbedBuilder()
+            .setColor('#95a5a6')
+            .setTitle(t(guildId, 'game.fastclick.stopped_title'))
+            .setDescription(t(guildId, 'game.fastclick.stopped_desc'))],
           components: rows
         }).catch(() => {});
         return resolve(null);
       }
       await msg.edit({
-        embeds: [new EmbedBuilder().setColor('#e74c3c').setTitle(`${E.clock}${E.clock} انتهى الوقت!`).setDescription('لم يضغط أحد الزر المميز بالوقت المحدد!')],
+        embeds: [new EmbedBuilder()
+          .setColor('#e74c3c')
+          .setTitle(t(guildId, 'game.timeout_title'))
+          .setDescription(t(guildId, 'game.fastclick.timeout_desc'))],
         components: rows
       }).catch(() => {});
       resolve(null);
@@ -317,7 +330,7 @@ async function runMinigame(type, channel, starter, guildId, replyMethod, setting
   if (type === 'fast-click') {
     return runFastClickMinigame(type, channel, starter, guildId, replyMethod, settings, opts);
   }
-  const challenge = buildMinigameChallenge(type);
+  const challenge = buildMinigameChallenge(type, getGuildLang(guildId));
   if (!challenge) return null;
   return runTextMinigame(type, channel, starter, guildId, replyMethod, settings, opts, challenge);
 }
@@ -330,9 +343,9 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
   const rewardCoins = getXoReward(settings);
   const botMode = !opponent || !!opponent.bot;
   const xId = starter.id;
-  const xName = starter.username || 'اللاعب الأول';
+  const xName = starter.username || t(guildId, 'game.xo.default_player1');
   const oId = botMode ? (channel.client?.user?.id || 'bot') : opponent.id;
-  const oName = botMode ? 'البوت 🤖' : (opponent.username || 'اللاعب الثاني');
+  const oName = botMode ? t(guildId, 'game.xo.bot_name') : (opponent.username || t(guildId, 'game.xo.default_player2'));
   const token = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const board = Array(9).fill(null);
   const lines = [
@@ -374,16 +387,18 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
   }
 
   function buildEmbed(title, extra, disabled = false) {
-    const playerLine = `❌ <@${xId}> (${xName})  ضد  ⭕ ${botMode ? oName : `<@${oId}> (${oName})`}`;
+    const playerLine = botMode
+      ? t(guildId, 'game.xo.player_line_bot', { xId, xName, botName: oName })
+      : t(guildId, 'game.xo.player_line_member', { xId, xName, oId, oName });
     let statusLine;
-    if (finished || disabled) statusLine = extra || 'انتهت اللعبة.';
-    else if (turn === 'X') statusLine = `الدور الآن على <@${xId}> (❌)`;
-    else statusLine = botMode ? 'الدور الآن على البوت (⭕)...' : `الدور الآن على <@${oId}> (⭕)`;
+    if (finished || disabled) statusLine = extra || t(guildId, 'game.xo.ended');
+    else if (turn === 'X') statusLine = t(guildId, 'game.xo.turn_x', { xId });
+    else statusLine = botMode ? t(guildId, 'game.xo.turn_bot') : t(guildId, 'game.xo.turn_o', { oId });
     return new EmbedBuilder()
       .setColor(MINIGAME_COLORS.xo)
-      .setTitle(title || `${meta.emoji} لعبة إكس-أو`)
+      .setTitle(title || t(guildId, 'game.xo.default_title', { emoji: meta.emoji }))
       .setDescription(`${playerLine}\n\n${statusLine}${extra ? `\n\n${extra}` : ''}`)
-      .setFooter({ text: `الجائزة: ${rewardCoins} Orbit | بدأها: ${xName}${opts.roundInfo ? ` | الجولة ${opts.roundInfo.current}/${opts.roundInfo.total}` : ''}` })
+      .setFooter({ text: t(guildId, 'game.footer', { reward: rewardCoins, starter: xName }) + buildRoundSuffix(opts, guildId) })
       .setTimestamp();
   }
 
@@ -392,7 +407,10 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
   if (!msg) return null;
   if (opts.signal && opts.signal.aborted) {
     finished = true;
-    await msg.edit({ embeds: [buildEmbed('تم إيقاف لعبة إكس-أو', 'تم إيقاف اللعبة.', true)], components: buildRows(true) }).catch(() => {});
+    await msg.edit({
+      embeds: [buildEmbed(t(guildId, 'game.xo.stopped_title'), t(guildId, 'game.xo.stopped_desc'), true)],
+      components: buildRows(true)
+    }).catch(() => {});
     return null;
   }
 
@@ -437,7 +455,7 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
           result = { gameType: 'xo', winnerId: null, draw: true, points: 0 };
           recordGameStats(guildId, xId, 'xo', { won: false, coins: 0, score: 0 });
           if (!botMode) recordGameStats(guildId, oId, 'xo', { won: false, coins: 0, score: 0 });
-          rewardLine = 'انتهت اللعبة بالتعادل!';
+          rewardLine = t(guildId, 'game.xo.draw_line');
         } else {
           winnerId = winnerMark === 'X' ? xId : oId;
           loserId = winnerMark === 'X' ? oId : xId;
@@ -446,10 +464,10 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
           if (!winnerIsBot) {
             const claim = claimReward(guildId, winnerId, rewardCoins, 'game:xo');
             paidCoins = Number(rewardCoins) > 0 && claim.paid && !claim.skipped ? Number(rewardCoins) : 0;
-            rewardLine = buildRewardLine(rewardCoins, claim);
+            rewardLine = buildRewardLine(rewardCoins, claim, guildId);
             recordGameStats(guildId, winnerId, 'xo', { won: true, coins: paidCoins, score: 1 });
           } else {
-            rewardLine = 'فاز البوت هذه المرة! حظاً أوفر في الجولة القادمة.';
+            rewardLine = t(guildId, 'game.xo.bot_win_line');
           }
           if (!(loserId === oId && botMode)) {
             recordGameStats(guildId, loserId, 'xo', { won: false, coins: 0, score: 0 });
@@ -458,16 +476,16 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
         }
       }
 
-      const title = aborted ? 'تم إيقاف لعبة إكس-أو'
-        : (draw || !winnerMark) ? '🤝 تعادل!'
-        : winnerIsBot ? '🤖 فاز البوت!' : '🎉 فوز في إكس-أو!';
-      const extra = aborted ? 'تم إيقاف اللعبة.' : rewardLine;
+      const title = aborted ? t(guildId, 'game.xo.stopped_title')
+        : (draw || !winnerMark) ? t(guildId, 'game.xo.draw_title')
+        : winnerIsBot ? t(guildId, 'game.xo.bot_win_title') : t(guildId, 'game.xo.win_title');
+      const extra = aborted ? t(guildId, 'game.xo.stopped_desc') : rewardLine;
       const finalEmbed = buildEmbed(title, extra, true);
       if (!aborted && winnerId && !winnerIsBot) finalEmbed.setColor('#2ecc71');
 
-      const content = aborted ? 'تم إيقاف لعبة إكس-أو.'
-        : (draw || !winnerMark) ? 'تعادل في لعبة إكس-أو!'
-        : winnerIsBot ? 'فاز البوت في لعبة إكس-أو!' : `<@${winnerId}> فاز في لعبة إكس-أو!`;
+      const content = aborted ? t(guildId, 'game.xo.stopped_content')
+        : (draw || !winnerMark) ? t(guildId, 'game.xo.draw_content')
+        : winnerIsBot ? t(guildId, 'game.xo.bot_win_content') : t(guildId, 'game.xo.win_content', { winnerId });
 
       const payload = { content, embeds: [finalEmbed], components: buildRows(true) };
       await updatePayloadFn(payload).catch(async () => { await msg.edit(payload).catch(() => {}); });
@@ -491,17 +509,17 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
         if (uid === xId) mark = 'X';
         else if (!botMode && uid === oId) mark = 'O';
         if (!mark) {
-          await interaction.reply({ content: `${E.warn} هذه اللعبة بين لاعبين آخرين!`, flags: 64 }).catch(() => {});
+          await interaction.reply({ content: t(guildId, 'game.xo.not_yours'), flags: 64 }).catch(() => {});
           return;
         }
         if (mark !== turn) {
-          await interaction.reply({ content: `${E.warn} ليس دورك الآن!`, flags: 64 }).catch(() => {});
+          await interaction.reply({ content: t(guildId, 'game.xo.not_turn'), flags: 64 }).catch(() => {});
           return;
         }
         const m = /_(\d+)$/.exec(interaction.customId || '');
         const idx = m ? Number(m[1]) : -1;
         if (idx < 0 || idx > 8 || board[idx]) {
-          await interaction.reply({ content: `${E.warn} هذه الخانة مشغولة!`, flags: 64 }).catch(() => {});
+          await interaction.reply({ content: t(guildId, 'game.xo.occupied'), flags: 64 }).catch(() => {});
           return;
         }
 
@@ -554,10 +572,10 @@ async function runXoGame(channel, starter, guildId, opponent, replyMethod, setti
       const result = await finish(async (payload) => {
         const timeoutEmbed = new EmbedBuilder()
           .setColor('#e74c3c')
-          .setTitle(`${E.clock}${E.clock} انتهى الوقت!`)
-          .setDescription('انتهى وقت لعبة إكس-أو بدون نتيجة.')
+          .setTitle(t(guildId, 'game.timeout_title'))
+          .setDescription(t(guildId, 'game.xo.timeout_desc'))
           .setTimestamp();
-        return msg.edit({ content: 'انتهى وقت لعبة إكس-أو.', embeds: [timeoutEmbed], components: buildRows(true) }).catch(() => {});
+        return msg.edit({ content: t(guildId, 'game.xo.timeout_content'), embeds: [timeoutEmbed], components: buildRows(true) }).catch(() => {});
       }, null, false, true);
       resolve(result);
     });

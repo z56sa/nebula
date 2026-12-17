@@ -63,6 +63,7 @@ const PARTS = [
   '../lang/dict-tickets',
   '../lang/dict-admin',
   '../lang/dict-events',
+  '../lang/dict-games',
   '../lang/dict-i18n-core', // core keys translated for the remaining locales
 ];
 
