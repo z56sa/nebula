@@ -77,6 +77,7 @@ module.exports = {
       return reply({ embeds: [cdEmbed] });
     }
     db.addCoins(user.id, guildId, reward, 'daily');
+    try { require('../../utils/achievements').evaluateAchievements(user.id, guildId, { force: true }); } catch (e) {}
 
     const newUserData = db.getUser(user.id, guildId);
     const nextStreakTarget = streak < 3 ? 3 : streak < 7 ? 7 : streak < 30 ? 30 : streak < 100 ? 100 : null;

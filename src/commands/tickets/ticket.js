@@ -3,7 +3,7 @@ const E = require('../../utils/emojis');
 // FILE: src/commands/tickets/ticket.js
 // أوامر إدارة التذاكر المتقدمة (Close, Claim, Unclaim, Transfer, Transcript, Add, Remove)
 // ========================================================
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
 const db = require('../../database');
 const { generateHtmlTranscript } = require('../../utils/transcript');
 const config = require('../../config.json');
@@ -55,21 +55,50 @@ module.exports = {
         .setDescription('Remove a member from the current ticket')
 
         .addUserOption(opt => opt.setName('user').setDescription('The member to remove').setRequired(true))
+    )
+    .addSubcommand(sub =>
+      sub.setName('report')
+        .setDescription('Staff performance report: closed tickets, claims and ratings')
+        .addUserOption(opt => opt.setName('staff').setDescription('Filter by a specific staff member').setRequired(false))
+        .addIntegerOption(opt => opt.setName('days').setDescription('Time window in days (default 30)').setMinValue(1).setMaxValue(365).setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub.setName('archive')
+        .setDescription('List archived tickets or download a saved HTML transcript')
+        .addStringOption(opt => opt.setName('ticket').setDescription('Archive ID or closed ticket channel ID').setRequired(false))
+        .addIntegerOption(opt => opt.setName('limit').setDescription('Number of archived tickets to list (default 10)').setMinValue(1).setMaxValue(50).setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub.setName('sla')
+        .setDescription('Show open tickets and SLA status for the support team')
+        .addIntegerOption(opt => opt.setName('hours').setDescription('SLA response limit in hours (default 24)').setMinValue(1).setMaxValue(720).setRequired(false))
+        .addIntegerOption(opt => opt.setName('claim_hours').setDescription('Unclaimed alert threshold in hours (default 2)').setMinValue(1).setMaxValue(720).setRequired(false))
+        .addChannelOption(opt => opt.setName('channel').setDescription('Channel used for SLA alerts (default: ticket log channel)').setRequired(false))
     ),
 
   async execute(interaction, client) {
     const lang = getGuildLang(interaction.guild.id);
-    const ticket = db.getTicket(interaction.channel.id);
-    if (!ticket) {
-      return interaction.reply({ content: t(lang, 'tickets.common.not_in_ticket_channel'), flags: 64 });
-    }
-
     const sub = interaction.options.getSubcommand();
     const settings = db.getGuildSettings(interaction.guild.id);
     const supportRoleId = settings.support_role || settings.ticket_role || settings.staff_role;
     const isStaff = interaction.member.permissions.has(PermissionFlagsBits.ManageChannels) ||
       interaction.member.permissions.has(PermissionFlagsBits.Administrator) ||
       (supportRoleId && interaction.member.roles.cache.has(supportRoleId));
+
+    // Global ticket management subcommands do not require being inside a ticket channel.
+    if (sub === 'report' || sub === 'archive' || sub === 'sla') {
+      if (!isStaff && !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: t(lang, 'tickets.ticket.staff_only'), flags: 64 });
+      }
+      if (sub === 'report') return this.handleReport(interaction, lang);
+      if (sub === 'archive') return this.handleArchive(interaction, lang);
+      if (sub === 'sla') return this.handleSla(interaction, lang, settings);
+    }
+
+    const ticket = db.getTicket(interaction.channel.id);
+    if (!ticket) {
+      return interaction.reply({ content: t(lang, 'tickets.common.not_in_ticket_channel'), flags: 64 });
+    }
 
     if (sub === 'close') {
       // 🔒 بوابة: صاحب التذكرة أو طاقم الدعم فقط (نفس قواعد زر الإغلاق)
@@ -83,14 +112,35 @@ module.exports = {
       if (db.recordStaffAction) {
         db.recordStaffAction(interaction.guild.id, interaction.user.id, 'ticket_close', ticket.user_id, reason);
       }
+      try { require('../../utils/achievements').evaluateAchievements(interaction.user.id, interaction.guild.id, { force: true }); } catch (e) {}
 
       await interaction.editReply(t(lang, 'tickets.ticket.close_generating', { reason }));
 
-      // توليد Transcript
+      // توليد Transcript وحفظ أرشيف التذكرة (حتى لو فشل توليد HTML)
       const transcriptResult = await generateHtmlTranscript(interaction.channel).catch(() => null);
+      let transcriptSaveId = null;
       if (transcriptResult) {
-        db.saveTranscript(interaction.guild.id, interaction.channel.id, ticket.user_id, interaction.user.id, reason, transcriptResult.html);
-
+        const trSave = db.saveTranscript(interaction.guild.id, interaction.channel.id, ticket.user_id, interaction.user.id, reason, transcriptResult.html);
+        transcriptSaveId = trSave?.lastInsertRowid || null;
+      }
+      try {
+        if (db.archiveTicket) {
+          db.archiveTicket({
+            guild_id: interaction.guild.id,
+            channel_id: interaction.channel.id,
+            channel_name: interaction.channel.name,
+            user_id: ticket.user_id,
+            category: ticket.category || 'General',
+            claimed_by: ticket.claimed_by || null,
+            closed_by: interaction.user.id,
+            reason,
+            created_at: ticket.created_at || null,
+            closed_at: Math.floor(Date.now() / 1000),
+            transcript_id: transcriptSaveId
+          });
+        }
+      } catch (e) {}
+      if (transcriptResult) {
         const baseUrl = process.env.DASHBOARD_URL || config.dashboardUrl || 'https://zeno-dashboard.onrender.com';
         const webUrl = `${baseUrl}/transcript/${interaction.channel.id}`;
 
@@ -228,6 +278,145 @@ module.exports = {
     }
   },
 
+  async handleReport(interaction, lang) {
+    await interaction.deferReply({ flags: 64 }).catch(() => {});
+    const days = interaction.options.getInteger('days') || 30;
+    const staffFilter = interaction.options.getUser('staff');
+    let rows = [];
+    try { rows = db.getTicketStaffReport(interaction.guild.id, days * 24 * 60 * 60); } catch (e) { rows = []; }
+    if (staffFilter) rows = rows.filter(r => String(r.staffId) === String(staffFilter.id));
+    if (!rows.length) {
+      return interaction.editReply({ content: '📊 لا توجد بيانات أداء مسجلة خلال هذه الفترة.' });
+    }
+    const lines = rows.slice(0, 25).map((r, i) => {
+      const avg = r.ratings > 0 ? `${r.avgRating.toFixed(1)}/5 ⭐ (${r.ratings} تقييم)` : 'بدون تقييمات';
+      return `**${i + 1}.** <@${r.staffId}> — 🎫 مغلقة: **${r.closed}** | مستلمة: **${r.claimed}** | تقييم: ${avg}`;
+    }).join('\n');
+    const embed = new EmbedBuilder()
+      .setColor('#9333ea')
+      .setTitle('📊 تقرير أداء طاقم الدعم')
+      .setDescription(lines)
+      .addFields(
+        { name: '📅 الفترة', value: `آخر ${days} يوم`, inline: true },
+        { name: '👥 عدد الموظفين', value: String(rows.length), inline: true }
+      )
+      .setTimestamp();
+    return interaction.editReply({ embeds: [embed] });
+  },
+
+  async handleArchive(interaction, lang) {
+    await interaction.deferReply({ flags: 64 }).catch(() => {});
+    const gid = interaction.guild.id;
+    const ticketRef = interaction.options.getString('ticket');
+    const limit = interaction.options.getInteger('limit') || 10;
+
+    if (ticketRef) {
+      let archive = null;
+      try { archive = db.getTicketArchive ? db.getTicketArchive(gid, ticketRef) : null; } catch (e) {}
+      let transcript = null;
+      if (archive) {
+        try { transcript = archive.transcript_id ? db.getTranscriptById(archive.transcript_id) : null; } catch (e) {}
+        if (!transcript) { try { transcript = db.getTranscript(archive.channel_id); } catch (e) {} }
+      } else {
+        try {
+          const tr = db.getTranscript(ticketRef);
+          if (tr && String(tr.guild_id) === String(gid)) {
+            transcript = tr;
+            archive = { id: tr.id, channel_id: tr.channel_id, channel_name: tr.channel_id, user_id: tr.user_id, closed_by: tr.closed_by, reason: tr.reason, created_at_ts: tr.created_at, closed_at: tr.created_at };
+          }
+        } catch (e) {}
+      }
+      if (!archive && !transcript) {
+        return interaction.editReply({ content: '❌ لم يتم العثور على أرشيف أو سجل لهذه التذكرة.' });
+      }
+      const embed = new EmbedBuilder()
+        .setColor('#9333ea')
+        .setTitle('🗂️ أرشيف التذكرة')
+        .addFields(
+          { name: '🆔 رقم الأرشيف', value: String(archive?.id || '—'), inline: true },
+          { name: '📁 القناة', value: `\`${archive?.channel_name || archive?.channel_id || ticketRef}\``, inline: true },
+          { name: '👤 صاحب التذكرة', value: archive?.user_id ? `<@${archive.user_id}>` : '—', inline: true },
+          { name: '🛠️ أغلقها', value: archive?.closed_by ? `<@${archive.closed_by}>` : '—', inline: true },
+          { name: '📅 أغلق بتاريخ', value: archive?.closed_at ? `<t:${Number(archive.closed_at)}:F>` : '—', inline: true },
+          { name: '📝 السبب', value: String(archive?.reason || '—').slice(0, 1024), inline: false }
+        )
+        .setTimestamp();
+      if (transcript?.html_content) {
+        const buffer = Buffer.from(transcript.html_content, 'utf-8');
+        const attachment = new AttachmentBuilder(buffer, { name: `transcript-${archive?.channel_name || archive?.channel_id || 'ticket'}.html` });
+        return interaction.editReply({ embeds: [embed], files: [attachment] });
+      }
+      return interaction.editReply({ embeds: [embed] });
+    }
+
+    let archives = [];
+    try { archives = db.getTicketArchives ? db.getTicketArchives(gid, limit) : []; } catch (e) {}
+    if (!archives.length) {
+      let transcripts = [];
+      try { transcripts = db.getGuildTranscripts ? db.getGuildTranscripts(gid, limit) : []; } catch (e) {}
+      if (!transcripts.length) return interaction.editReply({ content: '🗂️ لا يوجد أرشيف تذاكر محفوظ بعد.' });
+      const lines = transcripts.map(t => `• \`${t.channel_id}\` — <@${t.user_id}> — <t:${Number(t.created_at)}:R>`).join('\n');
+      return interaction.editReply({ embeds: [new EmbedBuilder().setColor('#9333ea').setTitle('🗂️ سجلات التذاكر (HTML)').setDescription(lines.slice(0, 4000)).setFooter({ text: 'استخدم /ticket archive ticket:<channel_id> لتحميل النسخة HTML' })] });
+    }
+    const lines = archives.map(a => `• **#${a.id}** \`${a.channel_name || a.channel_id}\` — <@${a.user_id}> — أغلقها ${a.closed_by ? `<@${a.closed_by}>` : '—'} — <t:${Number(a.closed_at || a.created_at_ts)}:R>`).join('\n');
+    const embed = new EmbedBuilder()
+      .setColor('#9333ea')
+      .setTitle('🗂️ أرشيف التذاكر المغلقة')
+      .setDescription(lines.slice(0, 4000))
+      .setFooter({ text: `آخر ${archives.length} تذكرة — استخدم /ticket archive ticket:<id> لتحميل HTML` })
+      .setTimestamp();
+    return interaction.editReply({ embeds: [embed] });
+  },
+
+  async handleSla(interaction, lang, settings) {
+    const gid = interaction.guild.id;
+    const cfgHours = interaction.options.getInteger('hours');
+    const cfgClaimHours = interaction.options.getInteger('claim_hours');
+    const cfgChannel = interaction.options.getChannel('channel');
+    if (cfgHours !== null || cfgClaimHours !== null || cfgChannel) {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: t(lang, 'tickets.ticket.staff_only'), flags: 64 });
+      }
+      const updates = {};
+      if (cfgHours !== null) updates.ticket_sla_hours = cfgHours;
+      if (cfgClaimHours !== null) updates.ticket_sla_claim_hours = cfgClaimHours;
+      if (cfgChannel) updates.ticket_sla_channel = cfgChannel.id;
+      try {
+        if (db.updateGuildSettings) db.updateGuildSettings(gid, updates);
+        else for (const [k, v] of Object.entries(updates)) db.setGuildSetting(gid, k, v);
+      } catch (e) {}
+      const merged = { ...(settings || {}), ...updates };
+      const effSla = Math.max(1, Number(merged.ticket_sla_hours) || 24);
+      const effClaim = Math.max(1, Number(merged.ticket_sla_claim_hours) || 2);
+      const effChannel = merged.ticket_sla_channel || merged.ticket_log_channel || merged.log_channel;
+      return interaction.reply({
+        content: `✅ تم تحديث إعدادات SLA — حد الاستجابة: **${effSla}** ساعة • حد الاستلام: **${effClaim}** ساعة • قناة التنبيهات: ${effChannel ? `<#${effChannel}>` : 'غير محددة'}`,
+        flags: 64
+      });
+    }
+    const slaHours = Math.max(1, Number(settings?.ticket_sla_hours) || 24);
+    const claimHours = Math.max(1, Number(settings?.ticket_sla_claim_hours) || 2);
+    let open = [];
+    try { open = (db.getGuildTickets(gid, 100) || []).filter(t => t.status === 'open'); } catch (e) { open = []; }
+    if (!open.length) {
+      return interaction.reply({ content: `✅ لا توجد تذاكر مفتوحة حالياً. (حد SLA: ${slaHours} ساعة)`, flags: 64 });
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const lines = open.slice(0, 25).map(t => {
+      const ageH = Math.max(0, (now - Number(t.created_at || now)) / 3600);
+      const breach = ageH > slaHours ? '🔴 تجاوز SLA' : '🟢 ضمن SLA';
+      const claimWarn = !t.claimed_by && ageH > claimHours ? ' ⚠️ بدون استلام' : '';
+      return `• <#${t.channel_id}> — <@${t.user_id}> — ${ageH.toFixed(1)} ساعة — ${breach}${claimWarn}${t.claimed_by ? ` — <@${t.claimed_by}>` : ''}`;
+    }).join('\n');
+    const embed = new EmbedBuilder()
+      .setColor('#f59e0b')
+      .setTitle('⏱️ حالة SLA للتذاكر المفتوحة')
+      .setDescription(lines.slice(0, 4000))
+      .setFooter({ text: `حد الاستجابة ${slaHours} ساعة • حد الاستلام ${claimHours} ساعة` })
+      .setTimestamp();
+    return interaction.reply({ embeds: [embed], flags: 64 });
+  },
+
   async executePrefix(message, args, client) {
     const lang = getGuildLang(message.guild.id);
     const ticket = db.getTicket(message.channel.id);
@@ -251,10 +440,31 @@ module.exports = {
       await message.reply(t(lang, 'tickets.ticket.prefix_close_notice', { reason }));
       db.closeTicket(message.channel.id, message.author.id, reason);
 
+      try { if (db.recordStaffAction) db.recordStaffAction(message.guild.id, message.author.id, 'ticket_close', ticket.user_id, reason); } catch (e) {}
+      try { require('../../utils/achievements').evaluateAchievements(message.author.id, message.guild.id); } catch (e) {}
       const transcriptResult = await generateHtmlTranscript(message.channel).catch(() => null);
+      let transcriptSaveId = null;
       if (transcriptResult) {
-        db.saveTranscript(message.guild.id, message.channel.id, ticket.user_id, message.author.id, reason, transcriptResult.html);
+        const trSave = db.saveTranscript(message.guild.id, message.channel.id, ticket.user_id, message.author.id, reason, transcriptResult.html);
+        transcriptSaveId = trSave?.lastInsertRowid || null;
       }
+      try {
+        if (db.archiveTicket) {
+          db.archiveTicket({
+            guild_id: message.guild.id,
+            channel_id: message.channel.id,
+            channel_name: message.channel.name,
+            user_id: ticket.user_id,
+            category: ticket.category || 'General',
+            claimed_by: ticket.claimed_by || null,
+            closed_by: message.author.id,
+            reason,
+            created_at: ticket.created_at || null,
+            closed_at: Math.floor(Date.now() / 1000),
+            transcript_id: transcriptSaveId
+          });
+        }
+      } catch (e) {}
 
       setTimeout(async () => {
         try {

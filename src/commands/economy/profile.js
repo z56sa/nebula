@@ -97,6 +97,10 @@ module.exports = {
     }
 
     try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+    try {
+      const achList = require('../../utils/achievements').getAchievementsFor(targetUser.id, interaction.guild.id);
+      userData.achievements = { unlocked: achList.filter(a => a.unlocked).length, total: achList.length };
+    } catch (e) { userData.achievements = { unlocked: 0, total: 0 }; }
     try { userData.guildLang = require('../../utils/lang').getGuildLang(member.guild.id); } catch (e) { userData.guildLang = 'AR'; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);
@@ -189,6 +193,10 @@ module.exports = {
     }
 
     try { userData.shopBadges = db.getEquippedBadgeIds(targetUser.id).slice(0, 3); } catch (e) { userData.shopBadges = []; }
+    try {
+      const achList = require('../../utils/achievements').getAchievementsFor(targetUser.id, message.guild.id);
+      userData.achievements = { unlocked: achList.filter(a => a.unlocked).length, total: achList.length };
+    } catch (e) { userData.achievements = { unlocked: 0, total: 0 }; }
     try { userData.guildLang = require('../../utils/lang').getGuildLang(member.guild.id); } catch (e) { userData.guildLang = 'AR'; }
 
     const cardBuffer = await canvasUtil.createProfileCard(member, userData, rankData);

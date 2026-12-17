@@ -21,6 +21,7 @@ module.exports = {
         .addRoleOption(opt => opt.setName('required_role').setDescription('Role required to enter').setRequired(false))
         .addIntegerOption(opt => opt.setName('min_level').setDescription('Minimum level required to enter').setMinValue(1).setRequired(false))
         .addIntegerOption(opt => opt.setName('min_account_age').setDescription('Minimum account age in days (Anti-Alt)').setMinValue(1).setRequired(false))
+        .addIntegerOption(opt => opt.setName('min_invites').setDescription('Minimum valid invites required to enter').setMinValue(1).setRequired(false))
         .addRoleOption(opt => opt.setName('extra_role').setDescription('Bonus role that grants double winning chance (x2)').setRequired(false))
     )
     .addSubcommand(sub =>
@@ -33,6 +34,11 @@ module.exports = {
         .setDescription('Reroll and pick a new winner')
         .addStringOption(opt => opt.setName('message_id').setDescription('Giveaway message ID').setRequired(true))
         .addIntegerOption(opt => opt.setName('winners').setDescription('Number of new winners to draw').setMinValue(1).setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub.setName('history')
+        .setDescription('View saved giveaway winners history')
+        .addIntegerOption(opt => opt.setName('limit').setDescription('Number of history entries (default 20)').setMinValue(1).setMaxValue(50).setRequired(false))
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
@@ -52,6 +58,7 @@ module.exports = {
       const requiredRole = interaction.options.getRole('required_role');
       const minLevel = interaction.options.getInteger('min_level') || 0;
       const minAccountAge = interaction.options.getInteger('min_account_age') || 0;
+      const minInvites = interaction.options.getInteger('min_invites') || 0;
       const extraRole = interaction.options.getRole('extra_role');
 
       const durationMs = ms(durationStr);
@@ -67,6 +74,7 @@ module.exports = {
       if (requiredRole) reqList.push(t(gid, 'general.giveaway.req_role', { role: `<@&${requiredRole.id}>` }));
       if (minLevel > 0) reqList.push(t(gid, 'general.giveaway.req_level', { level: minLevel }));
       if (minAccountAge > 0) reqList.push(t(gid, 'general.giveaway.req_age', { days: minAccountAge }));
+      if (minInvites > 0) reqList.push(`🤝 يتطلب ${minInvites} دعوة صالحة على الأقل`);
       if (extraRole) reqList.push(t(gid, 'general.giveaway.req_extra', { role: `<@&${extraRole.id}>` }));
 
       const embed = new EmbedBuilder()
@@ -106,7 +114,8 @@ module.exports = {
         requiredRole ? requiredRole.id : null,
         minLevel,
         minAccountAge,
-        extraRole ? extraRole.id : null
+        extraRole ? extraRole.id : null,
+        { minInvites }
       );
 
       await interaction.reply({ content: t(gid, 'general.giveaway.launched', { channel: `<#${channel.id}>` }), flags: 64 });
@@ -138,20 +147,49 @@ module.exports = {
       }
 
       const count = customWinnersCount || giveaway.winners_count || 1;
-      const winners = await this.pickWinners(giveaway, count, client);
-      const channel = client.channels.cache.get(giveaway.channel_id);
+      let previousWinners = new Set();
+      try {
+        previousWinners = new Set((db.getGiveawayWinners ? db.getGiveawayWinners(messageId) : []).map(r => String(r.user_id)));
+      } catch (e) {}
+      const winners = previousWinners.size > 0
+        ? await this.pickWinners(giveaway, count, client, { excludeIds: previousWinners })
+        : await this.pickWinners(giveaway, count, client);
+      const channel = client.channels.cache.get(giveaway.channel_id) || await client.channels.fetch(giveaway.channel_id).catch(() => null) || null;
 
       if (!winners || winners.length === 0) {
         return interaction.reply({ content: t(gid, 'general.giveaway.reroll_empty'), flags: 64 });
       }
 
       const winnersText = winners.map(w => `<@${w}>`).join(', ');
+      const hostId = giveaway.host_id || giveaway.hosted_by;
+      for (const w of winners) {
+        try { db.addGiveawayWinner(giveaway.message_id, giveaway.guild_id, giveaway.channel_id, giveaway.prize, hostId, w, 'reroll'); } catch (e) {}
+        try { require('../../utils/achievements').evaluateAchievements(w, giveaway.guild_id); } catch (e) {}
+      }
       if (channel) {
         await channel.send({
-          content: t(giveaway.guild_id, 'general.giveaway.reroll_announce', { prize: giveaway.prize, winners: winnersText, host: `<@${giveaway.hosted_by}>` })
-        });
+          content: t(giveaway.guild_id, 'general.giveaway.reroll_announce', { prize: giveaway.prize, winners: winnersText, host: `<@${hostId}>` })
+        }).catch(() => {});
       }
       await interaction.reply({ content: t(gid, 'general.giveaway.reroll_done', { winners: winnersText }), flags: 64 });
+    } else if (sub === 'history') {
+      const limit = interaction.options.getInteger('limit') || 20;
+      const rows = db.getGuildGiveawayWinners ? db.getGuildGiveawayWinners(gid, limit) : [];
+      if (!rows.length) {
+        return interaction.reply({ content: '📜 لا يوجد سجل فائزين محفوظ بعد.', flags: 64 });
+      }
+      const lines = rows.map(r => {
+        const type = r.entry_type === 'reroll' ? '🔄 إعادة سحب' : '🏆 فائز';
+        const ts = r.created_at ? `<t:${Number(r.created_at)}:R>` : '';
+        return `${type} — <@${r.user_id}> — **${String(r.prize || '—').slice(0, 80)}** ${ts}`;
+      }).join('\n');
+      const embed = new EmbedBuilder()
+        .setColor('#5865F2')
+        .setTitle('📜 سجل فائزي السحوبات')
+        .setDescription(lines.slice(0, 4000))
+        .setFooter({ text: `آخر ${rows.length} نتيجة محفوظة بشكل دائم` })
+        .setTimestamp();
+      return interaction.reply({ embeds: [embed], flags: 64 });
     }
   },
 
@@ -164,13 +202,21 @@ module.exports = {
 
     db.endGiveaway(messageId);
     const gid = giveaway.guild_id;
-    const channel = client.channels.cache.get(giveaway.channel_id);
+    const channel = client.channels.cache.get(giveaway.channel_id) || await client.channels.fetch(giveaway.channel_id).catch(() => null) || null;
+    const winners = await this.pickWinners(giveaway, giveaway.winners_count, client);
+    const hostId = giveaway.host_id || giveaway.hosted_by;
+
+    if (winners && winners.length > 0) {
+      // حفظ سجل الفائزين بشكل دائم حتى لو كانت القناة محذوفة
+      for (const w of winners) {
+        try { db.addGiveawayWinner(giveaway.message_id, gid, giveaway.channel_id, giveaway.prize, hostId, w, 'winner'); } catch (e) {}
+        try { require('../../utils/achievements').evaluateAchievements(w, gid, { force: true }); } catch (e) {}
+      }
+    }
+
     if (!channel) return;
 
     const message = await channel.messages.fetch(messageId).catch(() => null);
-    const winners = await this.pickWinners(giveaway, giveaway.winners_count, client);
-
-    const hostId = giveaway.host_id || giveaway.hosted_by;
 
     if (!winners || winners.length === 0) {
       const endedEmbed = new EmbedBuilder()
@@ -229,14 +275,16 @@ module.exports = {
   },
 
 
-  async pickWinners(giveaway, count, client) {
+  async pickWinners(giveaway, count, client, opts = {}) {
     const rawEntries = db.getGiveawayEntries(giveaway.message_id);
     if (!rawEntries || rawEntries.length === 0) return [];
+    const excludeIds = opts && opts.excludeIds ? new Set([...opts.excludeIds].map(String)) : null;
 
     const guild = client.guilds.cache.get(giveaway.guild_id);
     const pool = [];
 
     for (const userId of rawEntries) {
+      if (excludeIds && excludeIds.has(String(userId))) continue;
       let weight = 1;
 
       // تحقق من الشروط إن وجدت
@@ -256,6 +304,11 @@ module.exports = {
         if (giveaway.min_level > 0) {
           const userDb = db.getUser(userId, guild.id);
           if ((userDb.level || 0) < giveaway.min_level) continue;
+        }
+
+        if (Number(giveaway.min_invites || 0) > 0) {
+          const inv = db.getInvites ? db.getInvites(guild.id, userId) : null;
+          if ((inv?.total || 0) < Number(giveaway.min_invites)) continue;
         }
 
         // رتبة الفرصة المضاعفة

@@ -45,7 +45,7 @@ module.exports = {
 
     if (sub === 'badges') {
       const target = interaction.options.getUser('user') || interaction.user;
-      const earned = checkAndAwardAutoBadges(target.id);
+      const earned = checkAndAwardAutoBadges(target.id, guildId);
       const embed = new EmbedBuilder()
         .setColor('#8b5cf6')
         .setTitle(`${E.autoroles} أوسمة وإنجازات ${target.username}`)

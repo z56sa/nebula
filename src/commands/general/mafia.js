@@ -756,42 +756,70 @@ module.exports = {
     const channel = this._channel(game);
     if (!channel) return;
 
-    // Orbit توزيع المكافأة على اللاعبين الناجين من الفريق الفائز (تعادل = لا مكافأة)
+    // Orbit توزيع المكافأة على اللاعبين الأحياء من الفريق الفائز (مافيا أو المدينة) + تسجيل إحصائيات الجميع
     // ✅ كل فائز يمر على بوابة المكافأة اليومية المشتركة (مرة وحدة باليوم بكل الألعاب) — وفلسفة fail-closed نفسها
     let rewardsNote = '';
-    if (winner) {
+    if (winner && game.guildId) {
       try {
         const settings = db.getGuildSettings ? (db.getGuildSettings(game.guildId) || {}) : {};
         const rewardCoins = Number(settings.game_reward_mafia) || 120;
-        const winningTeam = winner === 'mafia' ? 'mafia' : null;
+        const isMafiaWinner = winner === 'mafia';
+        const isTownWinner = winner === 'town';
         let rewarded = 0;
         let skippedDaily = 0;
-        if (winningTeam && game.guildId) {
-          if (rewardCoins <= 0) {
-            rewardsNote = '\n\n' + E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)';
-          } else {
-            for (const p of game.players.values()) {
-              if (p.alive && p.role === winningTeam) {
-                let claim = { paid: true };
-                try {
-                  if (db.claimGameReward) claim = db.claimGameReward(p.id, game.guildId, rewardCoins, 'game:mafia');
-                  else if (db.addCoins) db.addCoins(p.id, game.guildId, rewardCoins);
-                } catch (e) { claim = { paid: false, failed: true }; }
-                if (claim.paid) rewarded++;
-                else if (!claim.failed) skippedDaily++; // الكول-داون اليومي (بدون failed)
+        let failedReward = 0;
+        for (const p of game.players.values()) {
+          const onWinningTeam = (isMafiaWinner && p.role === 'mafia') || (isTownWinner && p.role !== 'mafia');
+          const isRewardable = onWinningTeam && p.alive;
+          let paidCoins = 0;
+          if (isRewardable) {
+            if (rewardCoins <= 0) {
+              // الجوائز مقفلة
+            } else {
+              let claim = { paid: true };
+              try {
+                if (db.claimGameReward) claim = db.claimGameReward(p.id, game.guildId, rewardCoins, 'game:mafia');
+                else if (db.addCoins) db.addCoins(p.id, game.guildId, rewardCoins, 'game:mafia');
+              } catch (e) { claim = { paid: false, failed: true }; }
+              if (claim.paid && !claim.skipped) {
+                rewarded++;
+                paidCoins = rewardCoins;
+              } else if (claim.failed) {
+                failedReward++;
+              } else {
+                skippedDaily++; // الكول-داون اليومي (بدون failed)
               }
             }
-            if (rewarded > 0 && skippedDaily > 0) {
-              rewardsNote = `\n\n**مكافأة الفوز:** ${rewarded} من الفائزين حصلوا على **+${rewardCoins} Orbit** — و${skippedDaily} صرفوا مكافأتهم اليومية بلعبة ثانية ${E.timeout}`;
-            } else if (rewarded > 0) {
-              rewardsNote = `\n\n**مكافأة الفوز:** كل فائز حي حصل على **+${rewardCoins} Orbit** عملة!`;
-            } else if (skippedDaily > 0) {
-              rewardsNote = '\n\n' + E.timeout + E.timeout + ' **مكافأة الفوز اليوم خلصت:** الفائزون صرفوا مكافأتهم اليومية بلعبة ثانية — **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجعوا بكره!';
-            }
-            // كلهم فشل تقني → بدون أي وعد مكافأة (نفس فلسفة باقي الألعاب)
           }
+          try {
+            if (db.recordGameResult) {
+              db.recordGameResult(game.guildId, p.id, 'mafia', {
+                won: !!onWinningTeam,
+                coins: paidCoins,
+                score: onWinningTeam ? 1 : 0
+              });
+            }
+            if (onWinningTeam) require('../../utils/achievements').evaluateAchievements(p.id, game.guildId, { force: true });
+          } catch (e) {}
+        }
+        if (rewardCoins <= 0) {
+          rewardsNote = '\n\n' + E.trophy + E.trophy + ' فوز بلا عملات (الجوائز مقفلة من الإدارة)';
+        } else if (rewarded > 0 && skippedDaily > 0) {
+          rewardsNote = `\n\n**مكافأة الفوز:** ${rewarded} من الفائزين حصلوا على **+${rewardCoins} Orbit** — و${skippedDaily} صرفوا مكافأتهم اليومية بلعبة ثانية ${E.timeout}`;
+        } else if (rewarded > 0) {
+          rewardsNote = `\n\n**مكافأة الفوز:** كل فائز حي حصل على **+${rewardCoins} Orbit** عملة!`;
+        } else if (skippedDaily > 0) {
+          rewardsNote = '\n\n' + E.timeout + E.timeout + ' **مكافأة الفوز اليوم خلصت:** الفائزون صرفوا مكافأتهم اليومية بلعبة ثانية — **الألعاب تدفع مرة وحدة باليوم** ' + E.fun + E.fun + ' رجعوا بكره!';
+        } else if (failedReward > 0) {
+          // كلهم فشل تقني → بدون أي وعد مكافأة (نفس فلسفة باقي الألعاب)
         }
       } catch (e) {}
+    } else if (game.guildId) {
+      for (const p of game.players.values()) {
+        try {
+          if (db.recordGameResult) db.recordGameResult(game.guildId, p.id, 'mafia', { won: false, coins: 0, score: 0 });
+        } catch (e) {}
+      }
     }
 
     const rolesTable = [...game.players.values()].map(p =>

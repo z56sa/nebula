@@ -23,8 +23,35 @@ module.exports = {
       return interaction.reply({ content: t(lang, 'tickets.common.owner_or_staff'), flags: 64 });
     }
 
-    if (db.closeTicket) db.closeTicket(interaction.channel.id, interaction.user.id, 'تم الإغلاق');
+    const closeReason = 'تم الإغلاق';
+    if (db.closeTicket) db.closeTicket(interaction.channel.id, interaction.user.id, closeReason);
+    let transcriptSave = null;
+    try {
+      const { generateHtmlTranscript } = require('../../utils/transcript');
+      const tr = await generateHtmlTranscript(interaction.channel);
+      if (tr && db.saveTranscript) {
+        transcriptSave = db.saveTranscript(interaction.guild.id, interaction.channel.id, ticket.user_id, interaction.user.id, closeReason, tr.html);
+      }
+    } catch (e) {}
+    try {
+      if (db.archiveTicket) {
+        db.archiveTicket({
+          guild_id: interaction.guild.id,
+          channel_id: interaction.channel.id,
+          channel_name: interaction.channel.name,
+          user_id: ticket.user_id,
+          category: ticket.category || 'General',
+          claimed_by: ticket.claimed_by || null,
+          closed_by: interaction.user.id,
+          reason: closeReason,
+          created_at: ticket.created_at || null,
+          closed_at: Math.floor(Date.now() / 1000),
+          transcript_id: transcriptSave?.lastInsertRowid || null
+        });
+      }
+    } catch (e) {}
+    try { require('../../utils/achievements').evaluateAchievements(interaction.user.id, interaction.guild.id, { force: true }); } catch (e) {}
     await interaction.reply({ content: t(lang, 'tickets.close.closed') });
-    setTimeout(() => { interaction.channel.delete().catch(() => {}); }, 4000);
+    setTimeout(() => { try { if (db.deleteTicket) db.deleteTicket(interaction.channel.id); } catch (e) {} interaction.channel.delete().catch(() => {}); }, 4000);
   }
 };

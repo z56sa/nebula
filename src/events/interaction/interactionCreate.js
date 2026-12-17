@@ -525,6 +525,24 @@ module.exports = {
         if (gw.required_role && !interaction.member.roles.cache.has(gw.required_role)) {
           return interaction.reply({ content: t(interaction.guildId, 'events.gw.need_role', { role: gw.required_role }), flags: 64 });
         }
+        if (Number(gw.min_account_age || 0) > 0) {
+          const ageDays = (Date.now() - interaction.user.createdTimestamp) / (1000 * 60 * 60 * 24);
+          if (ageDays < Number(gw.min_account_age)) {
+            return interaction.reply({ content: t(interaction.guildId, 'events.gwpro.low_age', { min: gw.min_account_age, age: Math.floor(ageDays) }), flags: 64 });
+          }
+        }
+        if (Number(gw.min_level || 0) > 0) {
+          const userDb = db.getUser(interaction.user.id, interaction.guildId);
+          if ((userDb.level || 0) < Number(gw.min_level)) {
+            return interaction.reply({ content: t(interaction.guildId, 'events.gwpro.low_level', { min: gw.min_level, level: userDb.level || 0 }), flags: 64 });
+          }
+        }
+        if (Number(gw.min_invites || 0) > 0) {
+          const inv = db.getInvites ? db.getInvites(interaction.guildId, interaction.user.id) : null;
+          if ((inv?.total || 0) < Number(gw.min_invites)) {
+            return interaction.reply({ content: `❌ تحتاج إلى **${gw.min_invites}** دعوة صالحة للمشاركة (لديك ${inv?.total || 0}).`, flags: 64 });
+          }
+        }
 
         const res = db.addGiveawayEntry(interaction.message.id, interaction.user.id);
         return interaction.reply({ content: t(interaction.guildId, 'events.gw.joined', { prize: gw.prize, count: res.count }), flags: 64 });
@@ -831,6 +849,15 @@ module.exports = {
             if ((userDb.level || 0) < giveaway.min_level) {
               return interaction.editReply({
                 content: t(interaction.guildId, 'events.gwpro.low_level', { min: giveaway.min_level, level: userDb.level || 0 })
+              });
+            }
+          }
+
+          if (Number(giveaway.min_invites || 0) > 0) {
+            const inv = db.getInvites ? db.getInvites(interaction.guildId, interaction.user.id) : null;
+            if ((inv?.total || 0) < Number(giveaway.min_invites)) {
+              return interaction.editReply({
+                content: `❌ تحتاج إلى **${giveaway.min_invites}** دعوة صالحة للمشاركة (لديك ${inv?.total || 0}).`
               });
             }
           }
@@ -1743,15 +1770,35 @@ module.exports = {
           db.recordStaffAction(interaction.guild.id, interaction.user.id, 'ticket_close', ticketData ? ticketData.user_id : null, reason);
         }
 
-        // توليد Transcript HTML
+        // توليد Transcript HTML وحفظ أرشيف التذكرة (حتى لو فشل توليد HTML)
         let transcriptResult = null;
+        let transcriptSaveId = null;
         try {
           const { generateHtmlTranscript } = require('../../utils/transcript');
           transcriptResult = await generateHtmlTranscript(interaction.channel);
           if (transcriptResult) {
-            db.saveTranscript(interaction.guild.id, interaction.channel.id, ticketData?.user_id || 'unknown', interaction.user.id, reason, transcriptResult.html);
+            const trSave = db.saveTranscript(interaction.guild.id, interaction.channel.id, ticketData?.user_id || 'unknown', interaction.user.id, reason, transcriptResult.html);
+            transcriptSaveId = trSave?.lastInsertRowid || null;
           }
         } catch (tErr) {}
+        try {
+          if (db.archiveTicket) {
+            db.archiveTicket({
+              guild_id: interaction.guild.id,
+              channel_id: interaction.channel.id,
+              channel_name: interaction.channel.name,
+              user_id: ticketData?.user_id || 'unknown',
+              category: ticketData?.category || 'General',
+              claimed_by: staffClaimerId || null,
+              closed_by: interaction.user.id,
+              reason,
+              created_at: ticketData?.created_at || null,
+              closed_at: Math.floor(Date.now() / 1000),
+              transcript_id: transcriptSaveId
+            });
+          }
+        } catch (e) {}
+        try { require('../../utils/achievements').evaluateAchievements(interaction.user.id, interaction.guild.id, { force: true }); } catch (e) {}
 
         // Format dates exactly as shown in Image 1
         const createdDateObj = ticketData?.created_at ? new Date(ticketData.created_at * 1000) : new Date();

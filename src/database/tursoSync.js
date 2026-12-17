@@ -93,6 +93,10 @@ const GENERIC_SYNC_TABLES = [
   { table: 'user_passkeys', pk: ['id'] },
   { table: 'sessions', pk: ['sid'] },
   { table: 'store_items', pk: ['id'] },
+  { table: 'giveaway_winners', pk: ['id'] },
+  { table: 'game_stats', pk: ['guild_id', 'user_id', 'game_type', 'season_key'] },
+  { table: 'user_achievements', pk: ['id'] },
+  { table: 'ticket_archives', pk: ['id'] },
 ];
 
 class TursoSync {
@@ -517,6 +521,7 @@ class TursoSync {
           min_level INTEGER DEFAULT 0,
           min_account_age INTEGER DEFAULT 0,
           extra_role TEXT,
+          min_invites INTEGER DEFAULT 0,
           status TEXT DEFAULT 'active',
           entries TEXT DEFAULT '[]',
           description TEXT,
@@ -564,7 +569,7 @@ class TursoSync {
       // 🔒 (سد R5-2) عمود آخر تفاعل للشيفت بالتلسو كمان — إعادة إنشاء الجدول ما تكفي للقواعد القديمة
       try { await this.client.execute('ALTER TABLE staff_shifts ADD COLUMN last_action_time INTEGER'); } catch (e) {}
       // 1.6.1 يجب التأكد ان الاعمدة الجديدة للباقات موجودة (قواعد تورسو أقدم من الأعمدة الجديدة)
-      for (const col of ['required_role TEXT', 'min_level INTEGER DEFAULT 0', 'min_account_age INTEGER DEFAULT 0', 'extra_role TEXT', 'description TEXT', 'color TEXT', 'image TEXT', 'emoji TEXT', 'btn_style TEXT', 'entry_mode TEXT', 'notify_winners INTEGER DEFAULT 1', 'created_at INTEGER']) {
+      for (const col of ['required_role TEXT', 'min_level INTEGER DEFAULT 0', 'min_account_age INTEGER DEFAULT 0', 'extra_role TEXT', 'min_invites INTEGER DEFAULT 0', 'description TEXT', 'color TEXT', 'image TEXT', 'emoji TEXT', 'btn_style TEXT', 'entry_mode TEXT', 'notify_winners INTEGER DEFAULT 1', 'created_at INTEGER']) {
         try {
           const parts = col.split(' ');
           await this.client.execute({ sql: `ALTER TABLE giveaways ADD COLUMN ${parts[0]} ${parts.slice(1).join(' ')}` });

@@ -606,7 +606,8 @@ module.exports = {
           if (leveledUp) {
             try {
               const allRewards = db.getLevelRewards ? db.getLevelRewards(guildId) : [];
-              const rewards = allRewards.filter(r => (r.reward_type || 'text') === 'text' && r.level <= level);
+              const isTextReward = (r) => ['text', 'shared'].includes(r.reward_type || 'text');
+              const rewards = allRewards.filter(r => isTextReward(r) && r.level <= level);
               const stackOn = isEnabled(settings.level_stack_roles, false);
               for (const rew of rewards) {
                 const roleObj = message.guild.roles.cache.get(rew.role_id) || await message.guild.roles.fetch(rew.role_id).catch(() => null);
@@ -618,7 +619,7 @@ module.exports = {
               if (!stackOn && message.member) {
                 const eligibleIds = new Set(rewards.map(r => String(r.role_id)));
                 const staleIds = allRewards
-                  .filter(r => (r.reward_type || 'text') === 'text' && !eligibleIds.has(String(r.role_id)))
+                  .filter(r => isTextReward(r) && !eligibleIds.has(String(r.role_id)))
                   .map(r => String(r.role_id));
                 for (const rid of staleIds) {
                   if (message.member.roles.cache.has(rid)) {
@@ -671,6 +672,9 @@ module.exports = {
       }
       } // end exempt-check
     }
+
+    // 🏆 فحص الإنجازات الدائمة (محمي بتهدئة داخلية)
+    try { require('../../utils/achievements').evaluateAchievements(userId, guildId); } catch (e) {}
 
     // 🎯 فحص الأوامر والاختصارات مبكراً
     const prefix = settings.prefix || config.defaultPrefix || '#';

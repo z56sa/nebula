@@ -171,15 +171,110 @@ function preflightGamesError(channelId, guildId, settings = {}, opts = {}) {
   return null;
 }
 
+// 🎮 تسجيل إحصائيات اللعبة (موسمية + دائمة) وفحص الإنجازات
+function recordGameStats(guildId, userId, gameType, opts = {}) {
+  try {
+    if (!guildId || !userId) return;
+    if (db.recordGameResult) db.recordGameResult(guildId, userId, gameType, opts);
+    require('../../utils/achievements').evaluateAchievements(userId, guildId, { force: true });
+  } catch (e) {}
+}
+
+const GAME_TYPE_LABELS = {
+  all: '🎮 كل الألعاب',
+  capitals: '🌍 عواصم الدول',
+  words: '🔤 تركيب الكلمات',
+  fast: '⚡ أسرع كاتب',
+  mafia: '🔪 المافيا'
+};
+const GAME_VIEW_CHOICES = [
+  { name: 'Seasonal leaderboard', value: 'top' },
+  { name: 'Player stats', value: 'stats' }
+];
+const GAME_TYPE_CHOICES = [
+  { name: 'All games', value: 'all' },
+  { name: 'Capitals', value: 'capitals' },
+  { name: 'Words', value: 'words' },
+  { name: 'Fast typing', value: 'fast' },
+  { name: 'Mafia', value: 'mafia' }
+];
+
+function normalizeGameType(value) {
+  const v = String(value || 'all').toLowerCase();
+  return Object.prototype.hasOwnProperty.call(GAME_TYPE_LABELS, v) ? v : 'all';
+}
+
+function buildGameLeaderboardEmbed(guildId, gameType, season) {
+  const rows = db.getGameLeaderboard ? db.getGameLeaderboard(guildId, gameType, season, 10) : [];
+  if (!rows.length) {
+    return new EmbedBuilder()
+      .setColor('#5865F2')
+      .setTitle(`🏆 لوحة صدارة ${GAME_TYPE_LABELS[gameType]}`)
+      .setDescription(`لا توجد نتائج مسجلة لهذا الموسم (**${season}**) بعد — العب \`/game\` أو \`/mafia\` لتبدأ!`)
+      .setTimestamp();
+  }
+  const lines = rows.map((r, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**${i + 1}.**`;
+    const name = r.display_name || r.username || `<@${r.user_id}>`;
+    return `${medal} ${name} — 🏆 ${Number(r.wins || 0)} فوز | 🎮 ${Number(r.games_played || 0)} لعبة | 🪙 ${Number(r.coins_earned || 0)} Orbit`;
+  }).join('\n');
+  return new EmbedBuilder()
+    .setColor('#f59e0b')
+    .setTitle(`🏆 لوحة صدارة ${GAME_TYPE_LABELS[gameType]} — موسم ${season}`)
+    .setDescription(lines.slice(0, 4000))
+    .setFooter({ text: `الموسم الحالي: ${db.getGameSeasonKey ? db.getGameSeasonKey() : season}` })
+    .setTimestamp();
+}
+
+function buildGameStatsEmbed(target, guildId, gameType, season) {
+  const rows = db.getUserGameStats ? db.getUserGameStats(guildId, target.id, season) : [];
+  const filtered = gameType === 'all' ? rows : rows.filter(r => r.game_type === gameType);
+  const totalWins = filtered.reduce((s, r) => s + Number(r.wins || 0), 0);
+  const totalGames = filtered.reduce((s, r) => s + Number(r.games_played || 0), 0);
+  const totalCoins = filtered.reduce((s, r) => s + Number(r.coins_earned || 0), 0);
+  const lines = filtered.length
+    ? filtered.map(r => `• **${GAME_TYPE_LABELS[r.game_type] || r.game_type}** — 🏆 ${Number(r.wins || 0)}/${Number(r.games_played || 0)} | 🪙 ${Number(r.coins_earned || 0)} Orbit | أفضل نتيجة: ${Number(r.best_score || 0)}`).join('\n')
+    : 'لا توجد إحصائيات مسجلة لهذا الموسم.';
+  const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
+  return new EmbedBuilder()
+    .setColor('#8b5cf6')
+    .setAuthor({ name: `إحصائيات ${target.username}`, iconURL: target.displayAvatarURL({ dynamic: true }) })
+    .setTitle(`🎮 إحصائيات الألعاب — موسم ${season}`)
+    .setDescription(lines.slice(0, 4000))
+    .addFields(
+      { name: '🏆 الانتصارات', value: String(totalWins), inline: true },
+      { name: '🎮 الألعاب', value: String(totalGames), inline: true },
+      { name: '📈 نسبة الفوز', value: `${winRate}%`, inline: true },
+      { name: '🪙 عملات من الألعاب', value: String(totalCoins), inline: true }
+    )
+    .setFooter({ text: `الموسم الحالي: ${db.getGameSeasonKey ? db.getGameSeasonKey() : season}` })
+    .setTimestamp();
+}
+
 module.exports = {
   name: 'game',
   description: 'ألعاب التحدي والذكاء الجماعية في الشات ' + E.fun + E.fun,
   aliases: ['لعبة', 'العاب', 'ألعاب', 'games', 'play'],
   data: new SlashCommandBuilder()
     .setName('game')
-    .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!'),
+    .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!')
+    .addStringOption(o => o.setName('view').setDescription('Show the seasonal leaderboard or player stats instead of playing').setRequired(false).addChoices(...GAME_VIEW_CHOICES))
+    .addStringOption(o => o.setName('game').setDescription('Game type for leaderboard/stats').setRequired(false).addChoices(...GAME_TYPE_CHOICES))
+    .addUserOption(o => o.setName('user').setDescription('Member to view stats for (stats view)').setRequired(false))
+    .addStringOption(o => o.setName('season').setDescription('Season key like 2026-Q4 (default: current)').setRequired(false).setMaxLength(16)),
 
   async execute(interaction) {
+    const view = interaction.options.getString('view');
+    if (view) {
+      const guildId = interaction.guild.id;
+      const gameType = normalizeGameType(interaction.options.getString('game'));
+      const season = String(interaction.options.getString('season') || (db.getGameSeasonKey ? db.getGameSeasonKey() : '')).trim() || (db.getGameSeasonKey ? db.getGameSeasonKey() : '');
+      if (view === 'stats') {
+        const target = interaction.options.getUser('user') || interaction.user;
+        return interaction.reply({ embeds: [buildGameStatsEmbed(target, guildId, gameType, season)] });
+      }
+      return interaction.reply({ embeds: [buildGameLeaderboardEmbed(guildId, gameType, season)] });
+    }
     const settings = getGamesSettings(interaction.guild.id);
     const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
     if (err) return interaction.reply({ content: err, ephemeral: true });
@@ -196,7 +291,21 @@ module.exports = {
     await this.startGame(interaction.channel, interaction.user, interaction.guild.id, 'random', (opts) => interaction.editReply(opts), settings);
   },
 
-  async executePrefix(message, args) {
+  async executePrefix(message, args = []) {
+    const action = String(args[0] || '').toLowerCase();
+    if (['top', 'leaderboard', 'صدارة', 'stats', 'إحصائيات', 'احصائيات'].includes(action)) {
+      const guildId = message.guild.id;
+      const season = String(args[2] || (db.getGameSeasonKey ? db.getGameSeasonKey() : '')).trim() || (db.getGameSeasonKey ? db.getGameSeasonKey() : '');
+      if (action === 'stats' || action === 'إحصائيات' || action === 'احصائيات') {
+        const target = message.mentions.users.first() ||
+          (args[1] && !GAME_TYPE_LABELS[String(args[1]).toLowerCase()] ? await message.client.users.fetch(args[1]).catch(() => null) : null) ||
+          message.author;
+        const gameType = normalizeGameType(args[1]);
+        return message.reply({ embeds: [buildGameStatsEmbed(target, guildId, gameType, season)] });
+      }
+      const gameType = normalizeGameType(args[1]);
+      return message.reply({ embeds: [buildGameLeaderboardEmbed(guildId, gameType, season)] });
+    }
     const settings = getGamesSettings(message.guild.id);
     // البريفكس: /game لعبة عشوائية فقط — تحديد النوع متاح عبر الأوامر المنفصلة (#عواصم #كلمات #سرعة)
     if (activeGames.has(message.channel.id)) {
@@ -281,6 +390,11 @@ module.exports = {
           if (db.claimGameReward) claim = db.claimGameReward(msg.author.id, guildId, rewardCoins, 'game:capitals');
           else if (db.addCoins) db.addCoins(msg.author.id, guildId, rewardCoins);
         } catch (e) { claim = { paid: false, failed: true }; }
+        recordGameStats(guildId, msg.author.id, 'capitals', {
+          won: true,
+          coins: (Number(rewardCoins) > 0 && claim.paid && !claim.skipped) ? Number(rewardCoins) : 0,
+          score: 1
+        });
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
@@ -365,6 +479,11 @@ module.exports = {
           if (db.claimGameReward) claim = db.claimGameReward(msg.author.id, guildId, rewardCoins, 'game:words');
           else if (db.addCoins) db.addCoins(msg.author.id, guildId, rewardCoins);
         } catch (e) { claim = { paid: false, failed: true }; }
+        recordGameStats(guildId, msg.author.id, 'words', {
+          won: true,
+          coins: (Number(rewardCoins) > 0 && claim.paid && !claim.skipped) ? Number(rewardCoins) : 0,
+          score: 1
+        });
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =
@@ -435,6 +554,11 @@ module.exports = {
           if (db.claimGameReward) claim = db.claimGameReward(msg.author.id, guildId, rewardCoins, 'game:fast');
           else if (db.addCoins) db.addCoins(msg.author.id, guildId, rewardCoins);
         } catch (e) { claim = { paid: false, failed: true }; }
+        recordGameStats(guildId, msg.author.id, 'fast', {
+          won: true,
+          coins: (Number(rewardCoins) > 0 && claim.paid && !claim.skipped) ? Number(rewardCoins) : 0,
+          score: Math.max(1, Math.round(1000 / Math.max(0.5, parseFloat(elapsedSec) || 1)))
+        });
 
         // 🧾 نص المكافأة الواضح: صرف فعلي / استُنزفت اليومية / جرح تقني / جوائز مقفلة (0)
         const rewardLine =

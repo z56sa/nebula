@@ -628,6 +628,12 @@ const canvasUtil = {
     ctx.font = '22px sans-serif';
     ctx.fillText(truncate(`@${member.user.username}`, 500), tx, 160);
 
+    if (userData.achievements && Number(userData.achievements.total) > 0) {
+      ctx.fillStyle = '#eba066';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(`الإنجازات: ${Number(userData.achievements.unlocked || 0)}/${Number(userData.achievements.total)}`, tx, 194);
+    }
+
     // ───────── 6) صف الإحصائيات ─────────
     const coinsAmount = Number(userData.coins ?? userData.credits ?? 0);
     const coinText = userData.hideBalance

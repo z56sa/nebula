@@ -196,6 +196,7 @@ class InviteTracker {
       if (usedInviterUser && !isSelf && !isFake) {
         this.syncMemberRewards(guild, usedInviterUser.id).catch(() => {});
         this.sendInviterJoinDM(guild, usedInviterUser, member, recordResult?.isRejoin).catch(() => {});
+        try { require('./achievements').evaluateAchievements(usedInviterUser.id, guild.id, { force: true }); } catch (e) {}
       }
 
       // إرسال سجل الدعوة إلى روم السجلات إن كان مفعلاً

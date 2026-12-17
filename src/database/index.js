@@ -246,6 +246,21 @@ db.exec(`
     entries TEXT DEFAULT '[]'
   );
 
+  -- ${E.trophy} Giveaway Winners History (سجل فائزي السحوبات)
+  CREATE TABLE IF NOT EXISTS giveaway_winners (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    giveaway_message_id TEXT NOT NULL,
+    guild_id TEXT NOT NULL,
+    channel_id TEXT,
+    prize TEXT,
+    host_id TEXT,
+    user_id TEXT NOT NULL,
+    entry_type TEXT DEFAULT 'winner', -- winner / reroll
+    created_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_gw_winners_guild ON giveaway_winners(guild_id, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_gw_winners_msg ON giveaway_winners(giveaway_message_id, created_at DESC);
+
   CREATE TABLE IF NOT EXISTS temp_voices (
     channel_id TEXT PRIMARY KEY,
     guild_id TEXT NOT NULL,
@@ -291,6 +306,21 @@ db.exec(`
     message_id TEXT,
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
+
+  -- ${E.trophy} Game Stats (إحصائيات الألعاب والموسم)
+  CREATE TABLE IF NOT EXISTS game_stats (
+    guild_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    game_type TEXT NOT NULL,
+    season_key TEXT NOT NULL DEFAULT 'all',
+    wins INTEGER DEFAULT 0,
+    games_played INTEGER DEFAULT 0,
+    coins_earned INTEGER DEFAULT 0,
+    best_score INTEGER DEFAULT 0,
+    last_played_at INTEGER DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id, game_type, season_key)
+  );
+  CREATE INDEX IF NOT EXISTS idx_game_stats_season ON game_stats(guild_id, game_type, season_key, wins DESC, coins_earned DESC);
 
   CREATE TABLE IF NOT EXISTS staff_activity (
     guild_id TEXT NOT NULL,
@@ -424,6 +454,26 @@ db.exec(`
     html_content TEXT,
     created_at INTEGER DEFAULT (strftime('%s','now'))
   );
+  CREATE INDEX IF NOT EXISTS idx_ticket_transcripts_guild ON ticket_transcripts(guild_id, created_at DESC);
+
+  -- ${E.logs} Ticket Archives (أرشيف التذاكر المغلقة)
+  CREATE TABLE IF NOT EXISTS ticket_archives (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    channel_name TEXT,
+    user_id TEXT NOT NULL,
+    category TEXT DEFAULT 'General',
+    claimed_by TEXT,
+    closed_by TEXT,
+    reason TEXT,
+    created_at INTEGER,
+    closed_at INTEGER,
+    transcript_id INTEGER,
+    created_at_ts INTEGER DEFAULT (strftime('%s','now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_ticket_archives_guild ON ticket_archives(guild_id, created_at_ts DESC);
+  CREATE INDEX IF NOT EXISTS idx_ticket_archives_channel ON ticket_archives(guild_id, channel_id, created_at_ts DESC);
 
   -- ${E.invite} Invites System (نظام تتبع الدعوات)
   CREATE TABLE IF NOT EXISTS invites (
@@ -541,6 +591,19 @@ db.exec(`
     created_at INTEGER DEFAULT (strftime('%s','now')),
     UNIQUE(user_id, item_type, item_id)
   );
+
+  -- ${E.trophy} Permanent Achievements (إنجازات دائمة)
+  CREATE TABLE IF NOT EXISTS user_achievements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    guild_id TEXT NOT NULL,
+    achievement_id TEXT NOT NULL,
+    reward_coins INTEGER DEFAULT 0,
+    meta TEXT,
+    awarded_at INTEGER DEFAULT (strftime('%s','now')),
+    UNIQUE(user_id, guild_id, achievement_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_user_achievements_guild ON user_achievements(guild_id, awarded_at DESC);
 `);
 
 
@@ -678,6 +741,10 @@ try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_role TEXT;"); } catc
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_rating_enabled INTEGER DEFAULT 1;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_feedback_channel TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_rating_channel TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_sla_hours INTEGER DEFAULT 24;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_sla_claim_hours INTEGER DEFAULT 2;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_sla_channel TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE user_profiles ADD COLUMN wallpaper_url TEXT;"); } catch(e) {}
 
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_panel_banner TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN ticket_welcome_image TEXT;"); } catch(e) {}
@@ -692,6 +759,8 @@ try { db.exec("ALTER TABLE tickets ADD COLUMN claimed_at INTEGER;"); } catch(e) 
 try { db.exec("ALTER TABLE tickets ADD COLUMN closed_by TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE tickets ADD COLUMN close_reason TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE tickets ADD COLUMN transcript_url TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE tickets ADD COLUMN sla_alerted_at INTEGER;"); } catch(e) {}
+try { db.exec("ALTER TABLE tickets ADD COLUMN sla_stage INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE applications ADD COLUMN panel_image TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN welcome_banner_image TEXT;"); } catch(e) {}
 // ✅ bytes بانر الترحيب (ثبات دائم بلا أي رسالة ديسكورد — تُزامَن مع Turso وتُستعاد عند الإقلاع)
@@ -702,6 +771,7 @@ try { db.exec("ALTER TABLE giveaways ADD COLUMN required_role TEXT;"); } catch(e
 try { db.exec("ALTER TABLE giveaways ADD COLUMN min_level INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE giveaways ADD COLUMN min_account_age INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE giveaways ADD COLUMN extra_role TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE giveaways ADD COLUMN min_invites INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE giveaways ADD COLUMN hosted_by TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE giveaways ADD COLUMN guild_id TEXT;"); } catch(e) {}
 // ✅ حفظ مظهر الجائزة (الوصف/اللون/الصورة/الإيموجي) حتى تبقى بعد إعادة التشغيل
@@ -1203,6 +1273,7 @@ try {
       display_name TEXT,
       avatar TEXT,
       avatar_url TEXT,
+      wallpaper_url TEXT,
       updated_at INTEGER DEFAULT 0
     );
   `);
@@ -1953,8 +2024,16 @@ function getWallpaper(userId) {
 }
 
 function setWallpaper(userId, guildId, wallpaper) {
-  getUser(userId, guildId);
+  if (wallpaper === undefined) {
+    wallpaper = guildId;
+    guildId = null;
+  }
+  if (guildId !== null && guildId !== undefined) getUser(userId, guildId);
   db.prepare('UPDATE users SET wallpaper = ? WHERE user_id = ?').run(wallpaper, userId);
+  try {
+    const rows = db.prepare('SELECT * FROM users WHERE user_id = ?').all(String(userId));
+    for (const row of rows) tursoSync.queueUserSync(row);
+  } catch (e) {}
 }
 
 function getLeaderboard(guildId, limit = 10) {
@@ -2212,6 +2291,114 @@ function saveTranscript(guildId, channelId, userId, closedBy = null, reason = nu
 
 function getTranscript(channelId) {
   return db.prepare('SELECT * FROM ticket_transcripts WHERE channel_id = ? ORDER BY id DESC LIMIT 1').get(channelId);
+}
+
+function getTranscriptById(id) {
+  return db.prepare('SELECT * FROM ticket_transcripts WHERE id = ?').get(Number(id));
+}
+
+function getGuildTranscripts(guildId, limit = 20) {
+  return db.prepare('SELECT id, guild_id, channel_id, user_id, closed_by, reason, created_at FROM ticket_transcripts WHERE guild_id = ? ORDER BY id DESC LIMIT ?').all(String(guildId), Math.max(1, Math.min(100, Number(limit) || 20)));
+}
+
+function archiveTicket(data = {}) {
+  try {
+    const guildId = String(data.guild_id || data.guildId || '');
+    const channelId = String(data.channel_id || data.channelId || '');
+    const channelName = data.channel_name || data.channelName || null;
+    const userId = String(data.user_id || data.userId || '');
+    const category = data.category || 'General';
+    const claimedBy = data.claimed_by || data.claimedBy || null;
+    const closedBy = data.closed_by || data.closedBy || null;
+    const reason = data.reason || null;
+    const createdAt = Number(data.created_at || data.createdAt || 0) || null;
+    const closedAt = Number(data.closed_at || data.closedAt || 0) || Math.floor(Date.now() / 1000);
+    const transcriptId = data.transcript_id || data.transcriptId || null;
+
+    const existing = db.prepare('SELECT id FROM ticket_archives WHERE guild_id = ? AND channel_id = ? ORDER BY id DESC LIMIT 1').get(guildId, channelId);
+    let archiveId;
+    if (existing) {
+      db.prepare(`
+        UPDATE ticket_archives SET
+          channel_name = ?, user_id = ?, category = ?, claimed_by = ?, closed_by = ?,
+          reason = ?, created_at = COALESCE(?, created_at), closed_at = ?, transcript_id = COALESCE(?, transcript_id)
+        WHERE id = ?
+      `).run(channelName, userId, category, claimedBy, closedBy, reason, createdAt, closedAt, transcriptId, existing.id);
+      archiveId = existing.id;
+    } else {
+      const res = db.prepare(`
+        INSERT INTO ticket_archives
+        (guild_id, channel_id, channel_name, user_id, category, claimed_by, closed_by, reason, created_at, closed_at, transcript_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(guildId, channelId, channelName, userId, category, claimedBy, closedBy, reason, createdAt, closedAt, transcriptId);
+      archiveId = res.lastInsertRowid;
+    }
+    try {
+      const row = db.prepare('SELECT * FROM ticket_archives WHERE id = ?').get(archiveId);
+      syncRow('ticket_archives', 'id', row);
+    } catch (e) {}
+    return { lastInsertRowid: archiveId };
+  } catch (e) { return null; }
+}
+
+function getTicketArchives(guildId, limit = 20) {
+  return db.prepare('SELECT * FROM ticket_archives WHERE guild_id = ? ORDER BY id DESC LIMIT ?').all(String(guildId), Math.max(1, Math.min(100, Number(limit) || 20)));
+}
+
+function getTicketArchive(guildId, idOrChannel) {
+  return db.prepare('SELECT * FROM ticket_archives WHERE guild_id = ? AND (id = ? OR channel_id = ?) ORDER BY id DESC LIMIT 1').get(String(guildId), Number(idOrChannel) || 0, String(idOrChannel || ''));
+}
+
+function getTicketStaffReport(guildId, sinceSeconds = 30 * 24 * 60 * 60) {
+  const since = Math.floor(Date.now() / 1000) - Math.max(60, Number(sinceSeconds) || 0);
+  const ratings = db.prepare(`
+    SELECT staff_id, COUNT(*) AS total, AVG(stars) AS avg_stars,
+           SUM(CASE WHEN stars >= 4 THEN 1 ELSE 0 END) AS positive
+    FROM ticket_ratings WHERE guild_id = ? AND created_at >= ? GROUP BY staff_id
+  `).all(String(guildId), since);
+  const closed = db.prepare(`
+    SELECT closed_by AS staff_id, COUNT(*) AS total
+    FROM ticket_archives WHERE guild_id = ? AND closed_at >= ? AND closed_by IS NOT NULL
+    GROUP BY closed_by
+  `).all(String(guildId), since);
+  const claims = db.prepare(`
+    SELECT claimed_by AS staff_id, COUNT(*) AS total
+    FROM ticket_archives WHERE guild_id = ? AND claimed_by IS NOT NULL AND COALESCE(closed_at, created_at_ts) >= ?
+    GROUP BY claimed_by
+  `).all(String(guildId), since);
+  const map = new Map();
+  const ensure = (id) => {
+    const key = String(id || 'unknown');
+    if (!map.has(key)) map.set(key, { staffId: key, ratings: 0, avgRating: 0, positive: 0, closed: 0, claimed: 0 });
+    return map.get(key);
+  };
+  for (const r of ratings) {
+    const row = ensure(r.staff_id);
+    row.ratings = Number(r.total || 0);
+    row.avgRating = r.avg_stars ? Number(Number(r.avg_stars).toFixed(2)) : 0;
+    row.positive = Number(r.positive || 0);
+  }
+  for (const r of closed) ensure(r.staff_id).closed = Number(r.total || 0);
+  for (const r of claims) ensure(r.staff_id).claimed = Number(r.total || 0);
+  return [...map.values()].sort((a, b) => (b.closed + b.ratings) - (a.closed + a.ratings));
+}
+
+function getTicketSlaCandidates(guildId, olderThanSeconds = 24 * 60 * 60, limit = 25) {
+  const cutoff = Math.floor(Date.now() / 1000) - Math.max(60, Number(olderThanSeconds) || 0);
+  return db.prepare(`
+    SELECT * FROM tickets
+    WHERE guild_id = ? AND status = 'open' AND created_at <= ?
+      AND COALESCE(sla_stage, 0) < 2
+    ORDER BY created_at ASC LIMIT ?
+  `).all(String(guildId), cutoff, Math.max(1, Math.min(100, Number(limit) || 25)));
+}
+
+function markTicketSlaAlerted(channelId, stage = 1) {
+  try {
+    db.prepare('UPDATE tickets SET sla_alerted_at = strftime(\'%s\',\'now\'), sla_stage = ? WHERE channel_id = ?').run(Number(stage) || 1, String(channelId));
+    const row = db.prepare('SELECT * FROM tickets WHERE channel_id = ?').get(String(channelId));
+    if (row) syncRow('tickets', 'id', row);
+  } catch (e) {}
 }
 
 // ==========================================
@@ -2619,10 +2806,47 @@ function incrementAutoResponderUse(id) {
 }
 
 // ==========================================
+// 🏆 Permanent Achievements
+// ==========================================
+function awardAchievement(userId, guildId, achievementId, rewardCoins = 0, meta = null) {
+  if (!userId || !guildId || !achievementId) return { awarded: false, reason: 'invalid' };
+  try {
+    const res = db.prepare(`
+      INSERT OR IGNORE INTO user_achievements (user_id, guild_id, achievement_id, reward_coins, meta)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(String(userId), String(guildId), String(achievementId), Math.max(0, Number(rewardCoins) || 0), meta ? (typeof meta === 'string' ? meta : JSON.stringify(meta)) : null);
+    const awarded = !!(res && res.changes > 0);
+    if (awarded) {
+      try {
+        const row = db.prepare('SELECT * FROM user_achievements WHERE user_id = ? AND guild_id = ? AND achievement_id = ?').get(String(userId), String(guildId), String(achievementId));
+        syncRow('user_achievements', 'id', row);
+      } catch (e) {}
+      if (Number(rewardCoins) > 0 && typeof addCoins === 'function') {
+        try { addCoins(userId, guildId, Number(rewardCoins), 'achievement:' + achievementId); } catch (e) {}
+      }
+      return { awarded: true, rewardCoins: Math.max(0, Number(rewardCoins) || 0) };
+    }
+    return { awarded: false };
+  } catch (e) { return { awarded: false, error: e.message }; }
+}
+
+function getUserAchievements(userId, guildId) {
+  try {
+    return db.prepare('SELECT * FROM user_achievements WHERE user_id = ? AND guild_id = ? ORDER BY awarded_at DESC').all(String(userId), String(guildId));
+  } catch (e) { return []; }
+}
+
+function getGuildAchievements(guildId, limit = 20) {
+  try {
+    return db.prepare('SELECT * FROM user_achievements WHERE guild_id = ? ORDER BY awarded_at DESC LIMIT ?').all(String(guildId), Math.max(1, Math.min(100, Number(limit) || 20)));
+  } catch (e) { return []; }
+}
+
+// ==========================================
 // Level Rewards
 // ==========================================
 function addLevelReward(guildId, level, roleId, rewardType = 'text', voiceLevel = 0) {
-  db.prepare(`
+  return db.prepare(`
     INSERT INTO level_rewards (guild_id, level, role_id, reward_type, voice_level) 
     VALUES (?, ?, ?, ?, ?)
   `).run(guildId, level, roleId, rewardType, voiceLevel);
@@ -2651,12 +2875,81 @@ function addStar(guildId, giverId, receiverId, messageId) {
   const exists = db.prepare('SELECT id FROM stars WHERE guild_id = ? AND giver_id = ? AND message_id = ?').get(guildId, giverId, messageId);
   if (exists) return false;
   db.prepare('INSERT INTO stars (guild_id, giver_id, receiver_id, message_id) VALUES (?, ?, ?, ?)').run(guildId, giverId, receiverId, messageId);
+  try { require('../utils/achievements').evaluateAchievements(receiverId, guildId, { force: true }); } catch (e) {}
   return true;
 }
 
 function getStars(guildId, userId) {
   const row = db.prepare('SELECT COUNT(*) as count FROM stars WHERE guild_id = ? AND receiver_id = ?').get(guildId, userId);
   return row ? row.count : 0;
+}
+
+// ==========================================
+// 🎮 Game Stats & Seasonal Leaderboard
+// ==========================================
+function getGameSeasonKey(date = new Date()) {
+  try {
+    const d = date instanceof Date ? date : new Date(date);
+    const y = d.getUTCFullYear();
+    const q = Math.floor(d.getUTCMonth() / 3) + 1;
+    return `${y}-Q${q}`;
+  } catch (e) {
+    return `${new Date().getUTCFullYear()}-Q${Math.floor(new Date().getUTCMonth() / 3) + 1}`;
+  }
+}
+
+function recordGameResult(guildId, userId, gameType, opts = {}) {
+  if (!guildId || !userId || !gameType) return null;
+  const season = opts.season || getGameSeasonKey();
+  const won = opts.won ? 1 : 0;
+  const coins = Math.max(0, Number(opts.coins) || 0);
+  const score = Math.max(0, Number(opts.score) || 0);
+  try {
+    db.prepare(`
+      INSERT INTO game_stats (guild_id, user_id, game_type, season_key, wins, games_played, coins_earned, best_score, last_played_at)
+      VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
+      ON CONFLICT(guild_id, user_id, game_type, season_key) DO UPDATE SET
+        wins = wins + excluded.wins,
+        games_played = games_played + 1,
+        coins_earned = coins_earned + excluded.coins_earned,
+        best_score = MAX(best_score, excluded.best_score),
+        last_played_at = excluded.last_played_at
+    `).run(String(guildId), String(userId), String(gameType), String(season), won, coins, score, Date.now());
+    try {
+      const row = db.prepare('SELECT * FROM game_stats WHERE guild_id = ? AND user_id = ? AND game_type = ? AND season_key = ?')
+        .get(String(guildId), String(userId), String(gameType), String(season));
+      if (row) syncRow('game_stats', ['guild_id', 'user_id', 'game_type', 'season_key'], row);
+    } catch (e) {}
+    return { season, won: !!won, coins, score };
+  } catch (e) { return null; }
+}
+
+function getUserGameStats(guildId, userId, season = null) {
+  const s = season || getGameSeasonKey();
+  return db.prepare('SELECT * FROM game_stats WHERE guild_id = ? AND user_id = ? AND season_key = ? ORDER BY wins DESC, coins_earned DESC').all(String(guildId), String(userId), String(s));
+}
+
+function getGameLeaderboard(guildId, gameType = null, season = null, limit = 10) {
+  const s = season || getGameSeasonKey();
+  const lim = Math.max(1, Math.min(50, Number(limit) || 10));
+  if (gameType && gameType !== 'all') {
+    return db.prepare(`
+      SELECT g.*, p.username, p.display_name, p.avatar, p.avatar_url
+      FROM game_stats g LEFT JOIN user_profiles p ON g.user_id = p.user_id
+      WHERE g.guild_id = ? AND g.game_type = ? AND g.season_key = ?
+      ORDER BY g.wins DESC, g.coins_earned DESC, g.games_played DESC LIMIT ?
+    `).all(String(guildId), String(gameType), String(s), lim);
+  }
+  return db.prepare(`
+    SELECT g.user_id, SUM(g.wins) AS wins, SUM(g.games_played) AS games_played,
+           SUM(g.coins_earned) AS coins_earned, MAX(g.best_score) AS best_score,
+           MAX(p.username) AS username, MAX(p.display_name) AS display_name,
+           MAX(p.avatar) AS avatar, MAX(p.avatar_url) AS avatar_url
+    FROM game_stats g LEFT JOIN user_profiles p ON g.user_id = p.user_id
+    WHERE g.guild_id = ? AND g.season_key = ?
+    GROUP BY g.user_id
+    ORDER BY wins DESC, coins_earned DESC, games_played DESC LIMIT ?
+  `).all(String(guildId), String(s), lim);
 }
 
 // ==========================================
@@ -2670,15 +2963,16 @@ function createGiveaway(messageId, channelId, guildId, prize, winnersCount, endT
   const btnStyle = (opts && typeof opts === 'object' && opts.btnStyle) || 'Primary';
   const entryMode = (opts && typeof opts === 'object' && opts.entryMode) || 'button';
   const notifyWinners = (opts && typeof opts === 'object' && (opts.notifyWinners === 0 || opts.notifyWinners === '0' || opts.notifyWinners === false)) ? 0 : 1;
+  const minInvites = (opts && typeof opts === 'object' ? Math.max(0, Number(opts.minInvites || opts.min_invites || 0) || 0) : 0);
   // توافق: إذا مُرر extraRole ككائن opts من استدعاءات قديمة
   let _extra = extraRole;
   if (_extra && typeof _extra === 'object') { _extra = null; }
   try {
     db.prepare(`
       INSERT OR REPLACE INTO giveaways
-      (message_id, channel_id, guild_id, prize, winners_count, host_id, end_time, required_role, min_level, min_account_age, extra_role, status, entries, description, color, image, emoji, btn_style, entry_mode, notify_winners)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', '[]', ?, ?, ?, ?, ?, ?, ?)
-    `).run(messageId, channelId, guildId, prize, winnersCount || 1, hostId, endTime, requiredRole, minLevel || 0, minAccountAge || 0, _extra, desc, color, image, emoji, btnStyle, entryMode, notifyWinners);
+      (message_id, channel_id, guild_id, prize, winners_count, host_id, end_time, required_role, min_level, min_account_age, extra_role, min_invites, status, entries, description, color, image, emoji, btn_style, entry_mode, notify_winners)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', '[]', ?, ?, ?, ?, ?, ?, ?)
+    `).run(messageId, channelId, guildId, prize, winnersCount || 1, hostId, endTime, requiredRole, minLevel || 0, minAccountAge || 0, _extra, minInvites, desc, color, image, emoji, btnStyle, entryMode, notifyWinners);
   } catch (e) {
     // توافق مع قواعد قديمة بدون الأعمدة الجديدة
     db.prepare(`
@@ -2761,6 +3055,28 @@ function endGiveaway(messageId) {
 
 function getGuildGiveaways(guildId) {
   return db.prepare('SELECT * FROM giveaways WHERE guild_id = ? ORDER BY id DESC').all(guildId);
+}
+
+function addGiveawayWinner(giveawayMessageId, guildId, channelId, prize, hostId, userId, entryType = 'winner') {
+  try {
+    const res = db.prepare(`
+      INSERT INTO giveaway_winners (giveaway_message_id, guild_id, channel_id, prize, host_id, user_id, entry_type)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(String(giveawayMessageId), String(guildId), channelId || null, prize || null, hostId || null, String(userId), entryType === 'reroll' ? 'reroll' : 'winner');
+    try {
+      const row = db.prepare('SELECT * FROM giveaway_winners WHERE id = ?').get(res.lastInsertRowid);
+      syncRow('giveaway_winners', 'id', row);
+    } catch (e) {}
+    return res;
+  } catch (e) { return null; }
+}
+
+function getGiveawayWinners(giveawayMessageId) {
+  return db.prepare('SELECT * FROM giveaway_winners WHERE giveaway_message_id = ? ORDER BY id ASC').all(String(giveawayMessageId));
+}
+
+function getGuildGiveawayWinners(guildId, limit = 20) {
+  return db.prepare('SELECT * FROM giveaway_winners WHERE guild_id = ? ORDER BY id DESC LIMIT ?').all(String(guildId), Math.max(1, Math.min(100, Number(limit) || 20)));
 }
 
 // ==========================================
@@ -3360,6 +3676,14 @@ module.exports = {
   getStaffAverageRating,
   saveTranscript,
   getTranscript,
+  getTranscriptById,
+  getGuildTranscripts,
+  archiveTicket,
+  getTicketArchives,
+  getTicketArchive,
+  getTicketStaffReport,
+  getTicketSlaCandidates,
+  markTicketSlaAlerted,
   // 🔗 Invites
   getInvites,
   addInviteRecord,
@@ -3381,6 +3705,18 @@ module.exports = {
   removeGiveawayEntry,
   toggleGiveawayEntry,
   endGiveaway,
+  addGiveawayWinner,
+  getGiveawayWinners,
+  getGuildGiveawayWinners,
+  // 🏆 Achievements
+  awardAchievement,
+  getUserAchievements,
+  getGuildAchievements,
+  // 🎮 Game Stats
+  getGameSeasonKey,
+  recordGameResult,
+  getUserGameStats,
+  getGameLeaderboard,
   // 🎭 حالة البوت المحفوظة
   getBotPresence,
   saveBotPresence,
@@ -3458,6 +3794,16 @@ module.exports = {
   toggleGiveawayEntry,
   endGiveaway,
   getGuildGiveaways: (guildId) => db.prepare('SELECT * FROM giveaways WHERE guild_id = ? ORDER BY end_time DESC LIMIT 50').all(guildId),
+  addGiveawayWinner,
+  getGiveawayWinners,
+  getGuildGiveawayWinners,
+  awardAchievement,
+  getUserAchievements,
+  getGuildAchievements,
+  getGameSeasonKey,
+  recordGameResult,
+  getUserGameStats,
+  getGameLeaderboard,
   // 💡 Suggestions Exports
   createSuggestion: (data) => {
     const res = db.prepare(`

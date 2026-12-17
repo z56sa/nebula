@@ -51,6 +51,7 @@ async function awardVoiceTick(client) {
           const gained = Math.max(1, Math.round(rate * mult));
           const { level, leveledUp } = db.addXp(member.id, guild.id, gained);
           if (!leveledUp) continue;
+          try { require('./achievements').evaluateAchievements(member.id, guild.id, { force: true }); } catch (e) {}
 
           // منح رتب الصوت/المشتركة المؤهلة
           try {

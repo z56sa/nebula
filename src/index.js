@@ -171,6 +171,15 @@ client.once('ready', async () => {
         }
     } catch (e) { console.error('[GiveawayService] start failed:', e.message); }
 
+    // ✅ خدمة تنبيهات SLA للتذاكر
+    try {
+        const TicketSlaService = require('./services/ticketSlaService');
+        if (!global._nebulaTicketSlaSvc) {
+            global._nebulaTicketSlaSvc = new TicketSlaService(client);
+            global._nebulaTicketSlaSvc.start();
+        }
+    } catch (e) { console.error('[TicketSlaService] start failed:', e.message); }
+
     // ✅ بدء خدمة التذكيرات الشخصية
     try {
         const ReminderService = require('./services/reminderService');
