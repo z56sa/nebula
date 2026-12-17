@@ -5,10 +5,18 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ComponentType
+  ComponentType,
+  PermissionFlagsBits
 } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
+const {
+  MINIGAME_TYPES,
+  resolveMinigameType,
+  isFeatureDisabled,
+  runMinigame,
+  runXoGame
+} = require('../../utils/minigames');
 
 // بنك الأسئلة الغني للألعاب
 const CAPITALS_DATA = [
@@ -136,6 +144,8 @@ const FAST_TYPING_DATA = [
 
 // تتبع الألعاب النشطة لمنع تداخل الجولات في نفس القناة
 const activeGames = new Set();
+// تتبع أيفنتات الألعاب المصغرة النشطة حسب القناة
+const activeEvents = new Map();
 
 // تنظيف النصوص لمقارنة إجابات اللاعبين بدقة ومرونة (همزات، تاء مربوطة، مسافات)
 function normalizeArabicText(text) {
@@ -185,6 +195,14 @@ const GAME_TYPE_LABELS = {
   capitals: '🌍 عواصم الدول',
   words: '🔤 تركيب الكلمات',
   fast: '⚡ أسرع كاتب',
+  'fast-type': '⌨️ اكتب النص بسرعة',
+  'split-text': '✂️ تقسيم النص',
+  'merge-text': '🧩 دمج النص',
+  'guess-flag': '🚩 خمن العلم',
+  'fast-click': '🖱️ الضغط السريع',
+  'sort-numbers': '🔢 ترتيب الأرقام',
+  'find-emoji': '😀 ابحث عن الإيموجي',
+  xo: '❌⭕ إكس-أو',
   mafia: '🔪 المافيا'
 };
 const GAME_VIEW_CHOICES = [
@@ -196,7 +214,20 @@ const GAME_TYPE_CHOICES = [
   { name: 'Capitals', value: 'capitals' },
   { name: 'Words', value: 'words' },
   { name: 'Fast typing', value: 'fast' },
+  { name: 'Fast type', value: 'fast-type' },
+  { name: 'Split text', value: 'split-text' },
+  { name: 'Merge text', value: 'merge-text' },
+  { name: 'Guess flag', value: 'guess-flag' },
+  { name: 'Fast click', value: 'fast-click' },
+  { name: 'Sort numbers', value: 'sort-numbers' },
+  { name: 'Find emoji', value: 'find-emoji' },
+  { name: 'XO', value: 'xo' },
   { name: 'Mafia', value: 'mafia' }
+];
+const GAME_ACTION_CHOICES = [
+  { name: 'Play XO (tic-tac-toe)', value: 'xo' },
+  { name: 'Start mini-game event', value: 'event-start' },
+  { name: 'Stop active mini-game event', value: 'event-stop' }
 ];
 
 function normalizeGameType(value) {
@@ -251,17 +282,410 @@ function buildGameStatsEmbed(target, guildId, gameType, season) {
     .setTimestamp();
 }
 
+// ==========================================
+// 🎮 الألعاب المصغرة والأيفنتات وإكس-أو
+// ==========================================
+const XO_ALIAS_TOKENS = new Set(['xo', 'x-o', 'اكس', 'إكس', 'اكس-او', 'إكس-او']);
+const EVENT_ALIAS_TOKENS = new Set(['game-event', 'gameevent', 'event', 'ايفنت', 'حدث']);
+const MINIGAME_ALIAS_TOKENS = new Set(['minigame', 'mini-game', 'العاب-مصغرة', 'العاب_مصغرة', 'لعبة-مصغرة']);
+const EVENT_STOP_WORDS = new Set(['stop', 'ايقاف', 'إيقاف']);
+
+function isAdminMember(member) {
+  try {
+    return !!member?.permissions?.has?.(PermissionFlagsBits.Administrator) ||
+      !!member?.permissions?.has?.(PermissionFlagsBits.ManageGuild);
+  } catch (e) { return false; }
+}
+
+function minigameDisabledKeys(type) {
+  return [
+    `minigame ${type}`, `/minigame ${type}`,
+    `minigame-${type}`, `/minigame-${type}`,
+    'minigame', '/minigame'
+  ];
+}
+
+function isMinigameDisabled(settings, type) {
+  return isFeatureDisabled(settings, minigameDisabledKeys(type));
+}
+
+function isEventDisabled(settings, action) {
+  const keys = action === 'stop'
+    ? ['game-event stop', '/game-event stop', 'game-event', '/game-event']
+    : ['game-event start', '/game-event start', 'game-event', '/game-event'];
+  return isFeatureDisabled(settings, keys);
+}
+
+function isXoDisabled(settings) {
+  return isFeatureDisabled(settings, ['game xo', '/game xo', 'xo', '/xo']);
+}
+
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function abortableSleep(ms, signal) {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve(false);
+    const timer = setTimeout(() => {
+      if (signal) signal.removeEventListener('abort', onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function parseEventRounds(raw) {
+  const n = Number.parseInt(String(raw ?? '').trim(), 10);
+  if (!Number.isFinite(n)) return 5;
+  return Math.max(1, Math.min(20, n));
+}
+
+function buildMinigameHelpEmbed() {
+  const lines = MINIGAME_TYPES.map(t => `${t.emoji} \`${t.value}\` — ${t.description}`).join('\n');
+  return new EmbedBuilder()
+    .setColor('#8b5cf6')
+    .setTitle('🎮 الألعاب المصغرة')
+    .setDescription(
+      `${lines}\n\n` +
+      `**الاستخدام:** \`/game minigame:<النوع>\` أو \`#minigame <النوع>\`\n` +
+      `**إكس-أو:** \`/game action:xo opponent:@عضو\` أو \`#xo @عضو\` (اترك الخصم فارغاً للعب ضد البوت)\n` +
+      `**أيفنت الألعاب:** \`/game action:event-start rounds:5\` أو \`#game-event start 5\`\n` +
+      `**إيقاف الأيفنت:** \`/game action:event-stop\` أو \`#game-event stop\``
+    )
+    .setTimestamp();
+}
+
+function buildEventStartEmbed(rounds, starter) {
+  const list = MINIGAME_TYPES.map(t => `${t.emoji} ${t.label}`).join(' | ');
+  return new EmbedBuilder()
+    .setColor('#8b5cf6')
+    .setTitle('🎮 بدأ أيفنت الألعاب المصغرة!')
+    .setDescription(`عدد الجولات: **${rounds}**\nستبدأ الجولة الأولى الآن...\n\n**الألعاب المشاركة:**\n${list}`)
+    .setFooter({ text: `بدأه: ${starter.username} | للإيقاف: #game-event stop أو /game action:event-stop` })
+    .setTimestamp();
+}
+
+function buildEventSummaryEmbed(event, stopped) {
+  const sorted = [...event.scores.values()].sort((a, b) => b.points - a.points).slice(0, 10);
+  const medals = ['🥇', '🥈', '🥉'];
+  const lines = sorted.length
+    ? sorted.map((s, i) => `${medals[i] || `**${i + 1}.**`} <@${s.id}> — ${s.points} نقطة`).join('\n')
+    : 'لم يفز أحد بأي جولة.';
+  return new EmbedBuilder()
+    .setColor(stopped ? '#f39c12' : '#2ecc71')
+    .setTitle(stopped ? '⏹️ تم إيقاف أيفنت الألعاب' : '🏁 انتهى أيفنت الألعاب!')
+    .setDescription(`الجولات المكتملة: **${Number(event.currentRound) || 0}/${event.rounds}**\n\n**لوحة النتائج:**\n${lines}`)
+    .setFooter({ text: `بدأه: ${event.startedBy}` })
+    .setTimestamp();
+}
+
+async function runEventLoop(channel, event, starter, guildId, settings) {
+  const gamePool = shuffleArray(MINIGAME_TYPES.map(t => t.value));
+  try {
+    for (let round = 1; round <= event.rounds; round++) {
+      if (event.stopped || event.controller.signal.aborted) break;
+      event.currentRound = round;
+      if (round > 1) {
+        const shouldContinue = await abortableSleep(4000, event.controller.signal);
+        if (!shouldContinue) break;
+      }
+      const type = gamePool[(round - 1) % gamePool.length];
+      const result = await runMinigame(
+        type,
+        channel,
+        starter,
+        guildId,
+        (payload) => channel.send(payload),
+        settings,
+        { signal: event.controller.signal, roundInfo: { current: round, total: event.rounds } }
+      );
+      if (result && result.winnerId) {
+        const prev = event.scores.get(result.winnerId) || { id: result.winnerId, name: result.winnerName || 'لاعب', points: 0 };
+        prev.points += Number(result.points) || 1;
+        prev.name = result.winnerName || prev.name;
+        event.scores.set(result.winnerId, prev);
+      }
+    }
+  } catch (e) {
+    console.error('Game event error:', e);
+  } finally {
+    if (activeEvents.get(channel.id) === event) activeEvents.delete(channel.id);
+    activeGames.delete(channel.id);
+    const stopped = event.stopped || event.controller.signal.aborted;
+    channel.send({ embeds: [buildEventSummaryEmbed(event, stopped)] }).catch(() => {});
+  }
+}
+
+async function handleMinigameSlash(interaction, typeRaw) {
+  const type = resolveMinigameType(typeRaw);
+  const settings = getGamesSettings(interaction.guild.id);
+  if (!type) {
+    return interaction.reply({ embeds: [buildMinigameHelpEmbed()], flags: 64 }).catch(() => {});
+  }
+  if (isMinigameDisabled(settings, type)) {
+    return interaction.reply({ content: `${E.lock} هذه اللعبة معطلة من لوحة التحكم.`, flags: 64 }).catch(() => {});
+  }
+  const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
+  if (err) return interaction.reply({ content: err, flags: 64 }).catch(() => {});
+
+  activeGames.add(interaction.channel.id);
+  try {
+    await interaction.deferReply();
+    const replyMethod = async (payload) => {
+      const res = await interaction.editReply(payload);
+      return res || await interaction.fetchReply().catch(() => null);
+    };
+    await runMinigame(type, interaction.channel, interaction.user, interaction.guild.id, replyMethod, settings);
+  } catch (e) {
+    console.error('Minigame error:', e);
+    try { await interaction.followUp({ content: `${E.error}${E.error} حدث خطأ أثناء تشغيل اللعبة.`, flags: 64 }); } catch (ee) {}
+  } finally {
+    activeGames.delete(interaction.channel.id);
+  }
+}
+
+async function handleMinigamePrefix(message, typeRaw, settings) {
+  const type = typeRaw ? resolveMinigameType(typeRaw) : null;
+  if (!type) {
+    return message.reply({ embeds: [buildMinigameHelpEmbed()] }).catch(() => {});
+  }
+  if (isMinigameDisabled(settings, type)) {
+    return message.reply(`${E.lock} هذه اللعبة معطلة من لوحة التحكم.`).catch(() => {});
+  }
+  if (activeGames.has(message.channel.id)) {
+    return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+  }
+  const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
+  if (err) return message.reply(err).catch(() => {});
+
+  activeGames.add(message.channel.id);
+  try {
+    await message.channel.sendTyping().catch(() => {});
+    await runMinigame(type, message.channel, message.author, message.guild.id, (payload) => message.channel.send(payload), settings);
+  } catch (e) {
+    console.error('Minigame error:', e);
+    message.channel.send(`${E.error}${E.error} حدث خطأ أثناء تشغيل اللعبة.`).catch(() => {});
+  } finally {
+    activeGames.delete(message.channel.id);
+  }
+}
+
+async function handleXoSlash(interaction) {
+  const settings = getGamesSettings(interaction.guild.id);
+  if (isXoDisabled(settings)) {
+    return interaction.reply({ content: `${E.lock} لعبة إكس-أو معطلة من لوحة التحكم.`, flags: 64 }).catch(() => {});
+  }
+  const opponent = interaction.options.getUser('opponent');
+  if (opponent && opponent.id === interaction.user.id) {
+    return interaction.reply({ content: `${E.warn} لا يمكنك اللعب ضد نفسك — اختر عضواً آخر أو اترك الخيار فارغاً للعب ضد البوت.`, flags: 64 }).catch(() => {});
+  }
+  const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
+  if (err) return interaction.reply({ content: err, flags: 64 }).catch(() => {});
+
+  activeGames.add(interaction.channel.id);
+  try {
+    await interaction.deferReply();
+    const replyMethod = async (payload) => {
+      const res = await interaction.editReply(payload);
+      return res || await interaction.fetchReply().catch(() => null);
+    };
+    await runXoGame(interaction.channel, interaction.user, interaction.guild.id, opponent || null, replyMethod, settings);
+  } catch (e) {
+    console.error('XO error:', e);
+    try { await interaction.followUp({ content: `${E.error}${E.error} حدث خطأ أثناء تشغيل لعبة إكس-أو.`, flags: 64 }); } catch (ee) {}
+  } finally {
+    activeGames.delete(interaction.channel.id);
+  }
+}
+
+async function resolvePrefixOpponent(message, args = []) {
+  const mentioned = message.mentions?.users?.first?.();
+  if (mentioned) return mentioned;
+  for (const raw of args || []) {
+    const id = String(raw || '').replace(/[<@!>]/g, '').trim();
+    if (!/^\d{15,25}$/.test(id)) continue;
+    const cached = message.client?.users?.cache?.get(id);
+    if (cached) return cached;
+    const fetched = await message.client?.users?.fetch?.(id).catch(() => null);
+    if (fetched) return fetched;
+  }
+  return null;
+}
+
+async function handleXoPrefix(message, args = [], settings) {
+  if (isXoDisabled(settings)) {
+    return message.reply(`${E.lock} لعبة إكس-أو معطلة من لوحة التحكم.`).catch(() => {});
+  }
+  const opponent = await resolvePrefixOpponent(message, args);
+  if (opponent && opponent.id === message.author.id) {
+    return message.reply(`${E.warn} لا يمكنك اللعب ضد نفسك — اختر عضواً آخر أو اترك الخيار فارغاً للعب ضد البوت.`).catch(() => {});
+  }
+  if (activeGames.has(message.channel.id)) {
+    return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+  }
+  const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
+  if (err) return message.reply(err).catch(() => {});
+
+  activeGames.add(message.channel.id);
+  try {
+    await message.channel.sendTyping().catch(() => {});
+    await runXoGame(message.channel, message.author, message.guild.id, opponent || null, (payload) => message.channel.send(payload), settings);
+  } catch (e) {
+    console.error('XO error:', e);
+    message.channel.send(`${E.error}${E.error} حدث خطأ أثناء تشغيل لعبة إكس-أو.`).catch(() => {});
+  } finally {
+    activeGames.delete(message.channel.id);
+  }
+}
+
+async function handleEventStartSlash(interaction, roundsRaw) {
+  const settings = getGamesSettings(interaction.guild.id);
+  if (isEventDisabled(settings, 'start')) {
+    return interaction.reply({ content: `${E.lock} أيفنت الألعاب معطل من لوحة التحكم.`, flags: 64 }).catch(() => {});
+  }
+  if (!isAdminMember(interaction.member)) {
+    return interaction.reply({ content: `${E.lock} بدء أيفنت الألعاب متاح لمن لديه صلاحية إدارة السيرفر فقط.`, flags: 64 }).catch(() => {});
+  }
+  if (activeEvents.has(interaction.channel.id)) {
+    return interaction.reply({ content: `${E.warn} يوجد أيفنت ألعاب نشط بالفعل في هذه القناة!`, flags: 64 }).catch(() => {});
+  }
+  const rounds = parseEventRounds(roundsRaw);
+  const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
+  if (err) return interaction.reply({ content: err, flags: 64 }).catch(() => {});
+
+  activeGames.add(interaction.channel.id);
+  const event = {
+    startedBy: interaction.user.id,
+    guildId: interaction.guild.id,
+    rounds,
+    currentRound: 0,
+    scores: new Map(),
+    controller: new AbortController(),
+    stopped: false
+  };
+  activeEvents.set(interaction.channel.id, event);
+  try {
+    await interaction.deferReply();
+    await interaction.editReply({ embeds: [buildEventStartEmbed(rounds, interaction.user)] });
+    runEventLoop(interaction.channel, event, interaction.user, interaction.guild.id, settings)
+      .catch(e => console.error('Event loop error:', e));
+  } catch (e) {
+    console.error('Event start error:', e);
+    if (activeEvents.get(interaction.channel.id) === event) activeEvents.delete(interaction.channel.id);
+    activeGames.delete(interaction.channel.id);
+    try { await interaction.followUp({ content: `${E.error}${E.error} تعذر بدء أيفنت الألعاب.`, flags: 64 }); } catch (ee) {}
+  }
+}
+
+async function handleEventStartPrefix(message, roundsRaw, settings) {
+  if (isEventDisabled(settings, 'start')) {
+    return message.reply(`${E.lock} أيفنت الألعاب معطل من لوحة التحكم.`).catch(() => {});
+  }
+  if (!isAdminMember(message.member)) {
+    return message.reply(`${E.lock} بدء أيفنت الألعاب متاح لمن لديه صلاحية إدارة السيرفر فقط.`).catch(() => {});
+  }
+  if (activeEvents.has(message.channel.id)) {
+    return message.reply(`${E.warn} يوجد أيفنت ألعاب نشط بالفعل في هذه القناة!`).catch(() => {});
+  }
+  if (activeGames.has(message.channel.id)) {
+    return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
+  }
+  const err = preflightGamesError(message.channel.id, message.guild.id, settings, { skipActive: true });
+  if (err) return message.reply(err).catch(() => {});
+
+  const rounds = parseEventRounds(roundsRaw);
+  activeGames.add(message.channel.id);
+  const event = {
+    startedBy: message.author.id,
+    guildId: message.guild.id,
+    rounds,
+    currentRound: 0,
+    scores: new Map(),
+    controller: new AbortController(),
+    stopped: false
+  };
+  activeEvents.set(message.channel.id, event);
+  try {
+    await message.channel.send({ embeds: [buildEventStartEmbed(rounds, message.author)] });
+    runEventLoop(message.channel, event, message.author, message.guild.id, settings)
+      .catch(e => console.error('Event loop error:', e));
+  } catch (e) {
+    console.error('Event start error:', e);
+    if (activeEvents.get(message.channel.id) === event) activeEvents.delete(message.channel.id);
+    activeGames.delete(message.channel.id);
+    message.channel.send(`${E.error}${E.error} تعذر بدء أيفنت الألعاب.`).catch(() => {});
+  }
+}
+
+async function handleEventStopSlash(interaction) {
+  const settings = getGamesSettings(interaction.guild.id);
+  if (isEventDisabled(settings, 'stop')) {
+    return interaction.reply({ content: `${E.lock} إيقاف أيفنت الألعاب معطل من لوحة التحكم.`, flags: 64 }).catch(() => {});
+  }
+  const event = activeEvents.get(interaction.channel.id);
+  if (!event) {
+    return interaction.reply({ content: `${E.warn} لا يوجد أيفنت ألعاب نشط في هذه القناة حالياً.`, flags: 64 }).catch(() => {});
+  }
+  if (!isAdminMember(interaction.member) && interaction.user.id !== event.startedBy) {
+    return interaction.reply({ content: `${E.lock} فقط من بدأ الأيفنت أو الإدارة يمكنه إيقافه.`, flags: 64 }).catch(() => {});
+  }
+  if (event.controller.signal.aborted) {
+    return interaction.reply({ content: `${E.clock} الأيفنت قيد الإيقاف بالفعل...`, flags: 64 }).catch(() => {});
+  }
+  event.stopped = true;
+  event.controller.abort();
+  return interaction.reply({ content: `${E.success} تم إيقاف أيفنت الألعاب وسيتم إرسال النتائج النهائية الآن.` }).catch(() => {});
+}
+
+async function handleEventStopPrefix(message, settings) {
+  if (isEventDisabled(settings, 'stop')) {
+    return message.reply(`${E.lock} إيقاف أيفنت الألعاب معطل من لوحة التحكم.`).catch(() => {});
+  }
+  const event = activeEvents.get(message.channel.id);
+  if (!event) {
+    return message.reply(`${E.warn} لا يوجد أيفنت ألعاب نشط في هذه القناة حالياً.`).catch(() => {});
+  }
+  if (!isAdminMember(message.member) && message.author.id !== event.startedBy) {
+    return message.reply(`${E.lock} فقط من بدأ الأيفنت أو الإدارة يمكنه إيقافه.`).catch(() => {});
+  }
+  if (event.controller.signal.aborted) {
+    return message.reply(`${E.clock} الأيفنت قيد الإيقاف بالفعل...`).catch(() => {});
+  }
+  event.stopped = true;
+  event.controller.abort();
+  return message.reply(`${E.success} تم إيقاف أيفنت الألعاب وسيتم إرسال النتائج النهائية الآن.`).catch(() => {});
+}
+
 module.exports = {
   name: 'game',
   description: 'ألعاب التحدي والذكاء الجماعية في الشات ' + E.fun + E.fun,
-  aliases: ['لعبة', 'العاب', 'ألعاب', 'games', 'play'],
+  aliases: [
+    'لعبة', 'العاب', 'ألعاب', 'games', 'play',
+    'minigame', 'mini-game', 'العاب-مصغرة', 'العاب_مصغرة', 'لعبة-مصغرة',
+    'game-event', 'gameevent', 'event', 'ايفنت', 'حدث',
+    'xo', 'x-o', 'اكس', 'إكس', 'اكس-او'
+  ],
   data: new SlashCommandBuilder()
     .setName('game')
-    .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أول إجابة صحيحة تفوز!')
+    .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أو ألعاب مصغرة وإكس-أو وأيفنتات!')
     .addStringOption(o => o.setName('view').setDescription('Show the seasonal leaderboard or player stats instead of playing').setRequired(false).addChoices(...GAME_VIEW_CHOICES))
     .addStringOption(o => o.setName('game').setDescription('Game type for leaderboard/stats').setRequired(false).addChoices(...GAME_TYPE_CHOICES))
     .addUserOption(o => o.setName('user').setDescription('Member to view stats for (stats view)').setRequired(false))
-    .addStringOption(o => o.setName('season').setDescription('Season key like 2026-Q4 (default: current)').setRequired(false).setMaxLength(16)),
+    .addStringOption(o => o.setName('season').setDescription('Season key like 2026-Q4 (default: current)').setRequired(false).setMaxLength(16))
+    .addStringOption(o => o.setName('minigame').setDescription('Play a mini-game (fast-type, split-text, merge-text, etc.)').setRequired(false).addChoices(...MINIGAME_TYPES.map(t => ({ name: `${t.emoji} ${t.label}`.slice(0, 100), value: t.value }))))
+    .addStringOption(o => o.setName('action').setDescription('Play XO, start a mini-game event, or stop the active event').setRequired(false).addChoices(...GAME_ACTION_CHOICES))
+    .addIntegerOption(o => o.setName('rounds').setDescription('Number of rounds for game event start (1-20, default 5)').setRequired(false).setMinValue(1).setMaxValue(20))
+    .addUserOption(o => o.setName('opponent').setDescription('XO opponent (leave empty to play against the bot)').setRequired(false)),
 
   async execute(interaction) {
     const view = interaction.options.getString('view');
@@ -275,6 +699,13 @@ module.exports = {
       }
       return interaction.reply({ embeds: [buildGameLeaderboardEmbed(guildId, gameType, season)] });
     }
+    const action = interaction.options.getString('action');
+    if (action === 'event-stop') return handleEventStopSlash(interaction);
+    if (action === 'event-start') return handleEventStartSlash(interaction, interaction.options.getInteger('rounds'));
+    if (action === 'xo') return handleXoSlash(interaction);
+    const minigameOpt = interaction.options.getString('minigame');
+    if (minigameOpt) return handleMinigameSlash(interaction, minigameOpt);
+
     const settings = getGamesSettings(interaction.guild.id);
     const err = preflightGamesError(interaction.channelId, interaction.guild.id, settings);
     if (err) return interaction.reply({ content: err, ephemeral: true });
@@ -292,11 +723,32 @@ module.exports = {
   },
 
   async executePrefix(message, args = []) {
-    const action = String(args[0] || '').toLowerCase();
-    if (['top', 'leaderboard', 'صدارة', 'stats', 'إحصائيات', 'احصائيات'].includes(action)) {
+    const settings = getGamesSettings(message.guild.id);
+    const firstArg = String(args[0] || '').toLowerCase();
+    const prefix = settings.prefix || config.defaultPrefix || '#';
+    const trimmedContent = String(message.content || '').trim();
+    const lowerTrimmed = trimmedContent.toLowerCase();
+    const lowerPrefix = String(prefix).toLowerCase();
+    let typed = '';
+    if (lowerTrimmed.startsWith(lowerPrefix)) {
+      typed = trimmedContent.slice(lowerPrefix.length).trim().split(/ +/)[0].toLowerCase();
+    }
+
+    // اختصارات الألعاب المصغرة والأيفنت وإكس-أو (#minigame / #game-event / #xo)
+    if (XO_ALIAS_TOKENS.has(typed)) return handleXoPrefix(message, args, settings);
+    if (EVENT_ALIAS_TOKENS.has(typed)) {
+      if (EVENT_STOP_WORDS.has(firstArg)) return handleEventStopPrefix(message, settings);
+      const roundsArg = args.slice(1).find(a => /^\d+$/.test(a)) || (/^\d+$/.test(firstArg) ? firstArg : null);
+      return handleEventStartPrefix(message, roundsArg, settings);
+    }
+    if (MINIGAME_ALIAS_TOKENS.has(typed)) {
+      return handleMinigamePrefix(message, firstArg, settings);
+    }
+
+    if (['top', 'leaderboard', 'صدارة', 'stats', 'إحصائيات', 'احصائيات'].includes(firstArg)) {
       const guildId = message.guild.id;
       const season = String(args[2] || (db.getGameSeasonKey ? db.getGameSeasonKey() : '')).trim() || (db.getGameSeasonKey ? db.getGameSeasonKey() : '');
-      if (action === 'stats' || action === 'إحصائيات' || action === 'احصائيات') {
+      if (firstArg === 'stats' || firstArg === 'إحصائيات' || firstArg === 'احصائيات') {
         const target = message.mentions.users.first() ||
           (args[1] && !GAME_TYPE_LABELS[String(args[1]).toLowerCase()] ? await message.client.users.fetch(args[1]).catch(() => null) : null) ||
           message.author;
@@ -306,7 +758,23 @@ module.exports = {
       const gameType = normalizeGameType(args[1]);
       return message.reply({ embeds: [buildGameLeaderboardEmbed(guildId, gameType, season)] });
     }
-    const settings = getGamesSettings(message.guild.id);
+
+    // أوامر إضافية عبر #game
+    if (XO_ALIAS_TOKENS.has(firstArg)) return handleXoPrefix(message, args.slice(1), settings);
+    if (['minigame', 'mini-game', 'مصغرة'].includes(firstArg)) return handleMinigamePrefix(message, args[1], settings);
+    const directType = resolveMinigameType(firstArg);
+    if (directType) return handleMinigamePrefix(message, directType, settings);
+    if (['game-event', 'event', 'ايفنت', 'حدث'].includes(firstArg)) {
+      const sub = String(args[1] || '').toLowerCase();
+      if (EVENT_STOP_WORDS.has(sub)) return handleEventStopPrefix(message, settings);
+      const roundsArg = args.slice(2).find(a => /^\d+$/.test(a)) || (/^\d+$/.test(sub) ? sub : null);
+      return handleEventStartPrefix(message, roundsArg, settings);
+    }
+    if (['event-start', 'start-event', 'بدء-ايفنت'].includes(firstArg)) return handleEventStartPrefix(message, args[1], settings);
+    if (['event-stop', 'stop-event', 'ايقاف-ايفنت'].includes(firstArg)) return handleEventStopPrefix(message, settings);
+    if (['start', 'بدء', 'ابدأ'].includes(firstArg)) return handleEventStartPrefix(message, args[1], settings);
+    if (EVENT_STOP_WORDS.has(firstArg)) return handleEventStopPrefix(message, settings);
+
     // البريفكس: /game لعبة عشوائية فقط — تحديد النوع متاح عبر الأوامر المنفصلة (#عواصم #كلمات #سرعة)
     if (activeGames.has(message.channel.id)) {
       return message.reply(E.warn + E.warn + ' هناك لعبة جارية بالفعل في هذه القناة! انتظر حتى تنتهي.').catch(() => {});
