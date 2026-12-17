@@ -206,28 +206,28 @@ const GAME_TYPE_LABELS = {
   mafia: '🔪 المافيا'
 };
 const GAME_VIEW_CHOICES = [
-  { name: 'Seasonal leaderboard', value: 'top' },
-  { name: 'Player stats', value: 'stats' }
+  { name: '🏆 لوحة الصدارة الموسمية', value: 'top' },
+  { name: '📊 إحصائيات اللاعب', value: 'stats' }
 ];
 const GAME_TYPE_CHOICES = [
-  { name: 'All games', value: 'all' },
-  { name: 'Capitals', value: 'capitals' },
-  { name: 'Words', value: 'words' },
-  { name: 'Fast typing', value: 'fast' },
-  { name: 'Fast type', value: 'fast-type' },
-  { name: 'Split text', value: 'split-text' },
-  { name: 'Merge text', value: 'merge-text' },
-  { name: 'Guess flag', value: 'guess-flag' },
-  { name: 'Fast click', value: 'fast-click' },
-  { name: 'Sort numbers', value: 'sort-numbers' },
-  { name: 'Find emoji', value: 'find-emoji' },
-  { name: 'XO', value: 'xo' },
-  { name: 'Mafia', value: 'mafia' }
+  { name: '🎮 كل الألعاب', value: 'all' },
+  { name: '🌍 عواصم الدول', value: 'capitals' },
+  { name: '🔤 تركيب الكلمات', value: 'words' },
+  { name: '⚡ أسرع كاتب', value: 'fast' },
+  { name: '⌨️ اكتب النص بسرعة', value: 'fast-type' },
+  { name: '✂️ تقسيم النص', value: 'split-text' },
+  { name: '🧩 دمج النص', value: 'merge-text' },
+  { name: '🚩 خمن العلم', value: 'guess-flag' },
+  { name: '🖱️ الضغط السريع', value: 'fast-click' },
+  { name: '🔢 ترتيب الأرقام', value: 'sort-numbers' },
+  { name: '😀 ابحث عن الإيموجي', value: 'find-emoji' },
+  { name: '❌⭕ إكس-أو', value: 'xo' },
+  { name: '🔪 المافيا', value: 'mafia' }
 ];
 const GAME_ACTION_CHOICES = [
-  { name: 'Play XO (tic-tac-toe)', value: 'xo' },
-  { name: 'Start mini-game event', value: 'event-start' },
-  { name: 'Stop active mini-game event', value: 'event-stop' }
+  { name: '❌⭕ العب إكس-أو (ضد البوت أو عضو)', value: 'xo' },
+  { name: '🎮 بدء أيفنت الألعاب المصغرة', value: 'event-start' },
+  { name: '⏹️ إيقاف أيفنت الألعاب النشط', value: 'event-stop' }
 ];
 
 function normalizeGameType(value) {
@@ -678,14 +678,14 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName('game')
     .setDescription('🎲 لعبة عشوائية: عواصم أو كلمات أو سرعة — أو ألعاب مصغرة وإكس-أو وأيفنتات!')
-    .addStringOption(o => o.setName('view').setDescription('Show the seasonal leaderboard or player stats instead of playing').setRequired(false).addChoices(...GAME_VIEW_CHOICES))
-    .addStringOption(o => o.setName('game').setDescription('Game type for leaderboard/stats').setRequired(false).addChoices(...GAME_TYPE_CHOICES))
-    .addUserOption(o => o.setName('user').setDescription('Member to view stats for (stats view)').setRequired(false))
-    .addStringOption(o => o.setName('season').setDescription('Season key like 2026-Q4 (default: current)').setRequired(false).setMaxLength(16))
-    .addStringOption(o => o.setName('minigame').setDescription('Play a mini-game (fast-type, split-text, merge-text, etc.)').setRequired(false).addChoices(...MINIGAME_TYPES.map(t => ({ name: `${t.emoji} ${t.label}`.slice(0, 100), value: t.value }))))
-    .addStringOption(o => o.setName('action').setDescription('Play XO, start a mini-game event, or stop the active event').setRequired(false).addChoices(...GAME_ACTION_CHOICES))
-    .addIntegerOption(o => o.setName('rounds').setDescription('Number of rounds for game event start (1-20, default 5)').setRequired(false).setMinValue(1).setMaxValue(20))
-    .addUserOption(o => o.setName('opponent').setDescription('XO opponent (leave empty to play against the bot)').setRequired(false)),
+    .addStringOption(o => o.setName('view').setDescription('اعرض لوحة الصدارة الموسمية أو إحصائيات اللاعب بدلاً من اللعب').setRequired(false).addChoices(...GAME_VIEW_CHOICES))
+    .addStringOption(o => o.setName('game').setDescription('نوع اللعبة المطلوب عرض لوحة الصدارة أو الإحصائيات له').setRequired(false).addChoices(...GAME_TYPE_CHOICES))
+    .addUserOption(o => o.setName('user').setDescription('العضو المطلوب عرض إحصائياته (عند اختيار إحصائيات اللاعب)').setRequired(false))
+    .addStringOption(o => o.setName('season').setDescription('اتركه فارغاً للموسم الحالي، أو اكتب مفتاح الموسم المطلوب').setRequired(false).setMaxLength(16))
+    .addStringOption(o => o.setName('minigame').setDescription('العب لعبة مصغرة (اكتب النص بسرعة، تقسيم النص، دمج النص، وغيرها)').setRequired(false).addChoices(...MINIGAME_TYPES.map(t => ({ name: `${t.emoji} ${t.label}`.slice(0, 100), value: t.value }))))
+    .addStringOption(o => o.setName('action').setDescription('العب إكس-أو، أو ابدأ أيفنت ألعاب مصغرة، أو أوقف الأيفنت النشط').setRequired(false).addChoices(...GAME_ACTION_CHOICES))
+    .addIntegerOption(o => o.setName('rounds').setDescription('عدد جولات أيفنت الألعاب (من 1 إلى 20، الافتراضي 5)').setRequired(false).setMinValue(1).setMaxValue(20))
+    .addUserOption(o => o.setName('opponent').setDescription('الخصم في لعبة إكس-أو (اتركه فارغاً للعب ضد البوت)').setRequired(false)),
 
   async execute(interaction) {
     const view = interaction.options.getString('view');

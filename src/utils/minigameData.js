@@ -251,7 +251,7 @@ function buildMinigameChallenge(type) {
     const expected = normalizeArabicText(phrase);
     return {
       type,
-      title: `${meta.emoji} تحدي أسرع كاتب (Fast Type)`,
+      title: `${meta.emoji} تحدي أسرع كاتب`,
       prompt: `اكتب هذه العبارة كاملة وبدون أخطاء:\n\n>>> **${phrase}**`,
       timeLabel: '30 ثانية',
       timeMs: meta.timeMs,
