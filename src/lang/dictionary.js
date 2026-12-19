@@ -34,6 +34,13 @@ module.exports = {
     'economy.leaderboard.title_coins': 'Top Orbit holders | {guild}',
     'economy.leaderboard.empty_coins': 'No balance data yet.',
     'economy.leaderboard.row_coins': '**{coins}** Orbit',
+    'economy.leaderboard.daily_title': '{{E:trophy}} Daily Top | {guild}',
+    'economy.leaderboard.weekly_title': '{{E:trophy}} Weekly Top | {guild}',
+    'economy.leaderboard.daily_desc': '{{E:clock}} Top members by XP earned today',
+    'economy.leaderboard.weekly_desc': '{{E:clock}} Top members by XP earned this week',
+    'economy.leaderboard.empty_daily': 'No XP activity recorded today yet.',
+    'economy.leaderboard.empty_weekly': 'No XP activity recorded this week yet.',
+    'economy.leaderboard.row_period': '**+{xp} XP** • Level {level}',
 
     // ===== economy.rank =====
     'economy.rank.not_found': '{{E:error}} Member not found in this server.',
@@ -346,6 +353,13 @@ module.exports = {
     'economy.leaderboard.title_coins': 'توب الأثرياء في Orbit | {guild}',
     'economy.leaderboard.empty_coins': 'لا توجد بيانات أرصدة بعد.',
     'economy.leaderboard.row_coins': '**{coins}** Orbit',
+    'economy.leaderboard.daily_title': '{{E:trophy}} توب اليوم | {guild}',
+    'economy.leaderboard.weekly_title': '{{E:trophy}} توب الأسبوع | {guild}',
+    'economy.leaderboard.daily_desc': '{{E:clock}} أفضل الأعضاء حسب XP المكتسب اليوم',
+    'economy.leaderboard.weekly_desc': '{{E:clock}} أفضل الأعضاء حسب XP المكتسب هذا الأسبوع',
+    'economy.leaderboard.empty_daily': 'لا يوجد نشاط XP مسجل اليوم بعد.',
+    'economy.leaderboard.empty_weekly': 'لا يوجد نشاط XP مسجل هذا الأسبوع بعد.',
+    'economy.leaderboard.row_period': '**+{xp} XP** • المستوى {level}',
 
     // ===== economy.rank =====
     'economy.rank.not_found': '{{E:error}} العضو غير موجود في السيرفر.',

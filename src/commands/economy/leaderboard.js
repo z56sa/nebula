@@ -80,5 +80,30 @@ module.exports = {
     }
 
     return embed;
+  },
+
+  async buildPeriodEmbed(guild, period = 'daily') {
+    const lang = getGuildLang(guild.id);
+    const isWeekly = period === 'weekly';
+    const topUsers = isWeekly
+      ? (db.getWeeklyLeaderboard ? db.getWeeklyLeaderboard(guild.id, 10) : [])
+      : (db.getDailyLeaderboard ? db.getDailyLeaderboard(guild.id, 10) : []);
+    const embed = new EmbedBuilder().setColor(config.colors?.primary || '#5865F2').setTimestamp();
+    embed.setTitle(t(lang, isWeekly ? 'economy.leaderboard.weekly_title' : 'economy.leaderboard.daily_title', { guild: guild.name }));
+
+    if (!topUsers || topUsers.length === 0) {
+      embed.setDescription(t(lang, isWeekly ? 'economy.leaderboard.empty_weekly' : 'economy.leaderboard.empty_daily'));
+      return embed;
+    }
+
+    const header = t(lang, isWeekly ? 'economy.leaderboard.weekly_desc' : 'economy.leaderboard.daily_desc');
+    const list = topUsers.map((u, i) => {
+      const medal = i === 0 ? E.trophy + E.trophy : i === 1 ? E.trophy + E.trophy : i === 2 ? E.trophy + E.trophy : `**#${i + 1}**`;
+      const gained = Number(u.period_xp != null ? u.period_xp : (isWeekly ? u.weekly_xp : u.daily_xp)) || 0;
+      return `${medal} <@${u.user_id}> • ` + t(lang, 'economy.leaderboard.row_period', { xp: gained.toLocaleString(), level: u.level || 1 });
+    }).join('\n');
+
+    embed.setDescription(header + '\n\n' + list);
+    return embed;
   }
 };

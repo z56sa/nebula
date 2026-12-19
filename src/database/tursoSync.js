@@ -175,6 +175,10 @@ class TursoSync {
           wallpaper TEXT DEFAULT 'default',
           warnings INTEGER DEFAULT 0,
           streak INTEGER DEFAULT 0,
+          daily_xp INTEGER DEFAULT 0,
+          weekly_xp INTEGER DEFAULT 0,
+          xp_day TEXT DEFAULT '',
+          xp_week TEXT DEFAULT '',
           PRIMARY KEY (user_id, guild_id)
         );
       `);
@@ -187,6 +191,10 @@ class TursoSync {
       try { await this.client.execute("ALTER TABLE users ADD COLUMN last_message_xp INTEGER DEFAULT 0;"); } catch (e) {}
       try { await this.client.execute("ALTER TABLE users ADD COLUMN streak INTEGER DEFAULT 0;"); } catch (e) {}
       try { await this.client.execute("ALTER TABLE users ADD COLUMN wallpaper TEXT DEFAULT 'default';"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN daily_xp INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN weekly_xp INTEGER DEFAULT 0;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN xp_day TEXT DEFAULT '';"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE users ADD COLUMN xp_week TEXT DEFAULT '';"); } catch (e) {}
 
       // 🧬 فحص مخطط users عن بُعد: لو الجدول قديم بلا PRIMARY KEY(user_id, guild_id)
       // فإن كل upsert (queueUserSync / pull) يفشل بصمت والمزامنة تموت — نصلحه تلقائياً
@@ -211,13 +219,17 @@ class TursoSync {
               wallpaper TEXT DEFAULT 'default',
               warnings INTEGER DEFAULT 0,
               streak INTEGER DEFAULT 0,
+              daily_xp INTEGER DEFAULT 0,
+              weekly_xp INTEGER DEFAULT 0,
+              xp_day TEXT DEFAULT '',
+              xp_week TEXT DEFAULT '',
               PRIMARY KEY (user_id, guild_id)
             );
           `);
           try {
             await this.client.execute(`INSERT OR IGNORE INTO users_fixed_sync
-              (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
-              SELECT user_id, guild_id, COALESCE(xp,0), COALESCE(level,1), COALESCE(coins,0), COALESCE(bank_balance,0), COALESCE(reputation,0), COALESCE(last_daily,0), COALESCE(last_work,0), COALESCE(last_game_reward,0), COALESCE(last_message_xp,0), COALESCE(wallpaper,'default'), COALESCE(warnings,0), COALESCE(streak,0) FROM users`);
+              (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak, daily_xp, weekly_xp, xp_day, xp_week)
+              SELECT user_id, guild_id, COALESCE(xp,0), COALESCE(level,1), COALESCE(coins,0), COALESCE(bank_balance,0), COALESCE(reputation,0), COALESCE(last_daily,0), COALESCE(last_work,0), COALESCE(last_game_reward,0), COALESCE(last_message_xp,0), COALESCE(wallpaper,'default'), COALESCE(warnings,0), COALESCE(streak,0), COALESCE(daily_xp,0), COALESCE(weekly_xp,0), COALESCE(xp_day,''), COALESCE(xp_week,'') FROM users`);
           } catch (copyErr) {
             await this.client.execute(`INSERT OR IGNORE INTO users_fixed_sync (user_id, guild_id, xp, level, coins)
               SELECT user_id, guild_id, COALESCE(xp,0), COALESCE(level,1), COALESCE(coins,0) FROM users`);
@@ -628,8 +640,8 @@ class TursoSync {
       if (usersResult.rows && usersResult.rows.length > 0) {
         console.log(`[TURSO] ${E.refresh} Restoring ${usersResult.rows.length} users from Turso into local SQLite...`);
         const insertOrReplace = localDb.prepare(`
-          INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
-          VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @last_work, @last_game_reward, @last_message_xp, @wallpaper, @warnings, @streak)
+          INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak, daily_xp, weekly_xp, xp_day, xp_week)
+          VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @last_work, @last_game_reward, @last_message_xp, @wallpaper, @warnings, @streak, @daily_xp, @weekly_xp, @xp_day, @xp_week)
           ON CONFLICT(user_id, guild_id) DO UPDATE SET
             coins = MAX(users.coins, excluded.coins),
             bank_balance = MAX(users.bank_balance, excluded.bank_balance),
@@ -638,7 +650,25 @@ class TursoSync {
             last_daily = MAX(users.last_daily, excluded.last_daily),
             last_work = MAX(users.last_work, excluded.last_work),
             last_game_reward = MAX(users.last_game_reward, excluded.last_game_reward),
-            streak = MAX(users.streak, excluded.streak);
+            streak = MAX(users.streak, excluded.streak),
+            xp_day = CASE
+              WHEN COALESCE(excluded.xp_day, '') > COALESCE(users.xp_day, '') THEN excluded.xp_day
+              ELSE COALESCE(users.xp_day, '')
+            END,
+            daily_xp = CASE
+              WHEN COALESCE(excluded.xp_day, '') > COALESCE(users.xp_day, '') THEN excluded.daily_xp
+              WHEN COALESCE(excluded.xp_day, '') = COALESCE(users.xp_day, '') THEN MAX(COALESCE(users.daily_xp, 0), COALESCE(excluded.daily_xp, 0))
+              ELSE COALESCE(users.daily_xp, 0)
+            END,
+            xp_week = CASE
+              WHEN COALESCE(excluded.xp_week, '') > COALESCE(users.xp_week, '') THEN excluded.xp_week
+              ELSE COALESCE(users.xp_week, '')
+            END,
+            weekly_xp = CASE
+              WHEN COALESCE(excluded.xp_week, '') > COALESCE(users.xp_week, '') THEN excluded.weekly_xp
+              WHEN COALESCE(excluded.xp_week, '') = COALESCE(users.xp_week, '') THEN MAX(COALESCE(users.weekly_xp, 0), COALESCE(excluded.weekly_xp, 0))
+              ELSE COALESCE(users.weekly_xp, 0)
+            END;
         `);
 
         const restoreTransaction = localDb.transaction((rows) => {
@@ -657,7 +687,11 @@ class TursoSync {
               last_message_xp: Number(row.last_message_xp || 0),
               wallpaper: String(row.wallpaper || 'default'),
               warnings: Number(row.warnings || 0),
-              streak: Number(row.streak || 0)
+              streak: Number(row.streak || 0),
+              daily_xp: Number(row.daily_xp || 0),
+              weekly_xp: Number(row.weekly_xp || 0),
+              xp_day: String(row.xp_day || ''),
+              xp_week: String(row.xp_week || '')
             });
           }
         });
@@ -1023,11 +1057,11 @@ class TursoSync {
   async pullLatestFromTurso(localDb) {
     if (!this.enabled || !this.client) return;
     try {
-      const res = await this.client.execute('SELECT user_id, guild_id, coins, bank_balance, xp, level, reputation, streak, last_daily, wallpaper FROM users');
+      const res = await this.client.execute('SELECT user_id, guild_id, coins, bank_balance, xp, level, reputation, streak, last_daily, wallpaper, daily_xp, weekly_xp, xp_day, xp_week FROM users');
       if (res?.rows?.length > 0) {
         const updateStmt = localDb.prepare(`
-          INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, wallpaper, streak)
-          VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @wallpaper, @streak)
+          INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, wallpaper, streak, daily_xp, weekly_xp, xp_day, xp_week)
+          VALUES (@user_id, @guild_id, @xp, @level, @coins, @bank_balance, @reputation, @last_daily, @wallpaper, @streak, @daily_xp, @weekly_xp, @xp_day, @xp_week)
           ON CONFLICT(user_id, guild_id) DO UPDATE SET
             coins = MAX(users.coins, excluded.coins),
             bank_balance = MAX(users.bank_balance, excluded.bank_balance),
@@ -1036,7 +1070,25 @@ class TursoSync {
             reputation = MAX(users.reputation, excluded.reputation),
             last_daily = MAX(users.last_daily, excluded.last_daily),
             streak = MAX(users.streak, excluded.streak),
-            wallpaper = CASE WHEN excluded.wallpaper IS NOT NULL AND excluded.wallpaper != 'default' THEN excluded.wallpaper ELSE users.wallpaper END;
+            wallpaper = CASE WHEN excluded.wallpaper IS NOT NULL AND excluded.wallpaper != 'default' THEN excluded.wallpaper ELSE users.wallpaper END,
+            xp_day = CASE
+              WHEN COALESCE(excluded.xp_day, '') > COALESCE(users.xp_day, '') THEN excluded.xp_day
+              ELSE COALESCE(users.xp_day, '')
+            END,
+            daily_xp = CASE
+              WHEN COALESCE(excluded.xp_day, '') > COALESCE(users.xp_day, '') THEN excluded.daily_xp
+              WHEN COALESCE(excluded.xp_day, '') = COALESCE(users.xp_day, '') THEN MAX(COALESCE(users.daily_xp, 0), COALESCE(excluded.daily_xp, 0))
+              ELSE COALESCE(users.daily_xp, 0)
+            END,
+            xp_week = CASE
+              WHEN COALESCE(excluded.xp_week, '') > COALESCE(users.xp_week, '') THEN excluded.xp_week
+              ELSE COALESCE(users.xp_week, '')
+            END,
+            weekly_xp = CASE
+              WHEN COALESCE(excluded.xp_week, '') > COALESCE(users.xp_week, '') THEN excluded.weekly_xp
+              WHEN COALESCE(excluded.xp_week, '') = COALESCE(users.xp_week, '') THEN MAX(COALESCE(users.weekly_xp, 0), COALESCE(excluded.weekly_xp, 0))
+              ELSE COALESCE(users.weekly_xp, 0)
+            END;
         `);
         const tx = localDb.transaction((rows) => {
           for (const row of rows) {
@@ -1050,7 +1102,11 @@ class TursoSync {
               reputation: Number(row.reputation || 0),
               last_daily: Number(row.last_daily || 0),
               wallpaper: String(row.wallpaper || 'default'),
-              streak: Number(row.streak || 0)
+              streak: Number(row.streak || 0),
+              daily_xp: Number(row.daily_xp || 0),
+              weekly_xp: Number(row.weekly_xp || 0),
+              xp_day: String(row.xp_day || ''),
+              xp_week: String(row.xp_week || '')
             });
           }
         });
@@ -1183,8 +1239,8 @@ class TursoSync {
     if (!this.enabled || !this.client || !userData || !userData.user_id) return;
 
     const sql = `
-      INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO users (user_id, guild_id, xp, level, coins, bank_balance, reputation, last_daily, last_work, last_game_reward, last_message_xp, wallpaper, warnings, streak, daily_xp, weekly_xp, xp_day, xp_week)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id, guild_id) DO UPDATE SET
         coins = excluded.coins,
         bank_balance = excluded.bank_balance,
@@ -1196,7 +1252,11 @@ class TursoSync {
         streak = excluded.streak,
         reputation = excluded.reputation,
         wallpaper = excluded.wallpaper,
-        warnings = excluded.warnings;
+        warnings = excluded.warnings,
+        daily_xp = excluded.daily_xp,
+        weekly_xp = excluded.weekly_xp,
+        xp_day = excluded.xp_day,
+        xp_week = excluded.xp_week;
     `;
     const args = [
       String(userData.user_id),
@@ -1212,7 +1272,11 @@ class TursoSync {
       Number(userData.last_message_xp || 0),
       String(userData.wallpaper || 'default'),
       Number(userData.warnings || 0),
-      Number(userData.streak || 0)
+      Number(userData.streak || 0),
+      Number(userData.daily_xp || 0),
+      Number(userData.weekly_xp || 0),
+      String(userData.xp_day || ''),
+      String(userData.xp_week || '')
     ];
 
     this.enqueue({ sql, args });

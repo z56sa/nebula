@@ -1,4 +1,5 @@
 const E = require('../utils/emojis');
+const { DEFAULT_TIMEZONE, normalizeTimezone, getZonedPeriod } = require('../utils/period');
 // ========================================================
 // FILE: src/database/index.js
 // قاعدة بيانات SQLite متزامنة (Synchronous) باستخدام better-sqlite3
@@ -7,6 +8,7 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 const tursoSync = require('./tursoSync');
+const _guildTzCache = new Map();
 
 // مجلد البيانات (يدعم Persistent Volume في Railway أو أي استضافة عبر متغير البيئة DATA_DIR أو DATABASE_PATH)
 const customDbPath = process.env.DATABASE_PATH;
@@ -126,6 +128,10 @@ db.exec(`
     warnings INTEGER DEFAULT 0,
     streak INTEGER DEFAULT 0,
     bank_balance INTEGER DEFAULT 0,
+    daily_xp INTEGER DEFAULT 0,
+    weekly_xp INTEGER DEFAULT 0,
+    xp_day TEXT DEFAULT '',
+    xp_week TEXT DEFAULT '',
     PRIMARY KEY (user_id, guild_id)
   );
 
@@ -648,6 +654,24 @@ try { db.exec("ALTER TABLE users ADD COLUMN bank_balance INTEGER DEFAULT 0;"); }
 
 try { db.exec("ALTER TABLE users ADD COLUMN last_work INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE users ADD COLUMN last_game_reward INTEGER DEFAULT 0;"); } catch(e) {}
+
+// 📊 عدادات XP اليومية والأسبوعية + جدولة نشر المتصدرين
+try { db.exec("ALTER TABLE users ADD COLUMN daily_xp INTEGER DEFAULT 0;"); } catch(e) {}
+try { db.exec("ALTER TABLE users ADD COLUMN weekly_xp INTEGER DEFAULT 0;"); } catch(e) {}
+try { db.exec("ALTER TABLE users ADD COLUMN xp_day TEXT DEFAULT '';"); } catch(e) {}
+try { db.exec("ALTER TABLE users ADD COLUMN xp_week TEXT DEFAULT '';"); } catch(e) {}
+try { db.exec("CREATE INDEX IF NOT EXISTS idx_users_daily_lb ON users(guild_id, xp_day, daily_xp DESC);"); } catch(e) {}
+try { db.exec("CREATE INDEX IF NOT EXISTS idx_users_weekly_lb ON users(guild_id, xp_week, weekly_xp DESC);"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_daily_enabled INTEGER DEFAULT 0;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_daily_time TEXT DEFAULT '20:00';"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_daily_channel TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_daily_last_sent TEXT DEFAULT '';"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_weekly_enabled INTEGER DEFAULT 0;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_weekly_day INTEGER DEFAULT 6;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_weekly_time TEXT DEFAULT '20:00';"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_weekly_channel TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_weekly_last_sent TEXT DEFAULT '';"); } catch(e) {}
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN lb_timezone TEXT DEFAULT 'Asia/Riyadh';"); } catch(e) {}
 
 // 🪙 سجل حركات العملات الموحّد — كل تغيير رصيد يكتب سطراً هنا ويظهر بلوحة «Last 5 Orbit Transactions»
 // + جداول المتجر (كانت تُنشأ يدوياً خارج الكود — الآن النشر الجديد ينشئها لوحده)
@@ -1716,6 +1740,8 @@ function setGuildSetting(guildId, key, value) {
   // الصفوف الجديدة: كل مفاتيح التفعيل مطفية افتراضياً ثم يُطبق المفتاح المطلوب فقط
   if (_ins && _ins.changes === 1) { try { zeroModuleFlags(guildId); } catch {} }
 
+  if (key === 'lb_timezone') { try { _guildTzCache.delete(String(guildId)); } catch {} }
+
   // تأكد أن العمود موجود في الجدول، وإذا لم يكن موجوداً يتم إنشاؤه تلقائياً
   try {
     db.prepare(`UPDATE guild_settings SET ${key} = ? WHERE guild_id = ?`).run(value, guildId);
@@ -1814,9 +1840,23 @@ function getUser(userId, guildId) {
     db.prepare('INSERT OR IGNORE INTO users (user_id, guild_id) VALUES (?, ?)').run(userId, guildId);
     row = db.prepare('SELECT * FROM users WHERE user_id = ? AND guild_id = ?').get(userId, guildId);
   }
-  const _result = row || { user_id: userId, guild_id: guildId, xp: 0, level: 1, coins: 0, reputation: 0, last_daily: 0, last_message_xp: 0, wallpaper: 'default', warnings: 0 };
+  const _result = row || { user_id: userId, guild_id: guildId, xp: 0, level: 1, coins: 0, reputation: 0, last_daily: 0, last_message_xp: 0, wallpaper: 'default', warnings: 0, daily_xp: 0, weekly_xp: 0, xp_day: '', xp_week: '' };
   if (isUnlimitedGold(userId)) return { ..._result, coins: UNLIMITED_GOLD_VALUE };
   return _result;
+}
+
+function _getGuildTimezone(guildId) {
+  const key = String(guildId || '');
+  const now = Date.now();
+  const hit = _guildTzCache.get(key);
+  if (hit && (now - hit.at) < 60 * 1000) return hit.tz;
+  let tz = DEFAULT_TIMEZONE;
+  try {
+    const row = db.prepare('SELECT lb_timezone FROM guild_settings WHERE guild_id = ?').get(key);
+    if (row && row.lb_timezone) tz = normalizeTimezone(row.lb_timezone);
+  } catch (e) {}
+  _guildTzCache.set(key, { tz, at: now });
+  return tz;
 }
 
 function addXp(userId, guildId, amount) {
@@ -1834,10 +1874,20 @@ function addXp(userId, guildId, amount) {
     leveledUp = true;
   }
 
+  const gained = Number(amount) || 0;
+  const period = getZonedPeriod(new Date(), _getGuildTimezone(guildId));
+  const dayKey = period.dayKey;
+  const weekKey = period.weekKey;
+  const sameDay = String(user.xp_day || '') === dayKey;
+  const sameWeek = String(user.xp_week || '') === weekKey;
+  const dailyXp = (sameDay ? (Number(user.daily_xp) || 0) : 0) + gained;
+  const weeklyXp = (sameWeek ? (Number(user.weekly_xp) || 0) : 0) + gained;
+
   db.prepare(`
-    UPDATE users SET xp = ?, level = ?, last_message_xp = ?
+    UPDATE users SET xp = ?, level = ?, last_message_xp = ?,
+      daily_xp = ?, weekly_xp = ?, xp_day = ?, xp_week = ?
     WHERE user_id = ? AND guild_id = ?
-  `).run(xp, level, Date.now(), userId, guildId);
+  `).run(xp, level, Date.now(), dailyXp, weeklyXp, dayKey, weekKey, userId, guildId);
 
   const updatedUser = getUser(userId, guildId);
   tursoSync.queueUserSync(updatedUser);
@@ -2063,6 +2113,52 @@ function getLeaderboard(guildId, limit = 10) {
     ORDER BY u.xp DESC, u.level DESC
     LIMIT ?
   `).all(guildId, limit * 4 + 50).filter(u => !hidden.has(String(u.user_id))).map(u => isUnlimitedGold(u.user_id) ? { ...u, coins: UNLIMITED_GOLD_VALUE } : u).slice(0, limit);
+}
+
+// 🏆 متصدرو اليوم حسب XP المكتسب خلال اليوم (بتوقيت السيرفر المحدد)
+function getDailyLeaderboard(guildId, limit = 10, tzOverride) {
+  const hidden = getHiddenUserIds('xp');
+  const tz = normalizeTimezone(tzOverride || _getGuildTimezone(guildId));
+  const period = getZonedPeriod(new Date(), tz);
+  return db.prepare(`
+    SELECT u.*, p.username, p.display_name, p.avatar, p.avatar_url
+    FROM users u
+    LEFT JOIN user_profiles p ON u.user_id = p.user_id
+    WHERE u.guild_id = ? AND COALESCE(u.xp_day, '') = ? AND COALESCE(u.daily_xp, 0) > 0
+    ORDER BY u.daily_xp DESC, u.level DESC
+    LIMIT ?
+  `).all(guildId, period.dayKey, limit * 4 + 50)
+    .filter(u => !hidden.has(String(u.user_id)))
+    .map(u => ({ ...u, period_xp: Number(u.daily_xp) || 0 }))
+    .slice(0, limit);
+}
+
+// 🏆 متصدرو الأسبوع حسب XP المكتسب خلال الأسبوع (الأحد - السبت بتوقيت السيرفر)
+function getWeeklyLeaderboard(guildId, limit = 10, tzOverride) {
+  const hidden = getHiddenUserIds('xp');
+  const tz = normalizeTimezone(tzOverride || _getGuildTimezone(guildId));
+  const period = getZonedPeriod(new Date(), tz);
+  return db.prepare(`
+    SELECT u.*, p.username, p.display_name, p.avatar, p.avatar_url
+    FROM users u
+    LEFT JOIN user_profiles p ON u.user_id = p.user_id
+    WHERE u.guild_id = ? AND COALESCE(u.xp_week, '') = ? AND COALESCE(u.weekly_xp, 0) > 0
+    ORDER BY u.weekly_xp DESC, u.level DESC
+    LIMIT ?
+  `).all(guildId, period.weekKey, limit * 4 + 50)
+    .filter(u => !hidden.has(String(u.user_id)))
+    .map(u => ({ ...u, period_xp: Number(u.weekly_xp) || 0 }))
+    .slice(0, limit);
+}
+
+// السيرفرات المفعّلة لجدولة نشر المتصدرين
+function getScheduledLeaderboardGuildIds() {
+  try {
+    return db.prepare(`
+      SELECT guild_id FROM guild_settings
+      WHERE COALESCE(lb_daily_enabled, 0) = 1 OR COALESCE(lb_weekly_enabled, 0) = 1
+    `).all().map(r => String(r.guild_id));
+  } catch (e) { return []; }
 }
 
 // قراءة الـ leaderboard مباشرة من Turso (للداشبورد على Render)
@@ -3650,6 +3746,9 @@ module.exports = {
   setWallpaper,
   getLeaderboard,
   getLeaderboardFromTurso,
+  getDailyLeaderboard,
+  getWeeklyLeaderboard,
+  getScheduledLeaderboardGuildIds,
   getCoinsLeaderboard,
   createReminder,
   getUserReminders,
@@ -4047,6 +4146,8 @@ module.exports = {
   setLastDaily,
   getCoinsLeaderboard,
   getLeaderboard,
+  getDailyLeaderboard,
+  getWeeklyLeaderboard,
   getUserRank: (userId, guildId) => {
     const user = getUser(userId, guildId);
     const level = user.level || 1;

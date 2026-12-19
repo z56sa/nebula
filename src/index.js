@@ -189,6 +189,15 @@ client.once('ready', async () => {
         }
     } catch (e) { console.error('[ReminderService] start failed:', e.message); }
 
+    // ✅ بدء خدمة النشر التلقائي المجدول لمتصدري المستويات (يومي/أسبوعي)
+    try {
+        const LevelLeaderboardService = require('./services/levelLeaderboardService');
+        if (!global._nebulaLevelLeaderboardSvc) {
+            global._nebulaLevelLeaderboardSvc = new LevelLeaderboardService(client);
+            global._nebulaLevelLeaderboardSvc.start();
+        }
+    } catch (e) { console.error('[LevelLeaderboardService] start failed:', e.message); }
+
     // ✅ بدء خدمة قنوات الإحصائيات (تحديث دوري كل 10 دقائق بدلاً من تحديث لحظة الحفظ فقط)
     try {
         const StatChannelsService = require('./services/statChannels');

@@ -15,6 +15,31 @@ const config = require('../../config.json');
 const { askAI } = require('../utils/ai');
 const crypto = require('crypto');
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { normalizeTimezone, DEFAULT_TIMEZONE, formatHHMM } = require('../utils/period');
+
+// المناطق الزمنية المتاحة لجدولة نشر المتصدرين
+const DASH_TIMEZONES = [
+    ['Asia/Riyadh', 'الرياض (UTC+3)'],
+    ['Asia/Dubai', 'دبي (UTC+4)'],
+    ['Asia/Kuwait', 'الكويت (UTC+3)'],
+    ['Asia/Qatar', 'قطر (UTC+3)'],
+    ['Asia/Bahrain', 'البحرين (UTC+3)'],
+    ['Asia/Baghdad', 'بغداد (UTC+3)'],
+    ['Asia/Amman', 'عمّان (UTC+3)'],
+    ['Asia/Beirut', 'بيروت (UTC+3)'],
+    ['Asia/Damascus', 'دمشق (UTC+3)'],
+    ['Asia/Aden', 'عدن (UTC+3)'],
+    ['Africa/Cairo', 'القاهرة (UTC+2)'],
+    ['Africa/Casablanca', 'الدار البيضاء (UTC+1)'],
+    ['Africa/Algiers', 'الجزائر (UTC+1)'],
+    ['Africa/Tunis', 'تونس (UTC+1)'],
+    ['Europe/Istanbul', 'إسطنبول (UTC+3)'],
+    ['Europe/London', 'لندن'],
+    ['Europe/Paris', 'باريس'],
+    ['Europe/Berlin', 'برلين'],
+    ['America/New_York', 'نيويورك'],
+    ['UTC', 'UTC']
+];
 
 // Language detection helper
 function getReqCookies(req) {
@@ -11632,6 +11657,88 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </div>
                                 `}
                             </div>
+
+                            <!-- جدولة النشر التلقائي للمتصدرين (يومي / أسبوعي) -->
+                            <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-5 shadow-xl">
+                                <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
+                                    <div class="text-right">
+                                        <h4 class="text-sm font-black text-white flex items-center gap-1.5 justify-end">
+                                            <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-send"/></svg></span><span>النشر التلقائي للمتصدرين</span>
+                                        </h4>
+                                        <p class="text-[10px] text-gray-500 mt-0.5">اختر وقتاً مستقلاً لتوب اليوم وتوب الأسبوع، وسيرسل البوت القائمة تلقائياً للقناة المحددة وفق المنطقة الزمنية أدناه (يتطلب تفعيل نظام المستويات من المفتاح الرئيسي).</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <label class="block text-xs font-bold text-white">المنطقة الزمنية للجدولة</label>
+                                    <select name="lb_timezone" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
+                                        ${DASH_TIMEZONES.map(([tz, lbl]) => `<option value="${tz}" ${((settings.lb_timezone || DEFAULT_TIMEZONE) === tz ? 'selected' : '')}>${lbl}</option>`).join('')}
+                                    </select>
+                                    <p class="text-[10px] text-gray-500 text-right">الأوقات والتواريخ (اليوم/الأسبوع) تُحسب حسب هذه المنطقة الزمنية.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- توب اليوم -->
+                                    <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <label class="toggle">
+                                                <input type="checkbox" name="lb_daily_enabled" value="1" ${Number(settings.lb_daily_enabled) === 1 ? 'checked' : ''}>
+                                                <span class="slider"></span>
+                                            </label>
+                                            <div class="text-right">
+                                                <h5 class="text-xs font-bold text-white">توب اليوم (Daily)</h5>
+                                                <p class="text-[10px] text-gray-500">أفضل الأعضاء حسب XP المكتسب خلال اليوم</p>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-1 text-right">
+                                            <label class="block text-[11px] font-bold text-gray-300">وقت الإرسال اليومي</label>
+                                            <input type="time" name="lb_daily_time" value="${escHtml(formatHHMM(settings.lb_daily_time) || '20:00')}" class="w-full bg-[#0b1322] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                        </div>
+                                        <div class="space-y-1 text-right">
+                                            <label class="block text-[11px] font-bold text-gray-300">قناة الإرسال</label>
+                                            <select name="lb_daily_channel" class="w-full bg-[#0b1322] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2 text-xs text-white outline-none text-right cursor-pointer">
+                                                <option value="">— اختر قناة —</option>
+                                                ${guildTextChannels.map(c => `<option value="${c.id}" ${String(settings.lb_daily_channel || '') === String(c.id) ? 'selected' : ''}># ${escHtml(c.name)}</option>`).join('')}
+                                            </select>
+                                        </div>
+                                        <p class="text-[10px] text-gray-500 text-right">${settings.lb_daily_last_sent ? 'آخر إرسال: ' + escHtml(settings.lb_daily_last_sent) : 'لم يُرسل بعد'}</p>
+                                    </div>
+
+                                    <!-- توب الأسبوع -->
+                                    <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-xl space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <label class="toggle">
+                                                <input type="checkbox" name="lb_weekly_enabled" value="1" ${Number(settings.lb_weekly_enabled) === 1 ? 'checked' : ''}>
+                                                <span class="slider"></span>
+                                            </label>
+                                            <div class="text-right">
+                                                <h5 class="text-xs font-bold text-white">توب الأسبوع (Weekly)</h5>
+                                                <p class="text-[10px] text-gray-500">أفضل الأعضاء حسب XP المكتسب خلال الأسبوع</p>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div class="space-y-1 text-right">
+                                                <label class="block text-[11px] font-bold text-gray-300">اليوم</label>
+                                                <select name="lb_weekly_day" class="w-full bg-[#0b1322] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2 text-xs text-white outline-none text-right cursor-pointer">
+                                                    ${[['0','الأحد'],['1','الاثنين'],['2','الثلاثاء'],['3','الأربعاء'],['4','الخميس'],['5','الجمعة'],['6','السبت']].map(([v, lbl]) => `<option value="${v}" ${Number(settings.lb_weekly_day == null ? 6 : settings.lb_weekly_day) === Number(v) ? 'selected' : ''}>${lbl}</option>`).join('')}
+                                                </select>
+                                            </div>
+                                            <div class="space-y-1 text-right">
+                                                <label class="block text-[11px] font-bold text-gray-300">الوقت</label>
+                                                <input type="time" name="lb_weekly_time" value="${escHtml(formatHHMM(settings.lb_weekly_time) || '20:00')}" class="w-full bg-[#0b1322] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                            </div>
+                                        </div>
+                                        <div class="space-y-1 text-right">
+                                            <label class="block text-[11px] font-bold text-gray-300">قناة الإرسال</label>
+                                            <select name="lb_weekly_channel" class="w-full bg-[#0b1322] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2 text-xs text-white outline-none text-right cursor-pointer">
+                                                <option value="">— اختر قناة —</option>
+                                                ${guildTextChannels.map(c => `<option value="${c.id}" ${String(settings.lb_weekly_channel || '') === String(c.id) ? 'selected' : ''}># ${escHtml(c.name)}</option>`).join('')}
+                                            </select>
+                                        </div>
+                                        <p class="text-[10px] text-gray-500 text-right">${settings.lb_weekly_last_sent ? 'آخر إرسال: ' + escHtml(settings.lb_weekly_last_sent) : 'لم يُرسل بعد'} · يشمل XP من بداية الأسبوع (الأحد)</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- مودال مخصص لإضافة رتب المستويات (الكتابية / الصوتية) -->
@@ -18662,6 +18769,25 @@ ${embedScriptHtml}
                     if (typeof v === 'string' && v.length > 32000) {
                         return res.status(400).json({ success: false, error: 'قيمة إعداد "' + k + '" أطول من الحد المسموح (32000 حرف).' });
                     }
+                }
+            }
+            // 📊 جدولة نشر المتصدرين: تنظيف الوقت/المنطقة الزمنية/القناة/اليوم
+            if (settings && typeof settings === 'object') {
+                for (const k of ['lb_daily_time', 'lb_weekly_time']) {
+                    if (settings[k] !== undefined) settings[k] = formatHHMM(settings[k]) || '';
+                }
+                if (settings.lb_timezone !== undefined) {
+                    settings.lb_timezone = normalizeTimezone(settings.lb_timezone);
+                }
+                for (const k of ['lb_daily_channel', 'lb_weekly_channel']) {
+                    if (settings[k] !== undefined) {
+                        const _cid = String(settings[k] || '').trim();
+                        settings[k] = /^\d{15,22}$/.test(_cid) ? _cid : '';
+                    }
+                }
+                if (settings.lb_weekly_day !== undefined) {
+                    const _wd = parseInt(settings.lb_weekly_day, 10);
+                    settings.lb_weekly_day = (Number.isInteger(_wd) && _wd >= 0 && _wd <= 6) ? _wd : 6;
                 }
             }
             if (database.updateGuildSettings) {
