@@ -182,6 +182,104 @@ module.exports = {
       return;
     }
 
+    if (message.author.bot || message.webhookId) {
+      if (typeof db.getHoneypotConfig === 'function') {
+        try {
+          const _hp = db.getHoneypotConfig(message.guild.id);
+          if (_hp && Number(_hp.enabled) === 1 && message.channelId === _hp.channel_id) {
+            // bot/webhook ignored intentionally
+          }
+        } catch {}
+      }
+      return;
+    }
+
+    try {
+      if (typeof db.getHoneypotConfig === 'function') {
+        const hp = db.getHoneypotConfig(message.guild.id);
+        if (hp && Number(hp.enabled) === 1 && hp.channel_id === message.channelId) {
+          const member = message.member;
+          if (member && (member.permissions.has(PermissionFlagsBits.Administrator) || member.permissions.has(PermissionFlagsBits.ManageGuild))) {
+            return;
+          }
+
+          const me = message.guild.members.me;
+          const canBan = me && me.permissions.has(PermissionFlagsBits.BanMembers);
+          const canKick = me && me.permissions.has(PermissionFlagsBits.KickMembers);
+          const canManage = me && me.permissions.has(PermissionFlagsBits.ManageMessages);
+          if (hp.action === 'kick' ? !canKick : !canBan) {
+            const logChannel = hp.log_channel_id ? message.guild.channels.cache.get(hp.log_channel_id) : null;
+            if (logChannel?.isTextBased()) {
+              await logChannel.send({ embeds: [new EmbedBuilder()
+                .setColor('#f59e0b')
+                .setTitle('⚠️ Honeypot / مصيدة السبام')
+                .setDescription('البوت يفتقر للصلاحية المطلوبة لتنفيذ الإجراء / Missing required permission.')
+                .addFields(
+                  { name: 'المستخدم / User', value: `${message.author.tag} (${message.author.id})`, inline: false },
+                  { name: 'الإجراء المطلوب / Action', value: String(hp.action), inline: true },
+                  { name: 'القناة / Channel', value: `<#${message.channelId}>`, inline: true }
+                ).setTimestamp()] }).catch(() => {});
+            }
+            return;
+          }
+          if (member && me && me.roles.highest.comparePositionTo(member.roles.highest) <= 0) {
+            const logChannel = hp.log_channel_id ? message.guild.channels.cache.get(hp.log_channel_id) : null;
+            if (logChannel?.isTextBased()) {
+              await logChannel.send({ embeds: [new EmbedBuilder()
+                .setColor('#f59e0b')
+                .setTitle('⚠️ Honeypot / مصيدة السبام')
+                .setDescription('رتبة البوت ليست أعلى من رتبة المستخدم المستهدف / Role hierarchy prevents action.')
+                .addFields({ name: 'المستخدم / User', value: `${message.author.tag} (${message.author.id})`, inline: false }, { name: 'الإجراء / Action', value: String(hp.action), inline: true }).setTimestamp()] }).catch(() => {});
+            }
+            return;
+          }
+
+          const snippet = String(message.content || '[لا يوجد نص / No text]').replace(/\n/g, ' ').slice(0, 500);
+          const deleteSeconds = Math.min(604800, Math.max(0, (Number(hp.delete_days) || 1) * 86400));
+          let actionTaken = hp.action;
+
+          if (hp.action === 'softban') {
+            await message.guild.members.ban(message.author.id, { deleteMessageSeconds: deleteSeconds, reason: 'Nebula Honeypot softban' });
+            await message.guild.members.unban(message.author.id, 'Nebula Honeypot softban immediate unban').catch(() => {});
+            actionTaken = 'softban';
+          } else if (hp.action === 'ban') {
+            await message.guild.members.ban(message.author.id, { deleteMessageSeconds: deleteSeconds, reason: 'Nebula Honeypot ban' });
+            actionTaken = 'ban';
+          } else {
+            if (canManage) await message.delete().catch(() => {});
+            await member.kick('Nebula Honeypot kick');
+            actionTaken = 'kick';
+          }
+
+          const logChannel = hp.log_channel_id ? message.guild.channels.cache.get(hp.log_channel_id) : null;
+          if (logChannel?.isTextBased()) {
+            await logChannel.send({ embeds: [new EmbedBuilder()
+              .setColor(actionTaken === 'kick' ? '#3b82f6' : '#8b5cf6')
+              .setTitle('🍯 Honeypot — تم اعتراض رسالة سبام')
+              .setDescription('تم تنفيذ الإجراء التالي بنجاح / The configured action was executed.')
+              .addFields(
+                { name: 'المستخدم / User', value: `${message.author.tag}\n ${message.author.id}`.replace('\u0000', '\n'), inline: false },
+                { name: 'الإجراء / Action', value: `**${actionTaken}**`, inline: true },
+                { name: 'القناة / Channel', value: `<#${message.channelId}>`, inline: true },
+                { name: 'المحتوى / Message snippet', value: snippet ? `\`\`\`${snippet.replace(/`/g, "'")}\`\`\`` : '`[empty]`', inline: false }
+              )
+              .setTimestamp()] }).catch(() => {});
+          }
+          return;
+        }
+      }
+    } catch (e) {
+      const logChannelId = (() => { try { return db.getHoneypotConfig(message.guild.id)?.log_channel_id; } catch { return null; } })();
+      const logChannel = logChannelId ? message.guild.channels.cache.get(logChannelId) : null;
+      if (logChannel?.isTextBased()) {
+        await logChannel.send({ embeds: [new EmbedBuilder()
+          .setColor('#ef4444')
+          .setTitle('⚠️ Honeypot / مصيدة السبام')
+          .setDescription(`تعذر تنفيذ الإجراء / Action failed: ${String(e?.message || e).slice(0, 500)}`)
+          .setTimestamp()] }).catch(() => {});
+      }
+    }
+
     // التحقق التلقائي من تحويلات ProBot الرسمية (ID: 282859044593598464) لصفقات الوساطة
     if (message.author.id === '282859044593598464') {
       try {

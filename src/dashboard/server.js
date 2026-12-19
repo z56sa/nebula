@@ -206,6 +206,61 @@ module.exports = function (app, client) {
 
     const requireGuildPermission = createGuildAuthMiddleware(client);
 
+    app.get('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, (req, res) => {
+        const { guildId } = req.params;
+        try {
+            const config = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
+            return res.json({ success: true, config: {
+                enabled: !!(config && Number(config.enabled) === 1),
+                channel_id: config?.channel_id || null,
+                log_channel_id: config?.log_channel_id || null,
+                action: config?.action || 'softban',
+                delete_days: config?.delete_days ?? 1,
+            } });
+        } catch (e) {
+            return res.status(500).json({ success: false, error: 'Failed to read Honeypot config' });
+        }
+    });
+
+    app.put('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
+        const { guildId } = req.params;
+        const guild = client.guilds.cache.get(guildId);
+        if (!guild) return res.status(404).json({ success: false, error: 'Guild not found' });
+
+        const enabled = !!req.body?.enabled;
+        const channelId = String(req.body?.channel_id || '').trim();
+        const logChannelId = String(req.body?.log_channel_id || '').trim();
+        const action = String(req.body?.action || 'softban').trim();
+        const deleteDays = Math.min(7, Math.max(0, Number(req.body?.delete_days) || 1));
+
+        if (enabled || channelId || logChannelId) {
+            if (!/^\d{15,22}$/.test(channelId) || !/^\d{15,22}$/.test(logChannelId)) {
+                return res.status(400).json({ success: false, error: 'Trap and log channels are required' });
+            }
+            if (channelId === logChannelId) {
+                return res.status(400).json({ success: false, error: 'Trap and log channels must be different' });
+            }
+            if (!guild.channels.cache.has(channelId) || !guild.channels.cache.has(logChannelId)) {
+                return res.status(400).json({ success: false, error: 'Selected channels must exist in this guild' });
+            }
+        }
+        if (!['softban', 'ban', 'kick'].includes(action)) {
+            return res.status(400).json({ success: false, error: 'Invalid action' });
+        }
+
+        const saved = database.setHoneypotConfig
+            ? database.setHoneypotConfig(guildId, { enabled, channel_id: channelId || null, log_channel_id: logChannelId || null, action, delete_days: deleteDays })
+            : null;
+        if (!saved) return res.status(500).json({ success: false, error: 'Failed to save Honeypot config' });
+        return res.json({ success: true, config: {
+            enabled: !!Number(saved.enabled),
+            channel_id: saved.channel_id || null,
+            log_channel_id: saved.log_channel_id || null,
+            action: saved.action,
+            delete_days: saved.delete_days,
+        } });
+    });
+
     // 🔒 (سد R9-2) توكن خروج مشتق من سر الجلسة (HMAC لمعرف المستخدم) — روابط خارجية ما تقدر تولّده.
     // ثابت لكل مستخدم حتى بعد تسجيل دخول جديد → ما يتعارض مع كاش صفحات الداشبورد (الرابط القديم يبقى سليم)
     const logoutTokenFor = (userId) => {
@@ -8948,6 +9003,21 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
 
+                        <!-- Honeypot Anti-Spam Trap -->
+                        <div id="honeypotModule" class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
+                            <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
+                                <label class="toggle" title="Enable / Disable Honeypot"><input id="hpEnabled" type="checkbox"><span class="slider"></span></label>
+                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام Honeypot</h4><p class="text-gray-400 text-xs mt-0.5">إجراء تلقائي عند إرسال رسالة في روم المصيدة / Automatic anti-spam trap</p></div>
+                            </div>
+                            <div class="bg-blue-950/30 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-100 leading-6">⚠️ لا تكتب في روم المصيدة أبداً، وابدأ بتفعيلها بعد التأكد أن رتبة البوت أعلى من أعضاء السيرفر.<br><span class="text-blue-300">Do not type in the trap channel. Keep the bot role above member roles.</span></div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div><label class="block text-xs font-bold text-gray-300 mb-2">روم المصيدة / Trap Channel</label>${renderChannelSelect('hpChannel', '')}</div>
+                                <div><label class="block text-xs font-bold text-gray-300 mb-2">روم السجل / Log Channel</label>${renderChannelSelect('hpLogChannel', '')}</div>
+                            </div>
+                            <div><label class="block text-xs font-bold text-gray-300 mb-2">الإجراء / Action</label><div id="hpActions" class="grid grid-cols-3 gap-2"><button type="button" data-action="softban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200">Softban — موصى به</button><button type="button" data-action="ban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Ban / حظر</button><button type="button" data-action="kick" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Kick / طرد</button></div></div>
+                            <div class="flex items-center justify-between gap-3"><div class="text-xs text-amber-300" id="hpUnsaved">No unsaved changes</div><button type="button" id="hpSave" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-blue-500 text-white text-xs font-black shadow-lg">حفظ الإعدادات / Save</button></div>
+                        </div>
+
                         <!-- 1. Banner Alert: البوت لا يملك صلاحيات حرجة الآن -->
                         <div class="bg-[#1c1016] border border-rose-900/50 p-4 rounded-2xl flex items-center justify-end shadow-lg">
                             <div class="flex items-center gap-2 text-rose-400 font-bold text-xs">
@@ -17631,7 +17701,80 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 // وظائف رفع وحذف الصور الموحدة بنمط Wicks لجميع الأقسام
                 // ✅ دوال الحفظ العالمية (تعمل في جميع الأقسام)
                 const _dashGuildId = window.location.pathname.split('/')[2];
-                async function saveProtectionSetting(key, value, el) {
+                let hpDirty = false;
+                let hpAction = 'softban';
+
+                async function initHoneypot() {
+                    if (!document.getElementById('honeypotModule')) return;
+                    const enabledEl = document.getElementById('hpEnabled');
+                    const channelEl = document.getElementById('hpChannel');
+                    const logEl = document.getElementById('hpLogChannel');
+                    const unsavedEl = document.getElementById('hpUnsaved');
+
+                    const markDirty = () => {
+                        hpDirty = true;
+                        if (unsavedEl) { unsavedEl.textContent = 'تغييرات غير محفوظة / Unsaved changes'; unsavedEl.className = 'text-xs text-amber-300'; }
+                    };
+
+                    enabledEl?.addEventListener('change', markDirty);
+                    channelEl?.addEventListener('change', markDirty);
+                    logEl?.addEventListener('change', markDirty);
+                    document.querySelectorAll('.hp-action').forEach(btn => btn.addEventListener('click', () => {
+                        hpAction = btn.dataset.action;
+                        document.querySelectorAll('.hp-action').forEach(b => {
+                            b.className = 'hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300';
+                        });
+                        btn.className = 'hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200';
+                        markDirty();
+                    }));
+
+                    try {
+                        const hpRes = await fetch('/api/guilds/' + _dashGuildId + '/honeypot');
+                        const hpData = await hpRes.json().catch(() => ({}));
+                        const cfg = hpData.config || {};
+                        if (enabledEl) enabledEl.checked = !!cfg.enabled;
+                        if (channelEl) channelEl.value = cfg.channel_id || '';
+                        if (logEl) logEl.value = cfg.log_channel_id || '';
+                        hpAction = cfg.action || 'softban';
+                        document.querySelectorAll('.hp-action').forEach(b => {
+                            b.className = b.dataset.action === hpAction
+                                ? 'hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200'
+                                : 'hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300';
+                        });
+                        hpDirty = false;
+                        if (unsavedEl) { unsavedEl.textContent = 'No unsaved changes'; unsavedEl.className = 'text-xs text-gray-500'; }
+                    } catch (e) { console.error('initHoneypot error', e); }
+                }
+
+                document.getElementById('hpSave')?.addEventListener('click', async () => {
+                    const unsavedEl = document.getElementById('hpUnsaved');
+                    try {
+                        const res = await fetch('/api/guilds/' + _dashGuildId + '/honeypot', {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                enabled: document.getElementById('hpEnabled')?.checked === true,
+                                channel_id: document.getElementById('hpChannel')?.value || null,
+                                log_channel_id: document.getElementById('hpLogChannel')?.value || null,
+                                action: hpAction,
+                                delete_days: 1
+                            })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save Honeypot');
+                        hpDirty = false;
+                        if (unsavedEl) { unsavedEl.textContent = 'تم الحفظ / Saved'; unsavedEl.className = 'text-xs text-emerald-400'; }
+                        showSaveStatus?.();
+                        setTimeout(() => { if (unsavedEl) unsavedEl.textContent = 'No unsaved changes'; }, 2500);
+                    } catch (e) {
+                        if (unsavedEl) { unsavedEl.textContent = 'فشل الحفظ / Save failed'; unsavedEl.className = 'text-xs text-rose-400'; }
+                        alert(e.message);
+                    }
+                });
+
+                initHoneypot();
+
+
                     if (typeof updateProtectionBadges === 'function') updateProtectionBadges();
                     try { if (typeof window.recomputeAllBadges === 'function') window.recomputeAllBadges(); } catch (e2) {}
                     try {

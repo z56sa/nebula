@@ -115,6 +115,16 @@ db.exec(`
     boost_embed_enabled INTEGER DEFAULT 0
   );
 
+  CREATE TABLE IF NOT EXISTS honeypot_config (
+    guild_id TEXT PRIMARY KEY,
+    enabled INTEGER DEFAULT 0,
+    channel_id TEXT,
+    log_channel_id TEXT,
+    action TEXT DEFAULT 'softban' CHECK(action IN ('softban','ban','kick')),
+    delete_days INTEGER DEFAULT 1,
+    updated_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+
   CREATE TABLE IF NOT EXISTS users (
     user_id TEXT NOT NULL,
     guild_id TEXT NOT NULL,
@@ -3736,7 +3746,38 @@ function trackCommandUse(commandName) {
   } catch (e) {}
 }
 
+function getHoneypotConfig(guildId) {
+  try {
+    const row = db.prepare('SELECT * FROM honeypot_config WHERE guild_id = ?').get(String(guildId));
+    if (row) return row;
+    return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1 };
+  } catch (e) { return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1 }; }
+}
+
+function setHoneypotConfig(guildId, config) {
+  const guildIdStr = String(guildId);
+  const enabled = config.enabled ? 1 : 0;
+  const channelId = config.channel_id ? String(config.channel_id) : null;
+  const logChannelId = config.log_channel_id ? String(config.log_channel_id) : null;
+  const action = ['softban', 'ban', 'kick'].includes(config.action) ? config.action : 'softban';
+  const deleteDays = Math.min(7, Math.max(0, Number(config.delete_days) || 1));
+  try {
+    db.prepare(`INSERT INTO honeypot_config (guild_id, enabled, channel_id, log_channel_id, action, delete_days, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, strftime('%s','now'))
+      ON CONFLICT(guild_id) DO UPDATE SET
+        enabled = excluded.enabled,
+        channel_id = excluded.channel_id,
+        log_channel_id = excluded.log_channel_id,
+        action = excluded.action,
+        delete_days = excluded.delete_days,
+        updated_at = excluded.updated_at`).run(guildIdStr, enabled, channelId, logChannelId, action, deleteDays);
+    return getHoneypotConfig(guildIdStr);
+  } catch (e) { return null; }
+}
+
 module.exports = {
+  getHoneypotConfig,
+  setHoneypotConfig,
   db,
   getGuildSettings,
   setGuildSetting,
