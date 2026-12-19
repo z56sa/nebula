@@ -1,14 +1,15 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('lockdown')
-    .setDescription('وضع الطوارئ: قفل أو فتح جميع الرومات العامة')
+    .setDescription(__tr('وضع الطوارئ: قفل أو فتح جميع الرومات العامة'))
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addStringOption(opt =>
-      opt.setName('mode').setDescription('تفعيل أو إيقاف').setRequired(true)
-        .addChoices({ name: 'قفل (On)', value: 'on' }, { name: 'فتح (Off)', value: 'off' })
+      opt.setName('mode').setDescription(__tr('تفعيل أو إيقاف')).setRequired(true)
+        .addChoices({ name: __tr('قفل (On)'), value: 'on' }, { name: __tr('فتح (Off)'), value: 'off' })
     ),
 
   async execute(interaction) {
@@ -29,8 +30,8 @@ module.exports = {
 
     return interaction.editReply({
       content: lock
-        ? `${E.warn} تم تفعيل **وضع الطوارئ (Lockdown)** وقفل **${count}** روم عام.`
-        : `${E.success} تم إيقاف **وضع الطوارئ** وفتح **${count}** روم عام.`
+        ? __tr("{0} تم تفعيل **وضع الطوارئ (Lockdown)** وقفل **{1}** روم عام.", { 0: (E.warn), 1: (count) })
+        : __tr("{0} تم إيقاف **وضع الطوارئ** وفتح **{1}** روم عام.", { 0: (E.success), 1: (count) })
     });
   }
 };

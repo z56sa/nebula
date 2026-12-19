@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
@@ -23,14 +24,14 @@ function isSafeWallpaperUrl(raw) {
 
 module.exports = {
   name: 'setwallpaper',
-  description: 'تعيين خلفية مخصصة لبطاقة البروفايل والهوية من رابط مباشر',
+  description: __tr('تعيين خلفية مخصصة لبطاقة البروفايل والهوية من رابط مباشر'),
   aliases: ['setbg', 'خلفية', 'تعيين_خلفية'],
   data: new SlashCommandBuilder()
     .setName('setwallpaper')
-    .setDescription('تعيين خلفية مخصصة لبطاقة البروفايل')
+    .setDescription(__tr('تعيين خلفية مخصصة لبطاقة البروفايل'))
     .addStringOption(opt =>
       opt.setName('url')
-        .setDescription('رابط الصورة المباشر (https://...)')
+        .setDescription(__tr('رابط الصورة المباشر (https://...)'))
         .setRequired(true)
     ),
 

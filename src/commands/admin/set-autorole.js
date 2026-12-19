@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-autorole',
-  description: 'تعيين رتبة تلقائية يتم إعطاؤها للأعضاء الجدد فور دخولهم',
+  description: __tr('تعيين رتبة تلقائية يتم إعطاؤها للأعضاء الجدد فور دخولهم'),
   aliases: ['اوتورول', 'رتبة_تلقائية'],
   data: new SlashCommandBuilder()
     .setName('set-autorole')

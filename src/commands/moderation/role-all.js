@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const config = require('../../config.json');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'role-all',
-  description: 'إعطاء رتبة محددة لجميع أعضاء السيرفر أو البوتات أو البشر',
+  description: __tr('إعطاء رتبة محددة لجميع أعضاء السيرفر أو البوتات أو البشر'),
   aliases: ['رول-الكل', 'roleall'],
   data: new SlashCommandBuilder()
     .setName('role-all')
@@ -89,7 +90,7 @@ module.exports = {
       role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
     if (!_raOwner && (_raDanger || role.position >= _raTop)) {
       return interaction.reply({ content: _raDanger
-        ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.'
+        ? E.ban + E.ban + __tr(' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.')
         : t(lang, 'moderation.role_all.higher', { role: role.id }), flags: 64 });
     }
 
@@ -209,7 +210,7 @@ module.exports = {
       role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
     if (!_praOwner && (_praDanger || role.position >= _praTop)) {
       return message.reply(_praDanger
-        ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.'
+        ? E.ban + E.ban + __tr(' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن تطبيقها جماعياً إلا بواسطة مالك السيرفر.')
         : t(lang, 'moderation.role_all.prefix_higher', { role: role.id }));
     }
 

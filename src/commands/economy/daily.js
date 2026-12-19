@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const db = require('../../database');
@@ -6,11 +7,11 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'daily',
-  description: 'احصل على مكافأتك اليومية مع نظام الـ Streak',
+  description: __tr('احصل على مكافأتك اليومية مع نظام الـ Streak'),
   aliases: ['يومي', 'كريدت'],
   data: new SlashCommandBuilder()
     .setName('daily')
-    .setDescription('احصل على مكافأتك اليومية'),
+    .setDescription(__tr('احصل على مكافأتك اليومية')),
 
   async execute(interaction) {
     await interaction.deferReply();

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
@@ -23,17 +24,17 @@ function savePerms(data) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('permissions')
-        .setDescription('التحكم الدقيق بصلاحيات الأوامر لكل رتبة')
+        .setDescription(__tr('التحكم الدقيق بصلاحيات الأوامر لكل رتبة'))
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addSubcommand(sub =>
             sub.setName('allow')
-                .setDescription('السماح لرتبة باستخدام أمر معين')
+                .setDescription(__tr('السماح لرتبة باستخدام أمر معين'))
                 .addStringOption(opt => opt.setName('command').setDescription('اسم الأمر').setRequired(true))
                 .addRoleOption(opt => opt.setName('role').setDescription('الرتبة').setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('deny')
-                .setDescription('منع رتبة من استخدام أمر معين')
+                .setDescription(__tr('منع رتبة من استخدام أمر معين'))
                 .addStringOption(opt => opt.setName('command').setDescription('اسم الأمر').setRequired(true))
                 .addRoleOption(opt => opt.setName('role').setDescription('الرتبة').setRequired(true))
         ),
@@ -64,7 +65,7 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor(sub === 'allow' ? 0x10b981 : 0xef4444)
-            .setTitle(E.lock + E.lock + ' تم تحديث صلاحيات الأمر')
+            .setTitle(E.lock + E.lock + __tr(' تم تحديث صلاحيات الأمر'))
             .setDescription(`الأمر: \`/${command}\`\nالرتبة: <@&${role.id}>\nالحالة: **${sub === 'allow' ? 'مسموح ' + E.success + E.success : 'ممنوع ' + E.error + E.error}**`)
             .setTimestamp();
 

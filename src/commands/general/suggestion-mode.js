@@ -1,12 +1,13 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'suggestion-mode',
-  description: 'تحديد نمط الاقتراحات',
+  description: __tr('تحديد نمط الاقتراحات'),
   aliases: ['نمط-الاقتراحات'],
-  
+
 
   async execute(interaction) {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {

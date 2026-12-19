@@ -1,14 +1,15 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'come',
-  description: 'ارسال رسالة في الخاص لشخص للقدوم للروم الحالي',
+  description: __tr('ارسال رسالة في الخاص لشخص للقدوم للروم الحالي'),
   aliases: ['تعال'],
   data: new SlashCommandBuilder()
     .setName('come')
-    .setDescription('طلب قدوم عضو للروم الحالي')
+    .setDescription(__tr('طلب قدوم عضو للروم الحالي'))
     .addUserOption(opt => opt.setName('user').setDescription('العضو').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.MoveMembers),
 

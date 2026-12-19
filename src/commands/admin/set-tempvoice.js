@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-tempvoice',
-  description: 'تعيين روم إنشاء الرومات الصوتية المؤقتة (Join to Create)',
+  description: __tr('تعيين روم إنشاء الرومات الصوتية المؤقتة (Join to Create)'),
   aliases: ['رومات_مؤقتة'],
   data: new SlashCommandBuilder()
     .setName('set-tempvoice')

@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-jail',
-  description: 'إعداد وتحديد رتبة وروم السجن (Jail Setup)',
+  description: __tr('إعداد وتحديد رتبة وروم السجن (Jail Setup)'),
   aliases: ['ضبط_السجن', 'اعداد_السجن'],
   data: new SlashCommandBuilder()
     .setName('set-jail')

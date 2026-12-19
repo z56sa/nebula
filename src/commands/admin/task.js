@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'task',
-  description: 'نظام إدارة مهام الطاقم الإداري وتوزيع النقاط (Staff Tasks)',
+  description: __tr('نظام إدارة مهام الطاقم الإداري وتوزيع النقاط (Staff Tasks)'),
   aliases: ['مهام', 'مهمة', 'tasks'],
   data: new SlashCommandBuilder()
     .setName('task')
@@ -125,7 +126,7 @@ module.exports = {
         callerPerms.has(PermissionFlagsBits.Administrator)
       );
       if (!isStaffing) {
-        return interaction.reply({ content: E.lock + E.lock + ' إنجاز المهام متاح للإدارة فقط (Moderate Members أو أعلى).', flags: 64 });
+        return interaction.reply({ content: E.lock + E.lock + __tr(' إنجاز المهام متاح للإدارة فقط (Moderate Members أو أعلى).'), flags: 64 });
       }
       const taskId = interaction.options.getInteger('id');
       const result = db.completeStaffTask(taskId, guildId, interaction.user.id);

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 // بيانات وأسئلة الألعاب المصغرة (بدون اعتماد على Discord أو قاعدة البيانات)
 // تُستخدم من src/utils/minigames.js ومن اختبارات المنطق.
 const GAME_DICT = require('../lang/dict-games');
@@ -40,63 +41,63 @@ function normalizeEmoji(text) {
 const MINIGAME_TYPES = [
   {
     value: 'fast-type',
-    label: 'اكتب النص بسرعة',
+    get label() { return __tr('اكتب النص بسرعة'); },
     emoji: '⌨️',
-    description: 'اكتب النص المعروض أسرع من الجميع',
+    get description() { return __tr('اكتب النص المعروض أسرع من الجميع'); },
     defaultReward: 85,
     timeMs: 30000,
     aliases: ['fasttype', 'fast_type', 'اكتب-بسرعة', 'سرعة-الكتابة']
   },
   {
     value: 'split-text',
-    label: 'تقسيم النص',
+    get label() { return __tr('تقسيم النص'); },
     emoji: '✂️',
-    description: 'قم بتقسيم الكلمة أو العبارة المعطاة إلى أحرف',
+    get description() { return __tr('قم بتقسيم الكلمة أو العبارة المعطاة إلى أحرف'); },
     defaultReward: 60,
     timeMs: 25000,
     aliases: ['splittext', 'split_text', 'تقسيم', 'تقسيم-النص']
   },
   {
     value: 'merge-text',
-    label: 'دمج النص',
+    get label() { return __tr('دمج النص'); },
     emoji: '🧩',
-    description: 'ادمج الأحرف المتفرقة لإعادة تكوين الكلمات الأصلية',
+    get description() { return __tr('ادمج الأحرف المتفرقة لإعادة تكوين الكلمات الأصلية'); },
     defaultReward: 60,
     timeMs: 25000,
     aliases: ['mergetext', 'merge_text', 'دمج', 'دمج-النص']
   },
   {
     value: 'guess-flag',
-    label: 'خمن العلم',
+    get label() { return __tr('خمن العلم'); },
     emoji: '🚩',
-    description: 'خمن الدولة من خلال العلم المعروض',
+    get description() { return __tr('خمن الدولة من خلال العلم المعروض'); },
     defaultReward: 60,
     timeMs: 25000,
     aliases: ['guessflag', 'guess_flag', 'اعلام', 'خمن-العلم', 'العلم']
   },
   {
     value: 'fast-click',
-    label: 'الضغط السريع',
+    get label() { return __tr('الضغط السريع'); },
     emoji: '🖱️',
-    description: 'اضغط على الزر المميز قبل أي شخص آخر',
+    get description() { return __tr('اضغط على الزر المميز قبل أي شخص آخر'); },
     defaultReward: 60,
     timeMs: 20000,
     aliases: ['fastclick', 'fast_click', 'ضغط-سريع', 'الضغط-السريع']
   },
   {
     value: 'sort-numbers',
-    label: 'ترتيب الأرقام',
+    get label() { return __tr('ترتيب الأرقام'); },
     emoji: '🔢',
-    description: 'رتب الأرقام العشوائية من الأصغر إلى الأكبر بأسرع وقت ممكن',
+    get description() { return __tr('رتب الأرقام العشوائية من الأصغر إلى الأكبر بأسرع وقت ممكن'); },
     defaultReward: 65,
     timeMs: 25000,
     aliases: ['sortnumbers', 'sort_numbers', 'ترتيب-ارقام', 'ترتيب-الأرقام']
   },
   {
     value: 'find-emoji',
-    label: 'ابحث عن الإيموجي',
+    get label() { return __tr('ابحث عن الإيموجي'); },
     emoji: '😀',
-    description: 'ستصلك صورة إيموجي، وأول لاعب يرسل نفس الإيموجي تماماً يفوز',
+    get description() { return __tr('ستصلك صورة إيموجي، وأول لاعب يرسل نفس الإيموجي تماماً يفوز'); },
     defaultReward: 55,
     timeMs: 20000,
     aliases: ['findemoji', 'find_emoji', 'ايموجي', 'ابحث-عن-الايموجي']

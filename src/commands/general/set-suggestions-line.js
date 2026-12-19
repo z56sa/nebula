@@ -1,12 +1,13 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-suggestions-line',
-  description: 'تحديد خط لروم الاقتراحات',
+  description: __tr('تحديد خط لروم الاقتراحات'),
   aliases: ['خط-الاقتراحات'],
-  
+
 
   async execute(interaction) {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-verification',
-  description: 'إعداد ونشر نظام وبانر التحقق التفاعلي من الأعضاء (Verification System)',
+  description: __tr('إعداد ونشر نظام وبانر التحقق التفاعلي من الأعضاء (Verification System)'),
   aliases: ['تحقق', 'توثيق', 'verification', 'verify-setup'],
   data: new SlashCommandBuilder()
     .setName('set-verification')

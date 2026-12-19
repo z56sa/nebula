@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 // ========================================================
 // FILE: src/commands/tickets/ticket.js
@@ -11,7 +12,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'ticket',
-  description: 'إدارة التذكرة الحالية (إغلاق، استلام، نقل، سجل، إضافة/إزالة عضو)',
+  description: __tr('إدارة التذكرة الحالية (إغلاق، استلام، نقل، سجل، إضافة/إزالة عضو)'),
   aliases: ['تذكرة', 'تكت'],
   data: new SlashCommandBuilder()
     .setName('ticket')
@@ -286,7 +287,7 @@ module.exports = {
     try { rows = db.getTicketStaffReport(interaction.guild.id, days * 24 * 60 * 60); } catch (e) { rows = []; }
     if (staffFilter) rows = rows.filter(r => String(r.staffId) === String(staffFilter.id));
     if (!rows.length) {
-      return interaction.editReply({ content: '📊 لا توجد بيانات أداء مسجلة خلال هذه الفترة.' });
+      return interaction.editReply({ content: __tr('📊 لا توجد بيانات أداء مسجلة خلال هذه الفترة.') });
     }
     const lines = rows.slice(0, 25).map((r, i) => {
       const avg = r.ratings > 0 ? `${r.avgRating.toFixed(1)}/5 ⭐ (${r.ratings} تقييم)` : 'بدون تقييمات';
@@ -294,11 +295,11 @@ module.exports = {
     }).join('\n');
     const embed = new EmbedBuilder()
       .setColor('#9333ea')
-      .setTitle('📊 تقرير أداء طاقم الدعم')
+      .setTitle(__tr('📊 تقرير أداء طاقم الدعم'))
       .setDescription(lines)
       .addFields(
-        { name: '📅 الفترة', value: `آخر ${days} يوم`, inline: true },
-        { name: '👥 عدد الموظفين', value: String(rows.length), inline: true }
+        { name: __tr('📅 الفترة'), value: __tr("آخر {0} يوم", { 0: (days) }), inline: true },
+        { name: __tr('👥 عدد الموظفين'), value: String(rows.length), inline: true }
       )
       .setTimestamp();
     return interaction.editReply({ embeds: [embed] });
@@ -327,17 +328,17 @@ module.exports = {
         } catch (e) {}
       }
       if (!archive && !transcript) {
-        return interaction.editReply({ content: '❌ لم يتم العثور على أرشيف أو سجل لهذه التذكرة.' });
+        return interaction.editReply({ content: __tr('❌ لم يتم العثور على أرشيف أو سجل لهذه التذكرة.') });
       }
       const embed = new EmbedBuilder()
         .setColor('#9333ea')
-        .setTitle('🗂️ أرشيف التذكرة')
+        .setTitle(__tr('🗂️ أرشيف التذكرة'))
         .addFields(
           { name: '🆔 رقم الأرشيف', value: String(archive?.id || '—'), inline: true },
           { name: '📁 القناة', value: `\`${archive?.channel_name || archive?.channel_id || ticketRef}\``, inline: true },
-          { name: '👤 صاحب التذكرة', value: archive?.user_id ? `<@${archive.user_id}>` : '—', inline: true },
-          { name: '🛠️ أغلقها', value: archive?.closed_by ? `<@${archive.closed_by}>` : '—', inline: true },
-          { name: '📅 أغلق بتاريخ', value: archive?.closed_at ? `<t:${Number(archive.closed_at)}:F>` : '—', inline: true },
+          { name: __tr('👤 صاحب التذكرة'), value: archive?.user_id ? `<@${archive.user_id}>` : '—', inline: true },
+          { name: __tr('🛠️ أغلقها'), value: archive?.closed_by ? `<@${archive.closed_by}>` : '—', inline: true },
+          { name: __tr('📅 أغلق بتاريخ'), value: archive?.closed_at ? `<t:${Number(archive.closed_at)}:F>` : '—', inline: true },
           { name: '📝 السبب', value: String(archive?.reason || '—').slice(0, 1024), inline: false }
         )
         .setTimestamp();
@@ -354,16 +355,16 @@ module.exports = {
     if (!archives.length) {
       let transcripts = [];
       try { transcripts = db.getGuildTranscripts ? db.getGuildTranscripts(gid, limit) : []; } catch (e) {}
-      if (!transcripts.length) return interaction.editReply({ content: '🗂️ لا يوجد أرشيف تذاكر محفوظ بعد.' });
+      if (!transcripts.length) return interaction.editReply({ content: __tr('🗂️ لا يوجد أرشيف تذاكر محفوظ بعد.') });
       const lines = transcripts.map(t => `• \`${t.channel_id}\` — <@${t.user_id}> — <t:${Number(t.created_at)}:R>`).join('\n');
-      return interaction.editReply({ embeds: [new EmbedBuilder().setColor('#9333ea').setTitle('🗂️ سجلات التذاكر (HTML)').setDescription(lines.slice(0, 4000)).setFooter({ text: 'استخدم /ticket archive ticket:<channel_id> لتحميل النسخة HTML' })] });
+      return interaction.editReply({ embeds: [new EmbedBuilder().setColor('#9333ea').setTitle(__tr('🗂️ سجلات التذاكر (HTML)')).setDescription(lines.slice(0, 4000)).setFooter({ text: __tr('استخدم /ticket archive ticket:<channel_id> لتحميل النسخة HTML') })] });
     }
     const lines = archives.map(a => `• **#${a.id}** \`${a.channel_name || a.channel_id}\` — <@${a.user_id}> — أغلقها ${a.closed_by ? `<@${a.closed_by}>` : '—'} — <t:${Number(a.closed_at || a.created_at_ts)}:R>`).join('\n');
     const embed = new EmbedBuilder()
       .setColor('#9333ea')
-      .setTitle('🗂️ أرشيف التذاكر المغلقة')
+      .setTitle(__tr('🗂️ أرشيف التذاكر المغلقة'))
       .setDescription(lines.slice(0, 4000))
-      .setFooter({ text: `آخر ${archives.length} تذكرة — استخدم /ticket archive ticket:<id> لتحميل HTML` })
+      .setFooter({ text: __tr("آخر {0} تذكرة — استخدم /ticket archive ticket:<id> لتحميل HTML", { 0: (archives.length) }) })
       .setTimestamp();
     return interaction.editReply({ embeds: [embed] });
   },
@@ -399,7 +400,7 @@ module.exports = {
     let open = [];
     try { open = (db.getGuildTickets(gid, 100) || []).filter(t => t.status === 'open'); } catch (e) { open = []; }
     if (!open.length) {
-      return interaction.reply({ content: `✅ لا توجد تذاكر مفتوحة حالياً. (حد SLA: ${slaHours} ساعة)`, flags: 64 });
+      return interaction.reply({ content: __tr("✅ لا توجد تذاكر مفتوحة حالياً. (حد SLA: {0} ساعة)", { 0: (slaHours) }), flags: 64 });
     }
     const now = Math.floor(Date.now() / 1000);
     const lines = open.slice(0, 25).map(t => {
@@ -410,9 +411,9 @@ module.exports = {
     }).join('\n');
     const embed = new EmbedBuilder()
       .setColor('#f59e0b')
-      .setTitle('⏱️ حالة SLA للتذاكر المفتوحة')
+      .setTitle(__tr('⏱️ حالة SLA للتذاكر المفتوحة'))
       .setDescription(lines.slice(0, 4000))
-      .setFooter({ text: `حد الاستجابة ${slaHours} ساعة • حد الاستلام ${claimHours} ساعة` })
+      .setFooter({ text: __tr("حد الاستجابة {0} ساعة • حد الاستلام {1} ساعة", { 0: (slaHours), 1: (claimHours) }) })
       .setTimestamp();
     return interaction.reply({ embeds: [embed], flags: 64 });
   },

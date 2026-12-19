@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const E = require('./emojis');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const fs = require('fs');
@@ -643,9 +644,9 @@ const canvasUtil = {
     const rankText = rankData.rank ? `#${numFmt.format(rankData.rank)}` : '—';
 
     const cols = [
-      { x: tx,       label: 'الترتيب', val: rankText,                    color: '#f4eefa', maxW: 160 },
-      { x: tx + 180, label: 'السمعة',  val: numFmt.format(repAmount),    color: '#f4eefa', maxW: 160 },
-      { x: tx + 360, label: 'الرصيد',  val: coinText,                    color: '#eba066', maxW: rightEdge - (tx + 360) }
+      { x: tx,       label: __tr('الترتيب'), val: rankText,                    color: '#f4eefa', maxW: 160 },
+      { x: tx + 180, label: __tr('السمعة'),  val: numFmt.format(repAmount),    color: '#f4eefa', maxW: 160 },
+      { x: tx + 360, label: __tr('الرصيد'),  val: coinText,                    color: '#eba066', maxW: rightEdge - (tx + 360) }
     ];
     cols.forEach(c => {
       ctx.textAlign = 'left';

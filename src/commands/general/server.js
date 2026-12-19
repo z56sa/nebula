@@ -1,14 +1,15 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'server',
-  description: 'عرض معلومات السيرفر وإحصائياته',
+  description: __tr('عرض معلومات السيرفر وإحصائياته'),
   aliases: ['serverinfo', 'سيرفر'],
   data: new SlashCommandBuilder()
     .setName('server')
-    .setDescription('عرض معلومات السيرفر وإحصائياته'),
+    .setDescription(__tr('عرض معلومات السيرفر وإحصائياته')),
 
   async execute(interaction) {
     const embed = await this.buildEmbed(interaction.guild);

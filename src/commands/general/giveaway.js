@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const ms = require('ms');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'giveaway',
-  description: 'إنشاء وإدارة سحوبات القيف أواي المتقدمة (Giveaways Pro)',
+  description: __tr('إنشاء وإدارة سحوبات القيف أواي المتقدمة (Giveaways Pro)'),
   aliases: ['قيف_اواي', 'سحب', 'giveaways'],
   data: new SlashCommandBuilder()
     .setName('giveaway')
@@ -176,7 +177,7 @@ module.exports = {
       const limit = interaction.options.getInteger('limit') || 20;
       const rows = db.getGuildGiveawayWinners ? db.getGuildGiveawayWinners(gid, limit) : [];
       if (!rows.length) {
-        return interaction.reply({ content: '📜 لا يوجد سجل فائزين محفوظ بعد.', flags: 64 });
+        return interaction.reply({ content: __tr('📜 لا يوجد سجل فائزين محفوظ بعد.'), flags: 64 });
       }
       const lines = rows.map(r => {
         const type = r.entry_type === 'reroll' ? '🔄 إعادة سحب' : '🏆 فائز';
@@ -185,9 +186,9 @@ module.exports = {
       }).join('\n');
       const embed = new EmbedBuilder()
         .setColor('#5865F2')
-        .setTitle('📜 سجل فائزي السحوبات')
+        .setTitle(__tr('📜 سجل فائزي السحوبات'))
         .setDescription(lines.slice(0, 4000))
-        .setFooter({ text: `آخر ${rows.length} نتيجة محفوظة بشكل دائم` })
+        .setFooter({ text: __tr("آخر {0} نتيجة محفوظة بشكل دائم", { 0: (rows.length) }) })
         .setTimestamp();
       return interaction.reply({ embeds: [embed], flags: 64 });
     }

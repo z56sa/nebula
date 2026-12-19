@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../utils/textI18n');
 /**
  * مفاتيح المرور (WebAuthn/Passkeys) للداشبورد — تنفيذ خادمي يدوي بلا تبعيات.
  * دعم: attestation بنمط none وpacked-self، ومفاتيح EC2 (ES256/384/512) وRSA (RS256).
@@ -165,7 +166,7 @@ function _checkClientData(clientDataRaw, expectedType, expectedChallengeB64, rpI
 
 function _checkRpIdHash(authDataParsed, rpId) {
   const expected = crypto.createHash('sha256').update(String(rpId)).digest();
-  if (!expected.equals(authDataParsed.rpIdHash)) throw new Error('rpIdHash غير متطابق');
+  if (!expected.equals(authDataParsed.rpIdHash)) throw new Error(__tr('rpIdHash غير متطابق'));
 }
 
 function verifyRegistration({ attestationObjectB64, clientDataJSONB64, expectedChallengeB64, rpId }) {
@@ -200,7 +201,7 @@ function verifyRegistration({ attestationObjectB64, clientDataJSONB64, expectedC
     if (!stmt.x5c && stmt.sig) {
       // packed self-attestation: تحقق التوقيع بمفتاح الاعتماد نفسه
       const signed = Buffer.concat([authData, crypto.createHash('sha256').update(clientDataRaw).digest()]);
-      if (!verifyWithJwk(publicKey, signed, Buffer.from(stmt.sig))) throw new Error('توقيع packed غير صحيح');
+      if (!verifyWithJwk(publicKey, signed, Buffer.from(stmt.sig))) throw new Error(__tr('توقيع packed غير صحيح'));
     }
     // مع x5c: سلسلة الشهادات لا تُتحقق (التسجيل مربوط بجلسة موثقة أصلاً — إثبات الحيازة يتم بالتوقيع لاحقاً)
   } else if (fmt !== 'none') {
@@ -222,7 +223,7 @@ function verifyAssertion({ authenticatorDataB64, clientDataJSONB64, signatureB64
   if (!(parsed.flags & 0x01)) throw new Error('علم UP مفقود');
   const signed = Buffer.concat([authData, crypto.createHash('sha256').update(clientDataRaw).digest()]);
   const signature = b64urlDecode(signatureB64);
-  if (!verifyWithJwk(storedPublicKey, signed, signature)) throw new Error('توقيع المفتاح غير صحيح');
+  if (!verifyWithJwk(storedPublicKey, signed, signature)) throw new Error(__tr('توقيع المفتاح غير صحيح'));
   const prev = Number(storedCounter || 0);
   if ((parsed.signCount !== 0 || prev !== 0) && parsed.signCount <= prev) {
     throw new Error('signCount لم يتقدم (احتمال كلون)');

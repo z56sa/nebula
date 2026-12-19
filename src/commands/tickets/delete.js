@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'delete',
-  description: 'حذف التذكرة بشكل نهائي',
+  description: __tr('حذف التذكرة بشكل نهائي'),
   aliases: ['حذف-تذكرة'],
   data: new SlashCommandBuilder()
     .setName('delete')

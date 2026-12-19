@@ -65,6 +65,7 @@ const PARTS = [
   '../lang/dict-events',
   '../lang/dict-games',
   '../lang/dict-i18n-core', // core keys translated for the remaining locales
+  '../lang/dict-i18n-extra', // supplemental keys for every locale (post-release additions)
 ];
 
 const dict = {};
@@ -85,13 +86,40 @@ for (const code of SUPPORTED) {
 dict.en = dict.EN;
 dict.ar = dict.AR;
 
+const _guildLangCache = new Map();
+const GUILD_LANG_TTL = 30000;
+
+function invalidateGuildLang(guildId) {
+  try { _guildLangCache.delete(String(guildId)); } catch (e) {}
+}
+
 function getGuildLang(guildId) {
   try {
     if (!guildId) return 'EN';
     if (!db.getGuildSettings) return 'EN';
-    const settings = db.getGuildSettings(guildId);
-    const raw = settings && settings.bot_language ? settings.bot_language : 'EN';
-    return normalizeLang(raw);
+    const key = String(guildId);
+    const cached = _guildLangCache.get(key);
+    if (cached && cached.expires > Date.now()) return cached.lang;
+    const settings = db.getGuildSettings(guildId) || {};
+    let lang;
+    // اختيار يدوي صريح من أمر اللغة أو لوحة التحكم
+    if (Number(settings.bot_language_manual) === 1 && settings.bot_language) {
+      lang = normalizeLang(settings.bot_language);
+    } else {
+      // وضع تلقائي: اتباع لغة السيرفر الأساسية في ديسكورد (إن وُجدت)
+      try {
+        const cli = global._nebulaClient;
+        const guild = cli && cli.guilds && cli.guilds.cache ? cli.guilds.cache.get(key) : null;
+        if (guild && guild.preferredLocale) lang = normalizeLang(guild.preferredLocale);
+      } catch { /* ignore */ }
+      if (!lang) {
+        const raw = settings && settings.bot_language ? settings.bot_language : 'EN';
+        lang = normalizeLang(raw);
+      }
+    }
+    if (_guildLangCache.size > 5000) _guildLangCache.clear();
+    _guildLangCache.set(key, { lang, expires: Date.now() + GUILD_LANG_TTL });
+    return lang;
   } catch {
     return 'EN';
   }
@@ -120,4 +148,4 @@ function t(langOrGuildId, key, vars) {
   return text;
 }
 
-module.exports = { getGuildLang, t, normalizeLang, nativeName, isRTL, SUPPORTED, LOCALES, ALIASES };
+module.exports = { getGuildLang, invalidateGuildLang, t, normalizeLang, nativeName, isRTL, SUPPORTED, LOCALES, ALIASES };

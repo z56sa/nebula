@@ -1,17 +1,18 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'user',
-  description: 'عرض معلومات ومعرف العضو في السيرفر',
+  description: __tr('عرض معلومات ومعرف العضو في السيرفر'),
   aliases: ['userinfo', 'معلومات', 'عضو'],
   data: new SlashCommandBuilder()
     .setName('user')
-    .setDescription('عرض معلومات العضو')
+    .setDescription(__tr('عرض معلومات العضو'))
     .addUserOption(opt =>
       opt.setName('target')
-        .setDescription('العضو المراد عرض معلوماته (اختياري)')
+        .setDescription(__tr('العضو المراد عرض معلوماته (اختياري)'))
         .setRequired(false)
     ),
 

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const E = require('./emojis');
 // ========================================================
 // FILE: src/utils/inviteTracker.js
@@ -240,18 +241,18 @@ class InviteTracker {
       const stats = db.getInvites(guild.id, inviterUser.id);
       const dmEmbed = new EmbedBuilder()
         .setColor('#10B981')
-        .setTitle(E.party + E.party + ' عضو جديد انضم عبر رابط دعوتك!')
-        .setDescription(`مرحباً **${inviterUser.username}**، انضم العضو <@${joinedMember.id}> (\`${joinedMember.user.tag}\`) إلى سيرفر **${guild.name}** باستخدام رابط دعوتك!`)
+        .setTitle(E.party + E.party + __tr(' عضو جديد انضم عبر رابط دعوتك!'))
+        .setDescription(__tr("مرحباً **{0}**، انضم العضو <@{1}> (`{2}`) إلى سيرفر **{3}** باستخدام رابط دعوتك!", { 0: (inviterUser.username), 1: (joinedMember.id), 2: (joinedMember.user.tag), 3: (guild.name) }))
         .addFields(
-          { name: E.stats + E.stats + ' مجموع دعواتك الآن', value: `\`${stats.total}\` دعوة صالحة`, inline: true },
-          { name: E.members + E.members + ' السيرفر', value: `${guild.name}`, inline: true }
+          { name: E.stats + E.stats + __tr(' مجموع دعواتك الآن'), value: __tr("`{0}` دعوة صالحة", { 0: (stats.total) }), inline: true },
+          { name: E.members + E.members + __tr(' السيرفر'), value: `${guild.name}`, inline: true }
         )
         .setThumbnail(guild.iconURL({ dynamic: true }) || undefined)
         .setFooter({ text: 'Nebula Invite Notifications' })
         .setTimestamp();
 
       if (isRejoin) {
-        dmEmbed.addFields({ name: E.info + E.info + ' ملاحظة', value: 'هذا العضو كان في السيرفر سابقاً وتم تسجيل إعادة انضمامه.', inline: false });
+        dmEmbed.addFields({ name: E.info + E.info + __tr(' ملاحظة'), value: __tr('هذا العضو كان في السيرفر سابقاً وتم تسجيل إعادة انضمامه.'), inline: false });
       }
 
       await inviterUser.send({ embeds: [dmEmbed] }).catch(() => {});
@@ -346,23 +347,23 @@ class InviteTracker {
 
     const embed = new EmbedBuilder()
       .setColor(color)
-      .setTitle(E.mail + E.mail + ' متتبع الدعوات | انضمام عضو جديد')
+      .setTitle(E.mail + E.mail + __tr(' متتبع الدعوات | انضمام عضو جديد'))
       .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
       .addFields(
-        { name: E.user + E.user + ' العضو المنضم', value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
-        { name: E.invite + E.invite + ' الداعي', value: inviter ? `<@${inviter.id}> (\`${inviter.tag}\`)` : (code ? `رابط (\`${code}\`)` : 'غير معروف'), inline: true },
-        { name: E.copy + E.copy + ' حالة الدعوة', value: statusText, inline: true }
+        { name: E.user + E.user + __tr(' العضو المنضم'), value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
+        { name: E.invite + E.invite + __tr(' الداعي'), value: inviter ? `<@${inviter.id}> (\`${inviter.tag}\`)` : (code ? __tr("رابط (`{0}`)", { 0: (code) }) : __tr('غير معروف')), inline: true },
+        { name: E.copy + E.copy + __tr(' حالة الدعوة'), value: statusText, inline: true }
       );
 
     if (stats) {
       embed.addFields({
-        name: E.stats + E.stats + ' إحصائيات الداعي الحالية',
-        value: `**المجموع:** \`${stats.total}\` | عادية: \`${stats.regular}\` | غادروا: \`${stats.leaves}\` | وهمية: \`${stats.fake}\` | إضافية: \`${stats.bonus}\``,
+        name: E.stats + E.stats + __tr(' إحصائيات الداعي الحالية'),
+        value: __tr("**المجموع:** `{0}` | عادية: `{1}` | غادروا: `{2}` | وهمية: `{3}` | إضافية: `{4}`", { 0: (stats.total), 1: (stats.regular), 2: (stats.leaves), 3: (stats.fake), 4: (stats.bonus) }),
         inline: false
       });
     }
 
-    embed.setFooter({ text: `معرف العضو: ${member.id} • Nebula Invite Tracker` }).setTimestamp();
+    embed.setFooter({ text: __tr("معرف العضو: {0} • Nebula Invite Tracker", { 0: (member.id) }) }).setTimestamp();
 
     await logCh.send({ embeds: [embed] }).catch(() => {});
   }
@@ -380,22 +381,22 @@ class InviteTracker {
 
     const embed = new EmbedBuilder()
       .setColor('#EF4444')
-      .setTitle(E.send + E.send + ' متتبع الدعوات | مغادرة عضو')
+      .setTitle(E.send + E.send + __tr(' متتبع الدعوات | مغادرة عضو'))
       .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
       .addFields(
-        { name: E.user + E.user + ' العضو المغادر', value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
-        { name: E.invite + E.invite + ' كان مدعواً بواسطة', value: inviterId ? `<@${inviterId}>` : 'غير معروف', inline: true }
+        { name: E.user + E.user + __tr(' العضو المغادر'), value: `<@${member.id}> (\`${member.user.tag}\`)`, inline: true },
+        { name: E.invite + E.invite + __tr(' كان مدعواً بواسطة'), value: inviterId ? `<@${inviterId}>` : __tr('غير معروف'), inline: true }
       );
 
     if (stats) {
       embed.addFields({
-        name: E.stats + E.stats + ' إحصائيات الداعي بعد الخصم',
-        value: `**المجموع:** \`${stats.total}\` | عادية: \`${stats.regular}\` | غادروا: \`${stats.leaves}\` | وهمية: \`${stats.fake}\` | إضافية: \`${stats.bonus}\``,
+        name: E.stats + E.stats + __tr(' إحصائيات الداعي بعد الخصم'),
+        value: __tr("**المجموع:** `{0}` | عادية: `{1}` | غادروا: `{2}` | وهمية: `{3}` | إضافية: `{4}`", { 0: (stats.total), 1: (stats.regular), 2: (stats.leaves), 3: (stats.fake), 4: (stats.bonus) }),
         inline: false
       });
     }
 
-    embed.setFooter({ text: `معرف العضو: ${member.id} • Nebula Invite Tracker` }).setTimestamp();
+    embed.setFooter({ text: __tr("معرف العضو: {0} • Nebula Invite Tracker", { 0: (member.id) }) }).setTimestamp();
 
     await logCh.send({ embeds: [embed] }).catch(() => {});
   }

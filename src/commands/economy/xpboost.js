@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const _dbMod = require('../../database');
@@ -6,11 +7,11 @@ const db = _dbMod.db || _dbMod;
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('xpboost')
-    .setDescription('تفعيل أو إيقاف مضاعف الخبرة 2x XP في السيرفر')
+    .setDescription(__tr('تفعيل أو إيقاف مضاعف الخبرة 2x XP في السيرفر'))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(opt =>
-      opt.setName('mode').setDescription('تفعيل أو إيقاف').setRequired(true)
-        .addChoices({ name: 'تفعيل 2x XP', value: 'on' }, { name: 'إيقاف', value: 'off' })
+      opt.setName('mode').setDescription(__tr('تفعيل أو إيقاف')).setRequired(true)
+        .addChoices({ name: __tr('تفعيل 2x XP'), value: 'on' }, { name: __tr('إيقاف'), value: 'off' })
     ),
 
   async execute(interaction) {
@@ -20,10 +21,10 @@ module.exports = {
     try {
       db.prepare('UPDATE guild_settings SET xp_booster = ? WHERE guild_id = ?').run(val, interaction.guild.id);
       return interaction.reply({
-        content: val ? E.speed + E.speed + ' تم تفعيل **مضاعف الخبرة 2x XP** في السيرفر!' : E.mute + E.mute + ' تم إيقاف **مضاعف الخبرة 2x XP**.'
+        content: val ? E.speed + E.speed + ' تم تفعيل **مضاعف الخبرة 2x XP** في السيرفر!' : E.mute + E.mute + __tr(' تم إيقاف **مضاعف الخبرة 2x XP**.')
       });
     } catch (err) {
-      return interaction.reply({ content: `${E.error} خطأ: ${err.message}`, ephemeral: true });
+      return interaction.reply({ content: __tr("{0} خطأ: {1}", { 0: (E.error), 1: (err.message) }), ephemeral: true });
     }
   }
 };

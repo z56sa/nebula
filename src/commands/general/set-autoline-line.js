@@ -1,12 +1,13 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-autoline-line',
-  description: 'تحديد خط للروم',
+  description: __tr('تحديد خط للروم'),
   aliases: ['تحديد-الخط'],
-  
+
 
   async execute(interaction) {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {

@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { REST, Routes, Collection } = require('discord.js');
 const logger = require('../utils/logger');
+const { applyCommandLocalizations } = require('../utils/commandLocalizations');
 
 module.exports = async (client) => {
   client.commands = new Collection();
@@ -32,7 +33,7 @@ module.exports = async (client) => {
       if (command.data && command.data.name) {
         command.category = category;
         client.commands.set(command.data.name, command);
-        slashCommandsArray.push(command.data.toJSON());
+        slashCommandsArray.push(applyCommandLocalizations(command.data.toJSON()));
       }
 
       // دعم الأوامر النصية البرفكس (Prefix)
@@ -58,7 +59,7 @@ module.exports = async (client) => {
         const ctx = require(path.join(ctxPath, file));
         if (ctx && ctx.data && ctx.data.name && typeof ctx.execute === 'function') {
           client.contextCommands.set(ctx.data.name, ctx);
-          client.contextCommandsData.push(ctx.data.toJSON());
+          client.contextCommandsData.push(applyCommandLocalizations(ctx.data.toJSON()));
         }
       } catch (e) {
         console.error(`[CommandHandler] فشل تحميل أمر سياقي: ${file} — ${e.message}`);
@@ -72,7 +73,7 @@ module.exports = async (client) => {
 
   // تسجيل أوامر السلاش في الديسكورد
   const botToken = (process.env.DASHBOARD_BOT_TOKEN || process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN || process.env.DISCORD_TOKEN || process.env.TOKEN || '').trim();
-  
+
   client.registerSlashCommands = async () => {
     if (!client.user?.id) return;
     const tokenToUse = botToken || client.token;

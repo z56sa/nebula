@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const {
   SlashCommandBuilder,
@@ -706,7 +707,7 @@ async function handleEventStopPrefix(message, settings) {
 
 module.exports = {
   name: 'game',
-  description: 'ألعاب التحدي والذكاء الجماعية في الشات ' + E.fun + E.fun,
+  description: __tr('ألعاب التحدي والذكاء الجماعية في الشات ') + E.fun + E.fun,
   aliases: [
     'لعبة', 'العاب', 'ألعاب', 'games', 'play',
     'minigame', 'mini-game', 'العاب-مصغرة', 'العاب_مصغرة', 'لعبة-مصغرة',

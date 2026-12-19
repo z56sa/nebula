@@ -1,12 +1,13 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'remove-nadeko-room',
-  description: 'ازالة روم يتم تفعيل الخاصية فيها',
+  description: __tr('ازالة روم يتم تفعيل الخاصية فيها'),
   aliases: ['ازالة-روم-ناديكو'],
-  
+
 
   async execute(interaction) {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {

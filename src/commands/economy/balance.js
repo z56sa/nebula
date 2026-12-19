@@ -1,17 +1,18 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'balance',
-  description: 'عرض رصيدك الحالي من عملة Orbit أو رصيد عضو آخر',
+  description: __tr('عرض رصيدك الحالي من عملة Orbit أو رصيد عضو آخر'),
   aliases: ['bal', 'رصيد', 'فلوس', 'credits', 'coins'],
   data: new SlashCommandBuilder()
     .setName('balance')
-    .setDescription('عرض رصيدك الحالي من العملات')
+    .setDescription(__tr('عرض رصيدك الحالي من العملات'))
     .addUserOption(opt =>
       opt.setName('user')
-        .setDescription('العضو المراد فحص رصيده (اختياري)')
+        .setDescription(__tr('العضو المراد فحص رصيده (اختياري)'))
         .setRequired(false)
     ),
 
@@ -27,13 +28,13 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#9333EA')
-      .setAuthor({ 
-        name: t(lang, 'economy.balance.author', { name: target.username }), 
-        iconURL: target.displayAvatarURL({ dynamic: true }) 
+      .setAuthor({
+        name: t(lang, 'economy.balance.author', { name: target.username }),
+        iconURL: target.displayAvatarURL({ dynamic: true })
       })
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` Orbit`, inline: true },
+        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? __tr('`مخفي`') : `\`${balance.toLocaleString()}\` Orbit`, inline: true },
         { name: t(lang, 'economy.balance.field_level'), value: `\`${level}\``, inline: true },
         { name: t(lang, 'economy.balance.field_xp'), value: `\`${xp.toLocaleString()}\``, inline: true }
       )
@@ -58,13 +59,13 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#9333EA')
-      .setAuthor({ 
-        name: t(lang, 'economy.balance.author', { name: target.username }), 
-        iconURL: target.displayAvatarURL({ dynamic: true }) 
+      .setAuthor({
+        name: t(lang, 'economy.balance.author', { name: target.username }),
+        iconURL: target.displayAvatarURL({ dynamic: true })
       })
       .setThumbnail(target.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? '`مخفي`' : `\`${balance.toLocaleString()}\` Orbit`, inline: true },
+        { name: t(lang, 'economy.balance.field_balance'), value: _hideBal ? __tr('`مخفي`') : `\`${balance.toLocaleString()}\` Orbit`, inline: true },
         { name: t(lang, 'economy.balance.field_level'), value: `\`${level}\``, inline: true },
         { name: t(lang, 'economy.balance.field_xp'), value: `\`${xp.toLocaleString()}\``, inline: true }
       )

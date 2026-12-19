@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
@@ -14,14 +15,14 @@ module.exports = {
       const auditActor = await getAuditActor(guild, AuditLogEvent.MemberUpdate, user.id);
       const actor = (auditActor && auditActor.id !== user.id) ? auditActor : { id: user.id, tag: user.tag, reason: null };
       await sendServerLog(guild, 'member_nick_change', 'members', {
-        title: E.edit + E.edit + ' تغيير الاسم المستعار',
-        desc: `**${user.tag}** قام بتغيير اسمه المستعار`,
+        title: E.edit + E.edit + __tr(' تغيير الاسم المستعار'),
+        desc: __tr("**{0}** قام بتغيير اسمه المستعار", { 0: (user.tag) }),
         actor,
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}> (${user.tag})`, inline: true },
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}> (${user.tag})`, inline: true },
           { name: E.applications + E.applications + ' الاسم القديم', value: oldMember.nickname || 'لا يوجد', inline: true },
           { name: E.applications + E.applications + ' الاسم الجديد', value: newMember.nickname || 'لا يوجد', inline: true },
-          { name: E.user + E.user + ' الأيدي', value: user.id, inline: true }
+          { name: E.user + E.user + __tr(' الأيدي'), value: user.id, inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
       });
@@ -34,13 +35,13 @@ module.exports = {
     if (addedRoles.size > 0) {
       const actor = await getAuditActor(guild, AuditLogEvent.MemberRoleUpdate, user.id);
       await sendServerLog(guild, 'role_give_member', 'roles', {
-        title: E.giveaway + E.giveaway + ' إضافة رتبة لعضو',
-        desc: `تم إعطاء رتبة لـ **${user.tag}**`,
+        title: E.giveaway + E.giveaway + __tr(' إضافة رتبة لعضو'),
+        desc: __tr("تم إعطاء رتبة لـ **{0}**", { 0: (user.tag) }),
         actor,
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}>`, inline: true },
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}>`, inline: true },
           { name: E.autoroles + E.autoroles + ' الرتبة المضافة', value: addedRoles.map(r => `<@&${r.id}>`).join(', '), inline: true },
-          { name: E.user + E.user + ' الأيدي', value: user.id, inline: true }
+          { name: E.user + E.user + __tr(' الأيدي'), value: user.id, inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
       });
@@ -49,13 +50,13 @@ module.exports = {
     if (removedRoles.size > 0) {
       const actor = await getAuditActor(guild, AuditLogEvent.MemberRoleUpdate, user.id);
       await sendServerLog(guild, 'role_remove_member', 'roles', {
-        title: E.error + E.error + ' إزالة رتبة من عضو',
-        desc: `تم إزالة رتبة من **${user.tag}**`,
+        title: E.error + E.error + __tr(' إزالة رتبة من عضو'),
+        desc: __tr("تم إزالة رتبة من **{0}**", { 0: (user.tag) }),
         actor,
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}>`, inline: true },
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}>`, inline: true },
           { name: E.autoroles + E.autoroles + ' الرتبة المزالة', value: removedRoles.map(r => `<@&${r.id}>`).join(', '), inline: true },
-          { name: E.user + E.user + ' الأيدي', value: user.id, inline: true }
+          { name: E.user + E.user + __tr(' الأيدي'), value: user.id, inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
       });
@@ -65,10 +66,10 @@ module.exports = {
     if (!oldMember.premiumSince && newMember.premiumSince) {
       try { await guild.fetch().catch(() => {}); } catch(e) {}
       await sendServerLog(guild, 'member_boost_add', 'members', {
-        title: E.economy + E.economy + ' بوست جديد!',
-        desc: `**${user.tag}** قام ببوست السيرفر! ${E.party}`,
+        title: E.economy + E.economy + __tr(' بوست جديد!'),
+        desc: __tr("**{0}** قام ببوست السيرفر! {1}", { 0: (user.tag), 1: (E.party) }),
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}>`, inline: true },
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}>`, inline: true },
           { name: E.economy + E.economy + ' إجمالي البوستات', value: `${guild.premiumSubscriptionCount || 0}`, inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
@@ -78,10 +79,10 @@ module.exports = {
     if (oldMember.premiumSince && !newMember.premiumSince) {
       try { await guild.fetch().catch(() => {}); } catch(e) {}
       await sendServerLog(guild, 'member_boost_remove', 'members', {
-        title: E.trash + E.trash + ' إزالة البوست',
-        desc: `**${user.tag}** أزال البوست من السيرفر`,
+        title: E.trash + E.trash + __tr(' إزالة البوست'),
+        desc: __tr("**{0}** أزال البوست من السيرفر", { 0: (user.tag) }),
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}>`, inline: true },
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}>`, inline: true },
           { name: E.economy + E.economy + ' إجمالي البوستات', value: `${guild.premiumSubscriptionCount || 0}`, inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
@@ -99,12 +100,12 @@ module.exports = {
       } catch (e) {}
 
       await sendServerLog(guild, 'member_timeout', 'members', {
-        title: E.timeout + E.timeout + ' عزل عضو (تايم أوت)',
-        desc: `تم عزل **${user.tag}** مؤقتاً`,
+        title: E.timeout + E.timeout + __tr(' عزل عضو (تايم أوت)'),
+        desc: __tr("تم عزل **{0}** مؤقتاً", { 0: (user.tag) }),
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}>`, inline: true },
-          { name: E.clock + E.clock + ' ينتهي في', value: `<t:${Math.floor(newMember.communicationDisabledUntil.getTime() / 1000)}:R>`, inline: true },
-          { name: E.moderation + E.moderation + ' المنفذ', value: executor ? `<@${executor.id}>` : 'غير معروف', inline: true },
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}>`, inline: true },
+          { name: E.clock + E.clock + __tr(' ينتهي في'), value: `<t:${Math.floor(newMember.communicationDisabledUntil.getTime() / 1000)}:R>`, inline: true },
+          { name: E.moderation + E.moderation + __tr(' المنفذ'), value: executor ? `<@${executor.id}>` : __tr('غير معروف'), inline: true },
           { name: E.applications + E.applications + ' السبب', value: reason || 'لا يوجد سبب', inline: false }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
@@ -113,11 +114,11 @@ module.exports = {
 
     if (oldMember.communicationDisabledUntil && !newMember.communicationDisabledUntil) {
       await sendServerLog(guild, 'member_untimeout', 'members', {
-        title: E.plus + E.plus + ' إزالة العزل',
-        desc: `تم إزالة العزل عن **${user.tag}**`,
+        title: E.plus + E.plus + __tr(' إزالة العزل'),
+        desc: __tr("تم إزالة العزل عن **{0}**", { 0: (user.tag) }),
         fields: [
-          { name: E.user + E.user + ' العضو', value: `<@${user.id}>`, inline: true },
-          { name: E.user + E.user + ' الأيدي', value: user.id, inline: true }
+          { name: E.user + E.user + __tr(' العضو'), value: `<@${user.id}>`, inline: true },
+          { name: E.user + E.user + __tr(' الأيدي'), value: user.id, inline: true }
         ],
         thumbnail: user.displayAvatarURL({ dynamic: true })
       });

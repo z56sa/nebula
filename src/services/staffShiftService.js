@@ -1,3 +1,4 @@
+const { tr: __tr, withLang } = require('../utils/textI18n');
 const E = require('../utils/emojis');
 /**
  * @module staffShiftService
@@ -38,8 +39,9 @@ class StaffShiftService {
 
             for (const shift of shiftLoopList) {
                 const { guild_id, user_id, start_time } = shift;
+                await withLang(guild_id, async () => {
                 const settings = db.getGuildSettings(guild_id);
-                if (!isEnabled(settings.staff_auto_logout, false)) continue;
+                if (!isEnabled(settings.staff_auto_logout, false)) return;
 
                 // ─── Fallback: فحص الحضور مباشرة (بديل عن presenceUpdate) ───
                 // نتصرف فقط عند معرفة الحالة فعلياً — تجاهل الكاش الفارغ لتفادي طرد خاطئ
@@ -60,19 +62,19 @@ class StaffShiftService {
                                 const { EmbedBuilder } = require('discord.js');
                                 const embed = new EmbedBuilder()
                                     .setColor('#ef4444')
-                                    .setTitle(E.warn + E.warn + ' تسجيل خروج تلقائي (خروج من ديسكورد)')
-                                    .setDescription(`تم تسجيل خروج <@${user_id}> تلقائياً لأنه خرج من ديسكورد.`)
+                                    .setTitle(E.warn + E.warn + __tr(' تسجيل خروج تلقائي (خروج من ديسكورد)'))
+                                    .setDescription(__tr("تم تسجيل خروج <@{0}> تلقائياً لأنه خرج من ديسكورد.", { 0: (user_id) }))
                                     .addFields(
-                                        { name: E.user + E.user + ' الإداري', value: `<@${user_id}>`, inline: true },
-                                        { name: E.clock + E.clock + ' المدة', value: `\`${durationStr}\``, inline: true },
-                                        { name: E.star + E.star + ' النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
+                                        { name: E.user + E.user + __tr(' الإداري'), value: `<@${user_id}>`, inline: true },
+                                        { name: E.clock + E.clock + __tr(' المدة'), value: `\`${durationStr}\``, inline: true },
+                                        { name: E.star + E.star + __tr(' النقاط'), value: __tr("+{0} نقطة", { 0: (result.pointsEarned) }), inline: true }
                                     )
-                                    .setFooter({ text: 'نظام مراقبة نشاط الإدارة • Nebula' })
+                                    .setFooter({ text: __tr('نظام مراقبة نشاط الإدارة • Nebula') })
                                     .setTimestamp();
                                 await logChannel.send({ embeds: [embed] }).catch(() => {});
                             }
                         }
-                        continue; // انتقل للشفت التالي
+                        return; // انتقل للشفت التالي
                     }
                 }
 
@@ -98,14 +100,14 @@ class StaffShiftService {
                         if (logChannel && logChannel.isTextBased()) {
                             const embed = new EmbedBuilder()
                                 .setColor('#e11d48')
-                                .setTitle(E.clock + E.clock + ' تسجيل خروج تلقائي (انتهاء الحد الأقصى للشفت)')
-                                .setDescription(`تم تسجيل خروج الإداري <@${user_id}> تلقائياً بعد بلوغ الحد الأقصى للمدة المسموحة (${maxHours} ساعات متواصلة) لحفظ الساعات بدقة.`)
+                                .setTitle(E.clock + E.clock + __tr(' تسجيل خروج تلقائي (انتهاء الحد الأقصى للشفت)'))
+                                .setDescription(__tr("تم تسجيل خروج الإداري <@{0}> تلقائياً بعد بلوغ الحد الأقصى للمدة المسموحة ({1} ساعات متواصلة) لحفظ الساعات بدقة.", { 0: (user_id), 1: (maxHours) }))
                                 .addFields(
-                                    { name: E.user + E.user + ' الإداري', value: `<@${user_id}>`, inline: true },
-                                    { name: E.clock + E.clock + ' المدة المحتسبة', value: `\`${durationStr}\``, inline: true },
-                                    { name: E.star + E.star + ' النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
+                                    { name: E.user + E.user + __tr(' الإداري'), value: `<@${user_id}>`, inline: true },
+                                    { name: E.clock + E.clock + __tr(' المدة المحتسبة'), value: `\`${durationStr}\``, inline: true },
+                                    { name: E.star + E.star + __tr(' النقاط'), value: __tr("+{0} نقطة", { 0: (result.pointsEarned) }), inline: true }
                                 )
-                                .setFooter({ text: 'نظام حماية ساعات الإدارة • Nebula' })
+                                .setFooter({ text: __tr('نظام حماية ساعات الإدارة • Nebula') })
                                 .setTimestamp();
 
                             await logChannel.send({ embeds: [embed] }).catch(() => {});
@@ -117,8 +119,8 @@ class StaffShiftService {
                     if (result && result.success) {
                         const durationHours = Math.floor(result.duration / 3600);
                         const durationMins = Math.floor((result.duration % 3600) / 60);
-                        const durationStr = durationHours > 0 
-                            ? `${durationHours} ساعة و ${durationMins} دقيقة` 
+                        const durationStr = durationHours > 0
+                            ? `${durationHours} ساعة و ${durationMins} دقيقة`
                             : `${durationMins} دقيقة`;
 
                         const guild = this.client.guilds.cache.get(guild_id);
@@ -128,20 +130,21 @@ class StaffShiftService {
                         if (logChannel && logChannel.isTextBased()) {
                             const embed = new EmbedBuilder()
                                 .setColor('#f59e0b')
-                                .setTitle(E.idle + E.idle + ' تسجيل خروج تلقائي (عدم تفاعل)')
-                                .setDescription(`تم تسجيل خروج الإداري <@${user_id}> تلقائياً لعدم التفاعل في الشات أو استلام التذاكر لمدة (${inactivityMins} دقيقة).`)
+                                .setTitle(E.idle + E.idle + __tr(' تسجيل خروج تلقائي (عدم تفاعل)'))
+                                .setDescription(__tr("تم تسجيل خروج الإداري <@{0}> تلقائياً لعدم التفاعل في الشات أو استلام التذاكر لمدة ({1} دقيقة).", { 0: (user_id), 1: (inactivityMins) }))
                                 .addFields(
-                                    { name: E.user + E.user + ' الإداري', value: `<@${user_id}>`, inline: true },
-                                    { name: E.clock + E.clock + ' المدة المحتسبة', value: `\`${durationStr}\``, inline: true },
-                                    { name: E.star + E.star + ' النقاط', value: `+${result.pointsEarned} نقطة`, inline: true }
+                                    { name: E.user + E.user + __tr(' الإداري'), value: `<@${user_id}>`, inline: true },
+                                    { name: E.clock + E.clock + __tr(' المدة المحتسبة'), value: `\`${durationStr}\``, inline: true },
+                                    { name: E.star + E.star + __tr(' النقاط'), value: __tr("+{0} نقطة", { 0: (result.pointsEarned) }), inline: true }
                                 )
-                                .setFooter({ text: 'نظام حماية ساعات الإدارة • Nebula' })
+                                .setFooter({ text: __tr('نظام حماية ساعات الإدارة • Nebula') })
                                 .setTimestamp();
 
                             await logChannel.send({ embeds: [embed] }).catch(() => {});
                         }
                     }
                 }
+                });
             }
 
             // ─── فحص انتهاء عقوبات السجن المؤقت (Expired Jails) ───
@@ -222,13 +225,14 @@ class StaffShiftService {
                                 const roleToAdd = guild.roles.cache.get(r.role_id);
                                 if (roleToAdd) {
                                     await member.roles.add(roleToAdd).catch(() => {});
+                                    await withLang(guild.id, async () => {
                                     const settings = db.getGuildSettings(guild.id);
                                     const promoChannelId = settings.staff_promotion_channel || settings.staff_log_channel || settings.log_channel;
                                     const promoChannel = promoChannelId ? guild.channels.cache.get(promoChannelId) : null;
                                     const promoEmbed = new EmbedBuilder()
                                         .setColor('#10b981')
-                                        .setTitle(E.autoroles + E.autoroles + ' ترقية تلقائية لإداري!')
-                                        .setDescription(`تهانينا للإداري <@${member.id}>! حصل على ترقية تلقائية إلى رتبة <@&${r.role_id}> (${r.rank_name || roleToAdd.name}) بعد بلوغ نقاطه **${staffMember.points}** نقطة ${E.rocket}`)
+                                        .setTitle(E.autoroles + E.autoroles + __tr(' ترقية تلقائية لإداري!'))
+                                        .setDescription(__tr("تهانينا للإداري <@{0}>! حصل على ترقية تلقائية إلى رتبة <@&{1}> ({2}) بعد بلوغ نقاطه **{3}** نقطة {4}", { 0: (member.id), 1: (r.role_id), 2: (r.rank_name || roleToAdd.name), 3: (staffMember.points), 4: (E.rocket) }))
                                         .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
                                         .setFooter({ text: 'Nebula Staff Auto-Promotion System' })
                                         .setTimestamp();
@@ -240,12 +244,13 @@ class StaffShiftService {
                                             embeds: [
                                                 new EmbedBuilder()
                                                     .setColor('#10b981')
-                                                    .setTitle(`${E.autoroles} ترقية جديدة في سيرفر ${guild.name}!`)
-                                                    .setDescription(`مبارك! لقد تمت ترقيتك تلقائياً إلى رتبة **${r.rank_name || roleToAdd.name}** نظير تفاعلك وجهدك الإداري المتميز ببلوغ **${staffMember.points}** نقطة.\n\nاستمر في العطاء والتألق! ${E.star}`)
+                                                    .setTitle(__tr("{0} ترقية جديدة في سيرفر {1}!", { 0: (E.autoroles), 1: (guild.name) }))
+                                                    .setDescription(__tr("مبارك! لقد تمت ترقيتك تلقائياً إلى رتبة **{0}** نظير تفاعلك وجهدك الإداري المتميز ببلوغ **{1}** نقطة.\n\nاستمر في العطاء والتألق! {2}", { 0: (r.rank_name || roleToAdd.name), 1: (staffMember.points), 2: (E.star) }))
                                                     .setTimestamp()
                                             ]
                                         }).catch(() => {});
                                     }
+                                    });
                                 }
                             }
                         }

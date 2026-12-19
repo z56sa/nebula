@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, ChannelType, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'ticket-setup',
-  description: 'إعداد لوحة تذاكر مخصصة بالكامل (العنوان، الوصف، الأزرار، الأقسام المخصصة، والترحيب)',
+  description: __tr('إعداد لوحة تذاكر مخصصة بالكامل (العنوان، الوصف، الأزرار، الأقسام المخصصة، والترحيب)'),
   aliases: ['تذاكر', 'تكت_مخصص'],
   data: new SlashCommandBuilder()
     .setName('ticket-setup')

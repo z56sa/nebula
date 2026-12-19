@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'anti-delete-roles',
-  description: 'تسطيب نظام الحماية من حذف الرتب',
+  description: __tr('تسطيب نظام الحماية من حذف الرتب'),
   aliases: ['انتي-حذف-رتب'],
   category: 'admin',
 

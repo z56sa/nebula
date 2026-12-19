@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-welcome',
-  description: 'إعداد نظام الترحيب بالأعضاء الجدد (روم، رسالة، بطاقة صورة)',
+  description: __tr('إعداد نظام الترحيب بالأعضاء الجدد (روم، رسالة، بطاقة صورة)'),
   aliases: ['ترحيب'],
   data: new SlashCommandBuilder()
     .setName('set-welcome')

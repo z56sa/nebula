@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'auto-responder',
-  description: 'إدارة نظام الرد التلقائي على الكلمات المحددة',
+  description: __tr('إدارة نظام الرد التلقائي على الكلمات المحددة'),
   aliases: ['رد_تلقائي', 'autoresponder'],
   data: new SlashCommandBuilder()
     .setName('auto-responder')

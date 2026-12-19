@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
 const db = require('../../database');
@@ -7,7 +8,7 @@ const caseService = require('../../services/caseService');
 
 module.exports = {
   name: 'warn',
-  description: 'إدارة تحذيرات الأعضاء وعرض سجل المخالفات مع عقوبات تلقائية',
+  description: __tr('إدارة تحذيرات الأعضاء وعرض سجل المخالفات مع عقوبات تلقائية'),
   aliases: ['تحذير', 'warnings', 'تحذيرات', 'delwarn', 'حذف_تحذير'],
   data: new SlashCommandBuilder()
     .setName('warn')

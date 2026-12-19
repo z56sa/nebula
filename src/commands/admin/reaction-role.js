@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'reaction-role',
-  description: 'إنشاء رسالة لاختيار الرتب بالضغط على الزر (Button Role)',
+  description: __tr('إنشاء رسالة لاختيار الرتب بالضغط على الزر (Button Role)'),
   aliases: ['زر_رتبة'],
   data: new SlashCommandBuilder()
     .setName('reaction-role')

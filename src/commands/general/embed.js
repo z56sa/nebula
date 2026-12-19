@@ -1,43 +1,44 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'embed',
-  description: 'إرسال رسالة Embed منسقة واحترافية في روم محدد',
+  description: __tr('إرسال رسالة Embed منسقة واحترافية في روم محدد'),
   aliases: ['امبد'],
   data: new SlashCommandBuilder()
     .setName('embed')
-    .setDescription('إرسال رسالة Embed منسقة')
+    .setDescription(__tr('إرسال رسالة Embed منسقة'))
     .addChannelOption(opt =>
       opt.setName('channel')
-        .setDescription('الروم المراد إرسال الرسالة فيه')
+        .setDescription(__tr('الروم المراد إرسال الرسالة فيه'))
         .addChannelTypes(ChannelType.GuildText)
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt.setName('description')
-        .setDescription('نص ومحتوى الرسالة')
+        .setDescription(__tr('نص ومحتوى الرسالة'))
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt.setName('title')
-        .setDescription('عنوان الرسالة (اختياري)')
+        .setDescription(__tr('عنوان الرسالة (اختياري)'))
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName('color')
-        .setDescription('لون الرسالة (HEX مثل: #5865F2 أو #FF0000)')
+        .setDescription(__tr('لون الرسالة (HEX مثل: #5865F2 أو #FF0000)'))
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName('image')
-        .setDescription('رابط صورة داخل الرسالة (اختياري)')
+        .setDescription(__tr('رابط صورة داخل الرسالة (اختياري)'))
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName('thumbnail')
-        .setDescription('رابط صورة مصغرة (Thumbnail اختياري)')
+        .setDescription(__tr('رابط صورة مصغرة (Thumbnail اختياري)'))
         .setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),

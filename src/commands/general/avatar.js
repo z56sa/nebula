@@ -1,17 +1,18 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'avatar',
-  description: 'عرض صورة حساب المستخدم أو سيرفر',
+  description: __tr('عرض صورة حساب المستخدم أو سيرفر'),
   aliases: ['av', 'افتار'],
   data: new SlashCommandBuilder()
     .setName('avatar')
-    .setDescription('عرض صورة حسابك أو حساب عضو آخر')
+    .setDescription(__tr('عرض صورة حسابك أو حساب عضو آخر'))
     .addUserOption(option =>
       option.setName('user')
-        .setDescription('العضو المراد عرض صورته')
+        .setDescription(__tr('العضو المراد عرض صورته'))
         .setRequired(false)
     ),
 

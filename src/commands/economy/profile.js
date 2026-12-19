@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
 const db = require('../../database');
 const canvasUtil = require('../../utils/canvas');
@@ -5,14 +6,14 @@ const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'profile',
-  description: 'عرض بطاقة البروفايل والهوية الشخصية المخصصة (ProBot Profile Card)',
+  description: __tr('عرض بطاقة البروفايل والهوية الشخصية المخصصة (ProBot Profile Card)'),
   aliases: ['pr', 'id', 'بروفايل', 'هوية', 'بطاقة'],
   data: new SlashCommandBuilder()
     .setName('profile')
-    .setDescription('عرض بطاقة البروفايل والهوية الشخصية')
+    .setDescription(__tr('عرض بطاقة البروفايل والهوية الشخصية'))
     .addUserOption(opt =>
       opt.setName('user')
-        .setDescription('العضو المراد عرض بروفايله (اختياري)')
+        .setDescription(__tr('العضو المراد عرض بروفايله (اختياري)'))
         .setRequired(false)
     ),
 

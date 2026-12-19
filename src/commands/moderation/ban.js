@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
@@ -8,7 +9,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'ban',
-  description: 'حظر عضو من السيرفر مع خيارات متقدمة',
+  description: __tr('حظر عضو من السيرفر مع خيارات متقدمة'),
   aliases: ['حظر', 'ban'],
   data: new SlashCommandBuilder()
     .setName('ban')

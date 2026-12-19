@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { ActivityType, Events } = require('discord.js');
 const logger = require('../../utils/logger');
@@ -96,11 +97,11 @@ module.exports = {
               content: '<@&1561349486695948309>',
               embeds: [{
                 color: 0x8b5cf6,
-                title: isAr ? `${E.levelup} ${client.user.username} متصل الآن!` : `${E.levelup} ${client.user.username} is now Online!`,
+                title: isAr ? __tr("{0} {1} متصل الآن!", { 0: (E.levelup), 1: (client.user.username) }) : `${E.levelup} ${client.user.username} is now Online!`,
                 description: isAr
-                  ? `البوت يعمل حاليًا وبكامل كفاءته عبر **${client.guilds.cache.size}** سيرفر.`
+                  ? __tr("البوت يعمل حاليًا وبكامل كفاءته عبر **{0}** سيرفر.", { 0: (client.guilds.cache.size) })
                   : `Bot is up and running across **${client.guilds.cache.size}** server(s).`,
-                footer: { text: isAr ? `اليوم في ${timeStr}` : `Today at ${timeStr}` },
+                footer: { text: isAr ? __tr("اليوم في {0}", { 0: (timeStr) }) : `Today at ${timeStr}` },
                 timestamp: new Date().toISOString()
               }]
             }).catch(() => {});

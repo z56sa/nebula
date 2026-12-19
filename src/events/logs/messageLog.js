@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const db = require('../../database');
@@ -120,17 +121,17 @@ module.exports = [
       }
 
       const fields = [
-        { name: E.user + E.user + ' الكاتب', value: authorValue, inline: true },
-        { name: E.pin + E.pin + ' القناة', value: `<#${message.channelId}>`, inline: true }
+        { name: E.user + E.user + __tr(' الكاتب'), value: authorValue, inline: true },
+        { name: E.pin + E.pin + __tr(' القناة'), value: `<#${message.channelId}>`, inline: true }
       ];
 
       // حقل: من حذف الرسالة؟
       if (deletedBy) {
         fields.push({ name: E.trash + E.trash + ' حُذفت بواسطة', value: `<@${deletedBy.id}> (${deletedBy.tag || deletedBy.username})`, inline: true });
       } else if (selfDeleted && authorId) {
-        fields.push({ name: E.trash + E.trash + ' حُذفت بواسطة', value: `<@${authorId}> *(حذف ذاتي)*`, inline: true });
+        fields.push({ name: E.trash + E.trash + __tr(' حُذفت بواسطة'), value: __tr("<@{0}> *(حذف ذاتي)*", { 0: (authorId) }), inline: true });
       } else {
-        fields.push({ name: E.trash + E.trash + ' حُذفت بواسطة', value: '*غير معروف*', inline: true });
+        fields.push({ name: E.trash + E.trash + __tr(' حُذفت بواسطة'), value: __tr('*غير معروف*'), inline: true });
       }
 
       // ── معالجة الصورة المرفقة ──
@@ -141,8 +142,8 @@ module.exports = [
       // المحتوى: نص أو إشارة لصورة
       const hasAnyImage = !!liveImageAtt || !!imageAtt;
       fields.push({
-        name: E.applications + E.applications + ' المحتوى',
-        value: content ? (content.length > 1000 ? content.slice(0, 1000) + '...' : content) : (hasAnyImage ? '*[صورة مرفقة]*' : '*[لا يوجد محتوى مسجل]*'),
+        name: E.applications + E.applications + __tr(' المحتوى'),
+        value: content ? (content.length > 1000 ? content.slice(0, 1000) + '...' : content) : (hasAnyImage ? __tr('*[صورة مرفقة]*') : __tr('*[لا يوجد محتوى مسجل]*')),
         inline: false
       });
 
@@ -153,8 +154,8 @@ module.exports = [
 
       const eventId = 'msg_delete';
       await sendServerLog(guild, eventId, 'messages', {
-        title: hasAnyImage ? E.avatar + E.avatar + ' حذف صورة' : E.trash + E.trash + ' حذف رسالة',
-        desc: `تم حذف رسالة في <#${message.channelId}>`,
+        title: hasAnyImage ? E.avatar + E.avatar + ' حذف صورة' : E.trash + E.trash + __tr(' حذف رسالة'),
+        desc: __tr("تم حذف رسالة في <#{0}>", { 0: (message.channelId) }),
         fields,
         // نضع الصورة فقط إذا كانت من Discord مباشرة (رابط حي غير منتهي الصلاحية)
         image: freshImageUrl || null,
@@ -168,7 +169,7 @@ module.exports = [
       if (!newMessage.guild || newMessage.author?.bot) return;
       try { if (oldMessage.partial) await oldMessage.fetch().catch(() => {}); } catch {}
       try { if (newMessage.partial) await newMessage.fetch().catch(() => {}); } catch {}
-      
+
       // تحديث كاش الرسالة
       try { cacheMessage(newMessage); } catch {}
 
@@ -183,14 +184,14 @@ module.exports = [
       const authorAvatar = newMessage.author?.displayAvatarURL({ dynamic: true }) || cached?.author?.avatarURL || null;
 
       await sendServerLog(newMessage.guild, 'msg_update', 'messages', {
-        title: E.edit + E.edit + ' تعديل رسالة',
-        desc: `تم تعديل رسالة في <#${newMessage.channelId}>`,
+        title: E.edit + E.edit + __tr(' تعديل رسالة'),
+        desc: __tr("تم تعديل رسالة في <#{0}>", { 0: (newMessage.channelId) }),
         fields: [
-          { name: E.user + E.user + ' الكاتب', value: authorText, inline: true },
-          { name: E.pin + E.pin + ' القناة', value: `<#${newMessage.channelId}>`, inline: true },
+          { name: E.user + E.user + __tr(' الكاتب'), value: authorText, inline: true },
+          { name: E.pin + E.pin + __tr(' القناة'), value: `<#${newMessage.channelId}>`, inline: true },
           { name: E.applications + E.applications + ' قبل', value: oldContent.slice(0, 500) || '*[لا يوجد]*', inline: false },
           { name: E.applications + E.applications + ' بعد', value: newContent.slice(0, 500) || '*[لا يوجد]*', inline: false },
-          { name: E.invite + E.invite + ' الرابط', value: `[اضغط هنا](${newMessage.url})`, inline: true }
+          { name: E.invite + E.invite + __tr(' الرابط'), value: __tr("[اضغط هنا]({0})", { 0: (newMessage.url) }), inline: true }
         ],
         thumbnail: authorAvatar
       });
@@ -209,12 +210,12 @@ module.exports = [
         if (entry?.executor) actor = { id: entry.executor.id, tag: entry.executor.tag || entry.executor.username, reason: entry.reason || null };
       } catch {}
       await sendServerLog(channel.guild, 'msg_purge', 'messages', {
-        title: E.info + E.info + ' حذف رسائل جماعي',
-        desc: `تم حذف **${messages.size}** رسالة دفعة واحدة`,
+        title: E.info + E.info + __tr(' حذف رسائل جماعي'),
+        desc: __tr("تم حذف **{0}** رسالة دفعة واحدة", { 0: (messages.size) }),
         actor,
         fields: [
-          { name: E.pin + E.pin + ' القناة', value: `<#${channel.id}>`, inline: true },
-          { name: E.logs + E.logs + ' عدد الرسائل المحذوفة', value: `${messages.size}`, inline: true }
+          { name: E.pin + E.pin + __tr(' القناة'), value: `<#${channel.id}>`, inline: true },
+          { name: E.logs + E.logs + __tr(' عدد الرسائل المحذوفة'), value: `${messages.size}`, inline: true }
         ]
       });
     }
@@ -231,10 +232,10 @@ module.exports = [
         const isPin = cur > prev;
         const actor = await getAuditActor(channel.guild, isPin ? AuditLogEvent.MessagePin : AuditLogEvent.MessageUnpin, channel.id);
         await sendServerLog(channel.guild, isPin ? 'msg_pin' : 'msg_unpin', 'messages', {
-          title: isPin ? 'تثبيت رسالة' : 'إلغاء تثبيت رسالة',
-          desc: `${isPin ? 'تم تثبيت رسالة' : 'تم إلغاء تثبيت رسالة'} في <#${channel.id}>`,
+          title: isPin ? __tr('تثبيت رسالة') : __tr('إلغاء تثبيت رسالة'),
+          desc: __tr("{0} في <#{1}>", { 0: (isPin ? 'تم تثبيت رسالة' : 'تم إلغاء تثبيت رسالة'), 1: (channel.id) }),
           actor,
-          fields: [{ name: E.pin + E.pin + ' القناة', value: `<#${channel.id}>`, inline: true }]
+          fields: [{ name: E.pin + E.pin + __tr(' القناة'), value: `<#${channel.id}>`, inline: true }]
         });
       } catch {}
     }

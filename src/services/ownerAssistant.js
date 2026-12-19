@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../utils/textI18n');
 const E = require('../utils/emojis');
 /**
  * Owner Personal Assistant — DM-only AI assistant for the bot owner.
@@ -141,7 +142,7 @@ async function readAttachmentText(attachment) {
 async function executePending(message, ownerId, action) {
   if (action.type === 'restart') {
     if (process.env.OWNER_ASSISTANT_DRY_RUN === '1') {
-      await message.reply(E.fun + E.fun + ' (وضع تجريبي) سيتم إعادة تشغيل البوت الآن — لم يُنفَّذ فعلياً في الاختبار.');
+      await message.reply(E.fun + E.fun + __tr(' (وضع تجريبي) سيتم إعادة تشغيل البوت الآن — لم يُنفَّذ فعلياً في الاختبار.'));
       return;
     }
     await message.reply(E.refresh + E.refresh + ' جارٍ إعادة تشغيل البوت...').catch(() => {});
@@ -155,11 +156,11 @@ async function executePending(message, ownerId, action) {
       const dry = process.env.OWNER_ASSISTANT_DRY_RUN === '1';
       if (!dry) rec.resetUserFactors(targetId);
       await message.reply(dry
-        ? E.fun + E.fun + ' (وضع تجريبي) سيتم حذف كل عوامل التحقق للمستخدم `' + targetId + '` — لم يُنفَّذ فعلياً في الاختبار.'
-        : E.success + E.success + ' تم حذف كل عوامل التحقق (TOTP/مفاتيح مرور) للمستخدم `' + targetId + '`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.');
+        ? E.fun + E.fun + __tr(' (وضع تجريبي) سيتم حذف كل عوامل التحقق للمستخدم `') + targetId + __tr('` — لم يُنفَّذ فعلياً في الاختبار.')
+        : E.success + E.success + __tr(' تم حذف كل عوامل التحقق (TOTP/مفاتيح مرور) للمستخدم `') + targetId + __tr('`. سيحتاج لتسجيل الدخول من جديد دون خطوة ثانية.'));
     } catch (e) {
       console.error('[OwnerAssistant] reset2fa failed:', e && e.message);
-      await message.reply(E.error + E.error + ' فشل إعادة ضبط عوامل التحقق.');
+      await message.reply(E.error + E.error + __tr(' فشل إعادة ضبط عوامل التحقق.'));
     }
     return;
   }
@@ -170,10 +171,10 @@ async function executePending(message, ownerId, action) {
       else if (typeof db.updateGuildSettings === 'function') db.updateGuildSettings(guildId, { bot_language: code });
       else if (typeof db.updateGuildSetting === 'function') db.updateGuildSetting(guildId, 'bot_language', code);
       else throw new Error('db unavailable');
-      await message.reply(E.success + E.success + ' تم تغيير لغة السيرفر `' + guildId + '` إلى **' + nativeName(code) + '** (' + code + ') بنجاح.');
+      await message.reply(E.success + E.success + __tr(' تم تغيير لغة السيرفر `') + guildId + __tr('` إلى **') + nativeName(code) + '** (' + code + __tr(') بنجاح.'));
     } catch (e) {
       console.error('[OwnerAssistant] setlang failed:', e && e.message);
-      await message.reply(E.error + E.error + ' فشل حفظ اللغة. تحقق من معرف السيرفر وحاول مجدداً.');
+      await message.reply(E.error + E.error + __tr(' فشل حفظ اللغة. تحقق من معرف السيرفر وحاول مجدداً.'));
     }
     return;
   }
@@ -209,7 +210,7 @@ function buildStatsText(client) {
     lines.push('• عناصر مخزون: ' + Number(one('SELECT COUNT(*) AS c FROM user_inventory')).toLocaleString('en-US'));
     let top = [];
     try { top = rawDb.prepare('SELECT command, uses, last_at FROM command_stats ORDER BY uses DESC LIMIT 8').all() || []; } catch (e) {}
-    lines.push('', '**الأوامر الأكثر استخداماً:**');
+    lines.push('', __tr('**الأوامر الأكثر استخداماً:**'));
     if (top.length) {
       for (const r of top) lines.push('• `' + r.command + '` — ' + Number(r.uses || 0).toLocaleString('en-US') + ' مرة');
     } else {
@@ -291,14 +292,14 @@ async function handleOwnerDM(message, client) {
         const entries = LOG_BUFFER.slice(-n);
         const text = entries.length
           ? entries.map(e => '[' + e.t.slice(11, 19) + '] [' + e.level + '] ' + e.text).join('\n')
-          : 'لا توجد أخطاء مسجلة حالياً.';
-        await sendLong(message, E.copy + E.copy + ' **آخر الأخطاء:**\n' + text);
+          : __tr('لا توجد أخطاء مسجلة حالياً.');
+        await sendLong(message, E.copy + E.copy + __tr(' **آخر الأخطاء:**\n') + text);
       } else if (cmd === 'sentrytest') {
         let queued = false;
         const hasDsn = !!process.env.SENTRY_DSN;
         try { queued = require('../utils/errorReporter').reportError(new Error('Sentry test event from Nebula owner DM'), 'owner-sentry-test'); } catch (e) {}
         await message.reply(hasDsn
-          ? (E.success + E.success + ' تم إرسال حدث اختبار إلى Sentry (queued=' + queued + '). تحقق من لوحة Sentry خلال دقيقة.')
+          ? (E.success + E.success + __tr(' تم إرسال حدث اختبار إلى Sentry (queued=') + queued + __tr('). تحقق من لوحة Sentry خلال دقيقة.'))
           : E.warn + E.warn + ' SENTRY_DSN غير مضبوط في بيئة خدمة البوت هذه — الحدث لم يُرسل. أضفه من Render ثم أعد النشر.').catch(() => {});
       } else if (cmd === 'stats' || cmd === 'إحصاءات') {
         await sendLong(message, buildStatsText(client));

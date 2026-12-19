@@ -22,7 +22,7 @@
         "تم الحفظ وتطبيق التغييرات في السيرفر بنجاح!": "Settings saved and applied to Discord successfully!",
         "البوت متصل ويعمل": "Bot is online & active",
         "يتم تطبيق كل التعديلات وحفظها مباشرة في سيرفر الديسكورد لحظياً بدون إعادة تشغيل.": "Changes are applied and saved directly to Discord in real-time.",
-        
+
         // Page Titles (sectionTitles)
         "نظرة عامة على السيرفر": "Server Overview",
         "نظرة عامة على السيرفر 📊": "Server Overview 📊",
@@ -1412,7 +1412,13 @@
     window.nebulaI18n = api;
 
     function translateNodeWithDash(node) {
-        translateNodeWithDict(node, dictionary, arKeysByLength, true);
+        const _lang = detectLang();
+        if (_lang !== 'ar' && _lang !== 'en') {
+            const _ld = getLocaleDict(_lang);
+            if (_ld) translateNodeWithDict(node, _ld, getLocaleKeys(_lang), true);
+        } else if (_lang === 'en') {
+            translateNodeWithDict(node, dictionary, arKeysByLength, true);
+        }
         try {
             var applyDash = function(el) {
                 if (!el || isLangHandledSpan(el)) return;
@@ -1450,8 +1456,9 @@
             if (isTranslating) return;
             const lang = detectLang();
             if (lang === 'ar') return;
-            const dict = dictionary;
-            const keys = arKeysByLength;
+            const localeDict = (lang !== 'en' && getLocaleDict(lang)) ? getLocaleDict(lang) : null;
+            const dict = localeDict || dictionary;
+            const keys = localeDict ? getLocaleKeys(lang) : arKeysByLength;
             isTranslating = true;
             try {
                 for (let j = 0; j < mutations.length; j++) {
@@ -1471,10 +1478,10 @@
                         const el = m.target;
                         if (el.closest && el.closest('[data-no-i18n]')) continue;
                         if (m.attributeName === 'placeholder' && el.hasAttribute('placeholder')) {
-                            el.setAttribute('placeholder', translateString(el.getAttribute('placeholder'), dict, keys));
+                            el.setAttribute('placeholder', translateString(el.getAttribute('placeholder'), dict, keys, !!localeDict));
                         }
                         if (m.attributeName === 'title' && el.hasAttribute('title')) {
-                            el.setAttribute('title', translateString(el.getAttribute('title'), dict, keys));
+                            el.setAttribute('title', translateString(el.getAttribute('title'), dict, keys, !!localeDict));
                         }
                     }
                 }

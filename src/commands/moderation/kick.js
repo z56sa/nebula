@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'kick',
-  description: 'طرد عضو من السيرفر مع إشعار',
+  description: __tr('طرد عضو من السيرفر مع إشعار'),
   aliases: ['طرد'],
   data: new SlashCommandBuilder()
     .setName('kick')

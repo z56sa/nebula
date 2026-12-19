@@ -1,13 +1,14 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'roles',
-  description: 'رؤية جميع رتب السيرفر',
+  description: __tr('رؤية جميع رتب السيرفر'),
   aliases: ['رتب'],
   data: new SlashCommandBuilder()
     .setName('roles')
-    .setDescription('عرض رتب السيرفر'),
+    .setDescription(__tr('عرض رتب السيرفر')),
 
   async execute(interaction) {
     const roles = interaction.guild.roles.cache

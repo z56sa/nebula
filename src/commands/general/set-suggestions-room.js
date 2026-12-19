@@ -1,12 +1,13 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-suggestions-room',
-  description: 'تحديد روم يتم فيه تحويل الرسائل لاقتراحات',
+  description: __tr('تحديد روم يتم فيه تحويل الرسائل لاقتراحات'),
   aliases: ['تحديد-روم-الاقتراحات'],
-  
+
 
   async execute(interaction) {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {

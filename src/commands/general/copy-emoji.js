@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'copy-emoji',
-  description: 'نسخ ايموجي من سيرفر اخر واضافته لسيرفرك',
+  description: __tr('نسخ ايموجي من سيرفر اخر واضافته لسيرفرك'),
   aliases: ['سرقة-ايموجي'],
   data: new SlashCommandBuilder()
     .setName('copy-emoji')
@@ -28,7 +29,7 @@ module.exports = {
     try {
       created = await interaction.guild.emojis.create({ attachment: url, name: name });
     } catch (e) {
-      return interaction.reply({ content: E.error + E.error + ' فشل إنشاء الإيموجي — تأكد أن الاسم صالح ومن عنوان من 2 إلى 32 حرفاً (حروف إنجليزية/أرقام/شرطة سفلية) وأن لدى البوت صلاحية Manage Expressions.', flags: 64 });
+      return interaction.reply({ content: E.error + E.error + __tr(' فشل إنشاء الإيموجي — تأكد أن الاسم صالح ومن عنوان من 2 إلى 32 حرفاً (حروف إنجليزية/أرقام/شرطة سفلية) وأن لدى البوت صلاحية Manage Expressions.'), flags: 64 });
     }
     return interaction.reply({ content: t(interaction.guild.id, 'general.copy-emoji.done', { emoji: created.toString() }) });
   }

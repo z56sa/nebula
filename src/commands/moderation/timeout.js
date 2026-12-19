@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
@@ -89,7 +90,7 @@ async function doUntimeoutInteraction(interaction, lang) {
 
   if (interaction.user.id !== interaction.guild.ownerId) {
     if (member.id === interaction.guild.ownerId || member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: E.lock + E.lock + ' ما تنفع تفك العزل على عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر لما يفك عزله نفسه.', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + __tr(' ما تنفع تفك العزل على عضو أعلى رتبة منك أو مساوية لها — بس مالك السيرفر لما يفك عزله نفسه.'), flags: 64 });
     }
   }
 
@@ -197,7 +198,7 @@ async function doUntimeoutPrefix(message, lang, args) {
 
 module.exports = {
   name: 'timeout',
-  description: 'عزل / إسكات عضو مؤقتاً أو رفع العزل عنه (Timeout)',
+  description: __tr('عزل / إسكات عضو مؤقتاً أو رفع العزل عنه (Timeout)'),
   aliases: ['عزل', 'تايم_اوت', 'تايماوت', 'to'],
   data: new SlashCommandBuilder()
     .setName('timeout')

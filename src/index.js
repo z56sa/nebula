@@ -117,6 +117,7 @@ const client = new Client({
         Partials.Reaction
     ]
 });
+global._nebulaClient = client;
 
 const aiAutoHealer = require('./services/aiAutoHealer');
 const commandHandler = require('./handlers/commandHandler');

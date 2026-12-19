@@ -1,13 +1,14 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'say',
-  description: 'ارسال رسالة عن طريق البوت',
+  description: __tr('ارسال رسالة عن طريق البوت'),
   aliases: ['قول'],
   data: new SlashCommandBuilder()
     .setName('say')
-    .setDescription('ارسال رسالة عن طريق البوت')
+    .setDescription(__tr('ارسال رسالة عن طريق البوت'))
     .addStringOption(opt => opt.setName('message').setDescription('الرسالة').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -9,7 +10,7 @@ const CLEAR_COOLDOWN_MS = 3000;
 
 module.exports = {
   name: 'clear',
-  description: 'حذف رسائل متعددة مع فلاتر متقدمة',
+  description: __tr('حذف رسائل متعددة مع فلاتر متقدمة'),
   aliases: ['purge', 'حذف'],
   data: new SlashCommandBuilder()
     .setName('clear')

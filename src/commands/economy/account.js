@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder } = require('discord.js');
 const database = require('../../database');
@@ -179,7 +180,7 @@ function parseTargetId(raw) {
 
 module.exports = {
   name: 'account',
-  description: 'مخزونك وبياناتك: العرض والتصدير والحذف',
+  description: __tr('مخزونك وبياناتك: العرض والتصدير والحذف'),
   aliases: ['inventory', 'privacy', 'mydata', 'مخزون', 'بياناتي', 'حسابي'],
   category: 'economy',
   data: new SlashCommandBuilder()

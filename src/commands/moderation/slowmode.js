@@ -1,9 +1,10 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'slowmode',
-  description: 'تحديد سرعة إرسال الرسائل (Slowmode) في الروم',
+  description: __tr('تحديد سرعة إرسال الرسائل (Slowmode) في الروم'),
   aliases: ['سلومود'],
   data: new SlashCommandBuilder()
     .setName('slowmode')

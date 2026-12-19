@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -19,26 +20,26 @@ function calcEmbed(langOrGuild, amount) {
 
 module.exports = {
   name: 'tax',
-  description: 'حساب ضريبة بروبوت وإعداداتها',
+  description: __tr('حساب ضريبة بروبوت وإعداداتها'),
   aliases: ['ضريبة'],
   data: new SlashCommandBuilder()
     .setName('tax')
     .setDescription('ProBot tax calculator and settings')
     .addSubcommand(sub =>
       sub.setName('calc')
-        .setDescription('حساب ضريبة بروبوت')
+        .setDescription(__tr('حساب ضريبة بروبوت'))
         .addIntegerOption(opt => opt.setName('amount').setDescription('المبلغ').setMinValue(1).setRequired(true)))
     .addSubcommand(sub =>
       sub.setName('mode')
-        .setDescription('تحديد نمط الضريبة')
+        .setDescription(__tr('تحديد نمط الضريبة'))
         .addStringOption(opt => opt.setName('mode').setDescription('النمط').setRequired(true)))
     .addSubcommand(sub =>
       sub.setName('line')
-        .setDescription('تحديد خط لروم الضريبة')
+        .setDescription(__tr('تحديد خط لروم الضريبة'))
         .addStringOption(opt => opt.setName('line').setDescription('الخط').setRequired(true)))
     .addSubcommand(sub =>
       sub.setName('room')
-        .setDescription('تحديد روم يحسب فيه الضريبة تلقائيا')
+        .setDescription(__tr('تحديد روم يحسب فيه الضريبة تلقائيا'))
         .addChannelOption(opt => opt.setName('channel').setDescription('الروم').addChannelTypes(ChannelType.GuildText).setRequired(true))),
 
   async execute(interaction) {

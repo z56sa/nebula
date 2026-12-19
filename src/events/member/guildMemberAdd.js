@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { AttachmentBuilder, EmbedBuilder, AuditLogEvent } = require('discord.js');
 const db = require('../../database');
@@ -62,11 +63,11 @@ module.exports = {
           // إشعار الشخص الذي أضاف البوت (إذا الإشعارات مفعّلة)
           if (settings.antiraid_dm_notify && botAdder) {
             await botAdder.send(
-              `${E.bot}${E.warn} **تم طرد البوت الذي أضفته**\n`
-              + `البوت: **${member.user.tag}** (\`${member.id}\`)\n`
-              + `السيرفر: **${guild.name}**\n`
-              + `السبب: حماية البوتات مفعّلة والبوت **غير مصرح مسبقاً**.\n`
-              + `للسماح به: أضف آيدي البوت للقائمة البيضاء من الداشبورد ثم أعد إضافته.`
+              __tr("{0}{1} **تم طرد البوت الذي أضفته**\n", { 0: (E.bot), 1: (E.warn) })
+              + __tr("البوت: **{0}** (`{1}`)\n", { 0: (member.user.tag), 1: (member.id) })
+              + __tr("السيرفر: **{0}**\n", { 0: (guild.name) })
+              + __tr(`السبب: حماية البوتات مفعّلة والبوت **غير مصرح مسبقاً**.\n`)
+              + __tr(`للسماح به: أضف آيدي البوت للقائمة البيضاء من الداشبورد ثم أعد إضافته.`)
             ).catch(() => {});
           }
           await member.kick('Anti-Bot Protection: بوت غير مصرح به');
@@ -83,11 +84,11 @@ module.exports = {
               logCh.send({
                 embeds: [new EmbedBuilder()
                   .setColor('#FF0000')
-                  .setTitle(E.bot + E.bot + ' Anti-Bot | تم طرد بوت غير مصرح به')
-                  .setDescription(`تم طرد البوت **${member.user.tag}** (\`${member.id}\`) تلقائياً بسبب تفعيل حماية البوتات.`)
+                  .setTitle(E.bot + E.bot + __tr(' Anti-Bot | تم طرد بوت غير مصرح به'))
+                  .setDescription(__tr("تم طرد البوت **{0}** (`{1}`) تلقائياً بسبب تفعيل حماية البوتات.", { 0: (member.user.tag), 1: (member.id) }))
                   .addFields(
-                    { name: E.bot + E.bot + ' البوت', value: `${member.user.tag} (${member.id})`, inline: true },
-                    { name: E.user + E.user + ' الشخص الفاعل', value: botAdder ? `<@${botAdder.id}> (\`${botAdder.tag}\`)` : 'غير معروف (مباشر)', inline: true }
+                    { name: E.bot + E.bot + __tr(' البوت'), value: `${member.user.tag} (${member.id})`, inline: true },
+                    { name: E.user + E.user + __tr(' الشخص الفاعل'), value: botAdder ? `<@${botAdder.id}> (\`${botAdder.tag}\`)` : __tr('غير معروف (مباشر)'), inline: true }
                   )
                   .setTimestamp()
                 ]
@@ -106,12 +107,12 @@ module.exports = {
       try {
         const { sendServerLog } = require('../../utils/serverLogger');
         await sendServerLog(guild, 'bot_add', 'integrations', {
-          title: 'إضافة بوت',
-          desc: `تمت إضافة بوت جديد إلى السيرفر`,
+          title: __tr('إضافة بوت'),
+          desc: __tr(`تمت إضافة بوت جديد إلى السيرفر`),
           fields: [
-            { name: E.bot + E.bot + ' البوت', value: `<@${member.id}> (${member.user.tag})`, inline: true },
-            { name: E.user + E.user + ' الأيدي', value: `${member.id}`, inline: true },
-            { name: E.calendar + E.calendar + ' تاريخ إنشاء الحساب', value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: false }
+            { name: E.bot + E.bot + __tr(' البوت'), value: `<@${member.id}> (${member.user.tag})`, inline: true },
+            { name: E.user + E.user + __tr(' الأيدي'), value: `${member.id}`, inline: true },
+            { name: E.calendar + E.calendar + __tr(' تاريخ إنشاء الحساب'), value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: false }
           ],
           thumbnail: member.user.displayAvatarURL({ dynamic: true })
         });
@@ -135,11 +136,11 @@ module.exports = {
       const accountAgeDays = (Date.now() - member.user.createdTimestamp) / (1000 * 60 * 60 * 24);
       if (accountAgeDays < settings.anti_alt_days) {
         try {
-          const dmMsg = `${E.warn} **تم طرد حسابك من سيرفر ${guild.name}**\n`
-            + `سبب الطرد: حسابك عمره **${Math.floor(accountAgeDays)} يوم** وهو أقل من الحد المسموح (**${settings.anti_alt_days} يوم**).\n`
-            + `يرجى الانضمام مجدداً بعد مرور **${Math.ceil(settings.anti_alt_days - accountAgeDays)} يوم** من الآن.`;
+          const dmMsg = __tr("{0} **تم طرد حسابك من سيرفر {1}**\n", { 0: (E.warn), 1: (guild.name) })
+            + __tr("سبب الطرد: حسابك عمره **{0} يوم** وهو أقل من الحد المسموح (**{1} يوم**).\n", { 0: (Math.floor(accountAgeDays)), 1: (settings.anti_alt_days) })
+            + __tr("يرجى الانضمام مجدداً بعد مرور **{0} يوم** من الآن.", { 0: (Math.ceil(settings.anti_alt_days - accountAgeDays)) });
           await member.send(dmMsg).catch(() => {});
-          await member.kick(`Anti-Alt Protection: حساب عمره ${Math.floor(accountAgeDays)} يوم أقل من ${settings.anti_alt_days} يوم`);
+          await member.kick(__tr("Anti-Alt Protection: حساب عمره {0} يوم أقل من {1} يوم", { 0: (Math.floor(accountAgeDays)), 1: (settings.anti_alt_days) }));
 
           if (db.logSecurityEvent) {
             db.logSecurityEvent(guild.id, 'security', 'anti_alt_kick', null, member.id, 'Alt Account Blocked', `Age: ${Math.floor(accountAgeDays)}d < Limit: ${settings.anti_alt_days}d`);
@@ -152,12 +153,12 @@ module.exports = {
               logCh.send({
                 embeds: [new EmbedBuilder()
                   .setColor('#FF6600')
-                  .setTitle(E.shield + E.shield + ' Anti-Alt | تم طرد حساب Alt')
+                  .setTitle(E.shield + E.shield + __tr(' Anti-Alt | تم طرد حساب Alt'))
                   .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
                   .addFields(
-                    { name: E.user + E.user + ' العضو', value: `${member.user.tag} (${member.id})`, inline: true },
-                    { name: E.calendar + E.calendar + ' عمر الحساب', value: `${Math.floor(accountAgeDays)} يوم`, inline: true },
-                    { name: E.shield + E.shield + ' الحد المحدد', value: `${settings.anti_alt_days} يوم`, inline: true }
+                    { name: E.user + E.user + __tr(' العضو'), value: `${member.user.tag} (${member.id})`, inline: true },
+                    { name: E.calendar + E.calendar + __tr(' عمر الحساب'), value: __tr("{0} يوم", { 0: (Math.floor(accountAgeDays)) }), inline: true },
+                    { name: E.shield + E.shield + __tr(' الحد المحدد'), value: __tr("{0} يوم", { 0: (settings.anti_alt_days) }), inline: true }
                   )
                   .setTimestamp()
                 ]
@@ -199,10 +200,10 @@ module.exports = {
               logCh.send({
                 embeds: [new EmbedBuilder()
                   .setColor('#FF0000')
-                  .setTitle(E.warn + E.warn + ' تحذير RAID | هجوم مكتشف!')
-                  .setDescription(`${E.warn} **تم اكتشاف هجوم Raid!**\nانضم **${recentJoins.length} عضو** في أقل من 10 ثواني!\nتم التصدي للعضو: **${member.user.tag}** بنجاح.`)
+                  .setTitle(E.warn + E.warn + __tr(' تحذير RAID | هجوم مكتشف!'))
+                  .setDescription(__tr("{0} **تم اكتشاف هجوم Raid!**\nانضم **{1} عضو** في أقل من 10 ثواني!\nتم التصدي للعضو: **{2}** بنجاح.", { 0: (E.warn), 1: (recentJoins.length), 2: (member.user.tag) }))
                   .addFields(
-                    { name: E.stats + E.stats + ' معدل الانضمام', value: `${recentJoins.length} عضو / 10 ثواني`, inline: true },
+                    { name: E.stats + E.stats + __tr(' معدل الانضمام'), value: __tr("{0} عضو / 10 ثواني", { 0: (recentJoins.length) }), inline: true },
                     { name: E.shield + E.shield + ' الإجراء المطبق', value: _action === 'ban' ? 'حظر تلقائي (Ban)' : 'طرد تلقائي (Kick)', inline: true }
                   )
                   .setTimestamp()
@@ -273,7 +274,7 @@ module.exports = {
         // 🔒 (سد R6-1ب) عزل السيرفر — إعداد إداري ما ينيرس الترحيب بسيرفرنا بأي قناة تخص سيرفراً آخر
         if (welcomeChannel && welcomeChannel.guildId && String(welcomeChannel.guildId) !== String(guild.id)) welcomeChannel = null;
       }
-      
+
       // Fallback: If no custom channel set or not found, check system channel
       if (!welcomeChannel && isEnabled(settings.welcome_enabled, false)) {
         welcomeChannel = guild.systemChannel;
@@ -335,7 +336,7 @@ module.exports = {
         if (isEnabled(settings.welcome_embed_enabled, false)) {
           const welcomeEmbed = new EmbedBuilder()
             .setColor(settings.welcome_embed_color || config.colors.primary || '#9333ea')
-            .setTitle(`${E.party} مرحباً بك في ${guild.name}!`)
+            .setTitle(__tr("{0} مرحباً بك في {1}!", { 0: (E.party), 1: (guild.name) }))
             .setDescription(msg)
             .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
             .setFooter({ text: `العضو رقم #${guild.memberCount} • دعوة بواسطة: ${inviterName}`, iconURL: guild.iconURL() || undefined })
@@ -450,19 +451,19 @@ module.exports = {
         if (logChannel && logChannel.isTextBased() && logChannel.guildId && String(logChannel.guildId) === String(guild.id)) {
           const joinEmbed = new EmbedBuilder()
             .setColor(config.colors.success || '#10b981')
-            .setTitle(E.mail + E.mail + ' عضو جديد انضم إلى السيرفر')
+            .setTitle(E.mail + E.mail + __tr(' عضو جديد انضم إلى السيرفر'))
             .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
             .addFields(
-              { name: E.user + E.user + ' العضو', value: `<@${member.id}> (${member.user.tag})`, inline: true },
-              { name: E.user + E.user + ' الأيدي', value: `${member.id}`, inline: true },
-              { name: E.invite + E.invite + ' الداعي (Inviter)', value: `${inviterMention} (${inviterCount} دعوة)`, inline: true },
-              { name: E.calendar + E.calendar + ' تاريخ إنشاء الحساب', value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: false },
-              { name: E.members + E.members + ' إجمالي الأعضاء', value: `${guild.memberCount}`, inline: true }
+              { name: E.user + E.user + __tr(' العضو'), value: `<@${member.id}> (${member.user.tag})`, inline: true },
+              { name: E.user + E.user + __tr(' الأيدي'), value: `${member.id}`, inline: true },
+              { name: E.invite + E.invite + __tr(' الداعي (Inviter)'), value: __tr("{0} ({1} دعوة)", { 0: (inviterMention), 1: (inviterCount) }), inline: true },
+              { name: E.calendar + E.calendar + __tr(' تاريخ إنشاء الحساب'), value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: false },
+              { name: E.members + E.members + __tr(' إجمالي الأعضاء'), value: `${guild.memberCount}`, inline: true }
             )
             .setTimestamp();
 
           if (inviterData.isFake) {
-            joinEmbed.addFields({ name: E.warn + E.warn + ' تنبيه', value: 'حساب جديد عمره أقل من 3 أيام (Fake Invite)', inline: true });
+            joinEmbed.addFields({ name: E.warn + E.warn + __tr(' تنبيه'), value: __tr('حساب جديد عمره أقل من 3 أيام (Fake Invite)'), inline: true });
           }
 
           await logChannel.send({ embeds: [joinEmbed] }).catch(() => {});

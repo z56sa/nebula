@@ -1,13 +1,14 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const polls = new Map();
 
 module.exports = {
   name: 'poll',
-  description: 'إنشاء استطلاع رأي تفاعلي بنسب مئوية مباشرة',
+  description: __tr('إنشاء استطلاع رأي تفاعلي بنسب مئوية مباشرة'),
   data: new SlashCommandBuilder()
     .setName('poll')
-    .setDescription('إنشاء استطلاع رأي تفاعلي بنسب مئوية مباشرة')
+    .setDescription(__tr('إنشاء استطلاع رأي تفاعلي بنسب مئوية مباشرة'))
     .addStringOption(o => o.setName('question').setDescription('سؤال الاستطلاع').setRequired(true))
     .addStringOption(o => o.setName('option1').setDescription('الخيار الأول').setRequired(true))
     .addStringOption(o => o.setName('option2').setDescription('الخيار الثاني').setRequired(true))
@@ -36,7 +37,7 @@ module.exports = {
         .setColor('#8B35FF')
         .setTitle('📊 ' + question)
         .setDescription(lines.join('\n\n'))
-        .setFooter({ text: `إجمالي الأصوات: ${total}` })
+        .setFooter({ text: __tr("إجمالي الأصوات: {0}", { 0: (total) }) })
         .setTimestamp();
     };
 

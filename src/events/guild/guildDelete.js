@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AuditLogEvent } = require('discord.js');
 const logger = require('../../utils/logger');
@@ -90,7 +91,7 @@ module.exports = {
           },
           {
             name: E.members + E.members + ' Members',
-            value: `${realMemberCount > 0 ? realMemberCount.toLocaleString() : '1+ (غير مسجل)'}`,
+            value: __tr("{0}", { 0: (realMemberCount > 0 ? realMemberCount.toLocaleString() : '1+ (غير مسجل)') }),
             inline: false
           },
           {
@@ -105,7 +106,7 @@ module.exports = {
           },
           {
             name: E.invite + E.invite + ' Server link',
-            value: inviteUrl ? `[Open invite](${inviteUrl})` : 'لا يوجد رابط دعوة متوفر',
+            value: inviteUrl ? `[Open invite](${inviteUrl})` : __tr('لا يوجد رابط دعوة متوفر'),
             inline: false
           }
         )
@@ -133,20 +134,20 @@ module.exports = {
       if (serverOwnerObj) {
         const farewellEmbed = new EmbedBuilder()
           .setColor('#8b5cf6')
-          .setTitle(`نأسف لمغادرة ${botName} لسيرفرك ${E.welcome}`)
-          .setDescription(`غادرنا **${guildName}**، نتمنى أن نكون قدّمنا ما ينفع.\nشكراً لوقتك معنا، الباب مفتوح دائماً.`)
+          .setTitle(__tr("نأسف لمغادرة {0} لسيرفرك {1}", { 0: (botName), 1: (E.welcome) }))
+          .setDescription(__tr("غادرنا **{0}**، نتمنى أن نكون قدّمنا ما ينفع.\nشكراً لوقتك معنا، الباب مفتوح دائماً.", { 0: (guildName) }))
           .setThumbnail(guildIcon)
-          .setFooter({ text: `${botName} • نراكم قريباً`, iconURL: botAvatar })
+          .setFooter({ text: __tr("{0} • نراكم قريباً", { 0: (botName) }), iconURL: botAvatar })
           .setTimestamp();
 
         const farewellRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder()
-            .setLabel('سيرفر الدعم')
+            .setLabel(__tr('سيرفر الدعم'))
             .setStyle(ButtonStyle.Link)
             .setURL('https://discord.gg/zduGPYv7pE')
             .setEmoji(E.parse('textchannels')),
           new ButtonBuilder()
-            .setLabel('إعادة إضافة البوت')
+            .setLabel(__tr('إعادة إضافة البوت'))
             .setStyle(ButtonStyle.Link)
             .setURL(`https://discord.com/oauth2/authorize?client_id=${botClient.user.id}&permissions=8&scope=bot%20applications.commands`)
             .setEmoji(E.parse('plus'))

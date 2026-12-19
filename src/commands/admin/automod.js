@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -70,7 +71,7 @@ module.exports = {
     ),
 
   name: 'automod',
-  description: 'إدارة الرقابة التلقائية',
+  description: __tr('إدارة الرقابة التلقائية'),
   category: 'admin',
   aliases: ['رقابة', 'اوتومود'],
 
@@ -80,7 +81,7 @@ module.exports = {
     const canManage = callerPerms && (callerPerms.has(PermissionFlagsBits.Administrator) || callerPerms.has(PermissionFlagsBits.ManageGuild));
     if (!canManage) {
       const lang = getGuildLang(interaction.guild.id);
-      return interaction.reply({ content: E.lock + E.lock + ' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator أو Manage Server.', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator أو Manage Server.'), flags: 64 });
     }
     const lang = getGuildLang(interaction.guild.id);
     const sub = interaction.options.getSubcommand();

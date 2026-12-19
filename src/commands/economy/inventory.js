@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const shop = require('../../utils/shopService');
@@ -17,12 +18,12 @@ function buildInventoryEmbed(user) {
   const bgLines = ownedBgs.length
     ? ownedBgs.map(b => {
         const equipped = activeWp === b.wallpaper || (b.wallpaper.startsWith('/') && String(activeWp).endsWith(b.wallpaper));
-        return `• \`${b.id}\` ${b.name}${equipped ? ' ✅ (مجهزة)' : ''}`;
+        return __tr("• `{0}` {1}{2}", { 0: (b.id), 1: (b.name), 2: (equipped ? ' ✅ (مجهزة)' : '') });
       }).join('\n')
-    : 'لا توجد خلفيات مملوكة.';
+    : __tr('لا توجد خلفيات مملوكة.');
   const badgeLines = ownedBadges.length
     ? ownedBadges.map(b => `• \`${b.id}\` ${b.name}${equippedBadges.includes(b.id) ? ' ✅ (مجهز)' : ''}`).join('\n')
-    : 'لا توجد أوسمة مملوكة.';
+    : __tr('لا توجد أوسمة مملوكة.');
 
   let storeLines = '';
   try {
@@ -36,19 +37,19 @@ function buildInventoryEmbed(user) {
   const balance = shop.getBalance(userId);
   return new EmbedBuilder()
     .setColor('#8b5cf6')
-    .setAuthor({ name: `حقيبة ${user.username}`, iconURL: user.displayAvatarURL({ dynamic: true }) })
-    .setDescription(`💰 **الرصيد:** ${Number(balance).toLocaleString()} Orbit${storeLines}`)
+    .setAuthor({ name: __tr("حقيبة {0}", { 0: (user.username) }), iconURL: user.displayAvatarURL({ dynamic: true }) })
+    .setDescription(__tr("💰 **الرصيد:** {0} Orbit{1}", { 0: (Number(balance).toLocaleString()), 1: (storeLines) }))
     .addFields(
-      { name: `🖼️ الخلفيات (${ownedBgs.length})`, value: bgLines.slice(0, 1024), inline: false },
-      { name: `🎖️ الأوسمة (${ownedBadges.length}/3 مجهزة)`, value: badgeLines.slice(0, 1024), inline: false }
+      { name: __tr("🖼️ الخلفيات ({0})", { 0: (ownedBgs.length) }), value: bgLines.slice(0, 1024), inline: false },
+      { name: __tr("🎖️ الأوسمة ({0}/3 مجهزة)", { 0: (ownedBadges.length) }), value: badgeLines.slice(0, 1024), inline: false }
     )
-    .setFooter({ text: `استخدم /shop للشراء والتجهيز${storeLines ? '' : ''}` })
+    .setFooter({ text: __tr("استخدم /shop للشراء والتجهيز{0}", { 0: (storeLines ? '' : '') }) })
     .setTimestamp();
 }
 
 module.exports = {
   name: 'inventory',
-  description: 'عرض حقيبة العضو: الخلفيات والأوسمة والرصيد',
+  description: __tr('عرض حقيبة العضو: الخلفيات والأوسمة والرصيد'),
   aliases: ['inv', 'حقيبة', 'مخزون', 'حقيبتي'],
   data: new SlashCommandBuilder()
     .setName('inventory')

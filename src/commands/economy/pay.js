@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { orbitCoinAttachment } = require('../../utils/coinImage');
@@ -6,19 +7,19 @@ const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'pay',
-  description: 'تحويل عملات Orbit إلى عضو آخر في السيرفر',
+  description: __tr('تحويل عملات Orbit إلى عضو آخر في السيرفر'),
   aliases: ['transfer', 'تحويل', 'ارسال', 'send', 'pay'],
   data: new SlashCommandBuilder()
     .setName('pay')
-    .setDescription('تحويل عملات Orbit إلى عضو آخر')
+    .setDescription(__tr('تحويل عملات Orbit إلى عضو آخر'))
     .addUserOption(opt =>
       opt.setName('user')
-        .setDescription('العضو المراد التحويل إليه')
+        .setDescription(__tr('العضو المراد التحويل إليه'))
         .setRequired(true)
     )
     .addIntegerOption(opt =>
       opt.setName('amount')
-        .setDescription('المبلغ المراد تحويله')
+        .setDescription(__tr('المبلغ المراد تحويله'))
         .setRequired(true)
         .setMinValue(1)
     ),
@@ -39,7 +40,7 @@ module.exports = {
     // 🔒 المستلم لازم يكون عضو فعلي بهذا السيرفر — لا تحويلات لحسابات خارجية/وهمية
     const _recipientMember = await interaction.guild.members.fetch(recipient.id).catch(() => null);
     if (!_recipientMember) {
-      return interaction.reply({ content: E.error + E.error + ' التحويل لأعضاء السيرفر فقط!', flags: 64 });
+      return interaction.reply({ content: E.error + E.error + __tr(' التحويل لأعضاء السيرفر فقط!'), flags: 64 });
     }
 
     try {
@@ -64,7 +65,7 @@ module.exports = {
       await interaction.reply(_coinA ? { embeds: [embed], files: [_coinA] } : { embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
-        return interaction.reply({ content: E.error + E.error + ' لا يمكن تحويل Orbit من حساب رصيده لا نهائي!', flags: 64 });
+        return interaction.reply({ content: E.error + E.error + __tr(' لا يمكن تحويل Orbit من حساب رصيده لا نهائي!'), flags: 64 });
       }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);
@@ -99,7 +100,7 @@ module.exports = {
     // 🔒 المستلم لازم يكون عضو فعلي بهذا السيرفر — لا تحويلات لحسابات خارجية/وهمية
     const _recipientMember = await message.guild.members.fetch(recipient.id).catch(() => null);
     if (!_recipientMember) {
-      return message.reply({ content: E.error + E.error + ' التحويل لأعضاء السيرفر فقط!' });
+      return message.reply({ content: E.error + E.error + __tr(' التحويل لأعضاء السيرفر فقط!') });
     }
 
     try {
@@ -124,7 +125,7 @@ module.exports = {
       await message.reply(_coinP ? { embeds: [embed], files: [_coinP] } : { embeds: [embed] });
     } catch (err) {
       if (err.message === 'UNLIMITED_TRANSFER_BLOCKED') {
-        return message.reply({ content: E.error + E.error + ' لا يمكن تحويل Orbit من حساب رصيده لا نهائي!' });
+        return message.reply({ content: E.error + E.error + __tr(' لا يمكن تحويل Orbit من حساب رصيده لا نهائي!') });
       }
       if (err.message === 'INSUFFICIENT_FUNDS') {
         const senderData = db.getUser(sender.id, guildId);

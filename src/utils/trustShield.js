@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const _dbMod = require('../database');
 const db = _dbMod.db || _dbMod;
 

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -226,11 +227,11 @@ module.exports = {
           }).catch(() => {});
           const addEmbed = new EmbedBuilder()
             .setColor('#8b5cf6')
-            .setDescription(`${E.mail} تم سحب ${t.mention} إلى التذكرة بواسطة ${message.author}.`);
+            .setDescription(__tr("{0} تم سحب {1} إلى التذكرة بواسطة {2}.", { 0: (E.mail), 1: (t.mention), 2: (message.author) }));
           const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId(`ticket_remove_mention_${t.id}`)
-              .setLabel(E.trash + E.trash + ' إزالة من التذكرة')
+              .setLabel(E.trash + E.trash + __tr(' إزالة من التذكرة'))
               .setStyle(ButtonStyle.Danger)
           );
           await message.channel.send({ content: t.mention, embeds: [addEmbed], components: [row] }).catch(() => {});
@@ -498,7 +499,7 @@ module.exports = {
         const scamRe = /(discord\.gift\/[a-z0-9]+|free\s+(nitro|discord\s*nitro)|nitro\s*(free|gift)|steamcommunity\.com\/.*login|verify\s+(your\s+)?wallet|airdrop.*claim|double\s+(your\s+)?(crypto|eth|btc))/i;
         if (scamRe.test(message.content)) {
           await message.delete().catch(() => {});
-          await tempWarn(`${E.warn} ${message.author} تم حذف رسالة سكام مشبوهة.`);
+          await tempWarn(__tr("{0} {1} تم حذف رسالة سكام مشبوهة.", { 0: (E.warn), 1: (message.author) }));
           if (settings.log_channel) {
             const logCh = message.guild.channels.cache.get(settings.log_channel);
             if (logCh && logCh.isTextBased()) logCh.send({ embeds: [new EmbedBuilder().setColor('#ff9900').setTitle(E.warn + E.warn + ' سكام محذوف').addFields({ name: 'العضو', value: `${message.author.tag}`, inline: true }, { name: 'القناة', value: `<#${message.channel.id}>`, inline: true }, { name: 'النص', value: '```' + message.content.substring(0, 500) + '```', inline: false }).setTimestamp()] }).catch(() => {});
@@ -512,7 +513,7 @@ module.exports = {
         const nsfwRe = /\b(pornhub|xvideos|xnxx|redtube|hentai|onlyfans|nsfw\s*leak|porn\s*(video|hub|site))\b/i;
         if (nsfwRe.test(message.content)) {
           await message.delete().catch(() => {});
-          await tempWarn(`${E.error} ${message.author} المحتوى الإباحي ممنوع خارج قنوات NSFW.`);
+          await tempWarn(__tr("{0} {1} المحتوى الإباحي ممنوع خارج قنوات NSFW.", { 0: (E.error), 1: (message.author) }));
           return;
         }
       }
@@ -840,7 +841,7 @@ module.exports = {
           }
           db.createSuggestion({
             guild_id: guildId, channel_id: message.channel.id, message_id: sentMsg.id,
-            user_id: message.author.id, title: null, content, category: 'عام'
+            user_id: message.author.id, title: null, content, category: __tr('عام')
           });
         }
       }

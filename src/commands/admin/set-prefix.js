@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-prefix',
-  description: 'تغيير برفكس الأوامر النصية في السيرفر',
+  description: __tr('تغيير برفكس الأوامر النصية في السيرفر'),
   aliases: ['setprefix', 'برفكس'],
   data: new SlashCommandBuilder()
     .setName('set-prefix')

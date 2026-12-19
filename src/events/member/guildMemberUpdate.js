@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -51,7 +52,7 @@ module.exports = {
     // إذا أصبح يمتلك بوست بعد أن لم يكن يمتلكه
     if (!oldBoost && newBoost) {
       const user = newMember.user;
-      
+
       // جلب أحدث بيانات للسيرفر لضمان دقة عدد البوستات
       try {
         await guild.fetch().catch(() => {});
@@ -93,12 +94,12 @@ module.exports = {
           if (isEnabled(settings.boost_embed_enabled, false)) {
             const embed = new EmbedBuilder()
               .setColor('#f47fff') // Nitro Pink
-              .setTitle(E.rocket + E.rocket + ' دفعة بوست جديدة!')
+              .setTitle(E.rocket + E.rocket + __tr(' دفعة بوست جديدة!'))
               .setDescription(formattedMessage)
               .setThumbnail(user.displayAvatarURL({ dynamic: true }))
               .addFields(
-                { name: E.star + E.star + ' الداعم', value: `<@${user.id}>`, inline: true },
-                { name: E.economy + E.economy + ' إجمالي البوستات', value: `${totalBoosts}`, inline: true }
+                { name: E.star + E.star + __tr(' الداعم'), value: `<@${user.id}>`, inline: true },
+                { name: E.economy + E.economy + __tr(' إجمالي البوستات'), value: `${totalBoosts}`, inline: true }
               )
               .setTimestamp();
 

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
@@ -151,22 +152,22 @@ module.exports = {
     // دخول روم صوتي
     if (!oldState.channelId && newState.channelId) {
       await sendServerLog(guild, 'vc_join', 'voice', {
-        title: E.voice + E.voice + ' دخول روم صوتي',
-        desc: `قام **${member.user.tag}** (<@${member.id}>) بالدخول إلى الروم الصوتي <#${newState.channelId}>`
+        title: E.voice + E.voice + __tr(' دخول روم صوتي'),
+        desc: __tr("قام **{0}** (<@{1}>) بالدخول إلى الروم الصوتي <#{2}>", { 0: (member.user.tag), 1: (member.id), 2: (newState.channelId) })
       }).catch(() => {});
     }
     // مغادرة روم صوتي
     else if (oldState.channelId && !newState.channelId) {
       await sendServerLog(guild, 'vc_leave', 'voice', {
-        title: E.mute + E.mute + ' مغادرة روم صوتي',
-        desc: `قام **${member.user.tag}** (<@${member.id}>) بمغادرة الروم الصوتي <#${oldState.channelId}>`
+        title: E.mute + E.mute + __tr(' مغادرة روم صوتي'),
+        desc: __tr("قام **{0}** (<@{1}>) بمغادرة الروم الصوتي <#{2}>", { 0: (member.user.tag), 1: (member.id), 2: (oldState.channelId) })
       }).catch(() => {});
     }
     // الانتقال بين الرومات الصوتية
     else if (oldState.channelId && newState.channelId && oldState.channelId !== newState.channelId) {
       await sendServerLog(guild, 'vc_switch', 'voice', {
-        title: E.refresh + E.refresh + ' انتقال بين الرومات الصوتية',
-        desc: `انتقل **${member.user.tag}** (<@${member.id}>) من <#${oldState.channelId}> إلى <#${newState.channelId}>`
+        title: E.refresh + E.refresh + __tr(' انتقال بين الرومات الصوتية'),
+        desc: __tr("انتقل **{0}** (<@{1}>) من <#{2}> إلى <#{3}>", { 0: (member.user.tag), 1: (member.id), 2: (oldState.channelId), 3: (newState.channelId) })
       }).catch(() => {});
     }
   }

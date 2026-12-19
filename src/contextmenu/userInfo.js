@@ -1,11 +1,12 @@
+const { tr: __tr } = require('../utils/textI18n');
 const { ContextMenuCommandBuilder, ApplicationCommandType, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../database');
 const { getGuildLang, t } = require('../utils/lang');
 
 module.exports = {
-  name: 'عرض الملف',
+  name: __tr('عرض الملف'),
   data: new ContextMenuCommandBuilder()
-    .setName('عرض الملف')
+    .setName(__tr('عرض الملف'))
     .setType(ApplicationCommandType.User),
 
   async execute(interaction) {

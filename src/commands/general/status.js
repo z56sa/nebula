@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const _dbMod = require('../../database');
@@ -6,7 +7,7 @@ const db = _dbMod.db || _dbMod;
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('status')
-    .setDescription('عرض حالة البوت وزمن الاستجابة ومدة التشغيل'),
+    .setDescription(__tr('عرض حالة البوت وزمن الاستجابة ومدة التشغيل')),
 
   async execute(interaction) {
     const t0 = Date.now();
@@ -41,7 +42,7 @@ module.exports = {
         let intentsBits = '?';
         try { intentsBits = String(interaction.client.ws.intents?.bitfield ?? interaction.client.options?.intents?.bitfield ?? '?'); } catch (e) {}
         embed.addFields({
-          name: E.lock + E.lock + ' Owner diag (هذه النسخة)',
+          name: E.lock + E.lock + __tr(' Owner diag (هذه النسخة)'),
           value: 'resolved=`' + resolved + '` source=' + source + '\nenvPresent=' + (!!envOwner) + ' cfgPresent=' + (!!cfgOwner) + ' appOwner=`' + (appOwner || '-') + '`\nintents=' + intentsBits + ' readyUptime=' + Math.floor(process.uptime()) + 's',
           inline: false,
         });

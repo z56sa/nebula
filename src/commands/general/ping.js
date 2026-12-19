@@ -1,14 +1,15 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'ping',
-  description: 'عرض سرعة استجابة البوت (Ping)',
+  description: __tr('عرض سرعة استجابة البوت (Ping)'),
   aliases: ['p', 'بنج'],
   data: new SlashCommandBuilder()
     .setName('ping')
-    .setDescription('عرض سرعة استجابة البوت (Ping)'),
+    .setDescription(__tr('عرض سرعة استجابة البوت (Ping)')),
 
   async execute(interaction, client) {
     const sent = await interaction.reply({ content: t(interaction.guild.id, 'general.ping.measuring'), withResponse: true });

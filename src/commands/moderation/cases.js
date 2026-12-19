@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const caseService = require('../../services/caseService');
@@ -40,7 +41,7 @@ async function recordMemberNote(guild, targetUser, text, author, lang) {
 
 module.exports = {
   name: 'cases',
-  description: 'سجل حالات الإشراف — لوحة تفاعلية، بحث، ملاحظات وإحصائيات',
+  description: __tr('سجل حالات الإشراف — لوحة تفاعلية، بحث، ملاحظات وإحصائيات'),
   aliases: ['الحالات', 'سجل_الحالات'],
   data: new SlashCommandBuilder()
     .setName('cases')

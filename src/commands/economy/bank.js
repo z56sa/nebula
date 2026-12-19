@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { orbitCoinAttachment } = require('../../utils/coinImage');
@@ -6,11 +7,11 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'bank',
-  description: 'نظام البنك - أودع وانسحب بأمان',
+  description: __tr('نظام البنك - أودع وانسحب بأمان'),
   aliases: ['بنك'],
   data: new SlashCommandBuilder()
     .setName('bank')
-    .setDescription('نظام البنك ' + E.bank + E.bank)
+    .setDescription(__tr('نظام البنك ') + E.bank + E.bank)
     .addSubcommand(sub => sub.setName('balance').setDescription('عرض رصيد المحفظة والبنك'))
     .addSubcommand(sub => sub.setName('deposit').setDescription('إيداع في البنك')
       .addStringOption(opt => opt.setName('amount').setDescription('المبلغ أو "all"').setRequired(true)))

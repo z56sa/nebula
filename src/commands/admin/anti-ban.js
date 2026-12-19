@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'anti-ban',
-  description: 'تسطيب نظام الحماية من الباند',
+  description: __tr('تسطيب نظام الحماية من الباند'),
   aliases: ['انتي-باند'],
   category: 'admin',
 

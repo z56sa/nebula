@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -7,15 +8,15 @@ const dictAdmin = require('../../lang/dict-admin');
 
 // 9 Category definitions (matches trimmed dashboard logs section: 32 logs)
 const LOG_CATEGORIES = {
-  members: { title: 'الأعضاء', icon: E.target + E.target, color: '#5865F2', channelName: E.target + E.target + '┃سجل-الأعضاء' },
-  roles: { title: 'الرتب', icon: E.autoroles + E.autoroles, color: '#9333ea', channelName: E.autoroles + E.autoroles + '┃سجل-الرتب' },
-  channels: { title: 'القنوات', icon: E.pin + E.pin, color: '#3b82f6', channelName: E.pin + E.pin + '┃سجل-القنوات' },
-  messages: { title: 'الرسائل', icon: E.textchannels + E.textchannels, color: '#10b981', channelName: E.textchannels + E.textchannels + '┃سجل-الرسائل' },
-  server: { title: 'السيرفر', icon: E.general + E.general, color: '#f59e0b', channelName: E.general + E.general + '┃سجل-السيرفر' },
-  emojis: { title: 'الإيموجي والستيكرز', icon: E.fun + E.fun, color: '#8b5cf6', channelName: E.fun + E.fun + '┃سجل-الإيموجي' },
-  invites: { title: 'الدعوات', icon: E.invite + E.invite, color: '#06b6d4', channelName: E.invite + E.invite + '┃سجل-الدعوات' },
-  voice: { title: 'الصوت', icon: E.voice + E.voice, color: '#ec4899', channelName: E.voice + E.voice + '┃سجل-الصوتيات' },
-  integrations: { title: 'التكاملات', icon: E.general + E.general, color: '#6366f1', channelName: E.general + E.general + '┃سجل-التكاملات' }
+  members: { get title() { return __tr('الأعضاء'); }, icon: E.target + E.target, color: '#5865F2', get channelName() { return E.target + E.target + __tr('┃سجل-الأعضاء'); } },
+  roles: { get title() { return __tr('الرتب'); }, icon: E.autoroles + E.autoroles, color: '#9333ea', get channelName() { return E.autoroles + E.autoroles + __tr('┃سجل-الرتب'); } },
+  channels: { get title() { return __tr('القنوات'); }, icon: E.pin + E.pin, color: '#3b82f6', get channelName() { return E.pin + E.pin + __tr('┃سجل-القنوات'); } },
+  messages: { get title() { return __tr('الرسائل'); }, icon: E.textchannels + E.textchannels, color: '#10b981', get channelName() { return E.textchannels + E.textchannels + __tr('┃سجل-الرسائل'); } },
+  server: { get title() { return __tr('السيرفر'); }, icon: E.general + E.general, color: '#f59e0b', get channelName() { return E.general + E.general + __tr('┃سجل-السيرفر'); } },
+  emojis: { get title() { return __tr('الإيموجي والستيكرز'); }, icon: E.fun + E.fun, color: '#8b5cf6', get channelName() { return E.fun + E.fun + __tr('┃سجل-الإيموجي'); } },
+  invites: { get title() { return __tr('الدعوات'); }, icon: E.invite + E.invite, color: '#06b6d4', get channelName() { return E.invite + E.invite + __tr('┃سجل-الدعوات'); } },
+  voice: { get title() { return __tr('الصوت'); }, icon: E.voice + E.voice, color: '#ec4899', get channelName() { return E.voice + E.voice + __tr('┃سجل-الصوتيات'); } },
+  integrations: { get title() { return __tr('التكاملات'); }, icon: E.general + E.general, color: '#6366f1', get channelName() { return E.general + E.general + __tr('┃سجل-التكاملات'); } }
 };
 
 // Event id prefixes per category (must match dashboard LOG_CATEGORIES ids)
@@ -34,12 +35,12 @@ const CATEGORY_EVENT_PREFIXES = {
 // Detailed mode: extra channels for the busiest categories
 const DETAILED_SUBCHANNELS = {
   members: [
-    { name: E.ban + E.ban + '┃سجل-الحظر-والطرد', prefixes: ['member_ban', 'member_unban', 'member_kick', 'member_timeout'] },
-    { name: E.mail + E.mail + '┃سجل-الدخول-والخروج', prefixes: ['member_join', 'member_leave', 'member_nick_change'] }
+    { get name() { return E.ban + E.ban + __tr('┃سجل-الحظر-والطرد'); }, prefixes: ['member_ban', 'member_unban', 'member_kick', 'member_timeout'] },
+    { get name() { return E.mail + E.mail + __tr('┃سجل-الدخول-والخروج'); }, prefixes: ['member_join', 'member_leave', 'member_nick_change'] }
   ],
   messages: [
-    { name: E.trash + E.trash + '┃سجل-حذف-الرسائل', prefixes: ['msg_delete', 'msg_purge'] },
-    { name: E.edit + E.edit + '┃سجل-تعديل-الرسائل', prefixes: ['msg_update'] }
+    { get name() { return E.trash + E.trash + __tr('┃سجل-حذف-الرسائل'); }, prefixes: ['msg_delete', 'msg_purge'] },
+    { get name() { return E.edit + E.edit + __tr('┃سجل-تعديل-الرسائل'); }, prefixes: ['msg_update'] }
   ]
 };
 
@@ -191,7 +192,7 @@ function catTitle(lang, key) {
 
 module.exports = {
   name: 'logs',
-  description: 'نظام سجلات السيرفر الأساسية — 32 سجل في 9 أقسام',
+  description: __tr('نظام سجلات السيرفر الأساسية — 32 سجل في 9 أقسام'),
   aliases: ['سجلات', 'لوق', 'سجل'],
   data: new SlashCommandBuilder()
     .setName('logs')
@@ -428,7 +429,7 @@ module.exports = {
     const guild = message.guild;
     const guildId = guild.id;
     const action = (args[0] || '').toLowerCase();
-    const sections = Object.keys(LOG_CATEGORIES).join('، ');
+    const sections = Object.keys(LOG_CATEGORIES).join(__tr('، '));
 
     try {
       if (action === 'setup') {

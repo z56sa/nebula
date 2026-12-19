@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
@@ -9,8 +10,8 @@ module.exports = {
     const user = member.user;
 
     let eventId = 'member_leave';
-    let title = E.send + E.send + ' خروج عضو';
-    let desc = `**${user.tag}** غادر السيرفر`;
+    let title = E.send + E.send + __tr(' خروج عضو');
+    let desc = __tr("**{0}** غادر السيرفر", { 0: (user.tag) });
     let executor = null;
 
     try {
@@ -19,8 +20,8 @@ module.exports = {
       const kickEntry = auditLogs.entries.first();
       if (kickEntry && kickEntry.target?.id === user.id && (Date.now() - kickEntry.createdTimestamp) < 5000) {
         eventId = 'member_kick';
-        title = E.kick + E.kick + ' طرد عضو';
-        desc = `**${user.tag}** تم طرده من السيرفر`;
+        title = E.kick + E.kick + __tr(' طرد عضو');
+        desc = __tr("**{0}** تم طرده من السيرفر", { 0: (user.tag) });
         executor = kickEntry.executor;
       }
     } catch (e) {}
@@ -29,10 +30,10 @@ module.exports = {
       title,
       desc,
       fields: [
-        { name: E.user + E.user + ' العضو', value: `${user.tag}`, inline: true },
-        { name: E.user + E.user + ' الأيدي', value: user.id, inline: true },
-        { name: E.moderation + E.moderation + ' المنفذ', value: executor ? `<@${executor.id}>` : 'N/A', inline: true },
-        { name: E.members + E.members + ' إجمالي الأعضاء', value: `${guild.memberCount}`, inline: false }
+        { name: E.user + E.user + __tr(' العضو'), value: `${user.tag}`, inline: true },
+        { name: E.user + E.user + __tr(' الأيدي'), value: user.id, inline: true },
+        { name: E.moderation + E.moderation + __tr(' المنفذ'), value: executor ? `<@${executor.id}>` : 'N/A', inline: true },
+        { name: E.members + E.members + __tr(' إجمالي الأعضاء'), value: `${guild.memberCount}`, inline: false }
       ],
       thumbnail: user.displayAvatarURL({ dynamic: true })
     });

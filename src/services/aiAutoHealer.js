@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../utils/textI18n');
 const E = require('../utils/emojis');
 /**
  * AI Error Monitor & Owner Consultant for Nebula (v2)
@@ -25,10 +26,10 @@ const PING_LIMIT_MS = Number(process.env.HEALER_PING_MS) || 1500;
 const MAX_CACHE_ENTRIES = 500;
 
 const SEVERITY = {
-    critical: { color: 0xef4444, label: E.dnd + E.dnd + ' حرج' },
-    high: { color: 0xf97316, label: E.idle + E.idle + ' عالٍ' },
-    medium: { color: 0xf59e0b, label: E.idle + E.idle + ' متوسط' },
-    low: { color: 0x3b82f6, label: E.info + E.info + ' منخفض' }
+    critical: { color: 0xef4444, get label() { return E.dnd + E.dnd + __tr(' حرج'); } },
+    high: { color: 0xf97316, get label() { return E.idle + E.idle + __tr(' عالٍ'); } },
+    medium: { color: 0xf59e0b, get label() { return E.idle + E.idle + __tr(' متوسط'); } },
+    low: { color: 0x3b82f6, get label() { return E.info + E.info + __tr(' منخفض'); } }
 };
 
 // أخطاء معروفة: تشخيص محلي فوري بدون ذكاء اصطناعي
@@ -36,68 +37,68 @@ const KNOWN_ISSUES = [
     {
         pattern: /TokenInvalid|An invalid token was provided/i,
         severity: 'critical',
-        title: 'توكن البوت غير صالح',
-        advice: 'تحقق من متغير التوكن في Render (Environment) وأعد توليده من Discord Developer Portal إن لزم.'
+        get title() { return __tr('توكن البوت غير صالح'); },
+        get advice() { return __tr('تحقق من متغير التوكن في Render (Environment) وأعد توليده من Discord Developer Portal إن لزم.'); }
     },
     {
         pattern: /models\/.+(not found|not supported)|NOT_FOUND/i,
         severity: 'high',
-        title: 'اسم نموذج Gemini غير صحيح',
-        advice: 'اضبط `GEMINI_MODEL` في Render باسم نموذج موجود في Google AI Studio (مثل gemini-2.5-flash).'
+        get title() { return __tr('اسم نموذج Gemini غير صحيح'); },
+        get advice() { return __tr('اضبط `GEMINI_MODEL` في Render باسم نموذج موجود في Google AI Studio (مثل gemini-2.5-flash).'); }
     },
     {
         pattern: /RESOURCE_EXHAUSTED|\b429\b|quota/i,
         severity: 'medium',
-        title: 'تجاوز حد طلبات Gemini',
-        advice: 'الحصة المجانية انتهت مؤقتاً. قلّل الاستخدام أو انتظر تجديد الحصة أو فعّل الفوترة.'
+        get title() { return __tr('تجاوز حد طلبات Gemini'); },
+        get advice() { return __tr('الحصة المجانية انتهت مؤقتاً. قلّل الاستخدام أو انتظر تجديد الحصة أو فعّل الفوترة.'); }
     },
     {
         pattern: /UNAVAILABLE|high demand|\b503\b/i,
         severity: 'low',
-        title: 'ازدحام مؤقت في خوادم Gemini',
-        advice: 'خطأ مؤقت من Google، ويعالجه كود `ai.js` بإعادة المحاولة. لا يحتاج تدخلاً.'
+        get title() { return __tr('ازدحام مؤقت في خوادم Gemini'); },
+        get advice() { return __tr('خطأ مؤقت من Google، ويعالجه كود `ai.js` بإعادة المحاولة. لا يحتاج تدخلاً.'); }
     },
     {
         pattern: /Unknown interaction|\b10062\b/i,
         severity: 'low',
-        title: 'انتهت صلاحية التفاعل (3 ثوانٍ)',
-        advice: 'استدعِ `interaction.deferReply()` في أول سطر من الأمر قبل أي عملية بطيئة (قاعدة بيانات / AI).'
+        get title() { return __tr('انتهت صلاحية التفاعل (3 ثوانٍ)'); },
+        get advice() { return __tr('استدعِ `interaction.deferReply()` في أول سطر من الأمر قبل أي عملية بطيئة (قاعدة بيانات / AI).'); }
     },
     {
         pattern: /Unknown Message|\b10008\b/i,
         severity: 'low',
-        title: 'رسالة محذوفة أثناء التعديل',
-        advice: 'الرسالة حُذفت قبل أن يعدّلها البوت. غلّف التعديل بـ `.catch(() => {})`.'
+        get title() { return __tr('رسالة محذوفة أثناء التعديل'); },
+        get advice() { return __tr('الرسالة حُذفت قبل أن يعدّلها البوت. غلّف التعديل بـ `.catch(() => {})`.'); }
     },
     {
         pattern: /Missing Permissions|Missing Access|\b5001[3]?\b/i,
         severity: 'medium',
-        title: 'نقص صلاحيات البوت',
-        advice: 'تحقق من صلاحيات رتبة البوت وترتيبها في السيرفر، ومن صلاحيات القناة المعنية.'
+        get title() { return __tr('نقص صلاحيات البوت'); },
+        get advice() { return __tr('تحقق من صلاحيات رتبة البوت وترتيبها في السيرفر، ومن صلاحيات القناة المعنية.'); }
     },
     {
         pattern: /Cannot send messages to this user|\b50007\b/i,
         severity: 'low',
-        title: 'الخاص مغلق عند المستخدم',
-        advice: 'المستخدم مغلق رسائله الخاصة. تجاهله أو أرسل في القناة بدلاً من ذلك.'
+        get title() { return __tr('الخاص مغلق عند المستخدم'); },
+        get advice() { return __tr('المستخدم مغلق رسائله الخاصة. تجاهله أو أرسل في القناة بدلاً من ذلك.'); }
     },
     {
         pattern: /ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up/i,
         severity: 'low',
-        title: 'مشكلة اتصال شبكي مؤقتة',
-        advice: 'انقطاع شبكي عابر. إن تكرر كثيراً فتحقق من حالة Render و Turso.'
+        get title() { return __tr('مشكلة اتصال شبكي مؤقتة'); },
+        get advice() { return __tr('انقطاع شبكي عابر. إن تكرر كثيراً فتحقق من حالة Render و Turso.'); }
     },
     {
         pattern: /SQLITE_BUSY|database is locked/i,
         severity: 'medium',
-        title: 'قاعدة SQLite مشغولة',
-        advice: 'عمليات كتابة متزامنة كثيرة. جمّع الكتابات أو أضف إعادة محاولة قصيرة.'
+        get title() { return __tr('قاعدة SQLite مشغولة'); },
+        get advice() { return __tr('عمليات كتابة متزامنة كثيرة. جمّع الكتابات أو أضف إعادة محاولة قصيرة.'); }
     },
     {
         pattern: /turso|libsql/i,
         severity: 'high',
-        title: 'مشكلة في مزامنة Turso',
-        advice: 'تحقق من `TURSO_DATABASE_URL` و `TURSO_AUTH_TOKEN` وحالة قاعدة Turso.'
+        get title() { return __tr('مشكلة في مزامنة Turso'); },
+        get advice() { return __tr('تحقق من `TURSO_DATABASE_URL` و `TURSO_AUTH_TOKEN` وحالة قاعدة Turso.'); }
     }
 ];
 
@@ -243,9 +244,9 @@ class AIAutoHealer {
             if (rssMb > MEM_LIMIT_MB) {
                 const e = new Error('High memory usage: RSS above limit');
                 e.severity = 'high';
-                e.title = 'استهلاك ذاكرة مرتفع';
-                e.advice = 'الذاكرة تقترب من حد الخادم وقد يعيد Render تشغيل البوت. ابحث عن تسريب (كاشات كبيرة، Collectors لم تُغلق).';
-                e.extra = `RSS = ${rssMb}MB (الحد ${MEM_LIMIT_MB}MB)`;
+                e.title = __tr('استهلاك ذاكرة مرتفع');
+                e.advice = __tr('الذاكرة تقترب من حد الخادم وقد يعيد Render تشغيل البوت. ابحث عن تسريب (كاشات كبيرة، Collectors لم تُغلق).');
+                e.extra = __tr("RSS = {0}MB (الحد {1}MB)", { 0: (rssMb), 1: (MEM_LIMIT_MB) });
                 this.handleError(e, 'HealthCheck:Memory');
             }
 
@@ -255,9 +256,9 @@ class AIAutoHealer {
                 if (this.pingStrikes >= 3) {
                     const e = new Error('High gateway latency for 3 consecutive checks');
                     e.severity = 'medium';
-                    e.title = 'بطء مستمر في اتصال Discord';
-                    e.advice = 'تأخر الاتصال بـ Discord. تحقق من حالة Render و discordstatus.com.';
-                    e.extra = `Ping = ${ping}ms (الحد ${PING_LIMIT_MS}ms)`;
+                    e.title = __tr('بطء مستمر في اتصال Discord');
+                    e.advice = __tr('تأخر الاتصال بـ Discord. تحقق من حالة Render و discordstatus.com.');
+                    e.extra = __tr("Ping = {0}ms (الحد {1}ms)", { 0: (ping), 1: (PING_LIMIT_MS) });
                     this.pingStrikes = 0;
                     this.handleError(e, 'HealthCheck:Ping');
                 }
@@ -321,7 +322,7 @@ class AIAutoHealer {
             // 1) تشخيص محلي، وإلا تحليل بالذكاء الاصطناعي
             let known = null;
             if (err.advice) {
-                known = { severity: err.severity || 'medium', title: err.title || 'تنبيه', advice: err.advice };
+                known = { severity: err.severity || 'medium', title: err.title || __tr('تنبيه'), advice: err.advice };
             } else {
                 known = KNOWN_ISSUES.find((i) => i.pattern.test(`${message}\n${stack.slice(0, 300)}`)) || null;
             }
@@ -404,7 +405,7 @@ ${stack.slice(0, 800)}
             }
         }
 
-        return 'تعذر الحصول على تحليل من الذكاء الاصطناعي حالياً. راجع الـ Stack Trace يدوياً.';
+        return __tr('تعذر الحصول على تحليل من الذكاء الاصطناعي حالياً. راجع الـ Stack Trace يدوياً.');
     }
 
     // ───────── إرسال التقرير ─────────
@@ -418,25 +419,25 @@ ${stack.slice(0, 800)}
         const cleanStack = stack.split('\n').slice(0, 5).join('\n') || message;
 
         const fields = [
-            { name: E.warn + E.warn + ' الخطورة', value: sev.label, inline: true },
-            { name: E.pin + E.pin + ' المصدر', value: `\`${context}\``, inline: true },
-            { name: E.refresh + E.refresh + ' التكرار', value: `${repeats} مرة منذ آخر تقرير`, inline: true }
+            { name: E.warn + E.warn + __tr(' الخطورة'), value: sev.label, inline: true },
+            { name: E.pin + E.pin + __tr(' المصدر'), value: `\`${context}\``, inline: true },
+            { name: E.refresh + E.refresh + __tr(' التكرار'), value: __tr("{0} مرة منذ آخر تقرير", { 0: (repeats) }), inline: true }
         ];
-        if (source) fields.push({ name: E.folder + E.folder + ' الملف المشتبه', value: `\`${source}\``, inline: false });
-        if (extra) fields.push({ name: E.info + E.info + ' تفاصيل', value: extra.slice(0, 300), inline: false });
+        if (source) fields.push({ name: E.folder + E.folder + __tr(' الملف المشتبه'), value: `\`${source}\``, inline: false });
+        if (extra) fields.push({ name: E.info + E.info + __tr(' تفاصيل'), value: extra.slice(0, 300), inline: false });
         fields.push(
-            { name: E.logs + E.logs + ' رسالة الخطأ', value: `\`\`\`${message.slice(0, 300)}\`\`\`` },
-            { name: E.info + E.info + ' التشخيص واقتراح الحل', value: analysis.slice(0, 1000) },
+            { name: E.logs + E.logs + __tr(' رسالة الخطأ'), value: `\`\`\`${message.slice(0, 300)}\`\`\`` },
+            { name: E.info + E.info + __tr(' التشخيص واقتراح الحل'), value: analysis.slice(0, 1000) },
             { name: E.logs + E.logs + ' Stack Trace', value: `\`\`\`js\n${cleanStack.slice(0, 500)}\n\`\`\`` }
         );
 
         const embed = new EmbedBuilder()
             .setColor(sev.color)
-            .setTitle(E.search + E.search + ' رصد مشكلة في البوت/الداشبورد — يحتاج مراجعتك')
-            .setDescription('تم رصد خطأ في بوت **Nebula**.\n**لم يتم اتخاذ أي إجراء تلقائي — القرار بيدك.**')
+            .setTitle(E.search + E.search + __tr(' رصد مشكلة في البوت/الداشبورد — يحتاج مراجعتك'))
+            .setDescription(__tr('تم رصد خطأ في بوت **Nebula**.\n**لم يتم اتخاذ أي إجراء تلقائي — القرار بيدك.**'))
             .addFields(fields)
             .setFooter({
-                text: `Nebula Error Monitor • تشغيل: ${formatUptime(process.uptime())}`,
+                text: __tr("Nebula Error Monitor • تشغيل: {0}", { 0: (formatUptime(process.uptime())) }),
                 iconURL: this.client.user?.displayAvatarURL()
             })
             .setTimestamp();
@@ -444,11 +445,11 @@ ${stack.slice(0, 800)}
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`healer_ack:${key}`)
-                .setLabel(E.success + E.success + ' تم الاطلاع، شكراً')
+                .setLabel(E.success + E.success + __tr(' تم الاطلاع، شكراً'))
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
                 .setCustomId(`healer_ignore:${key}`)
-                .setLabel(E.ban + E.ban + ' تجاهل هذا النوع ساعة')
+                .setLabel(E.ban + E.ban + __tr(' تجاهل هذا النوع ساعة'))
                 .setStyle(ButtonStyle.Secondary)
         );
 

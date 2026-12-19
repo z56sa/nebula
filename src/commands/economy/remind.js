@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
@@ -24,7 +25,7 @@ function buildListEmbed(guildId, userId) {
 
 module.exports = {
   name: 'remind',
-  description: 'تذكير شخصي مجدول بعد دقائق',
+  description: __tr('تذكير شخصي مجدول بعد دقائق'),
   aliases: ['reminder', 'ذكرني'],
   category: 'economy',
   data: new SlashCommandBuilder()

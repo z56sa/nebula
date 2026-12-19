@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const fs = require('fs');
 const path = require('path');
 const _dbMod = require('../database');
@@ -50,7 +51,7 @@ function _spendInTransaction(userId, price) {
   const balance = Number(row?.total || 0);
   if (balance < price) return { ok: false, error: 'رصيدك غير كافٍ لهذا الشراء.' };
   const rows = rawDb.prepare('SELECT * FROM users WHERE user_id = ? AND coins > 0 ORDER BY coins DESC').all(String(userId));
-  if (!rows.length) return { ok: false, error: 'لا يوجد رصيد كافٍ لخصم المبلغ.' };
+  if (!rows.length) return { ok: false, error: __tr('لا يوجد رصيد كافٍ لخصم المبلغ.') };
   let remaining = Math.floor(Number(price) || 0);
   let lastRow = null;
   for (const r of rows) {
@@ -68,7 +69,7 @@ function _spendInTransaction(userId, price) {
     lastRow = updatedRow;
     remaining -= take;
   }
-  if (remaining > 0) return { ok: false, error: 'لا يوجد رصيد كافٍ لخصم المبلغ.' };
+  if (remaining > 0) return { ok: false, error: __tr('لا يوجد رصيد كافٍ لخصم المبلغ.') };
   return { ok: true, balance: balance - Math.floor(Number(price) || 0), row: lastRow };
 }
 

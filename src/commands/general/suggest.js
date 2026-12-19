@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
 
@@ -27,7 +28,7 @@ function buildEmbed({ userId, username, ts, shortId, title, idea, statusText, co
     const body = title ? `**${title}**\n${idea}` : `${idea}`;
     return new EmbedBuilder()
         .setColor(color)
-        .setTitle(`${EMOJI.idea} اقتراح جديد`)
+        .setTitle(__tr("{0} اقتراح جديد", { 0: (EMOJI.idea) }))
         .setDescription(
             `${EMOJI.user} <@${userId}> • ${username}\n` +
             `${EMOJI.calendar} <t:${ts}:R> • \`${shortId}\`\n` +
@@ -57,17 +58,17 @@ function buildButtons(up, down) {
     const adminRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId('suggest_accept')
-            .setLabel('قبول')
+            .setLabel(__tr('قبول'))
             .setEmoji(EMOJI.accept)
             .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
             .setCustomId('suggest_reject')
-            .setLabel('رفض')
+            .setLabel(__tr('رفض'))
             .setEmoji(EMOJI.reject)
             .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
             .setCustomId('suggest_review')
-            .setLabel('قيد الدراسة')
+            .setLabel(__tr('قيد الدراسة'))
             .setEmoji(EMOJI.review)
             .setStyle(ButtonStyle.Secondary)
     );
@@ -78,15 +79,15 @@ function buildButtons(up, down) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('suggest')
-        .setDescription('إرسال اقتراح جديد بتصميم احترافي مع تصويت ومراجعة')
+        .setDescription(__tr('إرسال اقتراح جديد بتصميم احترافي مع تصويت ومراجعة'))
         .addStringOption(opt =>
             opt.setName('idea')
-                .setDescription('نص الاقتراح')
+                .setDescription(__tr('نص الاقتراح'))
                 .setRequired(true)
         )
         .addStringOption(opt =>
             opt.setName('title')
-                .setDescription('عنوان مختصر للاقتراح (اختياري)')
+                .setDescription(__tr('عنوان مختصر للاقتراح (اختياري)'))
                 .setRequired(false)
         ),
 
@@ -154,7 +155,7 @@ module.exports = {
             }
 
             if (!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-                return i.reply({ content: E.error + E.error + ' هذا الإجراء متاح للإدارة فقط.', ephemeral: true });
+                return i.reply({ content: E.error + E.error + __tr(' هذا الإجراء متاح للإدارة فقط.'), ephemeral: true });
             }
 
             if (i.customId === 'suggest_accept') {

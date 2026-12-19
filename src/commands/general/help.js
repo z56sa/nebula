@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
 const config = require('../../config.json');
@@ -76,7 +77,7 @@ const CATEGORIES = {
 
 module.exports = {
   name: 'help',
-  description: 'قائمة اوامر البوت',
+  description: __tr('قائمة اوامر البوت'),
   aliases: ['h', 'اوامر', 'مساعدة'],
   data: new SlashCommandBuilder()
     .setName('help')

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const config = require('../../config.json');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'applications',
-  description: 'إدارة نظام التقديمات ونقاط المراجعين في السيرفر',
+  description: __tr('إدارة نظام التقديمات ونقاط المراجعين في السيرفر'),
   aliases: ['تقديمات', 'تقديم'],
   data: new SlashCommandBuilder()
     .setName('applications')

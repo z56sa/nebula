@@ -16,6 +16,7 @@ const { askAI } = require('../utils/ai');
 const crypto = require('crypto');
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { normalizeTimezone, DEFAULT_TIMEZONE, formatHHMM } = require('../utils/period');
+const { invalidateGuildLang } = require('../utils/lang');
 
 // المناطق الزمنية المتاحة لجدولة نشر المتصدرين
 const DASH_TIMEZONES = [
@@ -85,10 +86,12 @@ const BOT_LANGS = [
     ['HE', 'עברית'], ['KU', 'کوردی (سۆرانی)'], ['SR', 'Српски'], ['SK', 'Slovenčina'],
     ['FIL', 'Filipino'],
 ];
+const BOT_LANG_OPTIONS = [['AUTO', '🌐 Auto (server language)'], ...BOT_LANGS];
 const _BOT_LANG_CODES = new Set(BOT_LANGS.map(l => l[0]));
 const _BOT_LANG_ALIASES = { NB: 'NO', NN: 'NO', CKB: 'KU', 'FIL-PH': 'FIL', TL: 'FIL', 'HE-IL': 'HE', 'SR-LATN': 'SR', 'SR-RS': 'SR', 'SR-ME': 'SR', 'ZH-HANS': 'ZH-CN', 'ZH-SG': 'ZH-CN', 'ZH-MY': 'ZH-CN', 'ZH-HANT': 'ZH-TW', 'ZH-HK': 'ZH-TW', 'ZH-MO': 'ZH-TW', 'ES-419': 'ES', 'ES-ES': 'ES', 'PT-PT': 'PT', 'EN-US': 'EN', 'EN-GB': 'EN', 'AR-EG': 'AR', 'AR-SA': 'AR' };
 function normalizeBotLanguage(value) {
     const s = String(value || 'EN').trim().toUpperCase().replace(/_/g, '-');
+    if (s === 'AUTO') return 'AUTO';
     if (_BOT_LANG_ALIASES[s]) return _BOT_LANG_ALIASES[s];
     if (_BOT_LANG_CODES.has(s)) return s;
     const base = s.split('-')[0];
@@ -3462,7 +3465,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     // ========================================================
     // 💡 ECONOMY API ENDPOINTS (Live Persistent Dashboard API)
     // ========================================================
-    
+
     // 1. Get Guild Economy Leaderboard
     app.get('/api/guilds/:guildId/economy/leaderboard', requireAuth, requireGuildPermission, (req, res) => {
         try {
@@ -4961,7 +4964,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 
             const serverRailHtml = guilds.map(g => `
                 <a href="/dashboard/${g.id}" title="${escHtml(g.name)}" class="group relative flex items-center justify-center">
-                    <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" 
+                    <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}"
                          class="w-11 h-11 rounded-2xl border border-blue-500/20 hover:border-blue-400 hover:rounded-xl object-cover transition-all shadow-md">
                 </a>
             `).join('');
@@ -5128,7 +5131,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 <link rel="stylesheet" href="/nebula-teal.css" onerror="this.remove()">
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
                 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-                
+
                 <style>
                     /* Nebula × MLKC theme. Page-specific layout fixes only —
                        the design system itself lives in /nebula-dash.css. */
@@ -5145,7 +5148,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     .mk-sidebar .hidden { display:none; }
                     .mk-sidebar .rotate-180 { transform:rotate(180deg); }
                 </style>
-            
+
     <script>
     function _t(text) {
         if (window.NebulaI18n && typeof window.NebulaI18n.translate === 'function') {
@@ -5327,7 +5330,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
         }
     };
 
-    
+
     // Live ticking countdown for daily reward
     setInterval(function() {
         var timerEl = document.getElementById('liveDailyTimer');
@@ -5352,7 +5355,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             timerEl.textContent = (h < 10 ? '0' + h : h) + 'س ' + (m < 10 ? '0' + m : m) + 'د ' + (sec < 10 ? '0' + sec : sec) + 'ث';
         }
     }, 1000);
-    
+
     window.buyItem = async function(type, name, price, btn) {
         const confirmMsg = _isEn()
             ? 'Are you sure you want to buy and activate "' + name + '" for ' + price.toLocaleString() + ' Orbit?'
@@ -5406,7 +5409,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
     };
     </script>
     <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
-    
+
 </head>
             <body data-nebula-manual-lang="true" class="nb mk grain min-h-screen">
                 <header class="nb-top">
@@ -5513,7 +5516,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                             </div>
                         </div>
                         <div class="mk-content" style="max-width:none;padding:0">
-                        
+
                         <!-- Tab 1: نظرة عامة -->
                         <div id="tabOverview" class="tab-content">
                             <div class="nb-grid">
@@ -5917,7 +5920,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
             res.status(500).send("Internal error: " + e.message);
         }
     });
-
+
     // ==========================================
     // 3.5 ⚖️ نظام الاستئناف العام (Public Unban Appeal)
     // ==========================================
@@ -6186,7 +6189,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         try {
             const guildId = req.params.guildId;
             const section = req.params.section || 'overview';
-            
+
             // التحقق من تسجيل الدخول
             const user = req.session?.user;
             if (!user) {
@@ -6259,6 +6262,13 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                         const _nt = _nv.trim().toLowerCase();
                         if (_nt === 'null' || _nt === 'undefined') settings[_nk] = '';
                     }
+                }
+            } catch (err) {}
+
+            // 🌍 عرض الوضع التلقائي للغة عند عدم وجود اختيار يدوي
+            try {
+                if (settings && Number(settings.bot_language_manual) !== 1) {
+                    settings.bot_language = 'AUTO';
                 }
             } catch (err) {}
 
@@ -6372,7 +6382,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
 
             const serverRailHtml = guilds.map(g => `
                 <a href="/dashboard/${g.id}" title="${escHtml(g.name)}" class="group relative flex items-center justify-center">
-                    <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" 
+                    <img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}"
                          class="w-11 h-11 rounded-2xl ${g.id === guildId ? 'border-2 border-blue-400 shadow-lg shadow-blue-700/50 p-0.5 ring-2 ring-blue-400/30' : 'border border-transparent hover:border-blue-500/20'} hover:rounded-xl object-cover transition-all shadow-md">
                 </a>
             `).join('');
@@ -7580,7 +7590,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
         var btn = document.getElementById('topSaveBtn');
         var originalHtml = btn ? btn.innerHTML : '';
         if (btn) { btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>'; btn.disabled = true; }
-        
+
         var master = document.getElementById('masterToggle');
         var gId = '${guildId}' || window.location.pathname.split('/')[2];
         if (master && gId) {
@@ -8296,7 +8306,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                         const input = document.getElementById('strictWordInput');
                         const word = input.value.trim();
                         if (!word) return;
-                        
+
                         let current = ${JSON.stringify(String(settings.bad_words_list || '')).replace(/</g, '\\u003c')};
                         let words = current ? current.split(/[\n,]+/).map(w => w.trim()).filter(Boolean) : [];
                         if (!words.includes(word)) {
@@ -8356,7 +8366,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-left" dir="ltr"
                         const count = prompt('أدخل عدد التحذيرات المطلوب لتنفيذ العقوبة (مثلاً: 3):');
                         if (!count || isNaN(count)) return;
                         const action = prompt('اختر نوع العقوبة:\\n1 = timeout_5m (عزل 5 دقائق)\\n2 = timeout_1h (عزل ساعة)\\n3 = timeout_24h (عزل 24 ساعة)\\n4 = kick (طرد)\\n5 = ban (حظر نهائي)', '1');
-                        
+
                         const actionMap = { '1': 'timeout_5m', '2': 'timeout_1h', '3': 'timeout_24h', '4': 'kick', '5': 'ban' };
                         const finalAction = actionMap[action] || 'timeout_5m';
 
@@ -9584,7 +9594,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         var btn = document.getElementById('topSaveBtn');
                         var originalHtml = btn ? btn.innerHTML : '';
                         if (btn) { btn.innerHTML = '<span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-hourglass"/></svg></span><span>جاري الحفظ...</span>'; btn.disabled = true; }
-                        
+
                         var master = document.getElementById('masterToggle');
                         var gId = '${guildId}' || window.location.pathname.split('/')[2];
                         if (master && gId) {
@@ -10363,7 +10373,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- ========================================================= -->
                         <div id="addAutoresponderModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
                             <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-6 text-right shadow-2xl" dir="rtl">
-                                
+
                                 <!-- Modal Header -->
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-4">
                                     <button type="button" onclick="closeAddAutoresponderModal()" class="text-white hover:text-gray-300 text-lg font-bold">✕</button>
@@ -10371,7 +10381,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    
+
                                     <!-- العمود الأيمن: المحفز ونوع المطابقة والرد -->
                                     <div class="space-y-4">
                                         <!-- حقل المحفز -->
@@ -11880,7 +11890,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             const btn = document.getElementById(t === 'settings' ? 'btnTabLvlSettings' : (t === 'text_roles' ? 'btnTabLvlText' : (t === 'voice_roles' ? 'btnTabLvlVoice' : (t === 'shared_roles' ? 'btnTabLvlShared' : 'btnTabLvlLeaderboard'))));
                             if (el) el.classList.toggle('hidden', t !== tab);
                             if (btn) {
-                                btn.className = t === tab 
+                                btn.className = t === tab
                                     ? "px-4 py-1.5 rounded-xl text-xs font-bold transition bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md flex items-center gap-1"
                                     : "px-4 py-1.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white flex items-center gap-1";
                             }
@@ -12064,7 +12074,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         <!-- 3. Grid of 6 Moderation Feature Cards (Exact to Image 1) -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            
+
                             <!-- 1. نظام التحذيرات -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl flex items-center justify-between shadow-lg">
                                 <label class="toggle">
@@ -12269,7 +12279,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- ========================================================= -->
                         <div id="createGiveawayModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
                             <div class="bg-[#0b1322] border border-blue-500/20 rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5 text-right shadow-2xl" dir="rtl">
-                                
+
                                 <!-- Modal Header -->
                                 <div class="flex items-center justify-between border-b border-blue-500/20 pb-4">
                                     <button type="button" onclick="closeCreateGiveawayModal()" class="text-white hover:text-gray-300 text-lg font-bold">✕</button>
@@ -12359,7 +12369,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                             </button>
                                             <label class="block text-xs font-bold text-gray-300">صورة القيف اواي (اختياري)</label>
                                         </div>
-                                        
+
                                         <div class="flex items-center gap-3 bg-[#0b1322] p-3 rounded-2xl border border-blue-500/20">
                                             <div class="w-16 h-16 rounded-xl border border-blue-500/20 bg-[#070d1d] overflow-hidden flex items-center justify-center shrink-0">
                                                 <img id="prev_gwImage_box" src="" class="w-full h-full object-cover hidden">
@@ -12599,7 +12609,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <!-- 3. إعدادات نظام الاقتراحات الأساسية (قناة الاقتراحات، رتب المراجعة، الخيوط التلقائية) -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
                             <h4 class="text-xs font-black text-white border-b border-blue-500/20 pb-3">إعدادات قناة وصلاحيات الاقتراحات</h4>
-                            
+
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-300 mb-2">قناة نشر الاقتراحات (Suggestions Channel)</label>
@@ -12800,7 +12810,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         ['all', 'pending', 'accepted', 'rejected'].forEach(s => {
                             const btn = document.getElementById('btnSg' + s.charAt(0).toUpperCase() + s.slice(1));
                             if (btn) {
-                                btn.className = s === status 
+                                btn.className = s === status
                                     ? "px-3 py-1 rounded-lg bg-gradient-to-l from-purple-600 to-blue-500 text-white transition shadow"
                                     : "px-3 py-1 rounded-lg text-blue-300 hover:text-white transition";
                             }
@@ -14783,7 +14793,7 @@ formFieldsHtml = `<div class="space-y-6 text-right" dir="rtl">
 </div>`;
             } else if (section === 'appearance') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
-                        
+
                         <!-- Header Banner -->
                         <div class="bg-gradient-to-r from-[#0d1729] via-[#14233c] to-[#0d1729] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
                             <div class="flex items-center gap-3">
@@ -14859,7 +14869,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         <!-- 3. صورة وبنر البوت في السيرفر (Avatar & Banner 2-Grid) -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            
+
                             <!-- صورة البوت في السيرفر -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl text-right">
                                 <div class="flex items-center justify-between">
@@ -15135,7 +15145,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     </div>`;
             } else if (section === 'settings') {
 formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
-                        
+
                         <!-- Top Header Title -->
                         <div class="bg-gradient-to-r from-[#0d1729] via-[#14233c] to-[#0d1729] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
                             <div class="flex items-center gap-3">
@@ -15187,7 +15197,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         <!-- Top 2-Grid: البادئة (Prefix) & لغة البوت (Bot Language) - Exact to Image -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            
+
                             <!-- 1. البادئة (Prefix) Card -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl flex flex-col justify-between shadow-xl">
                                 <div>
@@ -15210,7 +15220,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <input type="hidden" name="bot_language" id="inpHiddenLang" value="${normalizeBotLanguage(settings.bot_language)}">
 
                                 <select id="botLangSelect" onchange="selectBotLanguage(this.value, this)" class="w-full bg-[#070d1d] border border-blue-500/20 rounded-2xl p-3 text-sm font-bold text-white focus:outline-none focus:border-blue-400 cursor-pointer">
-                                    ${BOT_LANGS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
+                                    ${BOT_LANG_OPTIONS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
                                 </select>
                                 <p class="text-[10px] text-gray-500 text-right">37 لغة مدعومة — تُحفظ عند حفظ الإعدادات وتنعكس فوراً على ردود البوت في السيرفر، وتتزامن مع أمر اللغة في الديسكورد.</p>
                             </div>
@@ -15219,7 +15229,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         <!-- 3. تصفير سجلات العقوبات التلقائي (Auto-Clear Infractions) - Exact to Image -->
                         <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-5 shadow-xl">
-                            
+
                             <!-- Master Header & Switch -->
                             <div class="flex items-center justify-between border-b border-blue-500/20 pb-4">
                                 <label class="toggle">
@@ -15240,7 +15250,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div>
                                     <span class="block text-xs font-bold text-white mb-2.5 text-right">فترة التصفير</span>
                                     <input type="hidden" name="auto_clear_period" id="inpClearPeriod" value="${escHtml(settings.auto_clear_period || 'week')}">
-                                    
+
                                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                                         <button type="button" onclick="selectClearPeriod('week', this)" class="period-btn py-3 px-4 rounded-2xl border text-xs font-bold transition ${(settings.auto_clear_period || 'week') === 'week' ? 'bg-blue-700/40 border-blue-400 text-white shadow-md' : 'bg-[#070d1d] border-blue-500/20 text-white hover:text-gray-300'}">
                                             كل أسبوع
@@ -15381,7 +15391,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                    s.mutes_count, s.warns_count, s.messages_count, s.voice_seconds,
                                    s.shift_seconds, s.total_shifts, s.points,
                                    p.username, p.display_name, p.avatar_url,
-                                   (s.tickets_closed*10 + s.warns_count*3 + s.bans_count*5 + s.kicks_count*4 + 
+                                   (s.tickets_closed*10 + s.warns_count*3 + s.bans_count*5 + s.kicks_count*4 +
                                     (s.voice_seconds/60) + s.messages_count + s.points) as total_points
                             FROM staff_activity s
                             LEFT JOIN user_profiles p ON s.user_id = p.user_id
@@ -16155,7 +16165,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                         <!-- 2-Column Responsive Layout: Left Editor, Right Sticky Preview -->
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                            
+
                             <!-- Left: Editor Controls (7 Cols on desktop) -->
                             <div class="lg:col-span-7 space-y-5">
 
@@ -17084,7 +17094,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     }
                 }
                 </style>
-                
+
                 <script src="/i18n.js"></script><script src="/i18n-dash.js"></script><script src="/i18n-dash2.js"></script><script src="/i18n-spa.js"></script>
                 <script src="/js/settings-save.js?v=${global._nebulaBootTime || '1'}"></script>
                 <script>window.DOT_GROUPS = ${JSON.stringify(DOT_GROUPS)};</script>
@@ -17129,7 +17139,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </span>
                         </a>
                         <select id="topBotLangSelect" onchange="(function(sel){var gId=window.location.pathname.split('/')[2];fetch('/api/guild/'+gId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bot_language:sel.value})}).then(function(r){return r.json();}).then(function(d){if(!d||!d.success){alert('فشل حفظ اللغة');location.reload();return;}var h=document.getElementById('inpHiddenLang');if(h)h.value=sel.value;var s2=document.getElementById('botLangSelect');if(s2)s2.value=sel.value;}).catch(function(){alert('خطأ اتصال أثناء حفظ اللغة');location.reload();});})(this)" title="لغة البوت في هذا السيرفر (تتزامن مع أمر اللغة في الديسكورد)" class="h-9 px-2.5 rounded-xl text-[10.5px] font-black cursor-pointer outline-none max-w-[150px]" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff">
-                            ${BOT_LANGS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
+                            ${BOT_LANG_OPTIONS.map(([c, n]) => `<option value="${c}"${c === normalizeBotLanguage(settings.bot_language) ? ' selected' : ''}>${n}</option>`).join('')}
                         </select>
                         <button type="button" onclick="window.nebulaI18n && window.nebulaI18n.toggleLang()" class="nebula-lang-toggle-btn h-9 px-2.5 rounded-xl text-[10.5px] font-black flex items-center gap-1.5" style="background:rgba(255,255,255,.045);border:1px solid rgba(139,92,246,.2);color:#e9d5ff" title="تبديل اللغة">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span>EN / AR</span>
@@ -17142,7 +17152,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden lg:hidden transition-opacity"></div>
 
                 <div id="guildBodyGrid" class="flex-1 flex overflow-hidden relative w-full min-w-0 max-w-full">
-                    
+
                     <!-- Main Content Form Area -->
                     <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-7 overflow-y-auto ${section === 'embed' ? 'max-w-7xl' : 'max-w-6xl'} mx-auto w-full">
                         <div class="${(section === 'logs' || section === 'overview') ? '' : 'mb-6'}">
@@ -17178,7 +17188,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                     <!-- Server Settings Navigation Sidebar (Novax Style) -->
                     <aside id="serverSidebarNav" class="sidebar-closed w-72 flex flex-col shrink-0 h-full select-none" style="background:#080714;border-left:1px solid rgba(139,92,246,.18)">
-                        
+
                         <!-- Server Card Top -->
                         <div class="p-3 relative">
                             <button type="button" onclick="var d=document.getElementById('guildSwitchDropdown'); if(d) d.classList.toggle('hidden');" class="w-full text-start rounded-2xl p-3 shadow-lg transition" style="background:#0b0a18;border:1px solid rgba(139,92,246,.25)">
@@ -17339,7 +17349,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <a href="/dashboard/${guildId}/protection" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'protection' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         <span class="flex items-center gap-1">
                                             ${navBadge('anti_nuke_enabled')}
-                                            
+
                                         </span>
                                         <span class="flex items-center gap-2"><span>Anti Nuke (الحماية)</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-antinuke"/></svg></span></span>
                                     </a>
@@ -17396,7 +17406,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <a href="/dashboard/${guildId}/tickets" class="flex items-center justify-between px-3 py-2 rounded-xl ${section === 'tickets' ? 'bg-gradient-to-l from-purple-600 to-blue-500 text-white font-bold shadow-md' : 'text-gray-300 hover:text-gray-300 hover:bg-[#151724]'} transition group">
                                         <span class="flex items-center gap-1">
                                             ${navBadge('tickets_enabled')}
-                                            
+
                                         </span>
                                         <span class="flex items-center gap-2"><span>التذاكر</span><span class="text-white group-hover:text-blue-400"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-ticket"/></svg></span></span>
                                     </a>
@@ -18745,9 +18755,17 @@ ${embedScriptHtml}
             if (settings && settings.autorole_id !== undefined && settings.auto_role === undefined) {
                 settings.auto_role = settings.autorole_id;
             }
-            // ✅ تطبيع لغة البوت على أحد الرموز الـ37 القياسية (نفس مصدر أمر اللغة في الديسكورد)
+            // ✅ تطبيع لغة البوت على أحد الرموز الـ37 القياسية + دعم الوضع التلقائي AUTO
             if (settings && settings.bot_language !== undefined) {
-                settings.bot_language = normalizeBotLanguage(settings.bot_language);
+                const _rawLang = String(settings.bot_language || '').trim().toUpperCase();
+                if (_rawLang === 'AUTO') {
+                    delete settings.bot_language; // إبقاء العمود السابق كقيمة احتياطية
+                    settings.bot_language_manual = 0;
+                } else {
+                    settings.bot_language = normalizeBotLanguage(settings.bot_language);
+                    // اختيار صريح من الداشبورد = وضع يدوي (حتى لو تطابق مع اللغة المخزنة سابقاً)
+                    settings.bot_language_manual = 1;
+                }
             }
             // 🔒 مفاتيح اللون: هِكس صحيح فقط (منع حقن قيم فارغة/شرير داخل color input و style)
             if (settings) {
@@ -18834,6 +18852,7 @@ ${embedScriptHtml}
             }
             if (database.updateGuildSettings) {
                 database.updateGuildSettings(guildId, settings);
+                try { invalidateGuildLang(guildId); } catch (e) {}
             }
             // ✅ Write-through to Turso BEFORE responding, so aliases/prefixes
             // survive Render restarts (ephemeral disk restores from Turso on boot)
@@ -18968,7 +18987,7 @@ ${embedScriptHtml}
                 database.removeProtectionWhitelist(guildId, String(userId).trim(), type || 'whitelist');
             } else {
                 rawDb.prepare(`
-                    DELETE FROM protection_whitelist 
+                    DELETE FROM protection_whitelist
                     WHERE guild_id = ? AND user_id = ? AND type = ?
                 `).run(guildId, String(userId).trim(), type || 'whitelist');
             }
@@ -19382,7 +19401,7 @@ ${embedScriptHtml}
         }
     });
 
-    
+
     // =============================================
     // Tickets Panel API (إرسال لوحة التذاكر للشات مباشرة)
     // =============================================

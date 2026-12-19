@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { sendServerLog } = require('../../utils/serverLogger');
 const { AuditLogEvent } = require('discord.js');
@@ -9,13 +10,13 @@ module.exports = [
     async execute(role) {
       const actor = await getAuditActor(role.guild, AuditLogEvent.RoleCreate, role.id);
       await sendServerLog(role.guild, 'role_create', 'roles', {
-        title: E.plus + E.plus + ' إنشاء رتبة',
-        desc: `تم إنشاء رتبة جديدة`,
+        title: E.plus + E.plus + __tr(' إنشاء رتبة'),
+        desc: __tr(`تم إنشاء رتبة جديدة`),
         actor,
         fields: [
-          { name: E.autoroles + E.autoroles + ' الرتبة', value: `<@&${role.id}> (${role.name})`, inline: true },
-          { name: E.colors + E.colors + ' اللون', value: role.hexColor, inline: true },
-          { name: E.user + E.user + ' الأيدي', value: role.id, inline: true }
+          { name: E.autoroles + E.autoroles + __tr(' الرتبة'), value: `<@&${role.id}> (${role.name})`, inline: true },
+          { name: E.colors + E.colors + __tr(' اللون'), value: role.hexColor, inline: true },
+          { name: E.user + E.user + __tr(' الأيدي'), value: role.id, inline: true }
         ]
       });
     }
@@ -25,13 +26,13 @@ module.exports = [
     async execute(role) {
       const actor = await getAuditActor(role.guild, AuditLogEvent.RoleDelete, role.id);
       await sendServerLog(role.guild, 'role_delete', 'roles', {
-        title: E.trash + E.trash + ' حذف رتبة',
-        desc: `تم حذف رتبة`,
+        title: E.trash + E.trash + __tr(' حذف رتبة'),
+        desc: __tr(`تم حذف رتبة`),
         actor,
         fields: [
-          { name: E.autoroles + E.autoroles + ' اسم الرتبة', value: role.name, inline: true },
-          { name: E.colors + E.colors + ' اللون', value: role.hexColor, inline: true },
-          { name: E.user + E.user + ' الأيدي', value: role.id, inline: true }
+          { name: E.autoroles + E.autoroles + __tr(' اسم الرتبة'), value: role.name, inline: true },
+          { name: E.colors + E.colors + __tr(' اللون'), value: role.hexColor, inline: true },
+          { name: E.user + E.user + __tr(' الأيدي'), value: role.id, inline: true }
         ]
       });
     }
@@ -47,12 +48,12 @@ module.exports = [
       if (!changes.length) return;
       const actor = await getAuditActor(newRole.guild, AuditLogEvent.RoleUpdate, newRole.id);
       await sendServerLog(newRole.guild, 'role_update', 'roles', {
-        title: E.edit + E.edit + ' تعديل رتبة',
-        desc: `تم تعديل رتبة **${newRole.name}**`,
+        title: E.edit + E.edit + __tr(' تعديل رتبة'),
+        desc: __tr("تم تعديل رتبة **{0}**", { 0: (newRole.name) }),
         actor,
         fields: [
-          { name: E.autoroles + E.autoroles + ' الرتبة', value: `<@&${newRole.id}>`, inline: true },
-          { name: E.applications + E.applications + ' التغييرات', value: changes.join('\n'), inline: false }
+          { name: E.autoroles + E.autoroles + __tr(' الرتبة'), value: `<@&${newRole.id}>`, inline: true },
+          { name: E.applications + E.applications + __tr(' التغييرات'), value: changes.join('\n'), inline: false }
         ]
       });
     }

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { isEnabled } = require('../../utils/isEnabled');
 
 module.exports = {
   name: 'protection-status',
-  description: 'عرض الحالة الشاملة والتفصيلية لجميع أنظمة الحماية في السيرفر',
+  description: __tr('عرض الحالة الشاملة والتفصيلية لجميع أنظمة الحماية في السيرفر'),
   aliases: ['حالة-الحماية', 'حماية', 'درع'],
   category: 'admin',
   data: new SlashCommandBuilder()
@@ -92,12 +93,12 @@ function buildStatusEmbed(guild, lang) {
     .setTitle(isAr ? E.shield + E.shield + ' لوحة معلومات نظام الحماية والأمان' : E.shield + E.shield + ' Security Protection Shield Overview')
     .setDescription(
       isAr
-        ? `الحالة العامة لدرع الحماية (Master Anti-Nuke): **${masterNuke ? E.online + E.online + ' نشط ومفعل' : E.dnd + E.dnd + ' متوقف'}**\nيعمل النظام برصد فوري ومنع أي محاولات تخريب أو اختراق للسيرفر.`
+        ? __tr("الحالة العامة لدرع الحماية (Master Anti-Nuke): **{0}**\nيعمل النظام برصد فوري ومنع أي محاولات تخريب أو اختراق للسيرفر.", { 0: (masterNuke ? E.online + E.online + ' نشط ومفعل' : E.dnd + E.dnd + ' متوقف') })
         : `Master Anti-Nuke Shield: **${masterNuke ? E.online + E.online + ' Active & Guarding' : E.dnd + E.dnd + ' Inactive'}**\nContinuous real-time threat detection and mitigation.`
     )
     .addFields(
       {
-        name: isAr ? E.speed + E.speed + ' مكافحة التخريب الشامل (Anti-Nuke)' : E.speed + E.speed + ' Anti-Nuke Defense',
+        name: isAr ? E.speed + E.speed + __tr(' مكافحة التخريب الشامل (Anti-Nuke)') : E.speed + E.speed + ' Anti-Nuke Defense',
         value: [
           `• ${isAr ? 'الحظر الجماعي' : 'Mass Ban'}: ${antiBan} \`(${s.antinuke_ban_limit || 3}/min)\``,
           `• ${isAr ? 'الطرد الجماعي' : 'Mass Kick'}: ${antiKick} \`(${s.antinuke_kick_limit || 3}/min)\``,
@@ -106,24 +107,24 @@ function buildStatusEmbed(guild, lang) {
           `• ${isAr ? 'حذف الرتب' : 'Role Delete'}: ${antiRoleDel} \`(${s.antinuke_role_limit || 3}/min)\``,
           `• ${isAr ? 'إنشاء الرتب' : 'Role Create'}: ${antiRoleCre}`,
           `• ${isAr ? 'التلاعب بالويب هوك' : 'Webhooks'}: ${antiWebhooks}`,
-          `• ${isAr ? 'تعديل السيرفر' : 'Server Edit'}: ${antiServer}`
+          __tr("• {0}: {1}", { 0: (isAr ? 'تعديل السيرفر' : 'Server Edit'), 1: (antiServer) })
         ].join('\n'),
         inline: false
       },
       {
-        name: isAr ? E.bot + E.bot + ' حماية الانضمام والدخول (Raid & Bots)' : E.bot + E.bot + ' Join & Raid Protection',
+        name: isAr ? E.bot + E.bot + __tr(' حماية الانضمام والدخول (Raid & Bots)') : E.bot + E.bot + ' Join & Raid Protection',
         value: [
-          `• ${isAr ? 'منع البوتات غير المصرحة' : 'Anti-Bot'}: ${antiBot}`,
+          __tr("• {0}: {1}", { 0: (isAr ? 'منع البوتات غير المصرحة' : 'Anti-Bot'), 1: (antiBot) }),
           `• ${isAr ? 'كشف الهجمات السريعة (Anti-Raid)' : 'Anti-Raid'}: ${antiRaid} \`(${s.raid_threshold || 5}/10s)\``,
           `• ${isAr ? 'كشف الحسابات الوهمية (Anti-Alt)' : 'Anti-Alt'}: ${antiAlt}`
         ].join('\n'),
         inline: false
       },
       {
-        name: isAr ? E.textchannels + E.textchannels + ' الرقابة التلقائية للدردشة (Chat Auto-Mod)' : E.textchannels + E.textchannels + ' Chat Auto-Mod',
+        name: isAr ? E.textchannels + E.textchannels + __tr(' الرقابة التلقائية للدردشة (Chat Auto-Mod)') : E.textchannels + E.textchannels + ' Chat Auto-Mod',
         value: [
-          `• ${isAr ? 'منع الروابط' : 'Anti-Link'}: ${antiLink}`,
-          `• ${isAr ? 'منع دعوات الديسكورد' : 'Anti-Invites'}: ${antiInvites}`,
+          __tr("• {0}: {1}", { 0: (isAr ? 'منع الروابط' : 'Anti-Link'), 1: (antiLink) }),
+          __tr("• {0}: {1}", { 0: (isAr ? 'منع دعوات الديسكورد' : 'Anti-Invites'), 1: (antiInvites) }),
           `• ${isAr ? 'منع السبام والتكرار' : 'Anti-Spam'}: ${antiSpam}`,
           `• ${isAr ? 'مكافحة روابط الاحتيال (Scam)' : 'Anti-Scam'}: ${antiScam}`,
           `• ${isAr ? 'فلتر الكلمات المحظورة' : 'Bad Words'}: ${antiBadwords}`,
@@ -132,17 +133,17 @@ function buildStatusEmbed(guild, lang) {
         inline: false
       },
       {
-        name: isAr ? E.general + E.general + ' تفاصيل التكوين والقائمة البيضاء' : E.general + E.general + ' Configuration & Whitelist',
+        name: isAr ? E.general + E.general + __tr(' تفاصيل التكوين والقائمة البيضاء') : E.general + E.general + ' Configuration & Whitelist',
         value: [
-          `• ${isAr ? 'العقوبة عند المخالفة' : 'Punishment'}: **${punishmentText}**`,
-          `• ${isAr ? 'رتبة الاستثناء' : 'Whitelist Role'}: ${wlRole}`,
+          __tr("• {0}: **{1}**", { 0: (isAr ? 'العقوبة عند المخالفة' : 'Punishment'), 1: (punishmentText) }),
+          __tr("• {0}: {1}", { 0: (isAr ? 'رتبة الاستثناء' : 'Whitelist Role'), 1: (wlRole) }),
           `• ${isAr ? 'الأعضاء المستثنون' : 'Whitelisted Members'}: **${wlRows.length}** ${isAr ? 'أعضاء' : 'members'}`,
           `• ${isAr ? 'قناة التنبيهات وسجلات الطوارئ' : 'Alert Channel'}: ${alertChText}`
         ].join('\n'),
         inline: false
       }
     )
-    .setFooter({ text: 'Nebula Security Shield • نظام حماية متطور' })
+    .setFooter({ text: __tr('Nebula Security Shield • نظام حماية متطور') })
     .setTimestamp();
 
   return embed;

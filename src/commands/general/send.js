@@ -1,13 +1,14 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'send',
-  description: 'ارسال رسالة لروم محدد عن طريق البوت',
+  description: __tr('ارسال رسالة لروم محدد عن طريق البوت'),
   aliases: ['ارسل'],
   data: new SlashCommandBuilder()
     .setName('send')
-    .setDescription('ارسال رسالة لروم محدد')
+    .setDescription(__tr('ارسال رسالة لروم محدد'))
     .addChannelOption(opt => opt.setName('channel').setDescription('الروم').addChannelTypes(ChannelType.GuildText).setRequired(true))
     .addStringOption(opt => opt.setName('message').setDescription('الرسالة').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),

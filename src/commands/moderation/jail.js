@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const ms = require('ms');
@@ -7,7 +8,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'jail',
-  description: 'نظام سجن الأعضاء المخالفين وعزلهم عن السيرفر',
+  description: __tr('نظام سجن الأعضاء المخالفين وعزلهم عن السيرفر'),
   aliases: ['سجن', 'حبس', 'unjail', 'فك_سجن'],
   data: new SlashCommandBuilder()
     .setName('jail')
@@ -188,7 +189,7 @@ module.exports = {
       // 🔒 تدرج الرتب للفك (سد M7): لا فك سجن من أعلى رتبة/مساوية — وإلا أداري صغير يفك سجن مديره
       if (interaction.user.id !== guild.ownerId) {
         if (member.id === guild.ownerId || member.roles.highest.position >= interaction.member.roles.highest.position) {
-          return interaction.reply({ content: E.lock + E.lock + ' ما تنفع تفك سجن عضو أعلى رتبة منك أو مساوية لها. خلي المسؤول الأعلى أو مالك السيرفر يتكفل.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' ما تنفع تفك سجن عضو أعلى رتبة منك أو مساوية لها. خلي المسؤول الأعلى أو مالك السيرفر يتكفل.'), flags: 64 });
         }
       }
 
@@ -279,7 +280,7 @@ module.exports = {
       // 🔒 تدرج الرتب (بريفكس): لا فك سجن فوق منك بالتسهرية (سد M7)
       if (message.author.id !== guild.ownerId) {
         if (member.id === guild.ownerId || member.roles.highest.position >= message.member.roles.highest.position) {
-          return message.reply(E.lock + E.lock + ' ما تنفع تفك سجن عضو أعلى رتبة منك أو مساوية لها. خلي المسؤول الأعلى أو مالك السيرفر يتكفل.');
+          return message.reply(E.lock + E.lock + __tr(' ما تنفع تفك سجن عضو أعلى رتبة منك أو مساوية لها. خلي المسؤول الأعلى أو مالك السيرفر يتكفل.'));
         }
       }
 

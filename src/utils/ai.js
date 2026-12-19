@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const E = require('./emojis');
 const { GoogleGenAI } = require('@google/genai');
 const https = require('https');
@@ -520,7 +521,7 @@ function analyzeCodeMetrics(code) {
 // ==========================================
 async function askAI(promptText, options = {}) {
     if (!promptText || typeof promptText !== 'string' || !promptText.trim()) {
-        return E.error + E.error + ' يرجى كتابة سؤال صالح.';
+        return E.error + E.error + __tr(' يرجى كتابة سؤال صالح.');
     }
 
     const {

@@ -1,17 +1,18 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const config = require('../../config.json');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'banner',
-  description: 'عرض بنر حساب المستخدم',
+  description: __tr('عرض بنر حساب المستخدم'),
   aliases: ['بنر'],
   data: new SlashCommandBuilder()
     .setName('banner')
-    .setDescription('عرض بنر حسابك أو حساب عضو آخر')
+    .setDescription(__tr('عرض بنر حسابك أو حساب عضو آخر'))
     .addUserOption(option =>
       option.setName('user')
-        .setDescription('العضو المراد عرض بنره')
+        .setDescription(__tr('العضو المراد عرض بنره'))
         .setRequired(false)
     ),
 

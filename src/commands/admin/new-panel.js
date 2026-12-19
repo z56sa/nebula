@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'new-panel',
-  description: 'انشاء بانل جديد',
+  description: __tr('انشاء بانل جديد'),
   aliases: ['بانل-جديد'],
   data: new SlashCommandBuilder()
     .setName('new-panel')
@@ -20,7 +21,7 @@ module.exports = {
     const canManage = callerPerms && (callerPerms.has(PermissionFlagsBits.Administrator) || callerPerms.has(PermissionFlagsBits.ManageGuild));
     if (!canManage) {
       const lang = getGuildLang(interaction.guild.id);
-      return interaction.reply({ content: E.lock + E.lock + ' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator أو Manage Server.', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator أو Manage Server.'), flags: 64 });
     }
     const lang = getGuildLang(interaction.guild.id);
     const title = interaction.options.getString('title');

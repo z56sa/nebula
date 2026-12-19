@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'setup-rating',
-  description: 'تفعيل نظام التقييم في التذاكر',
+  description: __tr('تفعيل نظام التقييم في التذاكر'),
   aliases: ['تقييم-تذاكر'],
   data: new SlashCommandBuilder()
     .setName('setup-rating')

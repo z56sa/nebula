@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
@@ -14,22 +15,22 @@ function ensureDir(dir) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('backup')
-        .setDescription('إنشاء واستعادة النسخ الاحتياطية لإعدادات السيرفر والرتب والقنوات')
+        .setDescription(__tr('إنشاء واستعادة النسخ الاحتياطية لإعدادات السيرفر والرتب والقنوات'))
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addSubcommand(sub =>
             sub.setName('create')
-                .setDescription('إنشاء نسخة احتياطية جديدة للسيرفر')
+                .setDescription(__tr('إنشاء نسخة احتياطية جديدة للسيرفر'))
         )
         .addSubcommand(sub =>
             sub.setName('list')
-                .setDescription('عرض قائمة النسخ الاحتياطية المحفوظة')
+                .setDescription(__tr('عرض قائمة النسخ الاحتياطية المحفوظة'))
         )
         .addSubcommand(sub =>
             sub.setName('restore')
-                .setDescription('استعادة نسخة احتياطية محددة')
+                .setDescription(__tr('استعادة نسخة احتياطية محددة'))
                 .addStringOption(opt =>
                     opt.setName('id')
-                        .setDescription('معرّف النسخة الاحتياطية')
+                        .setDescription(__tr('معرّف النسخة الاحتياطية'))
                         .setRequired(true)
                 )
         ),
@@ -79,11 +80,11 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x3b82f6)
-                .setTitle(E.success + E.success + ' تم إنشاء النسخة الاحتياطية بنجاح')
+                .setTitle(E.success + E.success + __tr(' تم إنشاء النسخة الاحتياطية بنجاح'))
                 .addFields(
-                    { name: 'معرّف النسخة (ID)', value: `\`${backupId}\``, inline: true },
-                    { name: 'الرتب المحفوظة', value: `${snapshot.roles.length}`, inline: true },
-                    { name: 'القنوات المحفوظة', value: `${snapshot.channels.length}`, inline: true }
+                    { name: __tr('معرّف النسخة (ID)'), value: `\`${backupId}\``, inline: true },
+                    { name: __tr('الرتب المحفوظة'), value: `${snapshot.roles.length}`, inline: true },
+                    { name: __tr('القنوات المحفوظة'), value: `${snapshot.channels.length}`, inline: true }
                 )
                 .setTimestamp();
 
@@ -93,7 +94,7 @@ module.exports = {
         if (sub === 'list') {
             const files = fs.readdirSync(guildBackupDir).filter(f => f.endsWith('.json'));
             if (files.length === 0) {
-                return interaction.reply({ content: E.error + E.error + ' لا توجد نسخ احتياطية محفوظة لهذا السيرفر.', ephemeral: true });
+                return interaction.reply({ content: E.error + E.error + __tr(' لا توجد نسخ احتياطية محفوظة لهذا السيرفر.'), ephemeral: true });
             }
 
             const lines = files
@@ -107,9 +108,9 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x3b82f6)
-                .setTitle(E.folder + E.folder + ' النسخ الاحتياطية المتاحة')
+                .setTitle(E.folder + E.folder + __tr(' النسخ الاحتياطية المتاحة'))
                 .setDescription(lines.join('\n'))
-                .setFooter({ text: 'استخدم /backup restore <id> للاستعادة' });
+                .setFooter({ text: __tr('استخدم /backup restore <id> للاستعادة') });
 
             return interaction.reply({ embeds: [embed], ephemeral: true });
         }
@@ -118,7 +119,7 @@ module.exports = {
             const id = interaction.options.getString('id');
             const filePath = path.join(guildBackupDir, `${id}.json`);
             if (!fs.existsSync(filePath)) {
-                return interaction.reply({ content: E.error + E.error + ' لم يتم العثور على نسخة احتياطية بهذا المعرّف.', ephemeral: true });
+                return interaction.reply({ content: E.error + E.error + __tr(' لم يتم العثور على نسخة احتياطية بهذا المعرّف.'), ephemeral: true });
             }
 
             await interaction.deferReply({ ephemeral: true });
@@ -157,11 +158,11 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(0x10b981)
-                .setTitle(E.refresh + E.refresh + ' تمت استعادة النسخة الاحتياطية')
-                .setDescription(`تمت استعادة العناصر الناقصة من النسخة \`${id}\`:`)
+                .setTitle(E.refresh + E.refresh + __tr(' تمت استعادة النسخة الاحتياطية'))
+                .setDescription(__tr("تمت استعادة العناصر الناقصة من النسخة `{0}`:", { 0: (id) }))
                 .addFields(
-                    { name: 'الرتب المستعادة', value: `${restoredRoles}`, inline: true },
-                    { name: 'القنوات المستعادة', value: `${restoredChannels}`, inline: true }
+                    { name: __tr('الرتب المستعادة'), value: `${restoredRoles}`, inline: true },
+                    { name: __tr('القنوات المستعادة'), value: `${restoredChannels}`, inline: true }
                 )
                 .setTimestamp();
 

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
 const _dbMod = require('../../database');
@@ -23,10 +24,10 @@ module.exports = {
   ensureAuctionTable,
   data: new SlashCommandBuilder()
     .setName('auction')
-    .setDescription('إنشاء مزاد حي مرتبط بعملة Orbit')
+    .setDescription(__tr('إنشاء مزاد حي مرتبط بعملة Orbit'))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub =>
-      sub.setName('start').setDescription('بدء مزاد جديد')
+      sub.setName('start').setDescription(__tr('بدء مزاد جديد'))
         .addStringOption(o => o.setName('item').setDescription('اسم العنصر أو الجائزة').setRequired(true))
         .addIntegerOption(o => o.setName('start_price').setDescription('السعر الابتدائي بعملة Orbit').setRequired(true).setMinValue(1))
         .addIntegerOption(o => o.setName('min_bid').setDescription('أقل قيمة مزايدة').setRequired(true).setMinValue(1))
@@ -56,21 +57,21 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
-      .setTitle(`${E.moderation} مزاد حي: ${item}`)
+      .setTitle(__tr("{0} مزاد حي: {1}", { 0: (E.moderation), 1: (item) }))
       .setDescription(`${E.applications} **التفاصيل:** ${description}${role ? `\n${E.autoroles} **الرتبة المرفقة:** ${role}` : ''}`)
       .addFields(
-        { name: E.economy + E.economy + ' السعر الحالي', value: `**${startPrice}** Orbit`, inline: true },
-        { name: E.stats + E.stats + ' أقل زيادة', value: `**+${minBid}** Orbit`, inline: true },
-        { name: E.trophy + E.trophy + ' أعلى مزايد', value: 'لا يوجد بعد', inline: true },
-        { name: E.timeout + E.timeout + ' ينتهي', value: `<t:${endsTs}:R>`, inline: false }
+        { name: E.economy + E.economy + __tr(' السعر الحالي'), value: `**${startPrice}** Orbit`, inline: true },
+        { name: E.stats + E.stats + __tr(' أقل زيادة'), value: `**+${minBid}** Orbit`, inline: true },
+        { name: E.trophy + E.trophy + __tr(' أعلى مزايد'), value: __tr('لا يوجد بعد'), inline: true },
+        { name: E.timeout + E.timeout + __tr(' ينتهي'), value: `<t:${endsTs}:R>`, inline: false }
       )
-      .setFooter({ text: `رقم المزاد #${auctionId} • تمديد تلقائي 30 ثانية لمنع القنص` });
+      .setFooter({ text: __tr("رقم المزاد #{0} • تمديد تلقائي 30 ثانية لمنع القنص", { 0: (auctionId) }) });
     if (image && image.startsWith('http')) embed.setImage(image);
 
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(`زايد +${minBid} Orbit`).setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(`زايد +${minBid * 5} Orbit`).setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(`auction_cancel_${auctionId}`).setLabel(E.error + E.error + ' إلغاء المزاد').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_1`).setLabel(__tr("زايد +{0} Orbit", { 0: (minBid) })).setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId(`auction_bid_${auctionId}_5`).setLabel(__tr("زايد +{0} Orbit", { 0: (minBid * 5) })).setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(`auction_cancel_${auctionId}`).setLabel(E.error + E.error + __tr(' إلغاء المزاد')).setStyle(ButtonStyle.Danger)
     );
 
     const msg = await interaction.reply({ embeds: [embed], components: [row], fetchReply: true });
@@ -92,10 +93,10 @@ module.exports = {
         }
         const endEmbed = EmbedBuilder.from(embed)
           .setColor('#10b981')
-          .setTitle(`${E.trophy} انتهى المزاد: ${a.item_name}`)
+          .setTitle(__tr("{0} انتهى المزاد: {1}", { 0: (E.trophy), 1: (a.item_name) }))
           .setFields(
-            { name: E.economy + E.economy + ' السعر النهائي', value: `**${a.current_bid}** Orbit`, inline: true },
-            { name: E.trophy + E.trophy + ' الفائز', value: a.highest_bidder ? `<@${a.highest_bidder}>` : 'لا يوجد', inline: true }
+            { name: E.economy + E.economy + __tr(' السعر النهائي'), value: `**${a.current_bid}** Orbit`, inline: true },
+            { name: E.trophy + E.trophy + __tr(' الفائز'), value: a.highest_bidder ? `<@${a.highest_bidder}>` : __tr('لا يوجد'), inline: true }
           );
         await msg.edit({ embeds: [endEmbed], components: [] }).catch(() => {});
       } catch {}

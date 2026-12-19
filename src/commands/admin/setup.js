@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const PRESETS = {
     gaming: {
-        name: 'سيرفر ألعاب (Gaming Server)',
-        description: 'تفعيل الحماية المتقدمة، الرومات الصوتية المؤقتة، الألعاب التفاعلية، ونظام المستويات.',
+        get name() { return __tr('سيرفر ألعاب (Gaming Server)'); },
+        get description() { return __tr('تفعيل الحماية المتقدمة، الرومات الصوتية المؤقتة، الألعاب التفاعلية، ونظام المستويات.'); },
         settings: {
             antiNuke: true,
             antiSpam: true,
@@ -15,8 +16,8 @@ const PRESETS = {
         }
     },
     community: {
-        name: 'سيرفر مجتمع (Community Server)',
-        description: 'تفعيل الترحيب بالصور، نظام التذاكر، الاقتراحات، الرتب التلقائية، والسجلات الشاملة.',
+        get name() { return __tr('سيرفر مجتمع (Community Server)'); },
+        get description() { return __tr('تفعيل الترحيب بالصور، نظام التذاكر، الاقتراحات، الرتب التلقائية، والسجلات الشاملة.'); },
         settings: {
             antiNuke: true,
             antiSpam: true,
@@ -27,8 +28,8 @@ const PRESETS = {
         }
     },
     team: {
-        name: 'فريق ومشاريع (Team / Project)',
-        description: 'تفعيل السجلات الدقيقة، نظام الصلاحيات الصارم، التذاكر الداخلية، والنسخ الاحتياطي.',
+        get name() { return __tr('فريق ومشاريع (Team / Project)'); },
+        get description() { return __tr('تفعيل السجلات الدقيقة، نظام الصلاحيات الصارم، التذاكر الداخلية، والنسخ الاحتياطي.'); },
         settings: {
             antiNuke: true,
             logs: true,
@@ -42,35 +43,35 @@ const PRESETS = {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('setup')
-        .setDescription('معالج الإعداد الأولي السريع للسيرفر (Onboarding Wizard)')
+        .setDescription(__tr('معالج الإعداد الأولي السريع للسيرفر (Onboarding Wizard)'))
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction) {
         const embed = new EmbedBuilder()
             .setColor(0x3b82f6)
-            .setTitle(E.rocket + E.rocket + ' معالج الإعداد الأولي — Nebula Onboarding')
+            .setTitle(E.rocket + E.rocket + __tr(' معالج الإعداد الأولي — Nebula Onboarding'))
             .setDescription(
-                'اختر نوع سيرفرك ليقوم البوت بتجهيز الإعدادات المثالية تلقائيًا:\n\n' +
-                E.fun + E.fun + ' **سيرفر ألعاب:** حماية + رومات مؤقتة + ألعاب + مستويات.\n' +
+                __tr('اختر نوع سيرفرك ليقوم البوت بتجهيز الإعدادات المثالية تلقائيًا:\n\n') +
+                E.fun + E.fun + __tr(' **سيرفر ألعاب:** حماية + رومات مؤقتة + ألعاب + مستويات.\n') +
                 E.textchannels + E.textchannels + ' **سيرفر مجتمع:** ترحيب + تذاكر + اقتراحات + سجلات.\n' +
                 E.economy + E.economy + ' **فريق ومشاريع:** سجلات دقيقة + صلاحيات صارمة + تذاكر.'
             )
-            .setFooter({ text: 'يمكنك تعديل أي إعداد لاحقًا من لوحة التحكم' });
+            .setFooter({ text: __tr('يمكنك تعديل أي إعداد لاحقًا من لوحة التحكم') });
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId('setup_preset_gaming')
-                .setLabel('سيرفر ألعاب')
+                .setLabel(__tr('سيرفر ألعاب'))
                 .setEmoji(E.parse('fun'))
                 .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
                 .setCustomId('setup_preset_community')
-                .setLabel('سيرفر مجتمع')
+                .setLabel(__tr('سيرفر مجتمع'))
                 .setEmoji(E.parse('textchannels'))
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
                 .setCustomId('setup_preset_team')
-                .setLabel('فريق ومشاريع')
+                .setLabel(__tr('فريق ومشاريع'))
                 .setEmoji(E.parse('economy'))
                 .setStyle(ButtonStyle.Secondary)
         );
@@ -90,10 +91,10 @@ module.exports = {
 
             const doneEmbed = new EmbedBuilder()
                 .setColor(0x10b981)
-                .setTitle(`${E.success} تم تطبيق قالب: ${preset.name}`)
+                .setTitle(__tr("{0} تم تطبيق قالب: {1}", { 0: (E.success), 1: (preset.name) }))
                 .setDescription(preset.description)
                 .addFields({
-                    name: 'الإعدادات المفعّلة',
+                    name: __tr('الإعدادات المفعّلة'),
                     value: Object.entries(preset.settings)
                         .map(([k, v]) => `${v ? E.online + E.online : E.offline + E.offline} \`${k}\``)
                         .join('\n')

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { orbitCoinAttachment } = require('../../utils/coinImage');
@@ -10,11 +11,11 @@ const WORK_COOLDOWN = 4 * 60 * 60 * 1000; // 4 ساعات
 
 module.exports = {
   name: 'work',
-  description: 'اعمل لتكسب عملة Orbit (كل 4 ساعات)',
+  description: __tr('اعمل لتكسب عملة Orbit (كل 4 ساعات)'),
   aliases: ['اشتغل', 'شغل'],
   data: new SlashCommandBuilder()
     .setName('work')
-    .setDescription('اعمل لتكسب عملة Orbit ' + E.economy + E.economy),
+    .setDescription(__tr('اعمل لتكسب عملة Orbit ') + E.economy + E.economy),
 
   async execute(interaction) {
     await interaction.deferReply();

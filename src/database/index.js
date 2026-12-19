@@ -957,6 +957,15 @@ try { db.exec("ALTER TABLE guild_settings ADD COLUMN staff_dm_on_promotion INTEG
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN autorole_extra_ids TEXT DEFAULT '[]';"); } catch(e) {}
 // إعدادات البوت العامة وتصفير السجلات (General Settings & Punishment Auto-Clear)
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN bot_language TEXT DEFAULT 'EN';"); } catch(e) {}
+// 🌍 الوضع التلقائي للغة: 0 = يتبع لغة السيرفر في ديسكورد (preferredLocale)، 1 = اختيار يدوي
+try {
+  const _gsLangCols = db.prepare("PRAGMA table_info(guild_settings)").all().map(c => c.name);
+  if (!_gsLangCols.includes('bot_language_manual')) {
+    db.exec("ALTER TABLE guild_settings ADD COLUMN bot_language_manual INTEGER DEFAULT 0;");
+    // الحفاظ على اللغات التي اختارها أصحاب السيرفرات سابقاً كاختيار يدوي
+    try { db.exec("UPDATE guild_settings SET bot_language_manual = 1 WHERE bot_language IS NOT NULL AND bot_language NOT IN ('', 'EN');"); } catch(e) {}
+  }
+} catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN auto_clear_punishments INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN auto_clear_period TEXT DEFAULT 'week';"); } catch(e) {}
 try { db.exec("ALTER TABLE guild_settings ADD COLUMN auto_clear_types TEXT DEFAULT 'all';"); } catch(e) {}
@@ -2311,14 +2320,14 @@ function transferTicket(channelId, targetStaffOrRoleId) {
 // 🎫 Ticket Panels (لوحات التذاكر)
 function saveTicketPanel(p) {
   const _r = db.prepare(`
-    INSERT OR REPLACE INTO ticket_panels 
+    INSERT OR REPLACE INTO ticket_panels
     (panel_id, guild_id, channel_id, message_id, title, description, button_label, button_emoji, button_style, welcome_msg, support_role, category_id, naming_scheme, logs_channel, categories_json)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
-    p.panel_id, p.guild_id, p.channel_id || null, p.message_id || null, 
-    p.title || E.ticket + E.ticket + ' نظام الدعم الفني', p.description || '', p.button_label || 'فتح تذكرة', 
-    p.button_emoji || E.send + E.send, p.button_style || 'Primary', p.welcome_msg || '', 
-    p.support_role || null, p.category_id || null, p.naming_scheme || 'ticket-{username}', 
+    p.panel_id, p.guild_id, p.channel_id || null, p.message_id || null,
+    p.title || E.ticket + E.ticket + ' نظام الدعم الفني', p.description || '', p.button_label || 'فتح تذكرة',
+    p.button_emoji || E.send + E.send, p.button_style || 'Primary', p.welcome_msg || '',
+    p.support_role || null, p.category_id || null, p.naming_scheme || 'ticket-{username}',
     p.logs_channel || null, p.categories_json ? (typeof p.categories_json === 'string' ? p.categories_json : JSON.stringify(p.categories_json)) : null
   );
   try {
@@ -2868,8 +2877,8 @@ function addAutoResponder(guildId, data) {
   }
   const _r = db.prepare(`
     INSERT INTO auto_responders (
-      guild_id, trigger_word, reply_text, match_mode, reply_type, 
-      case_sensitive, delete_trigger, cooldown_seconds, 
+      guild_id, trigger_word, reply_text, match_mode, reply_type,
+      case_sensitive, delete_trigger, cooldown_seconds,
       allowed_channels, allowed_roles, exempt_channels, exempt_roles, is_active
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
@@ -2960,7 +2969,7 @@ function getGuildAchievements(guildId, limit = 20) {
 // ==========================================
 function addLevelReward(guildId, level, roleId, rewardType = 'text', voiceLevel = 0) {
   return db.prepare(`
-    INSERT INTO level_rewards (guild_id, level, role_id, reward_type, voice_level) 
+    INSERT INTO level_rewards (guild_id, level, role_id, reward_type, voice_level)
     VALUES (?, ?, ?, ?, ?)
   `).run(guildId, level, roleId, rewardType, voiceLevel);
 }
@@ -3263,14 +3272,14 @@ function recordStaffAction(guildId, staffId, actionType, targetId = null, reason
 
     if (colToIncrement === 'tickets_closed') {
       db.prepare(`
-        UPDATE staff_activity 
-        SET tickets_closed = tickets_closed + 1, points = points + ? 
+        UPDATE staff_activity
+        SET tickets_closed = tickets_closed + 1, points = points + ?
         WHERE guild_id = ? AND user_id = ?
       `).run(pointsToAdd, guildId, staffId);
     } else {
       db.prepare(`
-        UPDATE staff_activity 
-        SET mod_actions = mod_actions + 1, ${colToIncrement} = ${colToIncrement} + 1, points = points + ? 
+        UPDATE staff_activity
+        SET mod_actions = mod_actions + 1, ${colToIncrement} = ${colToIncrement} + 1, points = points + ?
         WHERE guild_id = ? AND user_id = ?
       `).run(pointsToAdd, guildId, staffId);
     }
@@ -3300,10 +3309,10 @@ function addStaffVoiceTime(guildId, staffId, seconds) {
 
 function getStaffLeaderboard(guildId, limit = 25) {
   return db.prepare(`
-    SELECT *, 
+    SELECT *,
       (tickets_closed * 25 + mod_actions * 10 + messages_count * 1 + (voice_seconds / 300) * 1) as performance_score
-    FROM staff_activity 
-    WHERE guild_id = ? 
+    FROM staff_activity
+    WHERE guild_id = ?
     ORDER BY performance_score DESC, points DESC
     LIMIT ?
   `).all(guildId, limit);
@@ -3496,7 +3505,7 @@ function endStaffShift(guildId, userId, endedBy = 'user') {
     getStaffMember(guildId, userId);
     updateStaffActivityStreak(guildId, userId);
     db.prepare(`
-      UPDATE staff_activity 
+      UPDATE staff_activity
       SET shift_seconds = shift_seconds + ?, total_shifts = total_shifts + 1, points = points + ?
       WHERE guild_id = ? AND user_id = ?
     `).run(duration, pointsEarned, guildId, userId);
@@ -3927,8 +3936,8 @@ module.exports = {
       INSERT INTO suggestions (guild_id, channel_id, message_id, user_id, title, content, category, status, upvotes, downvotes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', '[]')
     `).run(
-      data.guild_id, data.channel_id || null, data.message_id || null, 
-      data.user_id, data.title || null, data.content, 
+      data.guild_id, data.channel_id || null, data.message_id || null,
+      data.user_id, data.title || null, data.content,
       data.category || 'عام', data.status || 'pending'
     );
     const _sRow = db.prepare('SELECT * FROM suggestions WHERE id = ?').get(res.lastInsertRowid);
@@ -3961,7 +3970,7 @@ module.exports = {
       return _r1;
     }
     db.prepare(`
-      UPDATE suggestions 
+      UPDATE suggestions
       SET status = ?, status_reason = ?, reviewed_by = ?, reviewed_at = strftime('%s','now')
       WHERE id = ? OR message_id = ?
     `).run(status, statusReason, reviewerId, id, id);

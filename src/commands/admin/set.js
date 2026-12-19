@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const db = require('../../database');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set',
-  description: 'أوامر ضبط وتخصيص البوت ولوحات الإدارة',
+  description: __tr('أوامر ضبط وتخصيص البوت ولوحات الإدارة'),
   aliases: ['ضبط', 'اعداد'],
   data: new SlashCommandBuilder()
     .setName('set')
@@ -222,7 +223,7 @@ module.exports = {
       if (isGlobal) {
         // 🔒 (سد M8) اسم البوت عالمياً = مالك بيوت فقط
         if (!_isBotOwner) {
-          return interaction.editReply({ content: E.lock + E.lock + ' تغيير اسم البوت **عالمياً** لملك البوت فقط — أداري السيرفر يقدر يغيّر اسمه داخل سيرفره (بدون global).' });
+          return interaction.editReply({ content: E.lock + E.lock + __tr(' تغيير اسم البوت **عالمياً** لملك البوت فقط — أداري السيرفر يقدر يغيّر اسمه داخل سيرفره (بدون global).') });
         }
         try {
           await client.user.setUsername(newName);
@@ -247,7 +248,7 @@ module.exports = {
       await interaction.deferReply({ flags: 64 });
       // 🔒 (سد M8) صورة البوت عالمياً = مالك البوت فقط
       if (!_isBotOwner) {
-        return interaction.editReply({ content: E.lock + E.lock + ' تغيير صورة البوت (العالمية) لملك البوت فقط.' });
+        return interaction.editReply({ content: E.lock + E.lock + __tr(' تغيير صورة البوت (العالمية) لملك البوت فقط.') });
       }
       const attachment = interaction.options.getAttachment('image_file');
       const imgUrl = interaction.options.getString('image_url');
@@ -274,7 +275,7 @@ module.exports = {
       await interaction.deferReply({ flags: 64 });
       // 🔒 (سد M8) حالة/نشاط البوت ظاهر بكل السيرفرات = مالك البوت فقط
       if (!_isBotOwner) {
-        return interaction.editReply({ content: E.lock + E.lock + ' تغيير حالة البوت (الظاهرة بكل السيرفرات) لملك البوت فقط.' });
+        return interaction.editReply({ content: E.lock + E.lock + __tr(' تغيير حالة البوت (الظاهرة بكل السيرفرات) لملك البوت فقط.') });
       }
       const status = interaction.options.getString('status');
       const activityText = interaction.options.getString('activity_text');

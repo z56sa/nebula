@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const E = require('./emojis');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../database');
@@ -35,9 +36,9 @@ const ALLOWED_LOG_EVENTS = new Set([
 
 /**
  * Dispatch an audit log event
- * @param {import('discord.js').Guild} guild 
- * @param {string} eventId 
- * @param {string} catKey 
+ * @param {import('discord.js').Guild} guild
+ * @param {string} eventId
+ * @param {string} catKey
  * @param {object} embedData - { title, desc, fields, color, author, thumbnail, footer }
  */
 async function sendServerLog(guild, eventId, catKey, embedData = {}, opts = {}) {
@@ -57,7 +58,7 @@ async function sendServerLog(guild, eventId, catKey, embedData = {}, opts = {}) 
         } catch(e) { logsConfig = {}; }
 
         const logCfg = logsConfig[eventId];
-        
+
         // ✅ مطفي افتراضياً — يُرسل فقط عند التفعيل الصريح من الداشبورد (أو opts.force للاختبار)
         let eventOn = false;
         if (logCfg && (logCfg.enabled === true || logCfg.enabled === 1 || logCfg.enabled === '1')) {
@@ -148,7 +149,7 @@ async function sendServerLog(guild, eventId, catKey, embedData = {}, opts = {}) 
         if (embedData.footer) {
             embed.setFooter(typeof embedData.footer === 'string' ? { text: embedData.footer } : embedData.footer);
         } else {
-            embed.setFooter({ text: `${guild.name} • سجلات السيرفر الفورية`, iconURL: guild.iconURL({ dynamic: true }) });
+            embed.setFooter({ text: __tr("{0} • سجلات السيرفر الفورية", { 0: (guild.name) }), iconURL: guild.iconURL({ dynamic: true }) });
         }
 
         const sendOptions = { embeds: [embed] };

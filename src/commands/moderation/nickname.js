@@ -1,9 +1,10 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'nickname',
-  description: 'تغيير لقب شخص بالسيرفر او ازالته',
+  description: __tr('تغيير لقب شخص بالسيرفر او ازالته'),
   aliases: ['لقب'],
   data: new SlashCommandBuilder()
     .setName('nickname')

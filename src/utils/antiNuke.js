@@ -1,3 +1,4 @@
+const { tr: __tr } = require('./textI18n');
 const E = require('./emojis');
 const { AuditLogEvent, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../database');
@@ -51,23 +52,23 @@ const DEFAULT_LIMITS = {
 };
 
 const ACTION_LABELS = {
-  channelDelete: 'حذف متكرر للروم والقنوات',
-  channelCreate: 'إنشاء قنوات مكثف بشكل مريب (Spam Channels)',
-  channelUpdate: 'تعديل متكرر للقنوات والصلاحيات',
-  roleDelete:    'حذف متكرر للرتب',
-  roleCreate:    'إنشاء رتب مكثف بشكل مريب (Spam Roles)',
-  roleUpdate:    'تعديل متكرر للرتب والصلاحيات',
-  webhookCreate: 'تلاعب متكرر بالويب هوك',
-  webhookDelete: 'تلاعب متكرر بالويب هوك',
-  webhookUpdate: 'تلاعب متكرر بالويب هوك',
-  guildUpdate:   'تغيير متكرر لاسم/أيقونة السيرفر',
-  banAdd:        'حظر جماعي للأعضاء (Mass Ban)',
-  memberKick:    'طرد متكرر للأعضاء (Mass Kick)',
-  botAdd:        'إضافة بوتات غير مصرح بها (Unauthorized Bot Add)',
-  massUnban:     'رفع حظر جماعي مشبوه (Mass Unban)',
-  massTimeout:   'تسكيت جماعي للأعضاء (Mass Timeout)',
-  emojiDelete:   'حذف جماعي للإيموجي (Mass Emoji Delete)',
-  inviteSpam:    'إنشاء روابط دعوة بشكل مكثف (Invite Spam)',
+  get channelDelete() { return __tr('حذف متكرر للروم والقنوات'); },
+  get channelCreate() { return __tr('إنشاء قنوات مكثف بشكل مريب (Spam Channels)'); },
+  get channelUpdate() { return __tr('تعديل متكرر للقنوات والصلاحيات'); },
+  get roleDelete() { return __tr('حذف متكرر للرتب'); },
+  get roleCreate() { return __tr('إنشاء رتب مكثف بشكل مريب (Spam Roles)'); },
+  get roleUpdate() { return __tr('تعديل متكرر للرتب والصلاحيات'); },
+  get webhookCreate() { return __tr('تلاعب متكرر بالويب هوك'); },
+  get webhookDelete() { return __tr('تلاعب متكرر بالويب هوك'); },
+  get webhookUpdate() { return __tr('تلاعب متكرر بالويب هوك'); },
+  get guildUpdate() { return __tr('تغيير متكرر لاسم/أيقونة السيرفر'); },
+  get banAdd() { return __tr('حظر جماعي للأعضاء (Mass Ban)'); },
+  get memberKick() { return __tr('طرد متكرر للأعضاء (Mass Kick)'); },
+  get botAdd() { return __tr('إضافة بوتات غير مصرح بها (Unauthorized Bot Add)'); },
+  get massUnban() { return __tr('رفع حظر جماعي مشبوه (Mass Unban)'); },
+  get massTimeout() { return __tr('تسكيت جماعي للأعضاء (Mass Timeout)'); },
+  get emojiDelete() { return __tr('حذف جماعي للإيموجي (Mass Emoji Delete)'); },
+  get inviteSpam() { return __tr('إنشاء روابط دعوة بشكل مكثف (Invite Spam)'); },
 };
 
 function isActionTypeEnabled(settings, actionType) {
@@ -168,7 +169,7 @@ const antiNuke = {
         limit = settings.antinuke_bot_limit || limit;
       }
 
-      const actionLabel = ACTION_LABELS[actionType] || 'إجراء إداري مشبوه';
+      const actionLabel = ACTION_LABELS[actionType] || __tr('إجراء إداري مشبوه');
 
       if (count >= limit) {
         // جلب العضو لتطبيق العقوبة
@@ -179,7 +180,7 @@ const antiNuke = {
         if (!execMember || !execMember.manageable) return;
 
         const punishment = settings.antinuke_punishment || 'strip_roles';
-        let punishmentLabel = 'سحب كافة الصلاحيات والرتب الإدارية';
+        let punishmentLabel = __tr('سحب كافة الصلاحيات والرتب الإدارية');
 
         // 1. سحب الرتب الخطيرة
         const dangerousRoles = execMember.roles.cache.filter(r =>
@@ -198,20 +199,20 @@ const antiNuke = {
         // 2. تطبيق العقوبة
         if (punishment === 'ban') {
           await execMember.ban({ reason: `[Anti-Nuke] ${actionLabel}` }).catch(() => {});
-          punishmentLabel = 'حظر نهائي (Ban) + سحب الرتب';
+          punishmentLabel = __tr('حظر نهائي (Ban) + سحب الرتب');
         } else if (punishment === 'kick') {
           await execMember.kick(`[Anti-Nuke] ${actionLabel}`).catch(() => {});
-          punishmentLabel = 'طرد فوري (Kick) + سحب الرتب';
+          punishmentLabel = __tr('طرد فوري (Kick) + سحب الرتب');
         } else if (punishment === 'timeout') {
           await execMember.timeout(24 * 60 * 60 * 1000, `[Anti-Nuke] ${actionLabel}`).catch(() => {});
-          punishmentLabel = 'تسكيت 24 ساعة (Timeout) + سحب الرتب';
+          punishmentLabel = __tr('تسكيت 24 ساعة (Timeout) + سحب الرتب');
         } else if (punishment === 'jail') {
           if (settings.jail_role) {
             await execMember.roles.add(settings.jail_role, `[Anti-Nuke] ${actionLabel}`).catch(() => {});
-            punishmentLabel = 'سجن (Jail) + سحب الرتب';
+            punishmentLabel = __tr('سجن (Jail) + سحب الرتب');
           } else {
             await execMember.timeout(24 * 60 * 60 * 1000, `[Anti-Nuke] ${actionLabel}`).catch(() => {});
-            punishmentLabel = 'تسكيت (Timeout) + سحب الرتب';
+            punishmentLabel = __tr('تسكيت (Timeout) + سحب الرتب');
           }
         }
 
@@ -228,16 +229,16 @@ const antiNuke = {
           if (alertChannel) {
             const alertEmbed = new EmbedBuilder()
               .setColor('#FF0033')
-              .setTitle(E.warn + E.warn + ' إحباط محاولة تخريب أمني (Anti-Nuke Action)')
-              .setDescription(E.shield + E.shield + ' تم رصد محاولة تخريب وتم إحباطها بواسطة نظام الحماية الذكي.')
+              .setTitle(E.warn + E.warn + __tr(' إحباط محاولة تخريب أمني (Anti-Nuke Action)'))
+              .setDescription(E.shield + E.shield + __tr(' تم رصد محاولة تخريب وتم إحباطها بواسطة نظام الحماية الذكي.'))
               .addFields(
-                { name: E.user + E.user + ' المشرف الفاعل', value: `<@${executor.id}> (\`${executor.tag ?? executor.id}\`)`, inline: true },
-                { name: E.warn + E.warn + ' نوع المخالفة', value: `\`${actionLabel}\``, inline: true },
-                { name: E.stats + E.stats + ' التكرار المسجل', value: `\`${count}/${limit}\` خلال 60 ثانية`, inline: true },
-                { name: E.shield + E.shield + ' العقوبة المطبقة', value: `**${punishmentLabel}**`, inline: false }
+                { name: E.user + E.user + __tr(' المشرف الفاعل'), value: `<@${executor.id}> (\`${executor.tag ?? executor.id}\`)`, inline: true },
+                { name: E.warn + E.warn + __tr(' نوع المخالفة'), value: `\`${actionLabel}\``, inline: true },
+                { name: E.stats + E.stats + __tr(' التكرار المسجل'), value: __tr("`{0}/{1}` خلال 60 ثانية", { 0: (count), 1: (limit) }), inline: true },
+                { name: E.shield + E.shield + __tr(' العقوبة المطبقة'), value: `**${punishmentLabel}**`, inline: false }
               )
               .setThumbnail(execMember.displayAvatarURL?.({ dynamic: true }) || null)
-              .setFooter({ text: 'نظام الحماية المتقدم • Anti-Nuke Shield' })
+              .setFooter({ text: __tr('نظام الحماية المتقدم • Anti-Nuke Shield') })
               .setTimestamp();
             await alertChannel.send({ embeds: [alertEmbed] }).catch(() => {});
           }
@@ -246,7 +247,7 @@ const antiNuke = {
         // 4. إشعار الأونر على الخاص
         const owner = await guild.fetchOwner().catch(() => null);
         if (owner) {
-          owner.send(`${E.warn} **تحذير أمني عاجل في سيرفرك: ${guild.name}**\nقام <@${executor.id}> (\`${executor.tag ?? executor.id}\`) بـ **${actionLabel}** وتجاوز الحد المسموح.\n${E.shield} **العقوبة المنفذة:** ${punishmentLabel}`).catch(() => {});
+          owner.send(__tr("{0} **تحذير أمني عاجل في سيرفرك: {1}**\nقام <@{2}> (`{3}`) بـ **{4}** وتجاوز الحد المسموح.\n{5} **العقوبة المنفذة:** {6}", { 0: (E.warn), 1: (guild.name), 2: (executor.id), 3: (executor.tag ?? executor.id), 4: (actionLabel), 5: (E.shield), 6: (punishmentLabel) })).catch(() => {});
         }
 
         // تصفير سجل هذا المستخدم لهذا الإجراء في DB بعد العقوبة

@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -80,7 +81,7 @@ async function doUnbanAllInteraction(interaction, lang) {
 
 module.exports = {
   name: 'unban',
-  description: 'إلغاء حظر عضو أو فك حظر جماعي من السيرفر',
+  description: __tr('إلغاء حظر عضو أو فك حظر جماعي من السيرفر'),
   aliases: ['انبان'],
   data: new SlashCommandBuilder()
     .setName('unban')

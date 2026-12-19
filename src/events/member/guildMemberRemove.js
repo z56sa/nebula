@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { AuditLogEvent, EmbedBuilder } = require('discord.js');
 const antiNuke = require('../../utils/antiNuke');
@@ -61,7 +62,7 @@ module.exports = {
             .setColor(settings.leave_embed_color || '#ef4444')
             .setDescription(msg)
             .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
-            .setFooter({ text: `عدد الأعضاء الحالي: ${guild.memberCount}` })
+            .setFooter({ text: __tr("عدد الأعضاء الحالي: {0}", { 0: (guild.memberCount) }) })
             .setTimestamp();
 
           await leaveChannel.send({ embeds: [leaveEmbed] }).catch(() => {});
@@ -80,13 +81,13 @@ module.exports = {
           const inviterText = inviterId ? `<@${inviterId}>` : 'غير معروف';
           const leaveLogEmbed = new EmbedBuilder()
             .setColor('#ef4444')
-            .setTitle(E.send + E.send + ' عضو غادر السيرفر')
+            .setTitle(E.send + E.send + __tr(' عضو غادر السيرفر'))
             .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
             .addFields(
-              { name: E.user + E.user + ' العضو', value: `${member.user.tag} (${member.id})`, inline: true },
-              { name: E.user + E.user + ' الأيدي', value: `${member.id}`, inline: true },
-              { name: E.invite + E.invite + ' الداعي (Inviter)', value: inviterText, inline: true },
-              { name: E.members + E.members + ' الأعضاء المتبقين', value: `${guild.memberCount}`, inline: true }
+              { name: E.user + E.user + __tr(' العضو'), value: `${member.user.tag} (${member.id})`, inline: true },
+              { name: E.user + E.user + __tr(' الأيدي'), value: `${member.id}`, inline: true },
+              { name: E.invite + E.invite + __tr(' الداعي (Inviter)'), value: inviterText, inline: true },
+              { name: E.members + E.members + __tr(' الأعضاء المتبقين'), value: `${guild.memberCount}`, inline: true }
             )
             .setTimestamp();
 

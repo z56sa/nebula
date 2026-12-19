@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'anti-delete-rooms',
-  description: 'تسطيب نظام الحماية من حذف الرومات',
+  description: __tr('تسطيب نظام الحماية من حذف الرومات'),
   aliases: ['انتي-حذف-رومات'],
   category: 'admin',
 

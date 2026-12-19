@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const db = require('../../database');
 const { PermissionFlagsBits } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'close',
-  description: 'اغلاق التذكرة',
+  description: __tr('اغلاق التذكرة'),
   aliases: ['اغلاق'],
 
   async execute(interaction) {

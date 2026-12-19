@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'top-in',
-  description: 'لوحة شرف وترتيب ساعات ونقاط طاقم الإدارة',
+  description: __tr('لوحة شرف وترتيب ساعات ونقاط طاقم الإدارة'),
   aliases: ['توب_ادارة', 'top-staff', 'topin'],
   data: new SlashCommandBuilder()
     .setName('top-in')

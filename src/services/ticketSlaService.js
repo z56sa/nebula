@@ -1,3 +1,4 @@
+const { tr: __tr, withLang } = require('../utils/textI18n');
 const { EmbedBuilder } = require('discord.js');
 const db = require('../database');
 
@@ -30,14 +31,15 @@ class TicketSlaService {
   async _tick() {
     if (!this.client) return;
     for (const guild of this.client.guilds.cache.values()) {
+      await withLang(guild.id, async () => {
       try {
         const settings = db.getGuildSettings ? (db.getGuildSettings(guild.id) || {}) : {};
         const slaHours = Math.max(1, Number(settings.ticket_sla_hours) || 24);
         const claimHours = Math.max(1, Number(settings.ticket_sla_claim_hours) || 2);
         const logChannelId = settings.ticket_sla_channel || settings.ticket_log_channel || settings.log_channel;
-        if (!logChannelId) continue;
+        if (!logChannelId) return;
         const channel = guild.channels.cache.get(logChannelId) || await guild.channels.fetch(logChannelId).catch(() => null);
-        if (!channel || !channel.isTextBased()) continue;
+        if (!channel || !channel.isTextBased()) return;
         const candidates = db.getTicketSlaCandidates ? db.getTicketSlaCandidates(guild.id, Math.min(slaHours, claimHours) * 3600, 25) : [];
         for (const ticket of candidates) {
           if (this._processing.has(ticket.channel_id)) continue;
@@ -50,21 +52,21 @@ class TicketSlaService {
           try {
             const supportRole = settings.support_role || settings.ticket_role || settings.staff_role;
             const reasons = [];
-            if (ageHours > slaHours) reasons.push(`تجاوزت مدة SLA (${slaHours} ساعة)`);
-            if (!ticket.claimed_by && ageHours > claimHours) reasons.push(`بدون استلام منذ أكثر من ${claimHours} ساعة`);
+            if (ageHours > slaHours) reasons.push(__tr("تجاوزت مدة SLA ({0} ساعة)", { 0: (slaHours) }));
+            if (!ticket.claimed_by && ageHours > claimHours) reasons.push(__tr("بدون استلام منذ أكثر من {0} ساعة", { 0: (claimHours) }));
             const embed = new EmbedBuilder()
               .setColor(breached ? '#ef4444' : '#f59e0b')
-              .setTitle('⏱️ تنبيه SLA — تذكرة تحتاج متابعة')
-              .setDescription(`التذكرة <#${ticket.channel_id}> تجاوزت حدود الخدمة.`)
+              .setTitle(__tr('⏱️ تنبيه SLA — تذكرة تحتاج متابعة'))
+              .setDescription(__tr("التذكرة <#{0}> تجاوزت حدود الخدمة.", { 0: (ticket.channel_id) }))
               .addFields(
-                { name: '👤 صاحب التذكرة', value: `<@${ticket.user_id}>`, inline: true },
-                { name: '🎫 رقم التذكرة', value: String(ticket.ticket_number || ticket.id || '—'), inline: true },
-                { name: '⏳ العمر', value: `${ageHours.toFixed(1)} ساعة`, inline: true },
-                { name: '🔔 السبب', value: reasons.join(' • '), inline: false }
+                { name: __tr('👤 صاحب التذكرة'), value: `<@${ticket.user_id}>`, inline: true },
+                { name: __tr('🎫 رقم التذكرة'), value: String(ticket.ticket_number || ticket.id || '—'), inline: true },
+                { name: __tr('⏳ العمر'), value: __tr("{0} ساعة", { 0: (ageHours.toFixed(1)) }), inline: true },
+                { name: __tr('🔔 السبب'), value: reasons.join(' • '), inline: false }
               )
               .setTimestamp();
             const sent = await channel.send({
-              content: supportRole ? `<@&${supportRole}> تذكرة تحتاج تدخل` : 'تذكرة تحتاج تدخل',
+              content: supportRole ? __tr("<@&{0}> تذكرة تحتاج تدخل", { 0: (supportRole) }) : __tr('تذكرة تحتاج تدخل'),
               embeds: [embed]
             }).then(() => true).catch(() => false);
             if (sent && db.markTicketSlaAlerted) db.markTicketSlaAlerted(ticket.channel_id, (ageHours > slaHours) ? 2 : 1);
@@ -73,6 +75,7 @@ class TicketSlaService {
           }
         }
       } catch (e) {}
+      });
     }
   }
 }

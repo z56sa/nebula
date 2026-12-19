@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'staff',
-  description: 'عرض إحصائيات نشاط طاقم الإدارة، الترتيب، والإنجازات',
+  description: __tr('عرض إحصائيات نشاط طاقم الإدارة، الترتيب، والإنجازات'),
   aliases: ['ستاف', 'ادارة', 'نشاط_الادارة'],
   data: new SlashCommandBuilder()
     .setName('staff')

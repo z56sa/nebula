@@ -2,6 +2,7 @@ const { REST, Routes } = require('discord.js');
 const E = require('./utils/emojis');
 const fs = require('fs');
 const path = require('path');
+const { applyCommandLocalizations } = require('./utils/commandLocalizations');
 require('dotenv').config();
 
 const token = process.env.DASHBOARD_BOT_TOKEN || process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN || process.env.DISCORD_TOKEN || process.env.TOKEN;
@@ -37,7 +38,7 @@ for (const folder of commandFolders) {
                 continue;
             }
             if ('data' in command && 'execute' in command) {
-                commands.push(command.data.toJSON());
+                commands.push(applyCommandLocalizations(command.data.toJSON()));
             }
         }
     } else if (commandsPath.endsWith('.js')) {
@@ -49,7 +50,7 @@ for (const folder of commandFolders) {
             return;
         }
         if ('data' in command && 'execute' in command) {
-            commands.push(command.data.toJSON());
+            commands.push(applyCommandLocalizations(command.data.toJSON()));
         }
     }
 }
@@ -78,7 +79,7 @@ const rest = new REST({ version: '10' }).setToken(token);
             for (const f of fs.readdirSync(ctxPath).filter(x => x.endsWith('.js'))) {
                 try {
                     const c = require(path.join(ctxPath, f));
-                    if (c && c.data && typeof c.data.toJSON === 'function') ctxCommands.push(c.data.toJSON());
+                    if (c && c.data && typeof c.data.toJSON === 'function') ctxCommands.push(applyCommandLocalizations(c.data.toJSON()));
                 } catch (e) {}
             }
             if (ctxCommands.length) {

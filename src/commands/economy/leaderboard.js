@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const db = require('../../database');
@@ -7,17 +8,17 @@ const { isEnabled } = require('../../utils/isEnabled');
 
 module.exports = {
   name: 'leaderboard',
-  description: 'عرض قائمة المتصدرين في السيرفر (المستويات أو Orbit)',
+  description: __tr('عرض قائمة المتصدرين في السيرفر (المستويات أو Orbit)'),
   aliases: ['top', 'توب', 'متصدرين'],
   data: new SlashCommandBuilder()
     .setName('leaderboard')
-    .setDescription('عرض قائمة المتصدرين')
+    .setDescription(__tr('عرض قائمة المتصدرين'))
     .addStringOption(opt =>
       opt.setName('type')
-        .setDescription('نوع الترتيب')
+        .setDescription(__tr('نوع الترتيب'))
         .setRequired(false)
         .addChoices(
-          { name: E.trophy + E.trophy + ' المستويات (XP)', value: 'xp' },
+          { name: E.trophy + E.trophy + __tr(' المستويات (XP)'), value: 'xp' },
           { name: 'Orbit', value: 'credits' }
         )
     ),

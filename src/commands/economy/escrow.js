@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const _dbMod = require('../../database');
@@ -20,17 +21,17 @@ module.exports = {
   ensureEscrowTable,
   data: new SlashCommandBuilder()
     .setName('escrow')
-    .setDescription('نظام الوساطة الآمنة والضمان بعملة Orbit')
+    .setDescription(__tr('نظام الوساطة الآمنة والضمان بعملة Orbit'))
     .addSubcommand(sub =>
-      sub.setName('create').setDescription('إنشاء صفقة بضمان البوت')
+      sub.setName('create').setDescription(__tr('إنشاء صفقة بضمان البوت'))
         .addUserOption(o => o.setName('seller').setDescription('البائع').setRequired(true))
         .addIntegerOption(o => o.setName('amount').setDescription('المبلغ').setRequired(true).setMinValue(1))
         .addStringOption(o => o.setName('description').setDescription('وصف الصفقة أو الخدمة').setRequired(true))
         .addStringOption(o => o.setName('currency').setDescription('طريقة الدفع').setRequired(false)
           .addChoices(
-            { name: 'عملة Orbit (حجز تلقائي)', value: 'nebula' },
-            { name: E.wallet + E.wallet + ' ProBot Credits (تحقق تلقائي)', value: 'probot' },
-            { name: E.bank + E.bank + ' تحويل يدوي / بنكي (إيصال)', value: 'manual' }
+            { name: __tr('عملة Orbit (حجز تلقائي)'), value: 'nebula' },
+            { name: E.wallet + E.wallet + __tr(' ProBot Credits (تحقق تلقائي)'), value: 'probot' },
+            { name: E.bank + E.bank + __tr(' تحويل يدوي / بنكي (إيصال)'), value: 'manual' }
           )
         )
     ),
@@ -43,14 +44,14 @@ module.exports = {
     const currency = interaction.options.getString('currency') || 'nebula';
 
     if (seller.id === interaction.user.id || seller.bot) {
-      return interaction.reply({ content: E.error + E.error + ' لا يمكنك إنشاء صفقة مع نفسك أو مع بوت.', ephemeral: true });
+      return interaction.reply({ content: E.error + E.error + __tr(' لا يمكنك إنشاء صفقة مع نفسك أو مع بوت.'), ephemeral: true });
     }
 
     if (currency === 'nebula') {
       const row = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
       const bal = Number(row?.coins || 0);
       if (bal < amount) {
-        return interaction.reply({ content: `${E.error} رصيدك غير كافٍ! تحتاج **${amount}** Orbit ولديك **${bal}** Orbit.`, ephemeral: true });
+        return interaction.reply({ content: __tr("{0} رصيدك غير كافٍ! تحتاج **{1}** Orbit ولديك **{2}** Orbit.", { 0: (E.error), 1: (amount), 2: (bal) }), ephemeral: true });
       }
       db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(amount, interaction.user.id);
     }
@@ -74,19 +75,19 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#8b5cf6')
-      .setTitle(`${E.welcome} صفقة وساطة آمنة #${tradeId}`)
-      .setDescription(`**تفاصيل الصفقة:** ${description}`)
+      .setTitle(__tr("{0} صفقة وساطة آمنة #{1}", { 0: (E.welcome), 1: (tradeId) }))
+      .setDescription(__tr("**تفاصيل الصفقة:** {0}", { 0: (description) }))
       .addFields(
-        { name: E.roleshop + E.roleshop + ' المشتري', value: `<@${interaction.user.id}>`, inline: true },
-        { name: E.autoroles + E.autoroles + ' البائع', value: `<@${seller.id}>`, inline: true },
-        { name: E.economy + E.economy + ' المبلغ', value: `**${amount}** (${currLabel})`, inline: true },
-        { name: E.pin + E.pin + ' الحالة', value: statusText, inline: false }
+        { name: E.roleshop + E.roleshop + __tr(' المشتري'), value: `<@${interaction.user.id}>`, inline: true },
+        { name: E.autoroles + E.autoroles + __tr(' البائع'), value: `<@${seller.id}>`, inline: true },
+        { name: E.economy + E.economy + __tr(' المبلغ'), value: `**${amount}** (${currLabel})`, inline: true },
+        { name: E.pin + E.pin + __tr(' الحالة'), value: statusText, inline: false }
       );
 
     const buttons = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`escrow_confirm_${tradeId}`).setLabel(E.success + E.success + ' تأكيد الاستلام').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(`escrow_cancel_${tradeId}`).setLabel(E.error + E.error + ' إلغاء وإرجاع Orbit').setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId(`escrow_dispute_${tradeId}`).setLabel(E.shield + E.shield + ' نزاع / مشرف').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId(`escrow_confirm_${tradeId}`).setLabel(E.success + E.success + __tr(' تأكيد الاستلام')).setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(`escrow_cancel_${tradeId}`).setLabel(E.error + E.error + __tr(' إلغاء وإرجاع Orbit')).setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`escrow_dispute_${tradeId}`).setLabel(E.shield + E.shield + __tr(' نزاع / مشرف')).setStyle(ButtonStyle.Danger)
     );
 
     return interaction.reply({ embeds: [embed], components: [buttons] });

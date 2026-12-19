@@ -1,9 +1,10 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'hide',
-  description: 'إخفاء الروم الحالي عن الأعضاء العاديين',
+  description: __tr('إخفاء الروم الحالي عن الأعضاء العاديين'),
   aliases: ['اخفاء', 'هايد'],
   data: new SlashCommandBuilder()
     .setName('hide')

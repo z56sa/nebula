@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const {
     SlashCommandBuilder,
@@ -34,11 +35,11 @@ function buildProgressBar(up, down, length = 10) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('suggest-panel')
-        .setDescription('إرسال لوحة صندوق الاقتراحات الثابتة مع نافذة تقديم (Modal)')
+        .setDescription(__tr('إرسال لوحة صندوق الاقتراحات الثابتة مع نافذة تقديم (Modal)'))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addChannelOption(opt =>
             opt.setName('channel')
-                .setDescription('القناة التي ستُرسل إليها الاقتراحات (اختياري)')
+                .setDescription(__tr('القناة التي ستُرسل إليها الاقتراحات (اختياري)'))
                 .setRequired(false)
         ),
 
@@ -47,23 +48,23 @@ module.exports = {
 
         const panelEmbed = new EmbedBuilder()
             .setColor(0x5865f2)
-            .setTitle(`${EMOJI.panel} | صندوق الاقتراحات`)
+            .setTitle(__tr("{0} | صندوق الاقتراحات", { 0: (EMOJI.panel) }))
             .setDescription(
-                '\nلديك فكرة؟ شاركنا إياها.\n\n' +
-                'اضغط الزر تحت وقدّم اقتراحك.\n' +
+                __tr('\nلديك فكرة؟ شاركنا إياها.\n\n') +
+                __tr('اضغط الزر تحت وقدّم اقتراحك.\n') +
                 '────────────────────────────────────'
             );
 
         const panelRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`open_suggest_modal_${targetChannel.id}`)
-                .setLabel('تقديم اقتراح |')
+                .setLabel(__tr('تقديم اقتراح |'))
                 .setEmoji(EMOJI.idea)
                 .setStyle(ButtonStyle.Primary)
         );
 
         const panelMsg = await interaction.channel.send({ embeds: [panelEmbed], components: [panelRow] });
-        await interaction.reply({ content: E.success + E.success + ' تم إرسال لوحة الاقتراحات بنجاح.', ephemeral: true });
+        await interaction.reply({ content: E.success + E.success + __tr(' تم إرسال لوحة الاقتراحات بنجاح.'), ephemeral: true });
 
         const panelCollector = panelMsg.createMessageComponentCollector({ time: 30 * 24 * 60 * 60 * 1000 });
 
@@ -72,18 +73,18 @@ module.exports = {
 
             const modal = new ModalBuilder()
                 .setCustomId(`suggest_modal_${btnInt.id}`)
-                .setTitle('تقديم اقتراح جديد');
+                .setTitle(__tr('تقديم اقتراح جديد'));
 
             const titleInput = new TextInputBuilder()
                 .setCustomId('suggest_title')
-                .setLabel('عنوان الاقتراح')
+                .setLabel(__tr('عنوان الاقتراح'))
                 .setStyle(TextInputStyle.Short)
                 .setRequired(true)
                 .setMaxLength(100);
 
             const bodyInput = new TextInputBuilder()
                 .setCustomId('suggest_body')
-                .setLabel('محتوى الاقتراح')
+                .setLabel(__tr('محتوى الاقتراح'))
                 .setStyle(TextInputStyle.Paragraph)
                 .setRequired(true)
                 .setMaxLength(1500);
@@ -115,14 +116,14 @@ module.exports = {
 
             const renderEmbed = () => new EmbedBuilder()
                 .setColor(color)
-                .setTitle(`${EMOJI.idea} اقتراح جديد`)
+                .setTitle(__tr("{0} اقتراح جديد", { 0: (EMOJI.idea) }))
                 .setDescription(
                     `${EMOJI.user} <@${submitted.user.id}> • ${submitted.user.username}\n` +
                     `${EMOJI.calendar} <t:${ts}:R> • \`${shortId}\`\n` +
                     `${divider}\n` +
                     `**${title}**\n${idea}\n` +
                     `${divider}\n` +
-                    `**الحالة:** ${statusText}\n` +
+                    __tr("**الحالة:** {0}\n", { 0: (statusText) }) +
                     `${EMOJI.up} **${upVoters.size}** • ${EMOJI.down} **${downVoters.size}**\n` +
                     `${buildProgressBar(upVoters.size, downVoters.size)}`
                 );
@@ -133,14 +134,14 @@ module.exports = {
                     new ButtonBuilder().setCustomId('sp_down').setLabel(String(downVoters.size)).setEmoji(EMOJI.down).setStyle(ButtonStyle.Danger)
                 ),
                 new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId('sp_accept').setLabel('قبول').setEmoji(EMOJI.accept).setStyle(ButtonStyle.Success),
-                    new ButtonBuilder().setCustomId('sp_reject').setLabel('رفض').setEmoji(EMOJI.reject).setStyle(ButtonStyle.Danger),
-                    new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji(EMOJI.review).setStyle(ButtonStyle.Secondary)
+                    new ButtonBuilder().setCustomId('sp_accept').setLabel(__tr('قبول')).setEmoji(EMOJI.accept).setStyle(ButtonStyle.Success),
+                    new ButtonBuilder().setCustomId('sp_reject').setLabel(__tr('رفض')).setEmoji(EMOJI.reject).setStyle(ButtonStyle.Danger),
+                    new ButtonBuilder().setCustomId('sp_review').setLabel(__tr('قيد الدراسة')).setEmoji(EMOJI.review).setStyle(ButtonStyle.Secondary)
                 )
             ];
 
             const sent = await targetChannel.send({ embeds: [renderEmbed()], components: renderRows() });
-            await submitted.reply({ content: E.success + E.success + ' تم إرسال اقتراحك بنجاح!', ephemeral: true });
+            await submitted.reply({ content: E.success + E.success + __tr(' تم إرسال اقتراحك بنجاح!'), ephemeral: true });
 
             const voteCollector = sent.createMessageComponentCollector({ time: 7 * 24 * 60 * 60 * 1000 });
             voteCollector.on('collect', async i => {
@@ -155,7 +156,7 @@ module.exports = {
                     return i.update({ embeds: [renderEmbed()], components: renderRows() });
                 }
                 if (!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-                    return i.reply({ content: E.error + E.error + ' هذا الإجراء متاح للإدارة فقط.', ephemeral: true });
+                    return i.reply({ content: E.error + E.error + __tr(' هذا الإجراء متاح للإدارة فقط.'), ephemeral: true });
                 }
 
                 if (i.customId === 'sp_accept') {
@@ -174,8 +175,8 @@ module.exports = {
                 // Notify author via DM
                 const dmEmbed = new EmbedBuilder()
                     .setColor(color)
-                    .setTitle(`${EMOJI.idea} تحديث على اقتراحك في ${i.guild.name}`)
-                    .setDescription(`**الاقتراح:** ${title}\n**الحالة:** ${statusText}`);
+                    .setTitle(__tr("{0} تحديث على اقتراحك في {1}", { 0: (EMOJI.idea), 1: (i.guild.name) }))
+                    .setDescription(__tr("**الاقتراح:** {0}\n**الحالة:** {1}", { 0: (title), 1: (statusText) }));
                 submitted.user.send({ embeds: [dmEmbed] }).catch(() => null);
             });
         });

@@ -1,7 +1,7 @@
 /**
  * @module eventHandler
  * @description Centralized handler for all Discord events (Event Listener Wrapper).
- * This module is the core of the bot's operational logic and must enforce secure practices 
+ * This module is the core of the bot's operational logic and must enforce secure practices
  * by utilizing the SecretManager when interacting with external services or secrets.
  */
 
@@ -10,6 +10,7 @@ const fs = require('fs');
 const logger = require('../utils/logger');
 const { Client } = require('discord.js');
 const SecretManager = require('../utils/secretManager'); // <-- CRITICAL: Import the Secret Manager for all external calls!
+const { withLangForContext } = require('../utils/textI18n');
 
 /**
  * Loads and registers all event listeners for the Discord client.
@@ -48,7 +49,7 @@ module.exports = (client) => {
                     // 🔒 (سد R6-3) كل حدث يُعالج داخل try/catch — رفض Promise داخل أي حدث ما ينهار العملية (كان يمرر الرفض مباشرة للنود بلا غطاء)
                     const _safeExec = async (...args) => {
                         try {
-                            await event.execute(...args, client);
+                            await withLangForContext(args[0], () => event.execute(...args, client));
                         } catch (e) {
                             console.error(`[EVENT ERROR] ${event.name}:`, e instanceof Error ? (e.stack || e.message) : e);
                         }

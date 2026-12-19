@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 // وسيط بريفكس فقط: أمر السلاش /set-protection-logs دُمج داخل /set (protection-logs) لتحرير موضع من حد الـ100
 const { PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-protect-logs',
-  description: 'تعيين روم لسجلات الحماية والنوك',
+  description: __tr('تعيين روم لسجلات الحماية والنوك'),
   aliases: ['روم-سجلات-الحماية'],
   async executePrefix(message) {
     const lang = getGuildLang(message.guild.id);

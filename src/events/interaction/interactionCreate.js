@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const autoHealer = require('../../services/aiAutoHealer');
 const { t } = require('../../utils/lang');
@@ -179,24 +180,24 @@ module.exports = {
           const mins = Math.max(1, Math.floor((COOLDOWN_MS - elapsed) / 60000));
           const cdEmbed = new EmbedBuilder()
             .setColor(0xef4444)
-            .setDescription(`<:1549579715520634983:1578724384191938650> انتظر **${mins} دقيقةً** قبل تقديم اقتراح جديد.`);
+            .setDescription(__tr("<:1549579715520634983:1578724384191938650> انتظر **{0} دقيقةً** قبل تقديم اقتراح جديد.", { 0: (mins) }));
           return interaction.reply({ embeds: [cdEmbed], flags: 64 });
         }
         const targetChannelId = interaction.customId.replace('open_suggest_modal_', '');
         const modal = new ModalBuilder()
           .setCustomId(`suggest_modal_${targetChannelId}_${interaction.id}`)
-          .setTitle('تقديم اقتراح جديد');
+          .setTitle(__tr('تقديم اقتراح جديد'));
 
         const titleInput = new TextInputBuilder()
           .setCustomId('suggest_title')
-          .setLabel('عنوان الاقتراح')
+          .setLabel(__tr('عنوان الاقتراح'))
           .setStyle(TextInputStyle.Short)
           .setRequired(true)
           .setMaxLength(100);
 
         const bodyInput = new TextInputBuilder()
           .setCustomId('suggest_body')
-          .setLabel('محتوى الاقتراح')
+          .setLabel(__tr('محتوى الاقتراح'))
           .setStyle(TextInputStyle.Paragraph)
           .setRequired(true)
           .setMaxLength(1500);
@@ -230,14 +231,14 @@ module.exports = {
           };
           const embed = new EmbedBuilder()
             .setColor(0xf59e0b)
-            .setTitle(`${EMOJI.idea} اقتراح جديد`)
+            .setTitle(__tr("{0} اقتراح جديد", { 0: (EMOJI.idea) }))
             .setDescription(
               `${EMOJI.user} <@${submitted.user.id}> • ${submitted.user.username}\n` +
               `${EMOJI.calendar} <t:${ts}:R> • \`${shortId}\`\n` +
               `${divider}\n` +
               `**${title}**\n${idea}\n` +
               `${divider}\n` +
-              `**الحالة:** ${EMOJI.pending} معلّق\n` +
+              __tr("**الحالة:** {0} معلّق\n", { 0: (EMOJI.pending) }) +
               `${EMOJI.up} **0** • ${EMOJI.down} **0**\n` +
               `${E.offline + E.offline.repeat(10)} 0%`
             );
@@ -247,13 +248,13 @@ module.exports = {
             new ButtonBuilder().setCustomId('sp_down').setLabel('0').setEmoji(EMOJI.down).setStyle(ButtonStyle.Danger)
           );
           const adminRow = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('sp_accept').setLabel('قبول').setEmoji('<:1549579886220419172:1578726491985019042>').setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId('sp_reject').setLabel('رفض').setEmoji('<:1549579543105372200:1578740532648087633>').setStyle(ButtonStyle.Danger),
-            new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji(E.parse('search')).setStyle(ButtonStyle.Secondary)
+            new ButtonBuilder().setCustomId('sp_accept').setLabel(__tr('قبول')).setEmoji('<:1549579886220419172:1578726491985019042>').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId('sp_reject').setLabel(__tr('رفض')).setEmoji('<:1549579543105372200:1578740532648087633>').setStyle(ButtonStyle.Danger),
+            new ButtonBuilder().setCustomId('sp_review').setLabel(__tr('قيد الدراسة')).setEmoji(E.parse('search')).setStyle(ButtonStyle.Secondary)
           );
           await targetChannel.send({ embeds: [embed], components: [voteRow, adminRow] });
           global._suggestCooldowns.set(submitted.user.id, Date.now());
-          await submitted.reply({ content: E.success + E.success + ' تم إرسال اقتراحك بنجاح!', ephemeral: true });
+          await submitted.reply({ content: E.success + E.success + __tr(' تم إرسال اقتراحك بنجاح!'), ephemeral: true });
         }
         return;
       }
@@ -281,9 +282,9 @@ module.exports = {
           else { voters.down.add(interaction.user.id); voters.up.delete(interaction.user.id); }
         } else {
           if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-            return interaction.reply({ content: E.error + E.error + ' هذا الإجراء متاح للإدارة فقط.', flags: 64 });
+            return interaction.reply({ content: E.error + E.error + __tr(' هذا الإجراء متاح للإدارة فقط.'), flags: 64 });
           }
-          let statusLine = '**الحالة:** ' + E.timeout + E.timeout + ' معلّق';
+          let statusLine = __tr('**الحالة:** ') + E.timeout + E.timeout + __tr(' معلّق');
           if (interaction.customId === 'sp_accept') {
             statusLine = `**الحالة:** <:1549579886220419172:1578726491985019042> مقبول (بواسطة <@${interaction.user.id}>)`;
             color = 0x10b981;
@@ -314,9 +315,9 @@ module.exports = {
           new ButtonBuilder().setCustomId('sp_down').setLabel(String(downCount)).setEmoji('<:1549579491196542987:1578724344211701933>').setStyle(ButtonStyle.Danger)
         );
         const adminRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('sp_accept').setLabel('قبول').setEmoji('<:1549579886220419172:1578726491985019042>').setStyle(ButtonStyle.Success),
-          new ButtonBuilder().setCustomId('sp_reject').setLabel('رفض').setEmoji('<:1549579543105372200:1578740532648087633>').setStyle(ButtonStyle.Danger),
-          new ButtonBuilder().setCustomId('sp_review').setLabel('قيد الدراسة').setEmoji(E.parse('search')).setStyle(ButtonStyle.Secondary)
+          new ButtonBuilder().setCustomId('sp_accept').setLabel(__tr('قبول')).setEmoji('<:1549579886220419172:1578726491985019042>').setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId('sp_reject').setLabel(__tr('رفض')).setEmoji('<:1549579543105372200:1578740532648087633>').setStyle(ButtonStyle.Danger),
+          new ButtonBuilder().setCustomId('sp_review').setLabel(__tr('قيد الدراسة')).setEmoji(E.parse('search')).setStyle(ButtonStyle.Secondary)
         );
 
         return interaction.update({ embeds: [updatedEmbed], components: [voteRow, adminRow] });
@@ -341,9 +342,9 @@ module.exports = {
 
         const balEmbed = new EmbedBuilder()
           .setColor('#2563EB')
-          .setTitle('محفظتك في Nebula | رصيد السيرفر والداشبورد')
-          .setDescription(`مرحباً ${interaction.user}، رصيدك الحالي من عملة Orbit هو:\n\n${E.star} **${userCoins.toLocaleString()}** Orbit\n\n> ${E.language} **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> ${E.suggestions} يمكنك جمع المزيد عبر الراتب اليومي \`#daily\`، العمل \`#work\`، والتفاعل في الشات!`)
-          .setFooter({ text: 'Nebula Economy System • متزامن مع تورسو' })
+          .setTitle(__tr('محفظتك في Nebula | رصيد السيرفر والداشبورد'))
+          .setDescription(__tr("مرحباً {0}، رصيدك الحالي من عملة Orbit هو:\n\n{1} **{2}** Orbit\n\n> {3} **متصل ومتزامن مع Turso Cloud والداشبورد مباشرة!**\n> {4} يمكنك جمع المزيد عبر الراتب اليومي `#daily`، العمل `#work`، والتفاعل في الشات!", { 0: (interaction.user), 1: (E.star), 2: (userCoins.toLocaleString()), 3: (E.language), 4: (E.suggestions) }))
+          .setFooter({ text: __tr('Nebula Economy System • متزامن مع تورسو') })
           .setTimestamp();
         return interaction.editReply({ embeds: [balEmbed] });
       }
@@ -373,7 +374,7 @@ module.exports = {
         if (rrData) {
           // 🔒 عزل سيرفر: اللوحة لازم تخص نفس السيرفر يلي انضغط فيها الزر
           if (rrData.guild_id && String(rrData.guild_id) !== String(interaction.guildId)) {
-            return interaction.editReply({ content: E.lock + E.lock + ' هذه اللوحة تخص سيرفراً آخر.' });
+            return interaction.editReply({ content: E.lock + E.lock + __tr(' هذه اللوحة تخص سيرفراً آخر.') });
           }
           const role = interaction.guild.roles.cache.get(rrData.role_id);
           if (!role) {
@@ -383,7 +384,7 @@ module.exports = {
           // 🔒 هيراركية البوت: ما نكمل إلا إذا رتبة البوت أعلى من رتبة اللوحة
           const _rrBotTop = interaction.guild.members.me?.roles?.highest?.position || 0;
           if (role.position >= _rrBotTop) {
-            return interaction.editReply({ content: E.warn + E.warn + ' رتبة البوت أدنى من رتبة اللوحة — اطلب من الإدارة رفع رتبة البوت فوق رتب الأزرار.' });
+            return interaction.editReply({ content: E.warn + E.warn + __tr(' رتبة البوت أدنى من رتبة اللوحة — اطلب من الإدارة رفع رتبة البوت فوق رتب الأزرار.') });
           }
 
           try {
@@ -396,7 +397,7 @@ module.exports = {
             }
           } catch (_rrErr) {
             console.error('[RR] فشل تبديل الرتبة:', _rrErr?.message || _rrErr);
-            return interaction.editReply({ content: E.error + E.error + ' ما قدرت أطبّق الرتبة — تأكد أن رتبة البوت أعلى من رتبة اللوحة وإنها مش مُدارة.' });
+            return interaction.editReply({ content: E.error + E.error + __tr(' ما قدرت أطبّق الرتبة — تأكد أن رتبة البوت أعلى من رتبة اللوحة وإنها مش مُدارة.') });
           }
         }
         return;
@@ -411,7 +412,7 @@ module.exports = {
         // 🔒 التصويت بعد الحسم الاداري ما ينمشي (الأزرار المعطلة client-side بس — حد JNI ذي المصير أضيق)
         const _stSugg = db.getSuggestion ? db.getSuggestion(interaction.message.id) : null;
         if (_stSugg?.status && _stSugg.status !== 'pending' && _stSugg.status !== 'considered') {
-          return interaction.editReply({ content: E.lock + E.lock + ' الاقتراح محسوم من الإدارة — التصويت مغلق.' });
+          return interaction.editReply({ content: E.lock + E.lock + __tr(' الاقتراح محسوم من الإدارة — التصويت مغلق.') });
         }
         const res = db.voteSuggestion(interaction.message.id, interaction.user.id, voteType);
         if (!res) {
@@ -746,7 +747,7 @@ module.exports = {
         const settings = db.getGuildSettings(interaction.guild.id);
         if (!_sess || _sess.userId !== interaction.user.id || _sess.guildId !== interaction.guild.id || _sess.expires < Date.now()) {
           _logVerify('expired', (_sess && _sess.type) || 'unknown', 'session_expired');
-          return interaction.editReply({ content: E.timeout + E.timeout + ' انتهت صلاحية الكابتشا أو صارت غير صالحة — اضغط زر التحقق من جديد.' });
+          return interaction.editReply({ content: E.timeout + E.timeout + __tr(' انتهت صلاحية الكابتشا أو صارت غير صالحة — اضغط زر التحقق من جديد.') });
         }
         const isCode = _sess.type === 'code';
         const userVal = isCode
@@ -957,7 +958,7 @@ module.exports = {
         // منع التكرار: تذكرة مفتوحة واحدة لكل عضو (فحص القاعدة أولاً — الأسماء مرقّمة ولا تطابق النمط القديم)
         if (_ticketCreating.has(interaction.user.id)) {
           return interaction.editReply({
-            content: E.timeout + E.timeout + ' تذكرتك قيد الإنشاء الآن — انتظر لحظات.'
+            content: E.timeout + E.timeout + __tr(' تذكرتك قيد الإنشاء الآن — انتظر لحظات.')
           }).catch(() => {});
         }
         let existingTicket = null;
@@ -1223,12 +1224,12 @@ module.exports = {
       // 4.1 التعامل مع اختيار خيار من قائمة خيارات التذكرة (Dropdown Actions)
       if (interaction.isButton() && interaction.customId.startsWith('ticket_remove_mention_')) {
         if (!interaction.member.permissions.has('ManageChannels') && !interaction.member.permissions.has('Administrator')) {
-          return interaction.reply({ content: E.error + E.error + ' هذا الزر متاح للإدارة فقط.', ephemeral: true });
+          return interaction.reply({ content: E.error + E.error + __tr(' هذا الزر متاح للإدارة فقط.'), ephemeral: true });
         }
         const targetId = interaction.customId.replace('ticket_remove_mention_', '');
         await interaction.channel.permissionOverwrites.delete(targetId).catch(() => {});
         await interaction.message.edit({ components: [] }).catch(() => {});
-        return interaction.reply({ content: `${E.trash} تم سحب صلاحية <@${targetId}> من هذه التذكرة.`, ephemeral: true });
+        return interaction.reply({ content: __tr("{0} تم سحب صلاحية <@{1}> من هذه التذكرة.", { 0: (E.trash), 1: (targetId) }), ephemeral: true });
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('escrow_')) {
@@ -1245,23 +1246,23 @@ module.exports = {
           const isAdmin = interaction.member.permissions.has('Administrator');
 
           if (action === 'confirm') {
-            if (!isAdmin) return interaction.editReply({ content: E.error + E.error + ' تأكيد وإتمام الصفقة متاح للإدارة فقط لمنع الاحتيال.' });
+            if (!isAdmin) return interaction.editReply({ content: E.error + E.error + __tr(' تأكيد وإتمام الصفقة متاح للإدارة فقط لمنع الاحتيال.') });
             if ((t.currency || 'nebula') === 'nebula') {
               db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.seller_id);
             }
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('completed', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
-            return interaction.editReply({ content: `${E.success} تم تأكيد إتمام الصفقة #${tradeId} لصالح <@${t.seller_id}>.` });
+            return interaction.editReply({ content: __tr("{0} تم تأكيد إتمام الصفقة #{1} لصالح <@{2}>.", { 0: (E.success), 1: (tradeId), 2: (t.seller_id) }) });
           }
 
           if (action === 'cancel') {
-            if (!isAdmin) return interaction.editReply({ content: E.error + E.error + ' إلغاء الصفقة متاح للإدارة فقط لمنع التلاعب.' });
+            if (!isAdmin) return interaction.editReply({ content: E.error + E.error + __tr(' إلغاء الصفقة متاح للإدارة فقط لمنع التلاعب.') });
             if ((t.currency || 'nebula') === 'nebula') {
               db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(t.amount, t.buyer_id);
             }
             db.prepare('UPDATE escrow_trades SET status = ? WHERE id = ?').run('cancelled', tradeId);
             await interaction.message.edit({ components: [] }).catch(() => {});
-            return interaction.editReply({ content: `${E.refresh} تم إلغاء الصفقة #${tradeId}.` });
+            return interaction.editReply({ content: __tr("{0} تم إلغاء الصفقة #{1}.", { 0: (E.refresh), 1: (tradeId) }) });
           }
 
           if (action === 'dispute') {
@@ -1270,17 +1271,17 @@ module.exports = {
             if (modCh) {
               await modCh.send({ content: `${E.shield} **نزاع في صفقة وساطة #${tradeId}** بين <@${t.buyer_id}> و <@${t.seller_id}> بمبلغ **${t.amount}** Orbit\n${E.invite} رابط الصفقة: ${interaction.message.url}` }).catch(() => {});
             }
-            return interaction.editReply({ content: `${E.shield} تم فتح نزاع للصفقة #${tradeId} وإرسال تنبيه للإدارة!` });
+            return interaction.editReply({ content: __tr("{0} تم فتح نزاع للصفقة #{1} وإرسال تنبيه للإدارة!", { 0: (E.shield), 1: (tradeId) }) });
           }
         } catch (err) {
-          return interaction.editReply({ content: `${E.error} خطأ: ${err.message}` });
+          return interaction.editReply({ content: __tr("{0} خطأ: {1}", { 0: (E.error), 1: (err.message) }) });
         }
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('auction_cancel_')) {
         await interaction.deferReply({ ephemeral: true });
         if (!interaction.member.permissions.has('Administrator')) {
-          return interaction.editReply({ content: E.error + E.error + ' إلغاء المزاد متاح للأدمن فقط.' });
+          return interaction.editReply({ content: E.error + E.error + __tr(' إلغاء المزاد متاح للأدمن فقط.') });
         }
         const _dbMod = require('../../database');
         const db = _dbMod.db || _dbMod;
@@ -1292,7 +1293,7 @@ module.exports = {
           db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ?').run(Number(a.current_bid), a.highest_bidder);
         }
         await interaction.message.edit({ components: [] }).catch(() => {});
-        return interaction.editReply({ content: `${E.trash} تم إلغاء المزاد #${auctionId} وإرجاع Orbit للمزايد.` });
+        return interaction.editReply({ content: __tr("{0} تم إلغاء المزاد #{1} وإرجاع Orbit للمزايد.", { 0: (E.trash), 1: (auctionId) }) });
       }
 
       if (interaction.isButton() && interaction.customId.startsWith('auction_bid_')) {
@@ -1305,16 +1306,16 @@ module.exports = {
           const mult = Number(parts[3] || 1);
           const a = db.prepare('SELECT * FROM auctions WHERE id = ?').get(auctionId);
           if (!a || a.status !== 'active' || Date.now() > a.ends_at) {
-            return interaction.editReply({ content: E.clock + E.clock + ' هذا المزاد منتهي.' });
+            return interaction.editReply({ content: E.clock + E.clock + __tr(' هذا المزاد منتهي.') });
           }
           if (a.highest_bidder === interaction.user.id) {
-            return interaction.editReply({ content: E.trophy + E.trophy + ' أنت بالفعل صاحب أعلى مزايدة حالياً!' });
+            return interaction.editReply({ content: E.trophy + E.trophy + __tr(' أنت بالفعل صاحب أعلى مزايدة حالياً!') });
           }
           const newBid = Number(a.current_bid) + Number(a.min_bid) * mult;
           const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
           const bal = Number(userRow?.coins || 0);
           if (bal < newBid) {
-            return interaction.editReply({ content: `${E.error} رصيدك غير كافٍ! تحتاج **${newBid}** Orbit ولديك **${bal}** Orbit.` });
+            return interaction.editReply({ content: __tr("{0} رصيدك غير كافٍ! تحتاج **{1}** Orbit ولديك **{2}** Orbit.", { 0: (E.error), 1: (newBid), 2: (bal) }) });
           }
           // حجز المبلغ الجديد وإرجاع المبلغ للمزايد السابق
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(newBid, interaction.user.id);
@@ -1330,26 +1331,26 @@ module.exports = {
           const endsTs = Math.floor(newEndsAt / 1000);
           const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
             .setFields(
-              { name: E.economy + E.economy + ' السعر الحالي', value: `**${newBid}** Orbit`, inline: true },
-              { name: E.stats + E.stats + ' أقل زيادة', value: `**+${a.min_bid}** Orbit`, inline: true },
-              { name: E.trophy + E.trophy + ' أعلى مزايد', value: `<@${interaction.user.id}>`, inline: true },
-              { name: E.timeout + E.timeout + ' ينتهي', value: `<t:${endsTs}:R>`, inline: false }
+              { name: E.economy + E.economy + __tr(' السعر الحالي'), value: `**${newBid}** Orbit`, inline: true },
+              { name: E.stats + E.stats + __tr(' أقل زيادة'), value: `**+${a.min_bid}** Orbit`, inline: true },
+              { name: E.trophy + E.trophy + __tr(' أعلى مزايد'), value: `<@${interaction.user.id}>`, inline: true },
+              { name: E.timeout + E.timeout + __tr(' ينتهي'), value: `<t:${endsTs}:R>`, inline: false }
             );
           await interaction.message.edit({ embeds: [updatedEmbed] }).catch(() => {});
-          return interaction.editReply({ content: `${E.success} تمت مزايدتك بنجاح بمبلغ **${newBid}** Orbit!` });
+          return interaction.editReply({ content: __tr("{0} تمت مزايدتك بنجاح بمبلغ **{1}** Orbit!", { 0: (E.success), 1: (newBid) }) });
         } catch (err) {
-          return interaction.editReply({ content: `${E.error} خطأ: ${err.message}` });
+          return interaction.editReply({ content: __tr("{0} خطأ: {1}", { 0: (E.error), 1: (err.message) }) });
         }
       }
 
       if (interaction.isButton() && interaction.customId === 'kb_solved') {
-        await interaction.reply({ content: E.success + E.success + ' سعيدون بحل مشكلتك! سيتم إغلاق التذكرة خلال 5 ثوانٍ...' });
+        await interaction.reply({ content: E.success + E.success + __tr(' سعيدون بحل مشكلتك! سيتم إغلاق التذكرة خلال 5 ثوانٍ...') });
         setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
         return;
       }
 
       if (interaction.isButton() && interaction.customId === 'kb_staff') {
-        return interaction.reply({ content: E.bot + E.bot + ' تم إرسال تنبيه لفريق الدعم الفني، سيتواصل معك أحد المشرفين قريباً.' });
+        return interaction.reply({ content: E.bot + E.bot + __tr(' تم إرسال تنبيه لفريق الدعم الفني، سيتواصل معك أحد المشرفين قريباً.') });
       }
 
       if (interaction.isStringSelectMenu() && interaction.customId === 'roleshop_buy_select') {
@@ -1359,14 +1360,14 @@ module.exports = {
           const db = _dbMod.db || _dbMod;
           const roleId = interaction.values[0];
           const role = interaction.guild.roles.cache.get(roleId);
-          if (!role) return interaction.editReply({ content: E.error + E.error + ' هذه الرتبة غير موجودة.' });
+          if (!role) return interaction.editReply({ content: E.error + E.error + __tr(' هذه الرتبة غير موجودة.') });
           const item = db.prepare('SELECT * FROM store_items WHERE guild_id = ? AND role_id = ?').get(interaction.guild.id, roleId);
-          if (!item) return interaction.editReply({ content: E.error + E.error + ' هذه الرتبة غير متوفرة في المتجر.' });
+          if (!item) return interaction.editReply({ content: E.error + E.error + __tr(' هذه الرتبة غير متوفرة في المتجر.') });
           const price = Number(item.price || 0);
           const userRow = db.prepare('SELECT coins FROM users WHERE user_id = ?').get(interaction.user.id);
           const balance = Number(userRow?.coins || 0);
           if (balance < price) {
-            return interaction.editReply({ content: `${E.error} رصيدك غير كافٍ! تحتاج **${price}** Orbit ولديك **${balance}** Orbit.` });
+            return interaction.editReply({ content: __tr("{0} رصيدك غير كافٍ! تحتاج **{1}** Orbit ولديك **{2}** Orbit.", { 0: (E.error), 1: (price), 2: (balance) }) });
           }
           await interaction.member.roles.add(role);
           db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ?').run(price, interaction.user.id);
@@ -1374,9 +1375,9 @@ module.exports = {
             db.prepare('CREATE TABLE IF NOT EXISTS store_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT, user_id TEXT, username TEXT, role_name TEXT, price INTEGER, created_at TEXT)').run();
             db.prepare('INSERT INTO store_purchases (guild_id, user_id, username, role_name, price, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(interaction.guild.id, interaction.user.id, interaction.user.username, role.name, price, new Date().toISOString());
           } catch {}
-          return interaction.editReply({ content: `${E.success} مبروك! تم شراء رتبة ${role} مقابل **${price}** Orbit.` });
+          return interaction.editReply({ content: __tr("{0} مبروك! تم شراء رتبة {1} مقابل **{2}** Orbit.", { 0: (E.success), 1: (role), 2: (price) }) });
         } catch (err) {
-          return interaction.editReply({ content: `${E.error} تعذر منح الرتبة: ${err.message}` });
+          return interaction.editReply({ content: __tr("{0} تعذر منح الرتبة: {1}", { 0: (E.error), 1: (err.message) }) });
         }
       }
 
@@ -1404,7 +1405,7 @@ module.exports = {
         // A. Close with Reason — الطاقم أو صاحب التذكرة فقط
         if (action === 'action_close_reason') {
           if (!_tStaff && !_tOwner) {
-            return interaction.reply({ content: E.lock + E.lock + ' هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.'), flags: 64 });
           }
           const modal = new ModalBuilder()
             .setCustomId('modal_close_ticket_reason')
@@ -1425,7 +1426,7 @@ module.exports = {
         // B. Add User to Ticket — الطاقم فقط
         if (action === 'action_add_user') {
           if (!_tStaff) {
-            return interaction.reply({ content: E.lock + E.lock + ' إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + __tr(' إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.'), flags: 64 });
           }
           const userSelect = new UserSelectMenuBuilder()
             .setCustomId('ticket_user_add_select')
@@ -1443,7 +1444,7 @@ module.exports = {
         // C. Member PM Reminder — الطاقم فقط
         if (action === 'action_pm_reminder') {
           if (!_tStaff) {
-            return interaction.reply({ content: E.lock + E.lock + ' تذكير صاحب التذكرة متاح للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + __tr(' تذكير صاحب التذكرة متاح للطاقم الإداري فقط.'), flags: 64 });
           }
           await interaction.deferReply({ flags: 64 });
           try {
@@ -1469,7 +1470,7 @@ module.exports = {
         // D. Request Ticket Copy (Transcript directly to user) — الطاقم فقط (ملف السجل خاص)
         if (action === 'action_request_copy') {
           if (!_tStaff) {
-            return interaction.reply({ content: E.lock + E.lock + ' طلب نسخة السجل متاح للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + __tr(' طلب نسخة السجل متاح للطاقم الإداري فقط.'), flags: 64 });
           }
           await interaction.deferReply({ flags: 64 });
           try {
@@ -1500,10 +1501,10 @@ module.exports = {
             interaction.member.permissions.has(PermissionFlagsBits.Administrator) ||
             (_tsR && interaction.member.roles.cache.has(String(_tsR)));
           if (!_tsOk) {
-            return interaction.reply({ content: E.lock + E.lock + ' إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + __tr(' إضافة أعضاء إلى التذكرة متاحة للطاقم الإداري فقط.'), flags: 64 });
           }
         } catch (e) {
-          return interaction.reply({ content: E.lock + E.lock + ' تعذر التحقق من صلاحياتك.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' تعذر التحقق من صلاحياتك.'), flags: 64 });
         }
         const targetUserId = interaction.values[0];
         await interaction.deferReply({ flags: 64 });
@@ -1647,7 +1648,7 @@ module.exports = {
 
         const sugg = db.getSuggestion ? db.getSuggestion(msgId) : null;
         if (!sugg) {
-          return interaction.editReply({ content: E.error + E.error + ' لم يتم العثور على بيانات هذا الاقتراح في قاعدة البيانات.' });
+          return interaction.editReply({ content: E.error + E.error + __tr(' لم يتم العثور على بيانات هذا الاقتراح في قاعدة البيانات.') });
         }
 
         const statusMap = { accept: 'accepted', reject: 'rejected', consider: 'considered' };
@@ -1765,7 +1766,7 @@ module.exports = {
           (_cRole && interaction.member.roles.cache.has(String(_cRole)));
         const _closerOwner = ticketData && ticketData.user_id === interaction.user.id;
         if (!_closerStaff && !_closerOwner) {
-          return interaction.reply({ content: E.lock + E.lock + ' هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الإجراء للطاقم الإداري أو صاحب التذكرة فقط.'), flags: 64 });
         }
 
         await interaction.deferReply().catch(() => {});
@@ -1918,7 +1919,7 @@ module.exports = {
         const trans = db.getTranscript(ticketChannelId);
         // 🔒 عزل سيرفر: السجل لازم يخص نفس سيرفر الضاغط
         if (trans && String(trans.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: E.lock + E.lock + ' هذا السجل يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' هذا السجل يخص سيرفراً آخر.'), flags: 64 });
         }
         // 🔒 بوابة مثل الداشبورد: صاحب التذكرة أو الطاقم الإداري فقط
         if (trans) {
@@ -1936,7 +1937,7 @@ module.exports = {
             }
           } catch {}
           if (!_vtOwner && !_vtStaff) {
-            return interaction.reply({ content: E.lock + E.lock + ' هذا السجل متاح لصاحب التذكرة أو الطاقم الإداري فقط.', flags: 64 });
+            return interaction.reply({ content: E.lock + E.lock + __tr(' هذا السجل متاح لصاحب التذكرة أو الطاقم الإداري فقط.'), flags: 64 });
           }
         }
         if (trans && trans.html_content) {
@@ -1993,10 +1994,10 @@ module.exports = {
           const settings = db.getGuildSettings(interaction.guild.id);
           const { isEnabled } = require('../../utils/isEnabled');
           if (!isEnabled(settings.colors_enabled, false)) {
-            return interaction.editReply({ content: E.colors + E.colors + ' نظام الألوان معطل حالياً.' });
+            return interaction.editReply({ content: E.colors + E.colors + __tr(' نظام الألوان معطل حالياً.') });
           }
           if (settings.colors_required_role && !interaction.member.roles.cache.has(settings.colors_required_role)) {
-            return interaction.editReply({ content: `${E.error} تحتاج إلى رتبة <@&${settings.colors_required_role}> لتتمكن من اختيار الألوان.` });
+            return interaction.editReply({ content: __tr("{0} تحتاج إلى رتبة <@&{1}> لتتمكن من اختيار الألوان.", { 0: (E.error), 1: (settings.colors_required_role) }) });
           }
           const roleId = interaction.customId.replace('color_pick_', '');
           const pool = String(settings.color_role_ids || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
@@ -2010,19 +2011,19 @@ module.exports = {
                 removedCount++;
               }
             }
-            return interaction.editReply({ content: removedCount > 0 ? E.star + E.star + ' تم إزالة لونك بنجاح والرجوع للون الافتراضي.' : E.info + E.info + ' ليس لديك أي رتبة لون حالياً لإزالتها.' });
+            return interaction.editReply({ content: removedCount > 0 ? E.star + E.star + ' تم إزالة لونك بنجاح والرجوع للون الافتراضي.' : E.info + E.info + __tr(' ليس لديك أي رتبة لون حالياً لإزالتها.') });
           }
 
           if (!pool.includes(roleId)) {
-            return interaction.editReply({ content: E.warn + E.warn + ' هذه الرتبة لم تعد ضمن قائمة الألوان المعتمدة.' });
+            return interaction.editReply({ content: E.warn + E.warn + __tr(' هذه الرتبة لم تعد ضمن قائمة الألوان المعتمدة.') });
           }
           const role = interaction.guild.roles.cache.get(roleId) || await interaction.guild.roles.fetch(roleId).catch(() => null);
-          if (!role) return interaction.editReply({ content: E.warn + E.warn + ' الرتبة لم تعد موجودة في السيرفر.' });
+          if (!role) return interaction.editReply({ content: E.warn + E.warn + __tr(' الرتبة لم تعد موجودة في السيرفر.') });
 
           // التحقق من صلاحيات البوت وترتيب الرتب
           const botHighest = interaction.guild.members.me?.roles.highest?.position || 0;
           if (role.position >= botHighest) {
-            return interaction.editReply({ content: E.warn + E.warn + ' رتبة البوت أدنى من هذه الرتبة — يجب رفع رتبة البوت فوق رتب الألوان في إعدادات السيرفر.' });
+            return interaction.editReply({ content: E.warn + E.warn + __tr(' رتبة البوت أدنى من هذه الرتبة — يجب رفع رتبة البوت فوق رتب الألوان في إعدادات السيرفر.') });
           }
 
           for (const rid of pool) {
@@ -2033,10 +2034,10 @@ module.exports = {
           if (!interaction.member.roles.cache.has(roleId)) {
             await interaction.member.roles.add(role).catch(() => {});
           }
-          return interaction.editReply({ content: `${E.colors} تم تعيين لونك بنجاح إلى: <@&${role.id}> (${role.name})` });
+          return interaction.editReply({ content: __tr("{0} تم تعيين لونك بنجاح إلى: <@&{1}> ({2})", { 0: (E.colors), 1: (role.id), 2: (role.name) }) });
         } catch(err) {
           console.error('[Color Picker Error]', err);
-          return interaction.editReply({ content: E.error + E.error + ' حدث خطأ أثناء تعيين اللون: ' + err.message });
+          return interaction.editReply({ content: E.error + E.error + __tr(' حدث خطأ أثناء تعيين اللون: ') + err.message });
         }
       }
 
@@ -2051,13 +2052,13 @@ module.exports = {
         // 🔒 بوابة تقييم: التذكرة لازم تكون موجودة، لصاحبها فقط، وتطابق سيرفر الزر — يمنع تزوير نقاط الطاقم بأزرار مضروبة
         const _rtTicket = db.getTranscript ? db.getTranscript(ticketId) : null;
         if (!_rtTicket) {
-          return interaction.reply({ content: E.warn + E.warn + ' التذكرة غير موجودة — ما نقدر نتحقق من صحة التقييم.', flags: 64 });
+          return interaction.reply({ content: E.warn + E.warn + __tr(' التذكرة غير موجودة — ما نقدر نتحقق من صحة التقييم.'), flags: 64 });
         }
         if (String(_rtTicket.user_id || '') !== String(interaction.user.id)) {
-          return interaction.reply({ content: E.lock + E.lock + ' هذا الزر مخصص لصاحب التذكرة فقط.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الزر مخصص لصاحب التذكرة فقط.'), flags: 64 });
         }
         if (String(_rtTicket.guild_id || '') !== String(guildId)) {
-          return interaction.reply({ content: E.lock + E.lock + ' بيانات التقييم ما تطابق التذكرة.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' بيانات التقييم ما تطابق التذكرة.'), flags: 64 });
         }
         try {
           const modal = new ModalBuilder()
@@ -2101,10 +2102,10 @@ module.exports = {
         // 🔒 نفس بوابة الزر: التذكرة موجودة + صاحبها نفس الضاغط + السيرفر مطابق — سد تزييف النقاط عبر النافذة
         const _rvTicket = db.getTranscript ? db.getTranscript(ticketId) : null;
         if (!_rvTicket || String(_rvTicket.user_id || '') !== String(interaction.user.id)) {
-          return interaction.editReply({ content: E.lock + E.lock + ' ما نقدر نتحقق من ملكية التذكرة — التقييم أُلغي.' });
+          return interaction.editReply({ content: E.lock + E.lock + __tr(' ما نقدر نتحقق من ملكية التذكرة — التقييم أُلغي.') });
         }
         if (String(_rvTicket.guild_id || '') !== String(guildId)) {
-          return interaction.editReply({ content: E.lock + E.lock + ' بيانات التقييم ما تطابق التذكرة.' });
+          return interaction.editReply({ content: E.lock + E.lock + __tr(' بيانات التقييم ما تطابق التذكرة.') });
         }
 
         if (db.addTicketRating) {
@@ -2193,7 +2194,7 @@ module.exports = {
         // 🔒 سد سبام التقديم: طلب معلّق واحد لكل عضو — ما يقدر يغرق قناة المراجعة بإعادات
         const _pendSubs = db.getPendingSubmissions ? (db.getPendingSubmissions(interaction.guild.id) || []) : [];
         if (_pendSubs.some(s => String(s.user_id) === String(interaction.user.id))) {
-          return interaction.editReply({ content: E.timeout + E.timeout + ' عندك طلب تقديم معلّق بالفعل — انتظر قرار الإدارة قبل الإعادة.' });
+          return interaction.editReply({ content: E.timeout + E.timeout + __tr(' عندك طلب تقديم معلّق بالفعل — انتظر قرار الإدارة قبل الإعادة.') });
         }
 
         let questions = [];
@@ -2267,12 +2268,12 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الطلب يخص سيرفراً آخر.'), flags: 64 });
         }
 
         const app = db.getApplication(submission.app_id);
         const reviewerRole = app?.reviewer_role;
-        const hasPerm = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) || 
+        const hasPerm = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) ||
                         (reviewerRole && interaction.member.roles.cache.has(reviewerRole));
 
         if (!hasPerm) {
@@ -2299,12 +2300,12 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط — مانع قبول/رفض عابر للسيرفرات
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الطلب يخص سيرفراً آخر.'), flags: 64 });
         }
 
         const app = db.getApplication(submission.app_id);
         const reviewerRole = app?.reviewer_role;
-        const hasPerm = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) || 
+        const hasPerm = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) ||
                         (reviewerRole && interaction.member.roles.cache.has(reviewerRole));
 
         if (!hasPerm) {
@@ -2362,12 +2363,12 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.reply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.', flags: 64 });
+          return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الطلب يخص سيرفراً آخر.'), flags: 64 });
         }
 
         const app = db.getApplication(submission.app_id);
         const reviewerRole = app?.reviewer_role;
-        const hasPerm = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) || 
+        const hasPerm = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) ||
                         (reviewerRole && interaction.member.roles.cache.has(reviewerRole));
 
         if (!hasPerm) {
@@ -2402,7 +2403,7 @@ module.exports = {
 
         // 🔒 عزل سيرفر: الطلب يخص نفس سيرفر الضاغط
         if (String(submission.guild_id || '') !== String(interaction.guildId)) {
-          return interaction.editReply({ content: E.lock + E.lock + ' هذا الطلب يخص سيرفراً آخر.' });
+          return interaction.editReply({ content: E.lock + E.lock + __tr(' هذا الطلب يخص سيرفراً آخر.') });
         }
 
         const reason = interaction.fields.getTextInputValue('reject_reason') || t(interaction.guildId, 'events.app.reject_default');
@@ -2479,7 +2480,7 @@ module.exports = {
           const staffRoleId = settings.staff_role;
 
           // التحقق من أن العضو من طاقم الإدارة (مالك، صلاحيات إدارية/إشرافية، أو يحمل رتب الإدارة المحددة)
-          const hasStaffPermissions = 
+          const hasStaffPermissions =
             interaction.member.id === interaction.guild.ownerId ||
             interaction.member.permissions.has(PermissionFlagsBits.Administrator) ||
             interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) ||
@@ -2488,7 +2489,7 @@ module.exports = {
             interaction.member.permissions.has(PermissionFlagsBits.KickMembers) ||
             interaction.member.permissions.has(PermissionFlagsBits.BanMembers);
 
-          const hasStaffRole = 
+          const hasStaffRole =
             (staffRoleId && interaction.member.roles.cache.has(staffRoleId)) ||
             (settings.admin_role && interaction.member.roles.cache.has(settings.admin_role)) ||
             (settings.mod_role && interaction.member.roles.cache.has(settings.mod_role));
@@ -2503,7 +2504,7 @@ module.exports = {
           }
 
           const logChannelId = settings.staff_log_channel || settings.log_channel;
-          const logChannel = logChannelId 
+          const logChannel = logChannelId
             ? (interaction.guild.channels.cache.get(logChannelId) || await interaction.guild.channels.fetch(logChannelId).catch(() => null))
             : null;
 

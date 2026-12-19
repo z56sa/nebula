@@ -1,3 +1,4 @@
+const { tr: __tr, withLang } = require('../utils/textI18n');
 const E = require('../utils/emojis');
 /**
  * @module statChannels
@@ -9,33 +10,66 @@ const database = require('../database');
 
 const STAT_TYPES = {
     // ── الإحصائيات الفردية ──
-    total_members:  { label: E.members + E.members + ' إجمالي الأعضاء',    format: (g) => `${E.members} إجمالي الأعضاء: ${g.memberCount}` },
-    humans:         { label: E.user + E.user + ' البشر',               format: (g) => `${E.user} البشر: ${g.members.cache.filter(m => !m.user.bot).size}` },
-    bots:           { label: E.bot + E.bot + ' البوتات',             format: (g) => `${E.bot} البوتات: ${g.members.cache.filter(m => m.user.bot).size}` },
-    online:         { label: E.online + E.online + ' الأعضاء الأونلاين',  format: (g) => `${E.online} أونلاين: ${g.members.cache.filter(m => m.presence?.status !== 'offline' && m.presence?.status).size}` },
-    voice:          { label: E.voice + E.voice + ' المتصلين صوتياً',   format: (g) => `${E.voice} في الصوت: ${g.voiceStates.cache.filter(v => v.channelId).size}` },
-    text_channels:  { label: E.applications + E.applications + ' القنوات النصية',     format: (g) => `${E.applications} قنوات نصية: ${g.channels.cache.filter(c => c.type === 0).size}` },
-    voice_channels: { label: E.voice + E.voice + ' القنوات الصوتية',    format: (g) => `${E.voice} قنوات صوتية: ${g.channels.cache.filter(c => c.type === 2).size}` },
-    total_channels: { label: E.folder + E.folder + ' عدد القنوات الكلي',  format: (g) => `${E.folder} جميع القنوات: ${g.channels.cache.size}` },
-    roles:          { label: E.autoroles + E.autoroles + ' الرتب الكلية',       format: (g) => `${E.autoroles} الرتب: ${g.roles.cache.size}` },
-    boosts:         { label: E.economy + E.economy + ' عدد البوستات',        format: (g) => `${E.economy} البوستات: ${g.premiumSubscriptionCount || 0}` },
-    boost_level:    { label: E.rocket + E.rocket + ' مستوى البوست',        format: (g) => `${E.rocket} مستوى البوست: ${g.premiumTier || 0}` },
+    total_members: {
+        get label() { return E.members + E.members + __tr(' إجمالي الأعضاء'); },
+        format: (g) => __tr("{0} إجمالي الأعضاء: {1}", { 0: E.members, 1: g.memberCount })
+    },
+    humans: {
+        get label() { return E.user + E.user + __tr(' البشر'); },
+        format: (g) => __tr("{0} البشر: {1}", { 0: E.user, 1: g.members.cache.filter(m => !m.user.bot).size })
+    },
+    bots: {
+        get label() { return E.bot + E.bot + __tr(' البوتات'); },
+        format: (g) => __tr("{0} البوتات: {1}", { 0: E.bot, 1: g.members.cache.filter(m => m.user.bot).size })
+    },
+    online: {
+        get label() { return E.online + E.online + __tr(' الأعضاء الأونلاين'); },
+        format: (g) => __tr("{0} أونلاين: {1}", { 0: E.online, 1: g.members.cache.filter(m => m.presence?.status !== 'offline' && m.presence?.status).size })
+    },
+    voice: {
+        get label() { return E.voice + E.voice + __tr(' المتصلين صوتياً'); },
+        format: (g) => __tr("{0} في الصوت: {1}", { 0: E.voice, 1: g.voiceStates.cache.filter(v => v.channelId).size })
+    },
+    text_channels: {
+        get label() { return E.applications + E.applications + __tr(' القنوات النصية'); },
+        format: (g) => __tr("{0} قنوات نصية: {1}", { 0: E.applications, 1: g.channels.cache.filter(c => c.type === 0).size })
+    },
+    voice_channels: {
+        get label() { return E.voice + E.voice + __tr(' القنوات الصوتية'); },
+        format: (g) => __tr("{0} قنوات صوتية: {1}", { 0: E.voice, 1: g.channels.cache.filter(c => c.type === 2).size })
+    },
+    total_channels: {
+        get label() { return E.folder + E.folder + __tr(' عدد القنوات الكلي'); },
+        format: (g) => __tr("{0} جميع القنوات: {1}", { 0: E.folder, 1: g.channels.cache.size })
+    },
+    roles: {
+        get label() { return E.autoroles + E.autoroles + __tr(' الرتب الكلية'); },
+        format: (g) => __tr("{0} الرتب: {1}", { 0: E.autoroles, 1: g.roles.cache.size })
+    },
+    boosts: {
+        get label() { return E.economy + E.economy + __tr(' عدد البوستات'); },
+        format: (g) => __tr("{0} البوستات: {1}", { 0: E.economy, 1: g.premiumSubscriptionCount || 0 })
+    },
+    boost_level: {
+        get label() { return E.rocket + E.rocket + __tr(' مستوى البوست'); },
+        format: (g) => __tr("{0} مستوى البوست: {1}", { 0: E.rocket, 1: g.premiumTier || 0 })
+    },
 
     // ── الإحصائيات المجمّعة (قناة واحدة لعدة إحصائيات) ──
     combined_boosts:   {
-        label: E.economy + E.economy + E.rocket + E.rocket + ' البوستات ومستواها',
-        format: (g) => `${E.economy} ${g.premiumSubscriptionCount || 0} بوست │ ${E.rocket} مستوى ${g.premiumTier || 0}`
+        get label() { return E.economy + E.economy + E.rocket + E.rocket + __tr(' البوستات ومستواها'); },
+        format: (g) => __tr("{0} {1} بوست │ {2} مستوى {3}", { 0: E.economy, 1: g.premiumSubscriptionCount || 0, 2: E.rocket, 3: g.premiumTier || 0 })
     },
     combined_roles_channels: {
-        label: E.autoroles + E.autoroles + E.folder + E.folder + ' الرتب والقنوات الكلية',
-        format: (g) => `${E.autoroles} ${g.roles.cache.size} رتبة │ ${E.folder} ${g.channels.cache.size} قناة`
+        get label() { return E.autoroles + E.autoroles + E.folder + E.folder + __tr(' الرتب والقنوات الكلية'); },
+        format: (g) => __tr("{0} {1} رتبة │ {2} {3} قناة", { 0: E.autoroles, 1: g.roles.cache.size, 2: E.folder, 3: g.channels.cache.size })
     },
     combined_channel_types: {
-        label: E.applications + E.applications + E.voice + E.voice + E.voice + E.voice + ' أنواع القنوات والمتصلين',
+        get label() { return E.applications + E.applications + E.voice + E.voice + E.voice + E.voice + __tr(' أنواع القنوات والمتصلين'); },
         format: (g) => `${E.applications} ${g.channels.cache.filter(c => c.type === 0).size} │ ${E.voice} ${g.channels.cache.filter(c => c.type === 2).size} │ ${E.voice} ${g.voiceStates.cache.filter(v => v.channelId).size}`
     },
     combined_members: {
-        label: E.members + E.members + E.user + E.user + E.bot + E.bot + E.online + E.online + ' إحصائيات الأعضاء',
+        get label() { return E.members + E.members + E.user + E.user + E.bot + E.bot + E.online + E.online + __tr(' إحصائيات الأعضاء'); },
         format: (g) => `${E.members} ${g.memberCount} │ ${E.online} ${g.members.cache.filter(m => m.presence?.status && m.presence.status !== 'offline').size} │ ${E.user} ${g.members.cache.filter(m => !m.user.bot).size} │ ${E.bot} ${g.members.cache.filter(m => m.user.bot).size}`
     },
 };
@@ -81,7 +115,7 @@ class StatChannelsService {
             ).all();
 
             for (const row of rows) {
-                await this._updateChannel(row);
+                await withLang(row.guild_id, () => this._updateChannel(row));
             }
         } catch (e) {
             console.error('[StatChannels] Tick error:', e.message);
@@ -156,7 +190,7 @@ class StatChannelsService {
                 "SELECT * FROM stat_channels WHERE guild_id = ? AND enabled = 1"
             ).all(guildId);
             for (const row of rows) {
-                await this._updateChannel(row);
+                await withLang(row.guild_id, () => this._updateChannel(row));
             }
         } catch (e) {
             console.error('[StatChannels] Force update error:', e.message);

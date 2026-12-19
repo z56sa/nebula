@@ -1,9 +1,10 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'lock',
-  description: 'قفل الروم الحالي لمنع الأعضاء من الكتابة',
+  description: __tr('قفل الروم الحالي لمنع الأعضاء من الكتابة'),
   aliases: ['قفل'],
   data: new SlashCommandBuilder()
     .setName('lock')

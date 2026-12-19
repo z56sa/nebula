@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'add-ticket-button',
-  description: 'تثبيت التذكرة',
+  description: __tr('تثبيت التذكرة'),
   aliases: ['زر-تذكرة'],
   data: new SlashCommandBuilder()
     .setName('add-ticket-button')
@@ -16,7 +17,7 @@ module.exports = {
     // 🔒 بوابة وقت التنفيذ: ManageGuild أو Administrator (dMP ما نوصلها بالبريفكس/الشيم)
     const _caller = interaction.member?.permissions;
     if (!_caller || !(_caller.has(PermissionFlagsBits.ManageGuild) || _caller.has(PermissionFlagsBits.Administrator))) {
-      return interaction.reply({ content: E.lock + E.lock + ' هذا الأمر للإدارة فقط (Manage Server أو Administrator).', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الأمر للإدارة فقط (Manage Server أو Administrator).'), flags: 64 });
     }
     const lang = getGuildLang(interaction.guild.id);
     const row = new ActionRowBuilder().addComponents(

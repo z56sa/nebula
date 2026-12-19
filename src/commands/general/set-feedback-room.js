@@ -1,12 +1,13 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-feedback-room',
-  description: 'تحديد روم يتم فيه تحويل الرسائل لأراء',
+  description: __tr('تحديد روم يتم فيه تحويل الرسائل لأراء'),
   aliases: ['تحديد-روم-الاراء'],
-  
+
 
   async execute(interaction) {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {

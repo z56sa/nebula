@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
 const db = require('../../database');
 const canvasUtil = require('../../utils/canvas');
@@ -6,11 +7,11 @@ const { isEnabled } = require('../../utils/isEnabled');
 
 module.exports = {
   name: 'rank',
-  description: 'عرض بطاقة مستواك ورتبتك ونقاط خبرتك (Rank Card)',
+  description: __tr('عرض بطاقة مستواك ورتبتك ونقاط خبرتك (Rank Card)'),
   aliases: ['level', 'لفل', 'بروفايل', 'رتبة'],
   data: new SlashCommandBuilder()
     .setName('rank')
-    .setDescription('عرض بطاقة المستوى ونقاط الخبرة')
+    .setDescription(__tr('عرض بطاقة المستوى ونقاط الخبرة'))
     .addUserOption(opt => opt.setName('user').setDescription('العضو المراد فحص مستواه').setRequired(false)),
 
   async execute(interaction) {

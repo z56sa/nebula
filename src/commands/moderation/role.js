@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const db = require('../../database');
@@ -6,7 +7,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'role',
-  description: 'إدارة أدوار الأعضاء مع دعم الأدوار المؤقتة',
+  description: __tr('إدارة أدوار الأعضاء مع دعم الأدوار المؤقتة'),
   aliases: ['دور'],
   data: new SlashCommandBuilder()
     .setName('role')
@@ -57,7 +58,7 @@ module.exports = {
         role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
       if (!_isOwnerOp && (_roleDanger || role.position >= _callerTop)) {
         return interaction.editReply({ content: _roleDanger
-          ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن منحها أو سحبها إلا بواسطة مالك السيرفر.'
+          ? E.ban + E.ban + __tr(' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن منحها أو سحبها إلا بواسطة مالك السيرفر.')
           : t(lang, 'moderation.role.higher') });
       }
 
@@ -92,7 +93,7 @@ module.exports = {
       if (!durationMs) return interaction.editReply({ content: t(lang, 'moderation.role.bad_duration') });
       // 🔒 setTimeout ما ينحمل مدة فوق ~24.8 يوم (يفلت لـ1ms) — نرفض صريح بدل ما تنشال الرتبة لحظياً
       if (durationMs > 24 * 24 * 60 * 60 * 1000) {
-        return interaction.editReply({ content: E.timeout + E.timeout + ' المدة القصوى للرتبة المؤقتة 24 يوم — استخدم مدة أقصر (مثال: 20d).' });
+        return interaction.editReply({ content: E.timeout + E.timeout + __tr(' المدة القصوى للرتبة المؤقتة 24 يوم — استخدم مدة أقصر (مثال: 20d).') });
       }
 
       const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
@@ -111,7 +112,7 @@ module.exports = {
         role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
       if (!_tOwner && (_tDanger || role.position >= _tTop)) {
         return interaction.editReply({ content: _tDanger
-          ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن منحها إلا بواسطة مالك السيرفر.'
+          ? E.ban + E.ban + __tr(' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن منحها إلا بواسطة مالك السيرفر.')
           : t(lang, 'moderation.role.higher') });
       }
 
@@ -183,7 +184,7 @@ module.exports = {
       role.permissions?.has?.(PermissionFlagsBits.ModerateMembers);
     if (!_pOwner && (_pDanger || role.position >= _pTop)) {
       return message.reply(_pDanger
-        ? E.ban + E.ban + ' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن منحها أو سحبها إلا بواسطة مالك السيرفر.'
+        ? E.ban + E.ban + __tr(' هذه الرتبة تحتوي صلاحيات إدارية خطرة — ما يمكن منحها أو سحبها إلا بواسطة مالك السيرفر.')
         : t(lang, 'moderation.role.higher'));
     }
     if (action === 'add') {

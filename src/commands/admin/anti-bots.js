@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'anti-bots',
-  description: 'تسطيب نظام الحماية من البوتات',
+  description: __tr('تسطيب نظام الحماية من البوتات'),
   aliases: ['انتي-بوت'],
   category: 'admin',
 

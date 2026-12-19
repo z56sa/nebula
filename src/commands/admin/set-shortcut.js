@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'set-shortcut',
-  description: 'وضع اختصار لامر معين',
+  description: __tr('وضع اختصار لامر معين'),
   aliases: ['اختصار-امر'],
   data: new SlashCommandBuilder()
     .setName('set-shortcut')

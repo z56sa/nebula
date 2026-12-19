@@ -1,9 +1,10 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const db = require('../../database');
 
 module.exports = {
   name: 'levelrole',
-  description: 'إدارة مكافآت رتب المستويات للنص والصوت',
+  description: __tr('إدارة مكافآت رتب المستويات للنص والصوت'),
   aliases: ['level-roles', 'levelrewards', 'رتب_المستويات'],
   data: new SlashCommandBuilder()
     .setName('levelrole')
@@ -37,7 +38,7 @@ module.exports = {
   async execute(interaction) {
     const gid = interaction.guild.id;
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles) && !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-      return interaction.reply({ content: '❌ تحتاج صلاحية `Manage Roles` لإدارة مكافآت المستويات.', flags: 64 });
+      return interaction.reply({ content: __tr('❌ تحتاج صلاحية `Manage Roles` لإدارة مكافآت المستويات.'), flags: 64 });
     }
     const sub = interaction.options.getSubcommand();
     if (sub === 'add') {
@@ -52,7 +53,7 @@ module.exports = {
         try { if (row && db.tursoSync?.queueTableRowSync) db.tursoSync.queueTableRowSync('level_rewards', 'id', row); } catch (e) {}
         return interaction.reply({ content: `✅ تمت إضافة مكافأة المستوى: ${role} عند المستوى **${type === 'text' ? level : (voiceLevel || level)}** (${type}).`, flags: 64 });
       } catch (e) {
-        return interaction.reply({ content: `❌ تعذرت الإضافة: ${e.message}`, flags: 64 });
+        return interaction.reply({ content: __tr("❌ تعذرت الإضافة: {0}", { 0: (e.message) }), flags: 64 });
       }
     }
     if (sub === 'remove') {
@@ -60,7 +61,7 @@ module.exports = {
       const level = interaction.options.getInteger('level');
       const role = interaction.options.getRole('role');
       if (!id && !level && !role) {
-        return interaction.reply({ content: '❌ حدد `id` أو `level` أو `role` للحذف.', flags: 64 });
+        return interaction.reply({ content: __tr('❌ حدد `id` أو `level` أو `role` للحذف.'), flags: 64 });
       }
       try {
         let changes = 0;
@@ -73,29 +74,29 @@ module.exports = {
           if (role) { clauses.push('role_id = ?'); args.push(role.id); }
           changes += db.db.prepare(`DELETE FROM level_rewards WHERE ${clauses.join(' AND ')}`).run(...args).changes || 0;
         }
-        return interaction.reply({ content: changes > 0 ? `✅ تم حذف ${changes} مكافأة مستوى.` : 'ℹ️ لم يتم العثور على مكافآت مطابقة.', flags: 64 });
+        return interaction.reply({ content: changes > 0 ? __tr("✅ تم حذف {0} مكافأة مستوى.", { 0: (changes) }) : __tr('ℹ️ لم يتم العثور على مكافآت مطابقة.'), flags: 64 });
       } catch (e) {
-        return interaction.reply({ content: `❌ تعذر الحذف: ${e.message}`, flags: 64 });
+        return interaction.reply({ content: __tr("❌ تعذر الحذف: {0}", { 0: (e.message) }), flags: 64 });
       }
     }
     if (sub === 'list') {
       const rows = db.getLevelRewards ? db.getLevelRewards(gid) : [];
-      if (!rows.length) return interaction.reply({ content: 'ℹ️ لا توجد مكافآت مستويات مضافة.', flags: 64 });
+      if (!rows.length) return interaction.reply({ content: __tr('ℹ️ لا توجد مكافآت مستويات مضافة.'), flags: 64 });
       const lines = rows.map(r => `• **#${r.id}** — ${r.reward_type === 'text' ? `مستوى ${r.level}` : `${r.reward_type === 'voice' ? 'صوتي' : 'مشترك'} ${r.voice_level || r.level}`} — <@&${r.role_id}>`).join('\n');
-      const embed = new EmbedBuilder().setColor('#8b5cf6').setTitle('🎁 مكافآت رتب المستويات').setDescription(lines.slice(0, 4000));
+      const embed = new EmbedBuilder().setColor('#8b5cf6').setTitle(__tr('🎁 مكافآت رتب المستويات')).setDescription(lines.slice(0, 4000));
       return interaction.reply({ embeds: [embed], flags: 64 });
     }
   },
 
   async executePrefix(message, args = []) {
     if (!message.member?.permissions?.has(PermissionFlagsBits.ManageRoles) && !message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)) {
-      return message.reply('❌ تحتاج صلاحية `Manage Roles`.');
+      return message.reply(__tr('❌ تحتاج صلاحية `Manage Roles`.'));
     }
     const action = String(args[0] || 'list').toLowerCase();
     if (action === 'list') {
       const rows = db.getLevelRewards ? db.getLevelRewards(message.guild.id) : [];
       return message.reply(rows.length ? rows.map(r => `#${r.id} — ${r.reward_type || 'text'} ${r.voice_level || r.level} — <@&${r.role_id}>`).join('\n').slice(0, 2000) : 'ℹ️ لا توجد مكافآت مستويات.');
     }
-    return message.reply('استخدم `/levelrole add` أو `/levelrole remove` أو `/levelrole list`.');
+    return message.reply(__tr('استخدم `/levelrole add` أو `/levelrole remove` أو `/levelrole list`.'));
   }
 };

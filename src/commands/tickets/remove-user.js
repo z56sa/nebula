@@ -1,10 +1,11 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const db = require('../../database');
 const { PermissionFlagsBits } = require('discord.js');
 const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'remove-user',
-  description: 'إزالة عضو من التذكرة الحالية',
+  description: __tr('إزالة عضو من التذكرة الحالية'),
   aliases: ['ازالة-عضو'],
 
   async execute(interaction) {

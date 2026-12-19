@@ -1,3 +1,4 @@
+const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
 const { SlashCommandBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const db = require('../../database');
@@ -5,7 +6,7 @@ const { getGuildLang, t } = require('../../utils/lang');
 
 module.exports = {
   name: 'add-button',
-  description: 'إضافة زر رتبة أو زر معلومات لرسالة محددة',
+  description: __tr('إضافة زر رتبة أو زر معلومات لرسالة محددة'),
   aliases: ['اضافة-زر', 'زر-معلومات'],
   data: new SlashCommandBuilder()
     .setName('add-button')
@@ -34,7 +35,7 @@ module.exports = {
     const canManage = callerPerms && callerPerms.has(PermissionFlagsBits.Administrator);
     if (!canManage) {
       const lang = getGuildLang(interaction.guild.id);
-      return interaction.reply({ content: E.lock + E.lock + ' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator.', flags: 64 });
+      return interaction.reply({ content: E.lock + E.lock + __tr(' هذا الأمر للإدارة فقط — تحتاج صلاحية Administrator.'), flags: 64 });
     }
     const lang = getGuildLang(interaction.guild.id);
     const sub = interaction.options.getSubcommand();
