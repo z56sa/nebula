@@ -6293,6 +6293,37 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
                     guildLeaderboardUsers = database.getLeaderboard(guildId, 20) || [];
                 }
             } catch(e) {}
+            // 👤 إثراء بيانات المتصدرين بالاسم والصورة من أعضاء ديسكورد عند نقصها
+            try {
+                if (guildLeaderboardUsers.length) {
+                    const _lbGuild = client?.guilds?.cache?.get(String(guildId)) || null;
+                    const _needFetch = [];
+                    for (const _u of guildLeaderboardUsers) {
+                        if (!_u || !_u.user_id) continue;
+                        const _mem = _lbGuild?.members?.cache?.get(String(_u.user_id)) || null;
+                        if (_mem) {
+                            if (!_u.display_name) _u.display_name = _mem.displayName || _mem.user?.globalName || _mem.user?.username || null;
+                            if (!_u.username) _u.username = _mem.user?.username || null;
+                            if (!_u.avatar && _mem.user?.avatar) _u.avatar = _mem.user.avatar;
+                            if (!_u.avatar_url) { try { _u.avatar_url = _mem.displayAvatarURL?.({ dynamic: true, size: 128 }) || null; } catch (e) {} }
+                        } else if (((!_u.display_name && !_u.username) || !_u.avatar_url) && _lbGuild && client?.isReady?.() && typeof _lbGuild.members?.fetch === 'function') {
+                            _needFetch.push(_u);
+                        }
+                    }
+                    if (_needFetch.length) {
+                        await Promise.all(_needFetch.slice(0, 20).map(async (_u) => {
+                            try {
+                                const _mem = await _lbGuild.members.fetch(String(_u.user_id));
+                                if (!_mem) return;
+                                _u.display_name = _u.display_name || _mem.displayName || _mem.user?.globalName || _mem.user?.username || null;
+                                _u.username = _u.username || _mem.user?.username || null;
+                                if (!_u.avatar && _mem.user?.avatar) _u.avatar = _mem.user.avatar;
+                                try { _u.avatar_url = _u.avatar_url || _mem.displayAvatarURL?.({ dynamic: true, size: 128 }) || null; } catch (e) {}
+                            } catch (e) {}
+                        }));
+                    }
+                }
+            } catch(e) {}
             try {
                 if (database.getLevelRewards) {
                     levelRewardsList = database.getLevelRewards(guildId) || [];
@@ -11631,27 +11662,38 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                             <!-- Leaderboard User Cards with Progress Bar (Exact to Image 3) -->
                             <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-2xl space-y-4 shadow-xl">
-                                ${(guildLeaderboardUsers && guildLeaderboardUsers.length > 0) ? guildLeaderboardUsers.map((u, idx) => `
-                                    <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-2xl flex items-center justify-between shadow-md">
-                                        <div class="flex items-center gap-3">
-                                            <span class="text-xs font-bold text-blue-400 font-mono">${u.xp || 0} <span class="text-[10px] text-gray-500">إجمالي XP</span></span>
+                                ${(guildLeaderboardUsers && guildLeaderboardUsers.length > 0) ? guildLeaderboardUsers.map((u, idx) => {
+                                    const _lbName = escHtml(u.display_name || u.username || `عضو #${String(u.user_id).slice(-4)}`);
+                                    const _lbAvatar = escHtml(u.avatar_url || (u.avatar ? `https://cdn.discordapp.com/avatars/${u.user_id}/${u.avatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'));
+                                    const _lbSub = u.username ? '@' + escHtml(String(u.username)) : escHtml(String(u.user_id));
+                                    return `
+                                    <div class="bg-[#070d1d] border border-blue-500/20 p-4 rounded-2xl flex items-center justify-between gap-3 shadow-md">
+                                        <div class="flex items-center gap-3 shrink-0">
+                                            <span class="text-xs font-bold text-blue-400 font-mono">${Number(u.xp || 0).toLocaleString('en-US')} <span class="text-[10px] text-gray-500">إجمالي XP</span></span>
                                         </div>
-                                        
-                                        <div class="flex-1 max-w-md mx-6 hidden sm:block">
+
+                                        <div class="flex-1 max-w-md mx-4 hidden sm:block">
                                             <div class="w-full bg-[#14233c] h-1.5 rounded-full overflow-hidden">
                                                 <div class="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full" style="width: ${Math.min(100, Math.max(10, ((u.xp || 0) % 1875) / 18.75))}%"></div>
                                             </div>
                                         </div>
 
-                                        <div class="flex items-center gap-3">
-                                            <span class="px-2 py-0.5 bg-indigo-950/60 text-indigo-300 border border-indigo-500/30 rounded-lg text-[10px] font-mono font-bold">Lv.${u.level || 1}</span>
-                                            <span class="font-bold text-white text-xs">${u.user_id}</span>
-                                            <div class="w-7 h-7 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/30 font-mono">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-9 h-9 rounded-full overflow-hidden bg-[#14233c] border border-blue-500/30 shrink-0">
+                                                <img src="${_lbAvatar}" alt="${_lbName}" class="w-full h-full object-cover" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                            </div>
+                                            <div class="text-right min-w-0">
+                                                <span class="block font-bold text-white text-xs truncate max-w-[180px]">${_lbName}</span>
+                                                <span class="block text-[9.5px] text-gray-500 font-mono truncate max-w-[180px]">${_lbSub}</span>
+                                            </div>
+                                            <span class="px-2 py-0.5 bg-indigo-950/60 text-indigo-300 border border-indigo-500/30 rounded-lg text-[10px] font-mono font-bold shrink-0">Lv.${u.level || 1}</span>
+                                            <div class="w-7 h-7 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/30 font-mono shrink-0">
                                                 ${idx + 1}
                                             </div>
                                         </div>
                                     </div>
-                                `).join('') : `
+                                    `;
+                                }).join('') : `
                                     <div class="py-8 text-center text-xs text-gray-500">
                                         لا توجد بيانات مسجلة في لوحة المتصدرين بعد.
                                     </div>
