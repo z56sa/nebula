@@ -164,6 +164,22 @@ async function handleMessage(message, client) {
   return true;
 }
 
+const NOTICE_EMOJI_ID = '1584158209692803164';
+const NOTICE_EMOJI_URL = `https://cdn.discordapp.com/emojis/${NOTICE_EMOJI_ID}.png`;
+
+function getNoticeEmoji(guild) {
+  try {
+    const emoji = guild?.client?.emojis?.cache?.get(NOTICE_EMOJI_ID) || guild?.emojis?.cache?.get?.(NOTICE_EMOJI_ID);
+    if (emoji) {
+      return {
+        url: emoji.imageURL?.({ size: 256, extension: emoji.animated ? 'gif' : 'png' }) || NOTICE_EMOJI_URL,
+        markup: `<${emoji.animated ? 'a' : ''}:${emoji.name}:${NOTICE_EMOJI_ID}>`,
+      };
+    }
+  } catch (e) {}
+  return { url: NOTICE_EMOJI_URL, markup: '⚠️' };
+}
+
 function trapChannelName(guild) {
   const raw = guild?.members?.me?.user?.username || guild?.client?.user?.username || 'nebula';
   const cleaned = String(raw).toLowerCase().replace(/[^a-z0-9\u0600-\u06FF_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
@@ -179,7 +195,7 @@ function getBotAvatar(guild) {
   }
 }
 
-function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null) {
+function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null, emojiUrl = NOTICE_EMOJI_URL, emojiMarkup = '⚠️') {
   let embed;
   if (lang === 'ar') {
     const arAction = action === 'kick'
@@ -189,18 +205,19 @@ function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null) {
         : 'حظرك وطردك تلقائياً (Softban)';
     embed = new EmbedBuilder()
       .setColor('#f59e0b')
-      .setTitle('⚠️ ممنوع إرسال الرسائل في هذه القناة')
+      .setTitle(`${emojiMarkup} ممنوع إرسال الرسائل في هذه القناة`)
       .setDescription(`هذه القناة مخصصة لمصيدة بوتات السبام. أي رسالة تُرسل هنا ستؤدي إلى **${arAction}**.`)
       .setFooter({ text: 'Nebula Spam Trap' });
   } else {
     const enAction = action === 'kick' ? 'kick' : action === 'ban' ? 'ban' : 'softban';
     embed = new EmbedBuilder()
       .setColor('#f59e0b')
-      .setTitle('DO NOT SEND MESSAGES IN THIS CHANNEL')
+      .setTitle(`${emojiMarkup} DO NOT SEND MESSAGES IN THIS CHANNEL`)
       .setDescription(`This channel is used to catch spam bots. Any messages sent here will result in a **${enAction}**.`)
       .setFooter({ text: 'Nebula Spam Trap' });
   }
-  if (avatarUrl) embed.setThumbnail(avatarUrl);
+  if (avatarUrl) embed.setAuthor({ name: 'Nebula', iconURL: avatarUrl });
+  if (emojiUrl) embed.setThumbnail(emojiUrl);
   return embed;
 }
 
@@ -243,7 +260,8 @@ async function syncTrapNotice(guild, rawConfig) {
   const channel = await resolveTextChannel(guild, config.channel_id);
   if (!channel) return null;
 
-  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang, getBotAvatar(guild));
+  const noticeEmoji = getNoticeEmoji(guild);
+  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang, getBotAvatar(guild), noticeEmoji.url, noticeEmoji.markup);
   const existingId = rawConfig?.notice_message_id ? String(rawConfig.notice_message_id) : null;
   if (existingId) {
     const existing = await channel.messages?.fetch?.(existingId).catch(() => null);
