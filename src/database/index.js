@@ -123,6 +123,7 @@ db.exec(`
     action TEXT DEFAULT 'softban' CHECK(action IN ('softban','ban','kick')),
     delete_days INTEGER DEFAULT 1,
     notice_message_id TEXT,
+    notice_lang TEXT DEFAULT 'en',
     updated_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
@@ -635,6 +636,7 @@ db.exec(`
 
 // Migrations - إضافة الأعمدة الجديدة بشكل آمن
 try { db.exec("ALTER TABLE honeypot_config ADD COLUMN notice_message_id TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE honeypot_config ADD COLUMN notice_lang TEXT DEFAULT 'en';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN match_mode TEXT DEFAULT 'contains';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN reply_type TEXT DEFAULT 'text';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN case_sensitive INTEGER DEFAULT 0;"); } catch(e) {}
@@ -3752,8 +3754,8 @@ function getHoneypotConfig(guildId) {
   try {
     const row = db.prepare('SELECT * FROM honeypot_config WHERE guild_id = ?').get(String(guildId));
     if (row) return row;
-    return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1, notice_message_id: null };
-  } catch (e) { return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1, notice_message_id: null }; }
+    return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1, notice_message_id: null, notice_lang: 'en' };
+  } catch (e) { return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1, notice_message_id: null, notice_lang: 'en' }; }
 }
 
 function setHoneypotNoticeMessage(guildId, messageId) {
@@ -3772,16 +3774,18 @@ function setHoneypotConfig(guildId, config) {
   const action = ['softban', 'ban', 'kick'].includes(config.action) ? config.action : 'softban';
   const _rawDays = Number(config.delete_days);
   const deleteDays = Number.isFinite(_rawDays) ? Math.min(7, Math.max(0, _rawDays)) : 1;
+  const noticeLang = ['en', 'ar'].includes(config.notice_lang) ? config.notice_lang : 'en';
   try {
-    db.prepare(`INSERT INTO honeypot_config (guild_id, enabled, channel_id, log_channel_id, action, delete_days, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, strftime('%s','now'))
+    db.prepare(`INSERT INTO honeypot_config (guild_id, enabled, channel_id, log_channel_id, action, delete_days, notice_lang, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%s','now'))
       ON CONFLICT(guild_id) DO UPDATE SET
         enabled = excluded.enabled,
         channel_id = excluded.channel_id,
         log_channel_id = excluded.log_channel_id,
         action = excluded.action,
         delete_days = excluded.delete_days,
-        updated_at = excluded.updated_at`).run(guildIdStr, enabled, channelId, logChannelId, action, deleteDays);
+        notice_lang = excluded.notice_lang,
+        updated_at = excluded.updated_at`).run(guildIdStr, enabled, channelId, logChannelId, action, deleteDays, noticeLang);
     return getHoneypotConfig(guildIdStr);
   } catch (e) { return null; }
 }

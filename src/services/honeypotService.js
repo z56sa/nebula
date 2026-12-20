@@ -1,4 +1,4 @@
-const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { PermissionFlagsBits, EmbedBuilder, ChannelType } = require('discord.js');
 const db = require('../database');
 
 // 🍯 مصيدة السبام (Honeypot): روم فخ — أي عضو غير إداري يكتب فيه يُعاقب تلقائياً
@@ -36,6 +36,7 @@ function normalizeConfig(raw) {
     log_channel_id: raw.log_channel_id ? String(raw.log_channel_id) : null,
     action,
     delete_days: Number.isFinite(days) ? Math.min(7, Math.max(0, days)) : 1,
+    notice_lang: ['en', 'ar'].includes(raw.notice_lang) ? raw.notice_lang : 'en',
   };
 }
 
@@ -163,22 +164,24 @@ async function handleMessage(message, client) {
   return true;
 }
 
-function buildTrapNoticeEmbed(action) {
-  const actionLine = action === 'kick'
-    ? 'سيتم طردك من السيرفر تلقائياً / You will be kicked automatically.'
-    : action === 'ban'
-      ? 'سيتم حظرك من السيرفر تلقائياً / You will be banned automatically.'
-      : 'سيتم حظرك وطردك تلقائياً (Softban) / You will be softbanned automatically.';
+function buildTrapNoticeEmbed(action, lang = 'en') {
+  if (lang === 'ar') {
+    const arAction = action === 'kick'
+      ? 'طردك من السيرفر تلقائياً'
+      : action === 'ban'
+        ? 'حظرك من السيرفر تلقائياً'
+        : 'حظرك وطردك تلقائياً (Softban)';
+    return new EmbedBuilder()
+      .setColor('#f59e0b')
+      .setTitle('⚠️ ممنوع إرسال الرسائل في هذه القناة')
+      .setDescription(`هذه القناة مخصصة لمصيدة بوتات السبام. أي رسالة تُرسل هنا ستؤدي إلى **${arAction}**.`)
+      .setFooter({ text: 'Nebula Spam Trap' });
+  }
+  const enAction = action === 'kick' ? 'kick' : action === 'ban' ? 'ban' : 'softban';
   return new EmbedBuilder()
     .setColor('#f59e0b')
-    .setTitle('⚠️ ممنوع الكتابة في هذه القناة / Do not type in this channel')
-    .setDescription(
-      'هذه القناة مخصصة لمصيدة بوتات السبام والحسابات المخترقة فقط.\n' +
-      'أي رسالة تُرسلها هنا ستؤدي تلقائياً إلى تطبيق الإجراء أدناه.\n\n' +
-      'This channel is a spam trap for bots and compromised accounts only.\n' +
-      'Any message you send here will automatically trigger the action below.'
-    )
-    .addFields({ name: 'الإجراء / Action', value: actionLine, inline: false })
+    .setTitle('DO NOT SEND MESSAGES IN THIS CHANNEL')
+    .setDescription(`This channel is used to catch spam bots. Any messages sent here will result in a **${enAction}**.`)
     .setFooter({ text: 'Nebula Spam Trap' });
 }
 
@@ -187,6 +190,26 @@ async function resolveTextChannel(guild, channelId) {
   let channel = guild.channels.cache.get(String(channelId));
   if (!channel) channel = await guild.channels.fetch(String(channelId)).catch(() => null);
   return channel?.isTextBased?.() ? channel : null;
+}
+
+/**
+ * يضمن وجود روم المصيدة: يعيد استخدام الروم المحفوظ أو روم باسم honeypot، وإلا ينشئه.
+ * @returns {Promise<{channel: object, created: boolean}>}
+ */
+async function ensureTrapChannel(guild, existingChannelId) {
+  if (existingChannelId) {
+    const existing = await resolveTextChannel(guild, existingChannelId);
+    if (existing) return { channel: existing, created: false };
+  }
+  const byName = guild.channels.cache.find(c => c?.isTextBased?.() && String(c.name || '').toLowerCase() === 'honeypot');
+  if (byName) return { channel: byName, created: false };
+  const channel = await guild.channels.create({
+    name: 'honeypot',
+    type: ChannelType.GuildText,
+    topic: 'Spam trap — do not send messages here. / روم مصيدة — لا ترسل رسائل هنا.',
+    reason: 'Nebula Spam Trap channel',
+  });
+  return { channel, created: true };
 }
 
 /**
@@ -199,7 +222,7 @@ async function syncTrapNotice(guild, rawConfig) {
   const channel = await resolveTextChannel(guild, config.channel_id);
   if (!channel) return null;
 
-  const embed = buildTrapNoticeEmbed(config.action);
+  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang);
   const existingId = rawConfig?.notice_message_id ? String(rawConfig.notice_message_id) : null;
   if (existingId) {
     const existing = await channel.messages?.fetch?.(existingId).catch(() => null);
@@ -233,6 +256,7 @@ module.exports = {
   normalizeConfig,
   handleMessage,
   buildTrapNoticeEmbed,
+  ensureTrapChannel,
   syncTrapNotice,
   removeTrapNotice,
 };

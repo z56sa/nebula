@@ -247,12 +247,16 @@ module.exports = function (app, client) {
         const { guildId } = req.params;
         try {
             const config = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
+            const guild = client.guilds.cache.get(guildId);
+            const trapChannel = config?.channel_id ? guild?.channels?.cache?.get(String(config.channel_id)) : null;
             return res.json({ success: true, config: {
                 enabled: !!(config && Number(config.enabled) === 1),
                 channel_id: config?.channel_id || null,
+                channel_name: trapChannel?.name || null,
                 log_channel_id: config?.log_channel_id || null,
                 action: config?.action || 'softban',
                 delete_days: config?.delete_days ?? 1,
+                notice_lang: ['en', 'ar'].includes(config?.notice_lang) ? config.notice_lang : 'en',
             } });
         } catch (e) {
             return res.status(500).json({ success: false, error: 'Failed to read Spam Trap config' });
@@ -265,33 +269,56 @@ module.exports = function (app, client) {
         if (!guild) return res.status(404).json({ success: false, error: 'Guild not found' });
 
         const enabled = !!req.body?.enabled;
-        const channelId = String(req.body?.channel_id || '').trim();
         const logChannelId = String(req.body?.log_channel_id || '').trim();
         const action = String(req.body?.action || 'softban').trim();
         const rawDeleteDays = Number(req.body?.delete_days);
         const deleteDays = Number.isFinite(rawDeleteDays) ? Math.min(7, Math.max(0, rawDeleteDays)) : 1;
+        const noticeLang = ['en', 'ar'].includes(String(req.body?.notice_lang || '').trim()) ? String(req.body.notice_lang).trim() : 'en';
 
-        if (enabled || channelId || logChannelId) {
-            if (!/^\d{15,22}$/.test(channelId) || !/^\d{15,22}$/.test(logChannelId)) {
-                return res.status(400).json({ success: false, error: 'يجب اختيار روم المصيدة وروم السجل / Trap and log channels are required' });
-            }
-            if (channelId === logChannelId) {
-                return res.status(400).json({ success: false, error: 'يجب اختيار رومين مختلفين للمصيدة والسجل / Trap and log channels must be different' });
-            }
-            if (!guild.channels.cache.has(channelId) || !guild.channels.cache.has(logChannelId)) {
-                return res.status(400).json({ success: false, error: 'القنوات المختارة يجب أن تكون موجودة في السيرفر / Selected channels must exist in this guild' });
-            }
-        }
         if (!['softban', 'ban', 'kick'].includes(action)) {
             return res.status(400).json({ success: false, error: 'إجراء غير صالح / Invalid action' });
         }
 
         const prevConfig = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
+        const honeypotService = require('../services/honeypotService');
+
+        let trapChannel = null;
+        if (enabled) {
+            if (!/^\d{15,22}$/.test(logChannelId)) {
+                return res.status(400).json({ success: false, error: 'اختر روم السجل أولاً / Select a log channel first' });
+            }
+            const logChannel = guild.channels.cache.get(logChannelId) || await guild.channels.fetch(logChannelId).catch(() => null);
+            if (!logChannel || !logChannel.isTextBased?.()) {
+                return res.status(400).json({ success: false, error: 'روم السجل غير موجود في السيرفر / Selected log channel must exist in this guild' });
+            }
+            try {
+                const ensured = await honeypotService.ensureTrapChannel(guild, prevConfig?.channel_id || null);
+                trapChannel = ensured.channel;
+            } catch (e) {
+                console.error('[Honeypot] create trap channel failed:', e?.message);
+                return res.status(400).json({ success: false, error: 'تعذر إنشاء روم المصيدة — تأكد أن البوت يملك صلاحية إدارة القنوات / Could not create trap channel — make sure the bot has Manage Channels' });
+            }
+            if (!trapChannel) {
+                return res.status(400).json({ success: false, error: 'تعذر إنشاء روم المصيدة / Could not create trap channel' });
+            }
+            if (String(trapChannel.id) === String(logChannelId)) {
+                return res.status(400).json({ success: false, error: 'روم السجل يجب أن يكون مختلفاً عن روم المصيدة / Log channel must be different from the trap channel' });
+            }
+        } else if (logChannelId && !/^\d{15,22}$/.test(logChannelId)) {
+            return res.status(400).json({ success: false, error: 'روم السجل غير صالح / Invalid log channel' });
+        }
+
         const saved = database.setHoneypotConfig
-            ? database.setHoneypotConfig(guildId, { enabled, channel_id: channelId || null, log_channel_id: logChannelId || null, action, delete_days: deleteDays })
+            ? database.setHoneypotConfig(guildId, {
+                enabled,
+                channel_id: trapChannel ? trapChannel.id : (prevConfig?.channel_id || null),
+                log_channel_id: logChannelId || prevConfig?.log_channel_id || null,
+                action,
+                delete_days: deleteDays,
+                notice_lang: noticeLang,
+            })
             : null;
         if (!saved) return res.status(500).json({ success: false, error: 'Failed to save Spam Trap config' });
-        const honeypotService = require('../services/honeypotService');
         honeypotService.invalidate(guildId);
 
         let noticeId = null;
@@ -312,12 +339,15 @@ module.exports = function (app, client) {
             console.error('[Honeypot] notice sync failed:', e?.message);
         }
 
+        const savedTrap = saved.channel_id ? guild.channels.cache.get(String(saved.channel_id)) : null;
         return res.json({ success: true, noticePosted: !!noticeId, config: {
             enabled: !!Number(saved.enabled),
             channel_id: saved.channel_id || null,
+            channel_name: savedTrap?.name || trapChannel?.name || null,
             log_channel_id: saved.log_channel_id || null,
             action: saved.action,
             delete_days: saved.delete_days,
+            notice_lang: saved.notice_lang || 'en',
         } });
     });
 
@@ -9030,14 +9060,23 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div id="honeypotModule" class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
                                 <label class="toggle" title="Enable / Disable Spam Trap"><input id="hpEnabled" type="checkbox"><span class="slider"></span></label>
-                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">إجراء تلقائي عند إرسال رسالة في روم المصيدة / Automatic anti-spam trap</p></div>
+                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">ينشئ البوت روم #honeypot تلقائياً ويرسل رسالة تحذير — أي رسالة فيه تُعاقب / Auto-creates #honeypot with a warning notice</p></div>
                             </div>
-                            <div class="bg-blue-950/30 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-100 leading-6">⚠️ لا تكتب في روم المصيدة أبداً، وابدأ بتفعيلها بعد التأكد أن رتبة البوت أعلى من أعضاء السيرفر.<br><span class="text-blue-300">Do not type in the trap channel. Keep the bot role above member roles.</span></div>
+                            <div class="bg-blue-950/30 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-100 leading-6">⚠️ لا تكتب في روم المصيدة أبداً، وتأكد أن رتبة البوت أعلى من أعضاء السيرفر.<br><span class="text-blue-300">Do not type in the trap channel. Keep the bot role above member roles.</span></div>
+                            <div class="bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-3 text-xs text-gray-300 flex items-center justify-between gap-2">
+                                <span class="text-gray-500">روم المصيدة / Trap Channel</span>
+                                <span id="hpTrapInfo" class="font-bold text-purple-200">#honeypot (يُنشأ تلقائياً / auto-created)</span>
+                            </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div><label class="block text-xs font-bold text-gray-300 mb-2">روم المصيدة / Trap Channel</label>${renderChannelSelect('hpChannel', '')}</div>
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم السجل / Log Channel</label>${renderChannelSelect('hpLogChannel', '')}</div>
+                                <div><label class="block text-xs font-bold text-gray-300 mb-2">لغة رسالة التحذير / Warning Language</label>
+                                    <select id="hpLang" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
+                                        <option value="en">English (default)</option>
+                                        <option value="ar">العربية</option>
+                                    </select>
+                                </div>
                             </div>
-                            <p class="text-[11px] text-gray-500 leading-5">اختر رومين مختلفين: روم المصيدة للفخ، وروم السجل لتقارير الحماية. عند التفعيل سيرسل البوت رسالة تحذيرية داخل روم المصيدة ويثبّتها تلقائياً. / Pick two different channels. When enabled, the bot posts and pins a warning message in the trap channel.</p>
+                            <p class="text-[11px] text-gray-500 leading-5">عند التفعيل سينشئ البوت روم #honeypot تلقائياً (إن لم يكن موجوداً) ويرسل رسالة التحذير باللغة المختارة ويثبّتها. اختر روم السجل لتقارير الحماية. / When enabled, the bot creates #honeypot automatically, posts and pins the warning message in the selected language, and logs actions to your chosen log channel.</p>
                             <div><label class="block text-xs font-bold text-gray-300 mb-2">الإجراء / Action</label><div id="hpActions" class="grid grid-cols-3 gap-2"><button type="button" data-action="softban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200">Softban — موصى به</button><button type="button" data-action="ban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Ban / حظر</button><button type="button" data-action="kick" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Kick / طرد</button></div></div>
                             <div class="flex items-center justify-between gap-3"><div class="text-xs text-amber-300" id="hpUnsaved">No unsaved changes</div><button type="button" id="hpSave" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-blue-500 text-white text-xs font-black shadow-lg">حفظ الإعدادات / Save</button></div>
                         </div>
@@ -17729,11 +17768,17 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 let hpAction = 'softban';
                 let hpDeleteDays = 1;
 
+                function setHpTrapInfo(name) {
+                    const infoEl = document.getElementById('hpTrapInfo');
+                    if (!infoEl) return;
+                    infoEl.textContent = name ? ('# ' + name) : '#honeypot (يُنشأ تلقائياً / auto-created)';
+                }
+
                 async function initHoneypot() {
                     if (!document.getElementById('honeypotModule')) return;
                     const enabledEl = document.getElementById('hpEnabled');
-                    const channelEl = document.getElementById('hpChannel');
                     const logEl = document.getElementById('hpLogChannel');
+                    const langEl = document.getElementById('hpLang');
                     const unsavedEl = document.getElementById('hpUnsaved');
 
                     const markDirty = () => {
@@ -17742,8 +17787,8 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     };
 
                     enabledEl?.addEventListener('change', markDirty);
-                    channelEl?.addEventListener('change', markDirty);
                     logEl?.addEventListener('change', markDirty);
+                    langEl?.addEventListener('change', markDirty);
                     document.querySelectorAll('.hp-action').forEach(btn => btn.addEventListener('click', () => {
                         hpAction = btn.dataset.action;
                         document.querySelectorAll('.hp-action').forEach(b => {
@@ -17758,10 +17803,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         const hpData = await hpRes.json().catch(() => ({}));
                         const cfg = hpData.config || {};
                         if (enabledEl) enabledEl.checked = !!cfg.enabled;
-                        if (channelEl) channelEl.value = cfg.channel_id || '';
                         if (logEl) logEl.value = cfg.log_channel_id || '';
+                        if (langEl) langEl.value = (cfg.notice_lang === 'ar') ? 'ar' : 'en';
                         hpAction = cfg.action || 'softban';
                         hpDeleteDays = Number.isFinite(Number(cfg.delete_days)) ? Number(cfg.delete_days) : 1;
+                        setHpTrapInfo(cfg.channel_name || null);
                         document.querySelectorAll('.hp-action').forEach(b => {
                             b.className = b.dataset.action === hpAction
                                 ? 'hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200'
@@ -17780,17 +17826,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     };
                     try {
                         const enabled = document.getElementById('hpEnabled')?.checked === true;
-                        const channelId = document.getElementById('hpChannel')?.value || '';
                         const logChannelId = document.getElementById('hpLogChannel')?.value || '';
-                        if (enabled || channelId || logChannelId) {
-                            if (!channelId || !logChannelId) {
-                                showErr('اختر روم المصيدة وروم السجل معاً / Select both trap and log channels');
-                                return;
-                            }
-                            if (channelId === logChannelId) {
-                                showErr('يجب اختيار رومين مختلفين للمصيدة والسجل / Trap and log channels must be different');
-                                return;
-                            }
+                        const noticeLang = document.getElementById('hpLang')?.value === 'ar' ? 'ar' : 'en';
+                        if (enabled && !logChannelId) {
+                            showErr('اختر روم السجل أولاً / Select a log channel first');
+                            return;
                         }
                         if (saveBtn) saveBtn.disabled = true;
                         const res = await fetch('/api/guilds/' + _dashGuildId + '/honeypot', {
@@ -17798,15 +17838,16 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 enabled,
-                                channel_id: channelId || null,
                                 log_channel_id: logChannelId || null,
                                 action: hpAction,
-                                delete_days: hpDeleteDays
+                                delete_days: hpDeleteDays,
+                                notice_lang: noticeLang
                             })
                         });
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.success) throw new Error(data.error || 'فشل الحفظ / Failed to save Spam Trap');
                         hpDirty = false;
+                        if (data.config) setHpTrapInfo(data.config.channel_name || null);
                         const noticeMsg = data.noticePosted
                             ? 'تم الحفظ وإرسال رسالة التحذير / Saved & warning posted'
                             : 'تم الحفظ / Saved';
