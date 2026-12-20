@@ -187,23 +187,14 @@ function trapChannelName(guild) {
   return cleaned || 'nebula';
 }
 
-function getBotAvatar(guild) {
-  try {
-    const user = guild?.members?.me?.user || guild?.client?.user;
-    return user?.displayAvatarURL?.({ extension: 'png', size: 256 }) || null;
-  } catch (e) {
-    return null;
-  }
-}
-
 // نصوص رسالة التحذير لكل لغات البوت الـ37
 const NOTICE_TEXT = {
-  en: { title: 'DO NOT SEND MESSAGES IN THIS CHANNEL', desc: 'This channel is used to catch spam bots. Any messages sent here will result in a **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  en: { title: 'Do not type in this channel', desc: 'This channel is only for catching spam bots and compromised accounts. Any message you send here will automatically result in a **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
   fr: { title: "N'ENVOYEZ PAS DE MESSAGES DANS CE SALON", desc: "Ce salon sert à piéger les bots de spam. Tout message envoyé ici entraînera un **{action}**.", actions: { softban: 'softban', ban: 'bannissement', kick: 'expulsion' } },
   es: { title: 'NO ENVÍES MENSAJES EN ESTE CANAL', desc: 'Este canal se usa para atrapar bots de spam. Cualquier mensaje enviado aquí resultará en un **{action}**.', actions: { softban: 'softban', ban: 'baneo', kick: 'expulsión' } },
   de: { title: 'SENDE KEINE NACHRICHTEN IN DIESEN KANAL', desc: 'Dieser Kanal wird genutzt, um Spam-Bots zu fangen. Jede hier gesendete Nachricht führt zu einem **{action}**.', actions: { softban: 'Softban', ban: 'Bann', kick: 'Kick' } },
   tr: { title: 'BU KANALA MESAJ GÖNDERMEYİN', desc: 'Bu kanal spam botlarını yakalamak için kullanılır. Buraya gönderilen her mesaj **{action}** ile sonuçlanır.', actions: { softban: 'softban', ban: 'yasaklama', kick: 'atma' } },
-  ar: { title: 'ممنوع إرسال الرسائل في هذه القناة', desc: 'هذه القناة مخصصة لمصيدة بوتات السبام. أي رسالة تُرسل هنا ستؤدي إلى **{action}**.', actions: { softban: 'حظرك وطردك تلقائياً (Softban)', ban: 'حظرك من السيرفر تلقائياً', kick: 'طردك من السيرفر تلقائياً' } },
+  ar: { title: 'ممنوع الكتابة في هذه القناة', desc: 'هذه القناة مخصصة لصيد بوتات السبام والحسابات المخترقة فقط. أي رسالة ترسلها هنا ستؤدي تلقائياً إلى **{action}**.', actions: { softban: 'طردك/حظرك من السيرفر', ban: 'حظرك من السيرفر', kick: 'طردك من السيرفر' } },
   pt: { title: 'NÃO ENVIE MENSAGENS NESTE CANAL', desc: 'Este canal é usado para capturar bots de spam. Qualquer mensagem enviada aqui resultará em um **{action}**.', actions: { softban: 'softban', ban: 'banimento', kick: 'expulsão' } },
   'pt-br': { title: 'NÃO ENVIE MENSAGENS NESTE CANAL', desc: 'Este canal é usado para capturar bots de spam. Qualquer mensagem enviada aqui resultará em um **{action}**.', actions: { softban: 'softban', ban: 'banimento', kick: 'expulsão' } },
   it: { title: 'NON INVIARE MESSAGGI IN QUESTO CANALE', desc: 'Questo canale serve a intercettare i bot di spam. Qualsiasi messaggio inviato qui comporterà un **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'espulsione' } },
@@ -237,17 +228,15 @@ const NOTICE_TEXT = {
   fil: { title: 'HUWAG MAGPADALA NG MGA MENSAHE SA CHANNEL NA ITO', desc: 'Ang channel na ito ay ginagamit upang mahuli ang mga spam bot. Anumang mensahe na ipapadala dito ay magreresulta sa **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
 };
 
-function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null, emojiUrl = NOTICE_EMOJI_URL, emojiMarkup = '⚠️') {
+function buildTrapNoticeEmbed(action, lang = 'en', emojiUrl = NOTICE_EMOJI_URL) {
   const code = normalizeNoticeLang(lang);
   const tr = NOTICE_TEXT[code] || NOTICE_TEXT.en;
   const act = tr.actions[action] || tr.actions.softban;
   const embed = new EmbedBuilder()
     .setColor('#f59e0b')
-    .setTitle(`${emojiMarkup} ${tr.title}`)
-    .setDescription(tr.desc.replace('{action}', act))
-    .setFooter({ text: 'Nebula Spam Trap' });
-  if (avatarUrl) embed.setAuthor({ name: 'Nebula', iconURL: avatarUrl });
-  if (emojiUrl) embed.setImage(emojiUrl);
+    .setTitle(`⚠️ ${tr.title}`)
+    .setDescription(tr.desc.replace('{action}', act));
+  if (emojiUrl) embed.setThumbnail(emojiUrl);
   return embed;
 }
 
@@ -291,7 +280,7 @@ async function syncTrapNotice(guild, rawConfig) {
   if (!channel) return null;
 
   const noticeEmoji = getNoticeEmoji(guild);
-  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang, getBotAvatar(guild), noticeEmoji.url, noticeEmoji.markup);
+  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang, noticeEmoji.url);
   const existingId = rawConfig?.notice_message_id ? String(rawConfig.notice_message_id) : null;
   if (existingId) {
     const existing = await channel.messages?.fetch?.(existingId).catch(() => null);
