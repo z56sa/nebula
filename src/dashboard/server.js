@@ -273,17 +273,17 @@ module.exports = function (app, client) {
 
         if (enabled || channelId || logChannelId) {
             if (!/^\d{15,22}$/.test(channelId) || !/^\d{15,22}$/.test(logChannelId)) {
-                return res.status(400).json({ success: false, error: 'Trap and log channels are required' });
+                return res.status(400).json({ success: false, error: 'يجب اختيار روم المصيدة وروم السجل / Trap and log channels are required' });
             }
             if (channelId === logChannelId) {
-                return res.status(400).json({ success: false, error: 'Trap and log channels must be different' });
+                return res.status(400).json({ success: false, error: 'يجب اختيار رومين مختلفين للمصيدة والسجل / Trap and log channels must be different' });
             }
             if (!guild.channels.cache.has(channelId) || !guild.channels.cache.has(logChannelId)) {
-                return res.status(400).json({ success: false, error: 'Selected channels must exist in this guild' });
+                return res.status(400).json({ success: false, error: 'القنوات المختارة يجب أن تكون موجودة في السيرفر / Selected channels must exist in this guild' });
             }
         }
         if (!['softban', 'ban', 'kick'].includes(action)) {
-            return res.status(400).json({ success: false, error: 'Invalid action' });
+            return res.status(400).json({ success: false, error: 'إجراء غير صالح / Invalid action' });
         }
 
         const saved = database.setHoneypotConfig
@@ -9016,6 +9016,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم المصيدة / Trap Channel</label>${renderChannelSelect('hpChannel', '')}</div>
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم السجل / Log Channel</label>${renderChannelSelect('hpLogChannel', '')}</div>
                             </div>
+                            <p class="text-[11px] text-gray-500 leading-5">اختر رومين مختلفين: روم المصيدة للفخ، وروم السجل لتقارير الحماية. / Pick two different channels: trap channel and log channel.</p>
                             <div><label class="block text-xs font-bold text-gray-300 mb-2">الإجراء / Action</label><div id="hpActions" class="grid grid-cols-3 gap-2"><button type="button" data-action="softban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200">Softban — موصى به</button><button type="button" data-action="ban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Ban / حظر</button><button type="button" data-action="kick" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Kick / طرد</button></div></div>
                             <div class="flex items-center justify-between gap-3"><div class="text-xs text-amber-300" id="hpUnsaved">No unsaved changes</div><button type="button" id="hpSave" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-blue-500 text-white text-xs font-black shadow-lg">حفظ الإعدادات / Save</button></div>
                         </div>
@@ -17753,28 +17754,43 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 document.getElementById('hpSave')?.addEventListener('click', async () => {
                     const unsavedEl = document.getElementById('hpUnsaved');
                     const saveBtn = document.getElementById('hpSave');
+                    const showErr = (msg) => {
+                        if (unsavedEl) { unsavedEl.textContent = msg; unsavedEl.className = 'text-xs text-rose-400'; }
+                    };
                     try {
+                        const enabled = document.getElementById('hpEnabled')?.checked === true;
+                        const channelId = document.getElementById('hpChannel')?.value || '';
+                        const logChannelId = document.getElementById('hpLogChannel')?.value || '';
+                        if (enabled || channelId || logChannelId) {
+                            if (!channelId || !logChannelId) {
+                                showErr('اختر روم المصيدة وروم السجل معاً / Select both trap and log channels');
+                                return;
+                            }
+                            if (channelId === logChannelId) {
+                                showErr('يجب اختيار رومين مختلفين للمصيدة والسجل / Trap and log channels must be different');
+                                return;
+                            }
+                        }
                         if (saveBtn) saveBtn.disabled = true;
                         const res = await fetch('/api/guilds/' + _dashGuildId + '/honeypot', {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
-                                enabled: document.getElementById('hpEnabled')?.checked === true,
-                                channel_id: document.getElementById('hpChannel')?.value || null,
-                                log_channel_id: document.getElementById('hpLogChannel')?.value || null,
+                                enabled,
+                                channel_id: channelId || null,
+                                log_channel_id: logChannelId || null,
                                 action: hpAction,
                                 delete_days: hpDeleteDays
                             })
                         });
                         const data = await res.json().catch(() => ({}));
-                        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save Spam Trap');
+                        if (!res.ok || !data.success) throw new Error(data.error || 'فشل الحفظ / Failed to save Spam Trap');
                         hpDirty = false;
                         if (unsavedEl) { unsavedEl.textContent = 'تم الحفظ / Saved'; unsavedEl.className = 'text-xs text-emerald-400'; }
                         if (typeof showSaveStatus === 'function') showSaveStatus();
                         setTimeout(() => { if (unsavedEl && !hpDirty) unsavedEl.textContent = 'No unsaved changes'; }, 2500);
                     } catch (e) {
-                        if (unsavedEl) { unsavedEl.textContent = 'فشل الحفظ / Save failed'; unsavedEl.className = 'text-xs text-rose-400'; }
-                        alert(e.message);
+                        showErr((e && e.message) ? e.message : 'فشل الحفظ / Save failed');
                     } finally {
                         if (saveBtn) saveBtn.disabled = false;
                     }
