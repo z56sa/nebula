@@ -231,7 +231,8 @@ module.exports = function (app, client) {
         const channelId = String(req.body?.channel_id || '').trim();
         const logChannelId = String(req.body?.log_channel_id || '').trim();
         const action = String(req.body?.action || 'softban').trim();
-        const deleteDays = Math.min(7, Math.max(0, Number(req.body?.delete_days) || 1));
+        const rawDeleteDays = Number(req.body?.delete_days);
+        const deleteDays = Number.isFinite(rawDeleteDays) ? Math.min(7, Math.max(0, rawDeleteDays)) : 1;
 
         if (enabled || channelId || logChannelId) {
             if (!/^\d{15,22}$/.test(channelId) || !/^\d{15,22}$/.test(logChannelId)) {
@@ -252,6 +253,7 @@ module.exports = function (app, client) {
             ? database.setHoneypotConfig(guildId, { enabled, channel_id: channelId || null, log_channel_id: logChannelId || null, action, delete_days: deleteDays })
             : null;
         if (!saved) return res.status(500).json({ success: false, error: 'Failed to save Honeypot config' });
+        try { require('../services/honeypotService').invalidate(guildId); } catch (e) {}
         return res.json({ success: true, config: {
             enabled: !!Number(saved.enabled),
             channel_id: saved.channel_id || null,
@@ -17703,6 +17705,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 const _dashGuildId = window.location.pathname.split('/')[2];
                 let hpDirty = false;
                 let hpAction = 'softban';
+                let hpDeleteDays = 1;
 
                 async function initHoneypot() {
                     if (!document.getElementById('honeypotModule')) return;
@@ -17736,6 +17739,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         if (channelEl) channelEl.value = cfg.channel_id || '';
                         if (logEl) logEl.value = cfg.log_channel_id || '';
                         hpAction = cfg.action || 'softban';
+                        hpDeleteDays = Number.isFinite(Number(cfg.delete_days)) ? Number(cfg.delete_days) : 1;
                         document.querySelectorAll('.hp-action').forEach(b => {
                             b.className = b.dataset.action === hpAction
                                 ? 'hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200'
@@ -17748,7 +17752,9 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
 
                 document.getElementById('hpSave')?.addEventListener('click', async () => {
                     const unsavedEl = document.getElementById('hpUnsaved');
+                    const saveBtn = document.getElementById('hpSave');
                     try {
+                        if (saveBtn) saveBtn.disabled = true;
                         const res = await fetch('/api/guilds/' + _dashGuildId + '/honeypot', {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
@@ -17757,24 +17763,30 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 channel_id: document.getElementById('hpChannel')?.value || null,
                                 log_channel_id: document.getElementById('hpLogChannel')?.value || null,
                                 action: hpAction,
-                                delete_days: 1
+                                delete_days: hpDeleteDays
                             })
                         });
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save Honeypot');
                         hpDirty = false;
                         if (unsavedEl) { unsavedEl.textContent = 'تم الحفظ / Saved'; unsavedEl.className = 'text-xs text-emerald-400'; }
-                        showSaveStatus?.();
-                        setTimeout(() => { if (unsavedEl) unsavedEl.textContent = 'No unsaved changes'; }, 2500);
+                        if (typeof showSaveStatus === 'function') showSaveStatus();
+                        setTimeout(() => { if (unsavedEl && !hpDirty) unsavedEl.textContent = 'No unsaved changes'; }, 2500);
                     } catch (e) {
                         if (unsavedEl) { unsavedEl.textContent = 'فشل الحفظ / Save failed'; unsavedEl.className = 'text-xs text-rose-400'; }
                         alert(e.message);
+                    } finally {
+                        if (saveBtn) saveBtn.disabled = false;
                     }
+                });
+
+                window.addEventListener('beforeunload', (e) => {
+                    if (hpDirty) { e.preventDefault(); e.returnValue = ''; }
                 });
 
                 initHoneypot();
 
-
+                async function saveProtectionSetting(key, value, el) {
                     if (typeof updateProtectionBadges === 'function') updateProtectionBadges();
                     try { if (typeof window.recomputeAllBadges === 'function') window.recomputeAllBadges(); } catch (e2) {}
                     try {

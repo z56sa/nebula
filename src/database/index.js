@@ -3760,7 +3760,8 @@ function setHoneypotConfig(guildId, config) {
   const channelId = config.channel_id ? String(config.channel_id) : null;
   const logChannelId = config.log_channel_id ? String(config.log_channel_id) : null;
   const action = ['softban', 'ban', 'kick'].includes(config.action) ? config.action : 'softban';
-  const deleteDays = Math.min(7, Math.max(0, Number(config.delete_days) || 1));
+  const _rawDays = Number(config.delete_days);
+  const deleteDays = Number.isFinite(_rawDays) ? Math.min(7, Math.max(0, _rawDays)) : 1;
   try {
     db.prepare(`INSERT INTO honeypot_config (guild_id, enabled, channel_id, log_channel_id, action, delete_days, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, strftime('%s','now'))
