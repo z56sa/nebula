@@ -197,12 +197,13 @@ async function resolveTextChannel(guild, channelId) {
  * @returns {Promise<{channel: object, created: boolean}>}
  */
 async function ensureTrapChannel(guild, existingChannelId) {
-  if (existingChannelId) {
-    const existing = await resolveTextChannel(guild, existingChannelId);
-    if (existing) return { channel: existing, created: false };
-  }
+  // الأولوية دائماً لروم باسم honeypot — البوت هو من ينشئه ويديره
   const byName = guild.channels.cache.find(c => c?.isTextBased?.() && String(c.name || '').toLowerCase() === 'honeypot');
   if (byName) return { channel: byName, created: false };
+  if (existingChannelId) {
+    const existing = await resolveTextChannel(guild, existingChannelId);
+    if (existing && String(existing.name || '').toLowerCase() === 'honeypot') return { channel: existing, created: false };
+  }
   const channel = await guild.channels.create({
     name: 'honeypot',
     type: ChannelType.GuildText,
