@@ -246,6 +246,7 @@ module.exports = function (app, client) {
     app.get('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, (req, res) => {
         const { guildId } = req.params;
         try {
+            const { normalizeNoticeLang } = require('../services/honeypotLangs');
             const config = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
             const guild = client.guilds.cache.get(guildId);
             const trapChannel = config?.channel_id ? guild?.channels?.cache?.get(String(config.channel_id)) : null;
@@ -256,7 +257,7 @@ module.exports = function (app, client) {
                 log_channel_id: config?.log_channel_id || null,
                 action: config?.action || 'softban',
                 delete_days: config?.delete_days ?? 1,
-                notice_lang: ['en', 'ar'].includes(config?.notice_lang) ? config.notice_lang : 'en',
+                notice_lang: normalizeNoticeLang(config?.notice_lang),
             } });
         } catch (e) {
             return res.status(500).json({ success: false, error: 'Failed to read Spam Trap config' });
@@ -267,13 +268,14 @@ module.exports = function (app, client) {
         const { guildId } = req.params;
         const guild = client.guilds.cache.get(guildId);
         if (!guild) return res.status(404).json({ success: false, error: 'Guild not found' });
+        const { normalizeNoticeLang } = require('../services/honeypotLangs');
 
         const enabled = !!req.body?.enabled;
         const logChannelId = String(req.body?.log_channel_id || '').trim();
         const action = String(req.body?.action || 'softban').trim();
         const rawDeleteDays = Number(req.body?.delete_days);
         const deleteDays = Number.isFinite(rawDeleteDays) ? Math.min(7, Math.max(0, rawDeleteDays)) : 1;
-        const noticeLang = ['en', 'ar'].includes(String(req.body?.notice_lang || '').trim()) ? String(req.body.notice_lang).trim() : 'en';
+        const noticeLang = normalizeNoticeLang(req.body?.notice_lang);
 
         if (!['softban', 'ban', 'kick'].includes(action)) {
             return res.status(400).json({ success: false, error: 'إجراء غير صالح / Invalid action' });
@@ -9071,8 +9073,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم السجل / Log Channel</label>${renderChannelSelect('hpLogChannel', '')}</div>
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">لغة رسالة التحذير / Warning Language</label>
                                     <select id="hpLang" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none text-right cursor-pointer">
-                                        <option value="en">English (default)</option>
-                                        <option value="ar">العربية</option>
+                                        ${BOT_LANGS.map(([code, label]) => `<option value="${code.toLowerCase()}"${code === 'EN' ? ' selected' : ''}>${escHtml(label)}</option>`).join('')}
                                     </select>
                                 </div>
                             </div>
@@ -17801,7 +17802,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         const cfg = hpData.config || {};
                         if (enabledEl) enabledEl.checked = !!cfg.enabled;
                         if (logEl) logEl.value = cfg.log_channel_id || '';
-                        if (langEl) langEl.value = (cfg.notice_lang === 'ar') ? 'ar' : 'en';
+                        if (langEl) langEl.value = String(cfg.notice_lang || 'en').toLowerCase();
                         hpAction = cfg.action || 'softban';
                         hpDeleteDays = Number.isFinite(Number(cfg.delete_days)) ? Number(cfg.delete_days) : 1;
                         setHpTrapInfo(cfg.channel_name || null);
@@ -17824,7 +17825,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                     try {
                         const enabled = document.getElementById('hpEnabled')?.checked === true;
                         const logChannelId = document.getElementById('hpLogChannel')?.value || '';
-                        const noticeLang = document.getElementById('hpLang')?.value === 'ar' ? 'ar' : 'en';
+                        const noticeLang = String(document.getElementById('hpLang')?.value || 'en').toLowerCase();
                         if (enabled && !logChannelId) {
                             showErr('اختر روم السجل أولاً / Select a log channel first');
                             return;

@@ -1,5 +1,6 @@
 const E = require('../utils/emojis');
 const { DEFAULT_TIMEZONE, normalizeTimezone, getZonedPeriod } = require('../utils/period');
+const { normalizeNoticeLang } = require('../services/honeypotLangs');
 // ========================================================
 // FILE: src/database/index.js
 // قاعدة بيانات SQLite متزامنة (Synchronous) باستخدام better-sqlite3
@@ -3774,7 +3775,7 @@ function setHoneypotConfig(guildId, config) {
   const action = ['softban', 'ban', 'kick'].includes(config.action) ? config.action : 'softban';
   const _rawDays = Number(config.delete_days);
   const deleteDays = Number.isFinite(_rawDays) ? Math.min(7, Math.max(0, _rawDays)) : 1;
-  const noticeLang = ['en', 'ar'].includes(config.notice_lang) ? config.notice_lang : 'en';
+  const noticeLang = normalizeNoticeLang(config.notice_lang);
   try {
     db.prepare(`INSERT INTO honeypot_config (guild_id, enabled, channel_id, log_channel_id, action, delete_days, notice_lang, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%s','now'))

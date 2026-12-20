@@ -1,5 +1,6 @@
 const { PermissionFlagsBits, EmbedBuilder, ChannelType } = require('discord.js');
 const db = require('../database');
+const { normalizeNoticeLang } = require('./honeypotLangs');
 
 // 🍯 مصيدة السبام (Honeypot): روم فخ — أي عضو غير إداري يكتب فيه يُعاقب تلقائياً
 // الكاش يمنع استعلام قاعدة البيانات مع كل رسالة (نفس نمط كاش اللغة)
@@ -36,7 +37,7 @@ function normalizeConfig(raw) {
     log_channel_id: raw.log_channel_id ? String(raw.log_channel_id) : null,
     action,
     delete_days: Number.isFinite(days) ? Math.min(7, Math.max(0, days)) : 1,
-    notice_lang: ['en', 'ar'].includes(raw.notice_lang) ? raw.notice_lang : 'en',
+    notice_lang: normalizeNoticeLang(raw.notice_lang),
   };
 }
 
@@ -195,27 +196,56 @@ function getBotAvatar(guild) {
   }
 }
 
+// نصوص رسالة التحذير لكل لغات البوت الـ37
+const NOTICE_TEXT = {
+  en: { title: 'DO NOT SEND MESSAGES IN THIS CHANNEL', desc: 'This channel is used to catch spam bots. Any messages sent here will result in a **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  fr: { title: "N'ENVOYEZ PAS DE MESSAGES DANS CE SALON", desc: "Ce salon sert à piéger les bots de spam. Tout message envoyé ici entraînera un **{action}**.", actions: { softban: 'softban', ban: 'bannissement', kick: 'expulsion' } },
+  es: { title: 'NO ENVÍES MENSAJES EN ESTE CANAL', desc: 'Este canal se usa para atrapar bots de spam. Cualquier mensaje enviado aquí resultará en un **{action}**.', actions: { softban: 'softban', ban: 'baneo', kick: 'expulsión' } },
+  de: { title: 'SENDE KEINE NACHRICHTEN IN DIESEN KANAL', desc: 'Dieser Kanal wird genutzt, um Spam-Bots zu fangen. Jede hier gesendete Nachricht führt zu einem **{action}**.', actions: { softban: 'Softban', ban: 'Bann', kick: 'Kick' } },
+  tr: { title: 'BU KANALA MESAJ GÖNDERMEYİN', desc: 'Bu kanal spam botlarını yakalamak için kullanılır. Buraya gönderilen her mesaj **{action}** ile sonuçlanır.', actions: { softban: 'softban', ban: 'yasaklama', kick: 'atma' } },
+  ar: { title: 'ممنوع إرسال الرسائل في هذه القناة', desc: 'هذه القناة مخصصة لمصيدة بوتات السبام. أي رسالة تُرسل هنا ستؤدي إلى **{action}**.', actions: { softban: 'حظرك وطردك تلقائياً (Softban)', ban: 'حظرك من السيرفر تلقائياً', kick: 'طردك من السيرفر تلقائياً' } },
+  pt: { title: 'NÃO ENVIE MENSAGENS NESTE CANAL', desc: 'Este canal é usado para capturar bots de spam. Qualquer mensagem enviada aqui resultará em um **{action}**.', actions: { softban: 'softban', ban: 'banimento', kick: 'expulsão' } },
+  'pt-br': { title: 'NÃO ENVIE MENSAGENS NESTE CANAL', desc: 'Este canal é usado para capturar bots de spam. Qualquer mensagem enviada aqui resultará em um **{action}**.', actions: { softban: 'softban', ban: 'banimento', kick: 'expulsão' } },
+  it: { title: 'NON INVIARE MESSAGGI IN QUESTO CANALE', desc: 'Questo canale serve a intercettare i bot di spam. Qualsiasi messaggio inviato qui comporterà un **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'espulsione' } },
+  nl: { title: 'STUUR GEEN BERICHTEN IN DIT KANAAL', desc: 'Dit kanaal wordt gebruikt om spambots te vangen. Elk bericht dat hier wordt verzonden resulteert in een **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  bg: { title: 'НЕ ИЗПРАЩАЙТЕ СЪОБЩЕНИЯ В ТОЗИ КАНАЛ', desc: 'Този канал се използва за улавяне на спам ботове. Всяко съобщение, изпратено тук, ще доведе до **{action}**.', actions: { softban: 'софтбан', ban: 'бан', kick: 'кик' } },
+  cs: { title: 'NEPOSÍLEJTE ZPRÁVY DO TOHOTO KANÁLU', desc: 'Tento kanál slouží k chytání spamových botů. Jakákoli zpráva odeslaná sem povede k **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  da: { title: 'SEND IKKE BESKEDER I DENNE KANAL', desc: 'Denne kanal bruges til at fange spam-bots. Enhver besked sendt her vil resultere i en **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  el: { title: 'ΜΗΝ ΣΤΕΛΝΕΤΕ ΜΗΝΥΜΑΤΑ ΣΕ ΑΥΤΟ ΤΟ ΚΑΝΑΛΙ', desc: 'Αυτό το κανάλι χρησιμοποιείται για να πιάνονται bots spam. Οποιοδήποτε μήνυμα σταλεί εδώ θα οδηγήσει σε **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  fi: { title: 'ÄLÄ LÄHETÄ VIESTEJÄ TÄHÄN KANAVAAN', desc: 'Tätä kanavaa käytetään roskapostibottien pyydystämiseen. Jokainen tänne lähetetty viesti johtaa **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'potku' } },
+  hi: { title: 'इस चैनल में संदेश न भेजें', desc: 'यह चैनल स्पैम बॉट्स को पकड़ने के लिए है। यहाँ भेजा गया कोई भी संदेश **{action}** का कारण बनेगा।', actions: { softban: 'सॉफ्टबैन', ban: 'बैन', kick: 'किक' } },
+  hr: { title: 'NE ŠALJITE PORUKE U OVAJ KANAL', desc: 'Ovaj kanal služi za hvatanje spam botova. Svaka poruka poslana ovdje rezultirat će **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  hu: { title: 'NE KÜLDJ ÜZENETEKET EBBE A CSATORNÁBA', desc: 'Ez a csatorna a spam botok elkapására szolgál. Az ide küldött üzenetek **{action}** eredményeznek.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  ja: { title: 'このチャンネルにメッセージを送信しないでください', desc: 'このチャンネルはスパムボットを捕まえるためのものです。ここにメッセージを送信すると **{action}** されます。', actions: { softban: 'ソフトバン', ban: 'BAN', kick: 'キック' } },
+  ko: { title: '이 채널에 메시지를 보내지 마세요', desc: '이 채널은 스팸 봇을 잡기 위한 곳입니다. 여기에 메시지를 보내면 **{action}** 처리됩니다.', actions: { softban: '소프트밴', ban: '차단', kick: '추방' } },
+  lt: { title: 'NESIŲSKITE ŽINUČIŲ Į ŠĮ KANALĄ', desc: 'Šis kanalas skirtas spamo botams gaudyti. Bet kokia čia išsiųsta žinutė sukels **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  no: { title: 'IKKE SEND MELDINGER I DENNE KANALEN', desc: 'Denne kanalen brukes til å fange spam-boter. Enhver melding sendt her vil føre til **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  pl: { title: 'NIE WYSYŁAJ WIADOMOŚCI NA TYM KANALE', desc: 'Ten kanał służy do łapania botów spamujących. Każda wiadomość wysłana tutaj spowoduje **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  ro: { title: 'NU TRIMITE MESAJE ÎN ACEST CANAL', desc: 'Acest canal este folosit pentru a prinde boții de spam. Orice mesaj trimis aici va duce la **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  ru: { title: 'НЕ ОТПРАВЛЯЙТЕ СООБЩЕНИЯ В ЭТОТ КАНАЛ', desc: 'Этот канал используется для ловли спам-ботов. Любое сообщение, отправленное сюда, приведёт к **{action}**.', actions: { softban: 'софтбан', ban: 'бан', kick: 'кик' } },
+  sv: { title: 'SKICKA INTE MEDDELANDEN I DENNA KANAL', desc: 'Denna kanal används för att fånga spam-botar. Alla meddelanden som skickas här leder till **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  th: { title: 'อย่าส่งข้อความในช่องนี้', desc: 'ช่องนี้ใช้สำหรับดักจับบอทสแปม ข้อความใดก็ตามที่ส่งที่นี่จะส่งผลให้ **{action}**', actions: { softban: 'softban', ban: 'แบน', kick: 'เตะ' } },
+  uk: { title: 'НЕ НАДСИЛАЙТЕ ПОВІДОМЛЕННЯ В ЦЕЙ КАНАЛ', desc: 'Цей канал використовується для ловлення спам-ботів. Будь-яке повідомлення, надіслане сюди, призведе до **{action}**.', actions: { softban: 'софтбан', ban: 'бан', kick: 'кік' } },
+  vi: { title: 'KHÔNG GỬI TIN NHẮN TRONG KÊNH NÀY', desc: 'Kênh này được dùng để bắt bot spam. Mọi tin nhắn gửi tại đây sẽ dẫn đến **{action}**.', actions: { softban: 'softban', ban: 'cấm', kick: 'đá' } },
+  'zh-cn': { title: '请勿在此频道发送消息', desc: '此频道用于捕捉垃圾信息机器人。在此发送的任何消息都将导致 **{action}**。', actions: { softban: '软封禁', ban: '封禁', kick: '踢出' } },
+  'zh-tw': { title: '請勿在此頻道發送訊息', desc: '此頻道用於捕捉垃圾訊息機器人。在此發送的任何訊息都將導致 **{action}**。', actions: { softban: '軟封禁', ban: '封禁', kick: '踢出' } },
+  fa: { title: 'در این کانال پیام ارسال نکنید', desc: 'این کانال برای گرفتن ربات‌های اسپم استفاده می‌شود. هر پیامی که اینجا ارسال شود منجر به **{action}** می‌شود.', actions: { softban: 'سافت‌بن', ban: 'بن', kick: 'اخراج' } },
+  he: { title: 'אל תשלחו הודעות בערוץ הזה', desc: 'הערוץ הזה משמש לתפיסת בוטי ספאם. כל הודעה שנשלחת כאן תוביל ל-**{action}**.', actions: { softban: 'softban', ban: 'חסימה', kick: 'הרחקה' } },
+  ku: { title: 'نامە لەم کەناڵەدا مەنێرن', desc: 'ئەم کەناڵە بۆ گرتنی بۆتەکانی سپام بەکاردێت. هەر نامەیەک لێرە بنێردرێت دەبێتە هۆی **{action}**.', actions: { softban: 'softban', ban: 'قەدەغەکردن', kick: 'دەرکردن' } },
+  sr: { title: 'НЕ ШАЉИТЕ ПОРУКЕ У ОВАЈ КАНАЛ', desc: 'Овај канал служи за хватање спам ботова. Свака порука послата овде довешће до **{action}**.', actions: { softban: 'софтбан', ban: 'бан', kick: 'кик' } },
+  sk: { title: 'NEPOSIELAJTE SPRÁVY DO TOHTO KANÁLA', desc: 'Tento kanál slúži na chytanie spamových botov. Akákoľvek správa odoslaná sem povedie k **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+  fil: { title: 'HUWAG MAGPADALA NG MGA MENSAHE SA CHANNEL NA ITO', desc: 'Ang channel na ito ay ginagamit upang mahuli ang mga spam bot. Anumang mensahe na ipapadala dito ay magreresulta sa **{action}**.', actions: { softban: 'softban', ban: 'ban', kick: 'kick' } },
+};
+
 function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null, emojiUrl = NOTICE_EMOJI_URL, emojiMarkup = '⚠️') {
-  let embed;
-  if (lang === 'ar') {
-    const arAction = action === 'kick'
-      ? 'طردك من السيرفر تلقائياً'
-      : action === 'ban'
-        ? 'حظرك من السيرفر تلقائياً'
-        : 'حظرك وطردك تلقائياً (Softban)';
-    embed = new EmbedBuilder()
-      .setColor('#f59e0b')
-      .setTitle(`${emojiMarkup} ممنوع إرسال الرسائل في هذه القناة`)
-      .setDescription(`هذه القناة مخصصة لمصيدة بوتات السبام. أي رسالة تُرسل هنا ستؤدي إلى **${arAction}**.`)
-      .setFooter({ text: 'Nebula Spam Trap' });
-  } else {
-    const enAction = action === 'kick' ? 'kick' : action === 'ban' ? 'ban' : 'softban';
-    embed = new EmbedBuilder()
-      .setColor('#f59e0b')
-      .setTitle(`${emojiMarkup} DO NOT SEND MESSAGES IN THIS CHANNEL`)
-      .setDescription(`This channel is used to catch spam bots. Any messages sent here will result in a **${enAction}**.`)
-      .setFooter({ text: 'Nebula Spam Trap' });
-  }
+  const code = normalizeNoticeLang(lang);
+  const tr = NOTICE_TEXT[code] || NOTICE_TEXT.en;
+  const act = tr.actions[action] || tr.actions.softban;
+  const embed = new EmbedBuilder()
+    .setColor('#f59e0b')
+    .setTitle(`${emojiMarkup} ${tr.title}`)
+    .setDescription(tr.desc.replace('{action}', act))
+    .setFooter({ text: 'Nebula Spam Trap' });
   if (avatarUrl) embed.setAuthor({ name: 'Nebula', iconURL: avatarUrl });
   if (emojiUrl) embed.setThumbnail(emojiUrl);
   return embed;
