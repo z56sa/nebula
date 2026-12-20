@@ -9062,7 +9062,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div id="honeypotModule" class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
                                 <label class="toggle" title="Enable / Disable Spam Trap"><input id="hpEnabled" type="checkbox"><span class="slider"></span></label>
-                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">ينشئ البوت روماً باسمه تلقائياً ويرسل رسالة تحذير — أي رسالة فيه تُعاقب / Auto-creates a channel named after the bot with a warning notice</p></div>
+                                <div class="text-right"><h4 class="font-black text-white text-sm">مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">ينشئ البوت روماً باسمه تلقائياً ويرسل رسالة تحذير — أي رسالة فيه تُعاقب / Auto-creates a channel named after the bot with a warning notice</p></div>
                             </div>
                             <div class="bg-blue-950/30 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-100 leading-6">⚠️ لا تكتب في روم المصيدة أبداً، وتأكد أن رتبة البوت أعلى من أعضاء السيرفر.<br><span class="text-blue-300">Do not type in the trap channel. Keep the bot role above member roles.</span></div>
                             <div class="bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-3 text-xs text-gray-300 flex items-center justify-between gap-2">

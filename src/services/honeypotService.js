@@ -143,7 +143,7 @@ async function handleMessage(message, client) {
 
     const embed = new EmbedBuilder()
       .setColor(isKick ? '#3b82f6' : '#8b5cf6')
-      .setTitle('🍯 مصيدة السبام / Spam Trap — تم اعتراض رسالة')
+      .setTitle('مصيدة السبام / Spam Trap — تم اعتراض رسالة')
       .setDescription('تم تنفيذ الإجراء التالي بنجاح.\nThe configured action was executed successfully.')
       .addFields(
         ...baseFields(message, config),
