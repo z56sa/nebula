@@ -122,6 +122,7 @@ db.exec(`
     log_channel_id TEXT,
     action TEXT DEFAULT 'softban' CHECK(action IN ('softban','ban','kick')),
     delete_days INTEGER DEFAULT 1,
+    notice_message_id TEXT,
     updated_at INTEGER DEFAULT (strftime('%s','now'))
   );
 
@@ -633,6 +634,7 @@ db.exec(`
 
 
 // Migrations - إضافة الأعمدة الجديدة بشكل آمن
+try { db.exec("ALTER TABLE honeypot_config ADD COLUMN notice_message_id TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN match_mode TEXT DEFAULT 'contains';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN reply_type TEXT DEFAULT 'text';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN case_sensitive INTEGER DEFAULT 0;"); } catch(e) {}
@@ -3750,8 +3752,16 @@ function getHoneypotConfig(guildId) {
   try {
     const row = db.prepare('SELECT * FROM honeypot_config WHERE guild_id = ?').get(String(guildId));
     if (row) return row;
-    return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1 };
-  } catch (e) { return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1 }; }
+    return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1, notice_message_id: null };
+  } catch (e) { return { guild_id: String(guildId), enabled: 0, channel_id: null, log_channel_id: null, action: 'softban', delete_days: 1, notice_message_id: null }; }
+}
+
+function setHoneypotNoticeMessage(guildId, messageId) {
+  try {
+    db.prepare('UPDATE honeypot_config SET notice_message_id = ?, updated_at = strftime(\'%s\',\'now\') WHERE guild_id = ?')
+      .run(messageId ? String(messageId) : null, String(guildId));
+    return true;
+  } catch (e) { return false; }
 }
 
 function setHoneypotConfig(guildId, config) {
@@ -3779,6 +3789,7 @@ function setHoneypotConfig(guildId, config) {
 module.exports = {
   getHoneypotConfig,
   setHoneypotConfig,
+  setHoneypotNoticeMessage,
   db,
   getGuildSettings,
   setGuildSetting,

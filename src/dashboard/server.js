@@ -286,12 +286,33 @@ module.exports = function (app, client) {
             return res.status(400).json({ success: false, error: 'إجراء غير صالح / Invalid action' });
         }
 
+        const prevConfig = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
         const saved = database.setHoneypotConfig
             ? database.setHoneypotConfig(guildId, { enabled, channel_id: channelId || null, log_channel_id: logChannelId || null, action, delete_days: deleteDays })
             : null;
         if (!saved) return res.status(500).json({ success: false, error: 'Failed to save Spam Trap config' });
-        try { require('../services/honeypotService').invalidate(guildId); } catch (e) {}
-        return res.json({ success: true, config: {
+        const honeypotService = require('../services/honeypotService');
+        honeypotService.invalidate(guildId);
+
+        let noticeId = null;
+        try {
+            const enabledNow = Number(saved.enabled) === 1;
+            const prevNoticeId = prevConfig?.notice_message_id || null;
+            const prevChannelId = prevConfig?.channel_id || null;
+            if (prevNoticeId && (!enabledNow || String(prevChannelId) !== String(saved.channel_id))) {
+                await honeypotService.removeTrapNotice(guild, { channel_id: prevChannelId, notice_message_id: prevNoticeId });
+                if (database.setHoneypotNoticeMessage) database.setHoneypotNoticeMessage(guildId, null);
+            }
+            if (enabledNow) {
+                const keepNoticeId = (prevNoticeId && String(prevChannelId) === String(saved.channel_id)) ? prevNoticeId : null;
+                noticeId = await honeypotService.syncTrapNotice(guild, { ...saved, notice_message_id: keepNoticeId });
+                if (noticeId && database.setHoneypotNoticeMessage) database.setHoneypotNoticeMessage(guildId, noticeId);
+            }
+        } catch (e) {
+            console.error('[Honeypot] notice sync failed:', e?.message);
+        }
+
+        return res.json({ success: true, noticePosted: !!noticeId, config: {
             enabled: !!Number(saved.enabled),
             channel_id: saved.channel_id || null,
             log_channel_id: saved.log_channel_id || null,
@@ -9016,7 +9037,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم المصيدة / Trap Channel</label>${renderChannelSelect('hpChannel', '')}</div>
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم السجل / Log Channel</label>${renderChannelSelect('hpLogChannel', '')}</div>
                             </div>
-                            <p class="text-[11px] text-gray-500 leading-5">اختر رومين مختلفين: روم المصيدة للفخ، وروم السجل لتقارير الحماية. / Pick two different channels: trap channel and log channel.</p>
+                            <p class="text-[11px] text-gray-500 leading-5">اختر رومين مختلفين: روم المصيدة للفخ، وروم السجل لتقارير الحماية. عند التفعيل سيرسل البوت رسالة تحذيرية داخل روم المصيدة ويثبّتها تلقائياً. / Pick two different channels. When enabled, the bot posts and pins a warning message in the trap channel.</p>
                             <div><label class="block text-xs font-bold text-gray-300 mb-2">الإجراء / Action</label><div id="hpActions" class="grid grid-cols-3 gap-2"><button type="button" data-action="softban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200">Softban — موصى به</button><button type="button" data-action="ban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Ban / حظر</button><button type="button" data-action="kick" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Kick / طرد</button></div></div>
                             <div class="flex items-center justify-between gap-3"><div class="text-xs text-amber-300" id="hpUnsaved">No unsaved changes</div><button type="button" id="hpSave" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-blue-500 text-white text-xs font-black shadow-lg">حفظ الإعدادات / Save</button></div>
                         </div>
@@ -17786,7 +17807,10 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.success) throw new Error(data.error || 'فشل الحفظ / Failed to save Spam Trap');
                         hpDirty = false;
-                        if (unsavedEl) { unsavedEl.textContent = 'تم الحفظ / Saved'; unsavedEl.className = 'text-xs text-emerald-400'; }
+                        const noticeMsg = data.noticePosted
+                            ? 'تم الحفظ وإرسال رسالة التحذير / Saved & warning posted'
+                            : 'تم الحفظ / Saved';
+                        if (unsavedEl) { unsavedEl.textContent = noticeMsg; unsavedEl.className = 'text-xs text-emerald-400'; }
                         if (typeof showSaveStatus === 'function') showSaveStatus();
                         setTimeout(() => { if (unsavedEl && !hpDirty) unsavedEl.textContent = 'No unsaved changes'; }, 2500);
                     } catch (e) {

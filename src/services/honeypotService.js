@@ -163,4 +163,76 @@ async function handleMessage(message, client) {
   return true;
 }
 
-module.exports = { getConfig, invalidate, normalizeConfig, handleMessage };
+function buildTrapNoticeEmbed(action) {
+  const actionLine = action === 'kick'
+    ? 'سيتم طردك من السيرفر تلقائياً / You will be kicked automatically.'
+    : action === 'ban'
+      ? 'سيتم حظرك من السيرفر تلقائياً / You will be banned automatically.'
+      : 'سيتم حظرك وطردك تلقائياً (Softban) / You will be softbanned automatically.';
+  return new EmbedBuilder()
+    .setColor('#f59e0b')
+    .setTitle('⚠️ ممنوع الكتابة في هذه القناة / Do not type in this channel')
+    .setDescription(
+      'هذه القناة مخصصة لمصيدة بوتات السبام والحسابات المخترقة فقط.\n' +
+      'أي رسالة تُرسلها هنا ستؤدي تلقائياً إلى تطبيق الإجراء أدناه.\n\n' +
+      'This channel is a spam trap for bots and compromised accounts only.\n' +
+      'Any message you send here will automatically trigger the action below.'
+    )
+    .addFields({ name: 'الإجراء / Action', value: actionLine, inline: false })
+    .setFooter({ text: 'Nebula Spam Trap' });
+}
+
+async function resolveTextChannel(guild, channelId) {
+  if (!guild || !channelId) return null;
+  let channel = guild.channels.cache.get(String(channelId));
+  if (!channel) channel = await guild.channels.fetch(String(channelId)).catch(() => null);
+  return channel?.isTextBased?.() ? channel : null;
+}
+
+/**
+ * ينشئ أو يحدّث رسالة التحذير داخل روم المصيدة ويثبّتها.
+ * @returns {Promise<string|null>} معرف رسالة التحذير
+ */
+async function syncTrapNotice(guild, rawConfig) {
+  const config = normalizeConfig(rawConfig);
+  if (!config || !config.enabled || !config.channel_id) return null;
+  const channel = await resolveTextChannel(guild, config.channel_id);
+  if (!channel) return null;
+
+  const embed = buildTrapNoticeEmbed(config.action);
+  const existingId = rawConfig?.notice_message_id ? String(rawConfig.notice_message_id) : null;
+  if (existingId) {
+    const existing = await channel.messages?.fetch?.(existingId).catch(() => null);
+    if (existing) {
+      await existing.edit({ embeds: [embed] }).catch(() => {});
+      return existingId;
+    }
+  }
+
+  const sent = await channel.send({ embeds: [embed] }).catch(() => null);
+  if (!sent) return null;
+  await sent.pin?.().catch(() => {});
+  return sent.id;
+}
+
+async function removeTrapNotice(guild, rawConfig) {
+  const channelId = rawConfig?.channel_id;
+  const messageId = rawConfig?.notice_message_id;
+  if (!channelId || !messageId) return false;
+  const channel = await resolveTextChannel(guild, channelId);
+  if (!channel?.messages?.fetch) return false;
+  const msg = await channel.messages.fetch(String(messageId)).catch(() => null);
+  if (!msg) return false;
+  await msg.delete().catch(() => {});
+  return true;
+}
+
+module.exports = {
+  getConfig,
+  invalidate,
+  normalizeConfig,
+  handleMessage,
+  buildTrapNoticeEmbed,
+  syncTrapNotice,
+  removeTrapNotice,
+};
