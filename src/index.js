@@ -95,6 +95,19 @@ app.use(function bodyLimitRouter(req, res, next) {
 });
 
 const client = new Client({
+    // sharding تلقائي: Discord يحدد عدد الشاردات الموصى به عند تسجيل الدخول.
+    // يمكن تجاوزه عبر SHARDS (رقم أو JSON مثل [0,1]) عند الحاجة.
+    shards: (() => {
+        const raw = String(process.env.SHARDS || '').trim();
+        if (!raw) return 'auto';
+        if (raw === 'auto') return 'auto';
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed === 'auto' || typeof parsed === 'number' || Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+        const num = Number(raw);
+        return Number.isFinite(num) && num > 0 ? num : 'auto';
+    })(),
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMembers,

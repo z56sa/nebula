@@ -17,6 +17,7 @@ const crypto = require('crypto');
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { normalizeTimezone, DEFAULT_TIMEZONE, formatHHMM } = require('../utils/period');
 const { invalidateGuildLang } = require('../utils/lang');
+const { INVITE_PERMISSIONS } = require('../utils/inviteLink');
 
 // المناطق الزمنية المتاحة لجدولة نشر المتصدرين
 const DASH_TIMEZONES = [
@@ -468,7 +469,7 @@ module.exports = function (app, client) {
             const _ping = Number(client?.ws?.ping || 0);
             const _uptimeHours = Math.floor(Number(client?.uptime || 0) / 3600000);
             const _heroBg = _resolved[0]?.icon || 'https://cdn.discordapp.com/embed/avatars/0.png';
-            const _inviteUrl = `https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands`;
+            const _inviteUrl = `https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands`;
             const userAvatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128` : 'https://cdn.discordapp.com/embed/avatars/0.png';
             const _botReady = !!(client?.isReady?.());
             const _pingLabel = Number(_ping) > 0 ? `${_ping}ms` : '—';
@@ -5100,7 +5101,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                     <div style="font-size:32px">🛡️</div>
                     <h4 style="margin-top:12px;font-weight:600;font-size:14px">لا توجد سيرفرات متاحة</h4>
                     <p style="margin:8px auto 0;max-width:420px;font-size:12.5px;color:var(--muted);line-height:1.8">لإدارة سيرفر يجب أن تكون مالكه أو تملك صلاحية Administrator / Manage Server، ويجب أن يكون البوت مضافاً.</p>
-                    <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="mk-btn mk-btn-primary" style="margin-top:18px">➕ إضافة البوت إلى سيرفر</a>
+                    <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands" target="_blank" class="mk-btn mk-btn-primary" style="margin-top:18px">➕ إضافة البوت إلى سيرفر</a>
                 </div>
             `;
 
@@ -5573,7 +5574,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                             <div id="manageServerDropdown" class="mk-dropdown hidden" style="position:absolute;inset-inline:0;top:100%;z-index:80">
                                 ${guilds.map(g => `<a href="/dashboard/${g.id}" class="mk-dd-item"><img src="${g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="mk-avatar" style="width:28px;height:28px" alt=""><span class="nm">${escHtml(g.name)}</span><span class="trail">↗</span></a>`).join('') || `<div class="mk-dd-label">لا توجد سيرفرات متاحة</div>`}
                                 <div class="mk-dd-label">إضافة إلى سيرفر</div>
-                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="mk-dd-item muted"><span class="mk-avatar-fallback" style="width:28px;height:28px">＋</span><span class="nm">أضف البوت</span><span class="trail">↗</span></a>
+                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands" target="_blank" class="mk-dd-item muted"><span class="mk-avatar-fallback" style="width:28px;height:28px">＋</span><span class="nm">أضف البوت</span><span class="trail">↗</span></a>
                             </div>
                         </div>
 
@@ -5622,7 +5623,7 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                             <div class="nb-actions">
                                 <a href="/dashboard/account" class="nb-btn">👤 ملفي الشخصي</a>
                                 <a href="/dashboard/shop" class="nb-btn">🛒 المتجر</a>
-                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="nb-btn primary">＋ أضف البوت</a>
+                                <a href="https://discord.com/api/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands" target="_blank" class="nb-btn primary">＋ أضف البوت</a>
                             </div>
                         </div>
                         <div class="mk-content" style="max-width:none;padding:0">
@@ -6822,7 +6823,7 @@ ${_cards || '<p style="color:#64748b;text-align:center;padding:34px;">لا تو�
             <a href="https://discord.com/channels/${guildId}" target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-[11.5px] font-bold text-white/80 transition hover:text-white" style="border-color:rgba(139,92,246,.25);background:rgba(255,255,255,.04)">
                 <span><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-textchannels"/></svg></span><span>فتح ديسكورد</span>
             </a>
-            <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[11.5px] font-black text-white transition hover:brightness-110" style="background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 10px 24px -12px rgba(168,85,247,.95)">
+            <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands" target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[11.5px] font-black text-white transition hover:brightness-110" style="background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 10px 24px -12px rgba(168,85,247,.95)">
                 <span>＋</span><span>دعوة البوت</span>
             </a>
         </div>
@@ -17344,7 +17345,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     <span class="text-[11px] font-bold text-white truncate flex-1">${escHtml(g.name)}</span>
                                     ${g.id === guildId ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}
                                 </a>`).join('') || '<div class="px-3 py-2 text-[11px] text-white/40">لا توجد سيرفرات أخرى</div>'}
-                                <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=8&scope=bot%20applications.commands" target="_blank" class="flex items-center gap-2 px-3 py-2 border-t border-white/5 hover:bg-purple-500/10 transition">
+                                <a href="https://discord.com/oauth2/authorize?client_id=${client?.user?.id || config.clientId}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands" target="_blank" class="flex items-center gap-2 px-3 py-2 border-t border-white/5 hover:bg-purple-500/10 transition">
                                     <span class="text-[11px] text-purple-300 font-bold"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-plus"/></svg> إضافة البوت لسيرفر</span>
                                 </a>
                             </div>

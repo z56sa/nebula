@@ -187,7 +187,7 @@
                         </p>
 
                         <div class="hero-cta">
-                            <a id="heroAddBotBtn" class="btn btn-primary btn-lg" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&amp;permissions=8&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">
+                            <a id="heroAddBotBtn" class="btn btn-primary btn-lg" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&amp;permissions=1385025629431&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-discord"></use></svg>
                                 <span class="lang-ar">أضف NEBULA إلى سيرفرك</span>
                                 <span class="lang-en">Add NEBULA to your server</span>
@@ -586,7 +586,7 @@
                         <span class="lang-en">Join the servers that manage themselves intelligently. Setup takes minutes, we handle the rest.</span>
                     </p>
                     <div class="cta-actions">
-                        <a id="ctaAddBotBtn" class="btn btn-primary btn-lg" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&amp;permissions=8&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">
+                        <a id="ctaAddBotBtn" class="btn btn-primary btn-lg" href="https://discord.com/api/oauth2/authorize?client_id=1541281382871994419&amp;permissions=1385025629431&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-discord"></use></svg>
                             <span class="lang-ar">أضف البوت إلى سيرفرك</span>
                             <span class="lang-en">Add the bot to your server</span>
@@ -859,7 +859,7 @@
                         setBotStatus(true);
 
                         if (data && data.id) {
-                            var href = 'https://discord.com/api/oauth2/authorize?client_id=' + encodeURIComponent(data.id) + '&permissions=8&scope=bot%20applications.commands';
+                            var href = 'https://discord.com/api/oauth2/authorize?client_id=' + encodeURIComponent(data.id) + '&permissions=1385025629431&scope=bot%20applications.commands';
                             ['heroAddBotBtn', 'ctaAddBotBtn'].forEach(function (id) {
                                 var el = document.getElementById(id);
                                 if (el) el.href = href;

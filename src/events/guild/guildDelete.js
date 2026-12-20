@@ -4,6 +4,7 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AuditLogEven
 const logger = require('../../utils/logger');
 const config = require('../../config.json');
 const serverTracker = require('../../utils/serverTracker');
+const { INVITE_PERMISSIONS } = require('../../utils/inviteLink');
 
 module.exports = {
   name: 'guildDelete',
@@ -149,7 +150,7 @@ module.exports = {
           new ButtonBuilder()
             .setLabel(__tr('إعادة إضافة البوت'))
             .setStyle(ButtonStyle.Link)
-            .setURL(`https://discord.com/oauth2/authorize?client_id=${botClient.user.id}&permissions=8&scope=bot%20applications.commands`)
+            .setURL(`https://discord.com/oauth2/authorize?client_id=${botClient.user.id}&permissions=${INVITE_PERMISSIONS}&scope=bot%20applications.commands`)
             .setEmoji(E.parse('plus'))
         );
 
