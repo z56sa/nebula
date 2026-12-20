@@ -9060,12 +9060,12 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         <div id="honeypotModule" class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
                                 <label class="toggle" title="Enable / Disable Spam Trap"><input id="hpEnabled" type="checkbox"><span class="slider"></span></label>
-                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">ينشئ البوت روم #honeypot تلقائياً ويرسل رسالة تحذير — أي رسالة فيه تُعاقب / Auto-creates #honeypot with a warning notice</p></div>
+                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">ينشئ البوت روماً باسمه تلقائياً ويرسل رسالة تحذير — أي رسالة فيه تُعاقب / Auto-creates a channel named after the bot with a warning notice</p></div>
                             </div>
                             <div class="bg-blue-950/30 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-100 leading-6">⚠️ لا تكتب في روم المصيدة أبداً، وتأكد أن رتبة البوت أعلى من أعضاء السيرفر.<br><span class="text-blue-300">Do not type in the trap channel. Keep the bot role above member roles.</span></div>
                             <div class="bg-[#05050a] border border-purple-500/20 rounded-xl px-4 py-3 text-xs text-gray-300 flex items-center justify-between gap-2">
                                 <span class="text-gray-500">روم المصيدة / Trap Channel</span>
-                                <span id="hpTrapInfo" class="font-bold text-purple-200">#honeypot (يُنشأ تلقائياً / auto-created)</span>
+                                <span id="hpTrapInfo" class="font-bold text-purple-200">روم باسم البوت (يُنشأ تلقائياً / auto-created)</span>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div><label class="block text-xs font-bold text-gray-300 mb-2">روم السجل / Log Channel</label>${renderChannelSelect('hpLogChannel', '')}</div>
@@ -9076,7 +9076,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                     </select>
                                 </div>
                             </div>
-                            <p class="text-[11px] text-gray-500 leading-5">عند التفعيل سينشئ البوت روم #honeypot تلقائياً (إن لم يكن موجوداً) ويرسل رسالة التحذير باللغة المختارة ويثبّتها. اختر روم السجل لتقارير الحماية. / When enabled, the bot creates #honeypot automatically, posts and pins the warning message in the selected language, and logs actions to your chosen log channel.</p>
+                            <p class="text-[11px] text-gray-500 leading-5">عند التفعيل سينشئ البوت روماً باسمه تلقائياً (إن لم يكن موجوداً) ويرسل رسالة التحذير باللغة المختارة ويثبّتها. اختر روم السجل لتقارير الحماية. / When enabled, the bot creates a channel named after itself automatically, posts and pins the warning message in the selected language, and logs actions to your chosen log channel.</p>
                             <div><label class="block text-xs font-bold text-gray-300 mb-2">الإجراء / Action</label><div id="hpActions" class="grid grid-cols-3 gap-2"><button type="button" data-action="softban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-950/40 text-purple-200">Softban — موصى به</button><button type="button" data-action="ban" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Ban / حظر</button><button type="button" data-action="kick" class="hp-action px-3 py-2 rounded-xl text-xs font-bold border border-blue-500/20 bg-[#05050a] text-gray-300">Kick / طرد</button></div></div>
                             <div class="flex items-center justify-between gap-3"><div class="text-xs text-amber-300" id="hpUnsaved">No unsaved changes</div><button type="button" id="hpSave" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-blue-500 text-white text-xs font-black shadow-lg">حفظ الإعدادات / Save</button></div>
                         </div>
@@ -17771,7 +17771,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                 function setHpTrapInfo(name) {
                     const infoEl = document.getElementById('hpTrapInfo');
                     if (!infoEl) return;
-                    infoEl.textContent = name ? ('# ' + name) : '#honeypot (يُنشأ تلقائياً / auto-created)';
+                    infoEl.textContent = name ? ('# ' + name) : 'روم باسم البوت (يُنشأ تلقائياً / auto-created)';
                 }
 
                 async function initHoneypot() {

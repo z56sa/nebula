@@ -164,25 +164,44 @@ async function handleMessage(message, client) {
   return true;
 }
 
-function buildTrapNoticeEmbed(action, lang = 'en') {
+function trapChannelName(guild) {
+  const raw = guild?.members?.me?.user?.username || guild?.client?.user?.username || 'nebula';
+  const cleaned = String(raw).toLowerCase().replace(/[^a-z0-9\u0600-\u06FF_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
+  return cleaned || 'nebula';
+}
+
+function getBotAvatar(guild) {
+  try {
+    const user = guild?.members?.me?.user || guild?.client?.user;
+    return user?.displayAvatarURL?.({ extension: 'png', size: 256 }) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null) {
+  let embed;
   if (lang === 'ar') {
     const arAction = action === 'kick'
       ? 'طردك من السيرفر تلقائياً'
       : action === 'ban'
         ? 'حظرك من السيرفر تلقائياً'
         : 'حظرك وطردك تلقائياً (Softban)';
-    return new EmbedBuilder()
+    embed = new EmbedBuilder()
       .setColor('#f59e0b')
       .setTitle('⚠️ ممنوع إرسال الرسائل في هذه القناة')
       .setDescription(`هذه القناة مخصصة لمصيدة بوتات السبام. أي رسالة تُرسل هنا ستؤدي إلى **${arAction}**.`)
       .setFooter({ text: 'Nebula Spam Trap' });
+  } else {
+    const enAction = action === 'kick' ? 'kick' : action === 'ban' ? 'ban' : 'softban';
+    embed = new EmbedBuilder()
+      .setColor('#f59e0b')
+      .setTitle('DO NOT SEND MESSAGES IN THIS CHANNEL')
+      .setDescription(`This channel is used to catch spam bots. Any messages sent here will result in a **${enAction}**.`)
+      .setFooter({ text: 'Nebula Spam Trap' });
   }
-  const enAction = action === 'kick' ? 'kick' : action === 'ban' ? 'ban' : 'softban';
-  return new EmbedBuilder()
-    .setColor('#f59e0b')
-    .setTitle('DO NOT SEND MESSAGES IN THIS CHANNEL')
-    .setDescription(`This channel is used to catch spam bots. Any messages sent here will result in a **${enAction}**.`)
-    .setFooter({ text: 'Nebula Spam Trap' });
+  if (avatarUrl) embed.setThumbnail(avatarUrl);
+  return embed;
 }
 
 async function resolveTextChannel(guild, channelId) {
@@ -197,15 +216,16 @@ async function resolveTextChannel(guild, channelId) {
  * @returns {Promise<{channel: object, created: boolean}>}
  */
 async function ensureTrapChannel(guild, existingChannelId) {
-  // الأولوية دائماً لروم باسم honeypot — البوت هو من ينشئه ويديره
-  const byName = guild.channels.cache.find(c => c?.isTextBased?.() && String(c.name || '').toLowerCase() === 'honeypot');
+  // اسم الروم = اسم البوت نفسه (نفس اسم بوتنا) — البوت هو من ينشئه ويديره
+  const wantedName = trapChannelName(guild);
+  const byName = guild.channels.cache.find(c => c?.isTextBased?.() && String(c.name || '').toLowerCase() === wantedName);
   if (byName) return { channel: byName, created: false };
   if (existingChannelId) {
     const existing = await resolveTextChannel(guild, existingChannelId);
-    if (existing && String(existing.name || '').toLowerCase() === 'honeypot') return { channel: existing, created: false };
+    if (existing && String(existing.name || '').toLowerCase() === wantedName) return { channel: existing, created: false };
   }
   const channel = await guild.channels.create({
-    name: 'honeypot',
+    name: wantedName,
     type: ChannelType.GuildText,
     topic: 'Spam trap — do not send messages here. / روم مصيدة — لا ترسل رسائل هنا.',
     reason: 'Nebula Spam Trap channel',
@@ -223,7 +243,7 @@ async function syncTrapNotice(guild, rawConfig) {
   const channel = await resolveTextChannel(guild, config.channel_id);
   if (!channel) return null;
 
-  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang);
+  const embed = buildTrapNoticeEmbed(config.action, config.notice_lang, getBotAvatar(guild));
   const existingId = rawConfig?.notice_message_id ? String(rawConfig.notice_message_id) : null;
   if (existingId) {
     const existing = await channel.messages?.fetch?.(existingId).catch(() => null);
@@ -258,6 +278,7 @@ module.exports = {
   handleMessage,
   buildTrapNoticeEmbed,
   ensureTrapChannel,
+  trapChannelName,
   syncTrapNotice,
   removeTrapNotice,
 };
