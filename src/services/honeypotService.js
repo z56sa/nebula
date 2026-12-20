@@ -109,7 +109,7 @@ async function handleMessage(message, client) {
 
   if (missing.length) {
     await sendLog(guild, config, warningEmbed(
-      '⚠️ Honeypot — صلاحية ناقصة',
+      '⚠️ مصيدة السبام / Spam Trap — صلاحية ناقصة',
       `البوت لا يملك الصلاحيات المطلوبة: **${missing.join(' · ')}**\nThe bot is missing required permissions: **${missing.join(' · ')}**`,
       message, config
     ));
@@ -118,7 +118,7 @@ async function handleMessage(message, client) {
 
   if (me.roles?.highest && member.roles?.highest && me.roles.highest.comparePositionTo(member.roles.highest) <= 0) {
     await sendLog(guild, config, warningEmbed(
-      '⚠️ Honeypot — ترتيب الرتب',
+      '⚠️ مصيدة السبام / Spam Trap — ترتيب الرتب',
       'رتبة البوت ليست أعلى من رتبة العضو، لذلك لم يُنفَّذ الإجراء.\nThe bot role is not above the member role, so no action was taken.',
       message, config
     ));
@@ -130,18 +130,18 @@ async function handleMessage(message, client) {
 
   try {
     if (config.action === 'softban') {
-      await guild.members.ban(member.id, { deleteMessageSeconds: deleteSeconds, reason: 'Nebula Honeypot softban' });
-      await guild.members.unban(member.id, 'Nebula Honeypot softban (immediate unban)').catch(() => {});
+      await guild.members.ban(member.id, { deleteMessageSeconds: deleteSeconds, reason: 'Nebula Spam Trap softban' });
+      await guild.members.unban(member.id, 'Nebula Spam Trap softban (immediate unban)').catch(() => {});
     } else if (config.action === 'ban') {
-      await guild.members.ban(member.id, { deleteMessageSeconds: deleteSeconds, reason: 'Nebula Honeypot ban' });
+      await guild.members.ban(member.id, { deleteMessageSeconds: deleteSeconds, reason: 'Nebula Spam Trap ban' });
     } else {
       await message.delete().catch(() => {});
-      await member.kick('Nebula Honeypot kick');
+      await member.kick('Nebula Spam Trap kick');
     }
 
     const embed = new EmbedBuilder()
       .setColor(isKick ? '#3b82f6' : '#8b5cf6')
-      .setTitle('🍯 Honeypot — تم اعتراض رسالة سبام')
+      .setTitle('🍯 مصيدة السبام / Spam Trap — تم اعتراض رسالة')
       .setDescription('تم تنفيذ الإجراء التالي بنجاح.\nThe configured action was executed successfully.')
       .addFields(
         ...baseFields(message, config),
@@ -154,7 +154,7 @@ async function handleMessage(message, client) {
     await sendLog(guild, config, embed);
   } catch (e) {
     await sendLog(guild, config, warningEmbed(
-      '⚠️ Honeypot — فشل تنفيذ الإجراء',
+      '⚠️ مصيدة السبام / Spam Trap — فشل تنفيذ الإجراء',
       `تعذر تنفيذ الإجراء: ${String(e?.message || e).slice(0, 400)}\nAction failed: ${String(e?.message || e).slice(0, 400)}`,
       message, config
     ));

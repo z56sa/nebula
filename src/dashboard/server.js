@@ -206,63 +206,6 @@ module.exports = function (app, client) {
 
     const requireGuildPermission = createGuildAuthMiddleware(client);
 
-    app.get('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, (req, res) => {
-        const { guildId } = req.params;
-        try {
-            const config = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
-            return res.json({ success: true, config: {
-                enabled: !!(config && Number(config.enabled) === 1),
-                channel_id: config?.channel_id || null,
-                log_channel_id: config?.log_channel_id || null,
-                action: config?.action || 'softban',
-                delete_days: config?.delete_days ?? 1,
-            } });
-        } catch (e) {
-            return res.status(500).json({ success: false, error: 'Failed to read Honeypot config' });
-        }
-    });
-
-    app.put('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
-        const { guildId } = req.params;
-        const guild = client.guilds.cache.get(guildId);
-        if (!guild) return res.status(404).json({ success: false, error: 'Guild not found' });
-
-        const enabled = !!req.body?.enabled;
-        const channelId = String(req.body?.channel_id || '').trim();
-        const logChannelId = String(req.body?.log_channel_id || '').trim();
-        const action = String(req.body?.action || 'softban').trim();
-        const rawDeleteDays = Number(req.body?.delete_days);
-        const deleteDays = Number.isFinite(rawDeleteDays) ? Math.min(7, Math.max(0, rawDeleteDays)) : 1;
-
-        if (enabled || channelId || logChannelId) {
-            if (!/^\d{15,22}$/.test(channelId) || !/^\d{15,22}$/.test(logChannelId)) {
-                return res.status(400).json({ success: false, error: 'Trap and log channels are required' });
-            }
-            if (channelId === logChannelId) {
-                return res.status(400).json({ success: false, error: 'Trap and log channels must be different' });
-            }
-            if (!guild.channels.cache.has(channelId) || !guild.channels.cache.has(logChannelId)) {
-                return res.status(400).json({ success: false, error: 'Selected channels must exist in this guild' });
-            }
-        }
-        if (!['softban', 'ban', 'kick'].includes(action)) {
-            return res.status(400).json({ success: false, error: 'Invalid action' });
-        }
-
-        const saved = database.setHoneypotConfig
-            ? database.setHoneypotConfig(guildId, { enabled, channel_id: channelId || null, log_channel_id: logChannelId || null, action, delete_days: deleteDays })
-            : null;
-        if (!saved) return res.status(500).json({ success: false, error: 'Failed to save Honeypot config' });
-        try { require('../services/honeypotService').invalidate(guildId); } catch (e) {}
-        return res.json({ success: true, config: {
-            enabled: !!Number(saved.enabled),
-            channel_id: saved.channel_id || null,
-            log_channel_id: saved.log_channel_id || null,
-            action: saved.action,
-            delete_days: saved.delete_days,
-        } });
-    });
-
     // 🔒 (سد R9-2) توكن خروج مشتق من سر الجلسة (HMAC لمعرف المستخدم) — روابط خارجية ما تقدر تولّده.
     // ثابت لكل مستخدم حتى بعد تسجيل دخول جديد → ما يتعارض مع كاش صفحات الداشبورد (الرابط القديم يبقى سليم)
     const logoutTokenFor = (userId) => {
@@ -299,6 +242,63 @@ module.exports = function (app, client) {
             sameSite: 'lax'
         }
     }));
+
+    app.get('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, (req, res) => {
+        const { guildId } = req.params;
+        try {
+            const config = database.getHoneypotConfig ? database.getHoneypotConfig(guildId) : null;
+            return res.json({ success: true, config: {
+                enabled: !!(config && Number(config.enabled) === 1),
+                channel_id: config?.channel_id || null,
+                log_channel_id: config?.log_channel_id || null,
+                action: config?.action || 'softban',
+                delete_days: config?.delete_days ?? 1,
+            } });
+        } catch (e) {
+            return res.status(500).json({ success: false, error: 'Failed to read Spam Trap config' });
+        }
+    });
+
+    app.put('/api/guilds/:guildId/honeypot', requireAuth, requireGuildPermission, express.json(), sensitiveActionLimiter, async (req, res) => {
+        const { guildId } = req.params;
+        const guild = client.guilds.cache.get(guildId);
+        if (!guild) return res.status(404).json({ success: false, error: 'Guild not found' });
+
+        const enabled = !!req.body?.enabled;
+        const channelId = String(req.body?.channel_id || '').trim();
+        const logChannelId = String(req.body?.log_channel_id || '').trim();
+        const action = String(req.body?.action || 'softban').trim();
+        const rawDeleteDays = Number(req.body?.delete_days);
+        const deleteDays = Number.isFinite(rawDeleteDays) ? Math.min(7, Math.max(0, rawDeleteDays)) : 1;
+
+        if (enabled || channelId || logChannelId) {
+            if (!/^\d{15,22}$/.test(channelId) || !/^\d{15,22}$/.test(logChannelId)) {
+                return res.status(400).json({ success: false, error: 'Trap and log channels are required' });
+            }
+            if (channelId === logChannelId) {
+                return res.status(400).json({ success: false, error: 'Trap and log channels must be different' });
+            }
+            if (!guild.channels.cache.has(channelId) || !guild.channels.cache.has(logChannelId)) {
+                return res.status(400).json({ success: false, error: 'Selected channels must exist in this guild' });
+            }
+        }
+        if (!['softban', 'ban', 'kick'].includes(action)) {
+            return res.status(400).json({ success: false, error: 'Invalid action' });
+        }
+
+        const saved = database.setHoneypotConfig
+            ? database.setHoneypotConfig(guildId, { enabled, channel_id: channelId || null, log_channel_id: logChannelId || null, action, delete_days: deleteDays })
+            : null;
+        if (!saved) return res.status(500).json({ success: false, error: 'Failed to save Spam Trap config' });
+        try { require('../services/honeypotService').invalidate(guildId); } catch (e) {}
+        return res.json({ success: true, config: {
+            enabled: !!Number(saved.enabled),
+            channel_id: saved.channel_id || null,
+            log_channel_id: saved.log_channel_id || null,
+            action: saved.action,
+            delete_days: saved.delete_days,
+        } });
+    });
 
     // 🔒 حماية صور المحتوى المدفوع: الخلفيات والشارات والرفوعات تتطلب جلسة دخول وتمنع الربط الخارجي
     const _protectedImgRoots = ['/backgrounds/', '/badges/', '/uploads/'];
@@ -9005,11 +9005,11 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
 
-                        <!-- Honeypot Anti-Spam Trap -->
+                        <!-- Spam Trap (Honeypot) Anti-Spam -->
                         <div id="honeypotModule" class="bg-[#0c0b14] border border-purple-500/35 p-6 rounded-2xl space-y-4 shadow-xl">
                             <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
-                                <label class="toggle" title="Enable / Disable Honeypot"><input id="hpEnabled" type="checkbox"><span class="slider"></span></label>
-                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام Honeypot</h4><p class="text-gray-400 text-xs mt-0.5">إجراء تلقائي عند إرسال رسالة في روم المصيدة / Automatic anti-spam trap</p></div>
+                                <label class="toggle" title="Enable / Disable Spam Trap"><input id="hpEnabled" type="checkbox"><span class="slider"></span></label>
+                                <div class="text-right"><h4 class="font-black text-white text-sm">🍯 مصيدة السبام / Spam Trap</h4><p class="text-gray-400 text-xs mt-0.5">إجراء تلقائي عند إرسال رسالة في روم المصيدة / Automatic anti-spam trap</p></div>
                             </div>
                             <div class="bg-blue-950/30 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-100 leading-6">⚠️ لا تكتب في روم المصيدة أبداً، وابدأ بتفعيلها بعد التأكد أن رتبة البوت أعلى من أعضاء السيرفر.<br><span class="text-blue-300">Do not type in the trap channel. Keep the bot role above member roles.</span></div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -17767,7 +17767,7 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             })
                         });
                         const data = await res.json().catch(() => ({}));
-                        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save Honeypot');
+                        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save Spam Trap');
                         hpDirty = false;
                         if (unsavedEl) { unsavedEl.textContent = 'تم الحفظ / Saved'; unsavedEl.className = 'text-xs text-emerald-400'; }
                         if (typeof showSaveStatus === 'function') showSaveStatus();
