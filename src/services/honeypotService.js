@@ -247,7 +247,7 @@ function buildTrapNoticeEmbed(action, lang = 'en', avatarUrl = null, emojiUrl = 
     .setDescription(tr.desc.replace('{action}', act))
     .setFooter({ text: 'Nebula Spam Trap' });
   if (avatarUrl) embed.setAuthor({ name: 'Nebula', iconURL: avatarUrl });
-  if (emojiUrl) embed.setThumbnail(emojiUrl);
+  if (emojiUrl) embed.setImage(emojiUrl);
   return embed;
 }
 
