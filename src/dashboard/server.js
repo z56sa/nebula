@@ -19,6 +19,8 @@ const { normalizeTimezone, DEFAULT_TIMEZONE, formatHHMM } = require('../utils/pe
 const { invalidateGuildLang } = require('../utils/lang');
 const { INVITE_PERMISSIONS } = require('../utils/inviteLink');
 const { getDashboardBaseUrl } = require('../utils/publicUrls');
+const analyticsService = require('../services/analyticsService');
+const topggVotes = require('../services/topggVotes');
 
 // المناطق الزمنية المتاحة لجدولة نشر المتصدرين
 const DASH_TIMEZONES = [
@@ -214,6 +216,36 @@ module.exports = function (app, client) {
     // prevent caching of authenticated API responses.
     app.use(originGuard);
     app.use(noStoreApi);
+
+    // Top.gg vote webhook (exempt from originGuard via /api/webhooks/ prefix).
+    // Protected by TOPGG_WEBHOOK_SECRET (timing-safe compare); disabled when unset.
+    app.post('/api/webhooks/topgg', express.json({ limit: '64kb' }), async (req, res) => {
+        try {
+            const provided = String(
+                req.headers.authorization ||
+                req.headers['x-topgg-signature'] ||
+                req.headers['x-webhook-secret'] ||
+                ''
+            ).replace(/^Bearer\s+/i, '').trim();
+            const check = topggVotes.verifySecret(provided);
+            if (!check.configured) {
+                return res.status(503).json({ success: false, error: 'Top.gg webhook not configured' });
+            }
+            if (!check.ok) {
+                try {
+                    require('../services/securityAlerts').alert('topgg_webhook_unauthorized', {
+                        ip: String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim()
+                    }, { severity: 'warn', cooldownKey: 'topgg_webhook_unauthorized' }).catch(() => {});
+                } catch {}
+                return res.status(401).json({ success: false, error: 'Unauthorized' });
+            }
+            const result = await topggVotes.processVote(req.body, { client });
+            return res.json({ success: true, ...result });
+        } catch (e) {
+            console.error('[TopGG Webhook] Error:', e && e.message);
+            return res.status(500).json({ success: false, error: 'Internal error' });
+        }
+    });
 
     // 🔒 (سد R9-2) توكن خروج مشتق من سر الجلسة (HMAC لمعرف المستخدم) — روابط خارجية ما تقدر تولّده.
     // ثابت لكل مستخدم حتى بعد تسجيل دخول جديد → ما يتعارض مع كاش صفحات الداشبورد (الرابط القديم يبقى سليم)
@@ -2643,6 +2675,13 @@ if (location.hash === '#privacy') _spaInitPrivacy();
                 guildsCount,
                 ping: Math.max(0, ping),
                 usersCount: totalMembers,
+                uptime: Math.round(process.uptime()),
+                startedAt: global._nebulaBootTime || null,
+                shards: {
+                    count: (client?.shard && client.shard.count) || 1,
+                    ids: client?.shard && client.shard.ids ? Array.from(client.shard.ids) : [0]
+                },
+                commit: _gitCommitCache || (process.env.RENDER_GIT_COMMIT || '').toString().slice(0, 7) || 'unknown',
                 guilds: guildsList
             });
         } catch (err) {
@@ -8804,44 +8843,133 @@ const leaderboard = database.getInvitesLeaderboard ? database.getInvitesLeaderbo
                     </script>
                 `;
             } else if (section === 'broadcast' || section === 'announcements') {
-formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
-                        <div class="bg-[#0b1322] border border-blue-500/20 p-8 rounded-3xl text-center space-y-4 shadow-xl">
-                            <div class="w-16 h-16 rounded-2xl bg-rose-600/20 text-white border border-rose-500/30 flex items-center justify-center text-3xl mx-auto shadow-lg"><svg width="22" height="22" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg></div>
-                            <h3 class="font-black text-white text-lg">تم إيقاف وحذف نظام الإعلانات والبرودكاست</h3>
-                            <p class="text-white text-xs max-w-md mx-auto leading-relaxed">تم إزالة هذا القسم بالكامل من البوت بناءً على طلبكم. يمكنك استخدام رسائل الأمبد أو باقي الميزات لإدارة سيرفرك.</p>
-                            <div class="pt-2">
-                                <a href="/dashboard/${guildId}/embed" class="px-5 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition inline-block"><svg width="16" height="16" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-4px;flex-shrink:0"><use href="/icons/nova.svg#n-embed"/></svg> الانتقال إلى رسائل الأمبد</a>
+                const _annChannelOptions = (guildTextChannels || []).map(c => `<option value="${escHtml(c.id)}">#${escHtml(c.name)}</option>`).join('');
+                formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl">
+                        <div class="bg-gradient-to-r from-[#0a1430] via-[#0b1322] to-[#0a1430] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between shadow-2xl">
+                            <div class="flex items-center gap-2">
+                                <a href="/dashboard/${guildId}/embed" class="px-4 py-2 bg-gradient-to-l from-purple-600 to-blue-500 text-white rounded-xl text-xs font-bold transition shadow">رسائل الأمبد</a>
                             </div>
+                            <div class="text-right">
+                                <h4 class="font-black text-white text-xl flex items-center gap-2 justify-end"><span>الإعلانات المجدولة</span><span><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg></span></h4>
+                                <p class="text-white text-xs mt-0.5">جدولة إرسال الرسائل والإيمبدات تلقائياً في قنوات السيرفر (مرة واحدة أو متكررة)</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-4 shadow-xl">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="text-right">
+                                    <label for="annChannel" class="block text-[11px] font-bold text-white/60 mb-1">القناة</label>
+                                    <select id="annChannel" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none cursor-pointer">
+                                        <option value="">اختر القناة...</option>
+                                        ${_annChannelOptions}
+                                    </select>
+                                </div>
+                                <div class="text-right">
+                                    <label for="annWhen" class="block text-[11px] font-bold text-white/60 mb-1">وقت الإرسال</label>
+                                    <input type="datetime-local" id="annWhen" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                                </div>
+                                <div class="text-right">
+                                    <label for="annRepeat" class="block text-[11px] font-bold text-white/60 mb-1">التكرار</label>
+                                    <select id="annRepeat" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none cursor-pointer">
+                                        <option value="none">مرة واحدة</option>
+                                        <option value="daily">يومياً</option>
+                                        <option value="weekly">أسبوعياً</option>
+                                        <option value="monthly">شهرياً</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <label for="annContent" class="block text-[11px] font-bold text-white/60 mb-1">نص الرسالة (اختياري)</label>
+                                <textarea id="annContent" rows="3" maxlength="2000" placeholder="اكتب نص الإعلان..." class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-4 py-3 text-xs text-white outline-none resize-y"></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="text-right">
+                                    <label for="annTitle" class="block text-[11px] font-bold text-white/60 mb-1">عنوان الإيمبد (اختياري)</label>
+                                    <input type="text" id="annTitle" maxlength="256" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                                </div>
+                                <div class="text-right md:col-span-2">
+                                    <label for="annDesc" class="block text-[11px] font-bold text-white/60 mb-1">وصف الإيمبد (اختياري)</label>
+                                    <input type="text" id="annDesc" maxlength="4000" class="w-full bg-[#070d1d] border border-blue-500/20 focus:border-blue-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <button type="button" onclick="createAnnouncement()" class="px-5 py-2.5 bg-gradient-to-l from-purple-600 to-blue-500 hover:opacity-90 text-white rounded-xl text-xs font-black transition cursor-pointer">جدولة الإعلان</button>
+                                <div class="flex items-center gap-2">
+                                    <label for="annColor" class="text-[11px] font-bold text-white/60">لون الإيمبد</label>
+                                    <input type="color" id="annColor" value="#5865F2" class="w-10 h-8 bg-transparent border border-blue-500/20 rounded-lg cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl space-y-3">
+                            <h4 class="text-sm font-black text-white text-right">قائمة الإعلانات المجدولة</h4>
+                            <div id="annList" class="space-y-2"><p class="text-xs text-white/40 text-center py-4">جارٍ التحميل...</p></div>
                         </div>
                     </div>
 
-<script>
-(function() {
-    var guildId = '${guildId}';
-    function fetchStats() {
-        fetch('/api/guild/' + guildId + '/online-count')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (!data.success) return;
-                var elOnline = document.getElementById('onlineMembersCount');
-                if (elOnline) elOnline.textContent = (data.online || 0).toLocaleString();
-                var elBots = document.getElementById('botsCount');
-                if (elBots) elBots.textContent = (data.bots || 0).toLocaleString();
-                var elGw = document.getElementById('giveawaysCount');
-                if (elGw) elGw.textContent = (data.giveaways || 0).toLocaleString();
-            })
-            .catch(function() {
-                var elOnline = document.getElementById('onlineMembersCount');
-                if (elOnline && elOnline.textContent === '\u2026') elOnline.textContent = '0';
-                var elBots = document.getElementById('botsCount');
-                if (elBots && elBots.textContent === '\u2026') elBots.textContent = '0';
-            });
-    }
-    fetchStats();
-    setInterval(fetchStats, 30000);
-})();
-</script>
-`;
+                    <script>
+                    (function() {
+                        var GID = '${guildId}';
+                        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+                        function fmt(ts) { try { return new Date(Number(ts) * 1000).toLocaleString('ar'); } catch (e) { return ''; } }
+                        function loadAnnouncements() {
+                            fetch('/api/guild/' + GID + '/announcements').then(function(r) { return r.json(); }).then(function(d) {
+                                var box = document.getElementById('annList');
+                                if (!d || !d.success) { box.innerHTML = '<p class="text-xs text-rose-400 text-center py-4">تعذر تحميل الإعلانات</p>'; return; }
+                                if (!d.rows || !d.rows.length) { box.innerHTML = '<p class="text-xs text-white/40 text-center py-4">لا توجد إعلانات مجدولة بعد.</p>'; return; }
+                                var html = '';
+                                d.rows.forEach(function(a) {
+                                    var preview = a.content ? String(a.content).slice(0, 120) : 'إيمبد';
+                                    html += '<div class="flex flex-wrap items-center justify-between gap-2 bg-[#070d1d] border border-blue-500/20 rounded-xl px-4 py-3">' +
+                                        '<button type="button" onclick="deleteAnnouncement(' + Number(a.id) + ')" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 rounded-lg text-[11px] font-bold cursor-pointer">حذف</button>' +
+                                        '<div class="text-right flex-1 min-w-[200px]">' +
+                                        '<div class="text-xs font-bold text-white">' + esc(preview) + '</div>' +
+                                        '<div class="text-[10px] text-white/45 font-mono">#' + Number(a.id) + ' • ' + fmt(a.send_at) + ' • ' + esc(a.repeat_interval || 'none') + ' • ' + esc(a.status || 'pending') + '</div>' +
+                                        (a.last_error ? '<div class="text-[10px] text-rose-300/80">' + esc(a.last_error) + '</div>' : '') +
+                                        '</div></div>';
+                                });
+                                box.innerHTML = html;
+                            }).catch(function() { document.getElementById('annList').innerHTML = '<p class="text-xs text-rose-400 text-center py-4">تعذر الاتصال بالخادم</p>'; });
+                        }
+                        window.createAnnouncement = async function() {
+                            var channelId = document.getElementById('annChannel').value;
+                            var whenVal = document.getElementById('annWhen').value;
+                            var content = document.getElementById('annContent').value.trim();
+                            var title = document.getElementById('annTitle').value.trim();
+                            var desc = document.getElementById('annDesc').value.trim();
+                            var color = document.getElementById('annColor').value;
+                            var repeat = document.getElementById('annRepeat').value;
+                            if (!channelId) { alert('اختر قناة أولاً'); return; }
+                            if (!whenVal) { alert('حدد وقت الإرسال'); return; }
+                            var whenMs = new Date(whenVal).getTime();
+                            if (!whenMs || whenMs < Date.now() - 60000) { alert('وقت الإرسال يجب أن يكون مستقبلياً'); return; }
+                            if (!content && !title && !desc) { alert('اكتب نص الإعلان أو عنوان/وصف الإيمبد'); return; }
+                            var payload = { channel_id: channelId, send_at: Math.floor(whenMs / 1000), repeat_interval: repeat, content: content };
+                            if (title || desc) payload.embed = { title: title || undefined, description: desc || undefined, color: color || '#5865F2' };
+                            try {
+                                var res = await fetch('/api/guild/' + GID + '/announcements', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                                var data = await res.json();
+                                if (data && data.success) {
+                                    document.getElementById('annContent').value = '';
+                                    document.getElementById('annTitle').value = '';
+                                    document.getElementById('annDesc').value = '';
+                                    loadAnnouncements();
+                                } else { alert('فشل الحفظ: ' + ((data && data.error) || '')); }
+                            } catch (e) { alert('تعذر الاتصال بالخادم'); }
+                        };
+                        window.deleteAnnouncement = async function(id) {
+                            if (!confirm('حذف هذا الإعلان المجدول؟')) return;
+                            try {
+                                var res = await fetch('/api/guild/' + GID + '/announcements/' + id, { method: 'DELETE' });
+                                var data = await res.json();
+                                if (data && data.success) loadAnnouncements();
+                                else alert('فشل الحذف: ' + ((data && data.error) || ''));
+                            } catch (e) { alert('تعذر الاتصال بالخادم'); }
+                        };
+                        loadAnnouncements();
+                    })();
+                    </script>
+                `;
             } else if (section === 'roleshop') {
                 const _dbMod = require('../database');
                 const db = _dbMod.db || _dbMod;
@@ -14755,7 +14883,63 @@ console.log('[Nebula LOGS] Script loaded successfully. logsState keys:', Object.
                                 </a>
                             </div>
                         </div>
-                    </div>`;
+
+                        <!-- Advanced Analytics: growth + top commands -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-3 shadow-xl">
+                                <h4 class="text-sm font-black text-white border-b border-blue-500/20 pb-3 text-right">نمو الأعضاء (آخر 30 يوماً)</h4>
+                                <div id="advGrowthSummary" class="text-xs text-white/60 text-right">جارٍ التحميل...</div>
+                                <div id="advGrowthBars" class="space-y-1.5"></div>
+                            </div>
+                            <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl space-y-3 shadow-xl">
+                                <h4 class="text-sm font-black text-white border-b border-blue-500/20 pb-3 text-right">أكثر الأوامر استخداماً</h4>
+                                <div id="advTopCommands" class="space-y-1.5 text-xs text-right">جارٍ التحميل...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                    (function() {
+                        var GID = '${guildId}';
+                        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+                        fetch('/api/guild/' + GID + '/analytics?days=30').then(function(r) { return r.json(); }).then(function(d) {
+                            if (!d || !d.success) return;
+                            var s = d.summary || {};
+                            var sum = document.getElementById('advGrowthSummary');
+                            if (sum) {
+                                var delta = Number(s.memberDelta || 0);
+                                sum.innerHTML = '<span class="text-white font-bold">' + Number(s.currentMembers || 0).toLocaleString() + '</span> عضو حالياً • التغير: <span class="' + (delta >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (delta >= 0 ? '+' : '') + delta.toLocaleString() + '</span> خلال ' + Number(d.days || 30) + ' يوم';
+                            }
+                            var bars = document.getElementById('advGrowthBars');
+                            var g = Array.isArray(d.growth) ? d.growth.slice(-14) : [];
+                            if (bars) {
+                                if (!g.length) bars.innerHTML = '<p class="text-[11px] text-white/35">لا توجد لقطات نمو بعد — تُسجّل تلقائياً كل 6 ساعات.</p>';
+                                else {
+                                    var max = 1; g.forEach(function(x) { if (Number(x.member_count || 0) > max) max = Number(x.member_count || 0); });
+                                    var h = '';
+                                    g.forEach(function(x) {
+                                        var pct = Math.max(2, Math.round((Number(x.member_count || 0) / max) * 100));
+                                        h += '<div class="flex items-center gap-2"><span class="text-[10px] font-mono text-white/40 w-20 text-left">' + esc(x.day) + '</span><div class="flex-1 bg-[#070d1d] h-2 rounded-full overflow-hidden"><div class="bg-gradient-to-l from-purple-600 to-blue-500 h-full" style="width:' + pct + '%"></div></div><span class="text-[10px] font-mono text-white/70 w-12 text-left">' + Number(x.member_count || 0).toLocaleString() + '</span></div>';
+                                    });
+                                    bars.innerHTML = h;
+                                }
+                            }
+                            var tc = document.getElementById('advTopCommands');
+                            if (tc) {
+                                var list = Array.isArray(d.topCommands) ? d.topCommands : [];
+                                if (!list.length) tc.innerHTML = '<p class="text-[11px] text-white/35">لا توجد إحصائيات أوامر بعد.</p>';
+                                else {
+                                    var m = 1; list.forEach(function(x) { if (Number(x.uses || 0) > m) m = Number(x.uses || 0); });
+                                    var th = '';
+                                    list.slice(0, 10).forEach(function(x, i) {
+                                        var pct = Math.max(2, Math.round((Number(x.uses || 0) / m) * 100));
+                                        th += '<div class="flex items-center gap-2"><span class="text-[10px] font-mono text-white/40 w-5">#' + (i + 1) + '</span><span class="text-[11px] font-bold text-white w-24 truncate">/' + esc(x.command) + '</span><div class="flex-1 bg-[#070d1d] h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width:' + pct + '%"></div></div><span class="text-[10px] font-mono text-white/70 w-12 text-left">' + Number(x.uses || 0).toLocaleString() + '</span></div>';
+                                    });
+                                    tc.innerHTML = th;
+                                }
+                            }
+                        }).catch(function() {});
+                    })();
+                    </script>`;
             } else if (section === 'stat-channels') {
                 // Load current stat channels for this guild
                 let statChannelsRows = [];
@@ -15127,6 +15311,18 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                             </div>
                         </div>
 
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-5 rounded-2xl shadow-xl space-y-3">
+                            <h4 class="text-sm font-black text-white text-right">سجل إجراءات لوحة التحكم (Audit Log)</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-right">
+                                    <thead><tr class="text-white/50 border-b border-blue-500/20">
+                                        <th class="py-2 px-2 font-bold">الوقت</th><th class="py-2 px-2 font-bold">المستخدم</th><th class="py-2 px-2 font-bold">الإجراء</th><th class="py-2 px-2 font-bold">الهدف</th><th class="py-2 px-2 font-bold">التفاصيل</th>
+                                    </tr></thead>
+                                    <tbody id="auditTbody"><tr><td colspan="5" class="py-6 text-center text-white/40">جارٍ التحميل...</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+
                     <script>
                     (function() {
                         var GID = '${guildId}';
@@ -15188,6 +15384,34 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                         document.getElementById('casePrev').addEventListener('click', function() { if (page > 1) { page--; loadCases(); } });
                         document.getElementById('caseNext').addEventListener('click', function() { if (page < totalPages) { page++; loadCases(); } });
                         loadCases();
+                    })();
+                    </script>
+                    <script>
+                    (function() {
+                        var GID = '${guildId}';
+                        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+                        function fmtTs(ts) { try { return new Date(Number(ts) * 1000).toLocaleString('ar'); } catch (e) { return ''; } }
+                        fetch('/api/guild/' + GID + '/audit-log?limit=50').then(function(r) { return r.json(); }).then(function(d) {
+                            var tb = document.getElementById('auditTbody');
+                            if (!tb) return;
+                            if (!d || !d.success) { tb.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-rose-400">تعذر تحميل السجل</td></tr>'; return; }
+                            if (!d.rows || !d.rows.length) { tb.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-white/40">لا توجد إجراءات مسجلة بعد</td></tr>'; return; }
+                            var html = '';
+                            d.rows.forEach(function(a) {
+                                var ts = a.created_at ? (Number(a.created_at) > 1e12 ? Number(a.created_at) : Number(a.created_at) * 1000) : 0;
+                                html += '<tr class="border-b border-blue-500/10 hover:bg-white/5">' +
+                                    '<td class="py-2 px-2 text-white/50 whitespace-nowrap">' + (ts ? new Date(ts).toLocaleString('ar') : '—') + '</td>' +
+                                    '<td class="py-2 px-2 text-white/80">' + esc(a.actor_tag || a.actor_id || '—') + '</td>' +
+                                    '<td class="py-2 px-2 font-mono text-blue-300">' + esc(a.action) + '</td>' +
+                                    '<td class="py-2 px-2 text-white/60 font-mono">' + esc(a.target_id || '—') + '</td>' +
+                                    '<td class="py-2 px-2 text-white/60 max-w-[300px] truncate" title="' + esc(a.details || '') + '">' + esc(a.details || '—') + '</td>' +
+                                    '</tr>';
+                            });
+                            tb.innerHTML = html;
+                        }).catch(function() {
+                            var tb = document.getElementById('auditTbody');
+                            if (tb) tb.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-rose-400">تعذر الاتصال بالخادم</td></tr>';
+                        });
                     })();
                     </script>`;
             } else if (section === 'verification') {
@@ -15418,6 +15642,21 @@ formFieldsHtml = `                    <div class="space-y-6 text-right" dir="rtl
                                 </div>
                             </div>
 
+                        </div>
+
+                        <!-- النشر التلقائي في قنوات الإعلانات (Auto-Publish) -->
+                        <div class="bg-[#0b1322] border border-blue-500/20 p-6 rounded-3xl flex items-center justify-between gap-4 shadow-xl">
+                            <label class="toggle">
+                                <input type="checkbox" name="auto_publish" value="1" ${Number(settings.auto_publish) ? 'checked' : ''} aria-label="النشر التلقائي في قنوات الإعلانات">
+                                <span class="slider"></span>
+                            </label>
+                            <div class="flex items-center gap-3">
+                                <div class="text-right">
+                                    <h4 class="font-black text-white text-sm">النشر التلقائي في قنوات الإعلانات</h4>
+                                    <p class="text-white text-xs mt-0.5">عند تفعيله، يتم نشر أي رسالة يرسلها البوت في قنوات الإعلانات (Announcement Channels) تلقائياً للجميع.</p>
+                                </div>
+                                <div class="w-8 h-8 rounded-xl bg-blue-400/20 text-white flex items-center justify-center text-sm border border-blue-500/20"><svg width="18" height="18" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><use href="/icons/nova.svg#n-megaphone"/></svg></div>
+                            </div>
                         </div>
 
                         <!-- 4. منطقة الخطر (Danger Zone) - Exact to Image -->
@@ -18417,6 +18656,93 @@ ${embedScriptHtml}
     function _logDashboardAction(guildId, req, action, targetId, details) {
         try { caseService.logDashboardAction(rawDb, guildId, req.session?.user?.id, req.session?.user?.username, action, targetId, details); } catch (e) {}
     }
+
+    // 📅 Scheduled Announcements API (dashboard-managed)
+    app.get('/api/guild/:guildId/announcements', requireGuildPermission, apiLimiter, (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const rows = typeof database.listScheduledAnnouncements === 'function'
+                ? database.listScheduledAnnouncements(req.params.guildId, 100)
+                : [];
+            return res.json({ success: true, rows });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+    app.post('/api/guild/:guildId/announcements', requireGuildPermission, express.json(), sensitiveActionLimiter, (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const guildId = req.params.guildId;
+            const b = req.body || {};
+            const channelId = String(b.channel_id || b.channelId || '').trim();
+            if (!/^\d{15,22}$/.test(channelId)) return res.status(400).json({ success: false, error: 'قناة غير صالحة' });
+            try {
+                const _g = client?.guilds?.cache?.get(guildId);
+                const _ch = _g?.channels?.cache?.get(channelId);
+                if (_ch && _ch.guildId && String(_ch.guildId) !== String(guildId)) {
+                    return res.status(400).json({ success: false, error: 'القناة ليست من هذا السيرفر' });
+                }
+            } catch (e) {}
+            const content = b.content ? String(b.content).slice(0, 2000) : '';
+            const embed = b.embed && typeof b.embed === 'object' ? b.embed : null;
+            if (!content.trim() && !embed) return res.status(400).json({ success: false, error: 'المحتوى أو الإيمبد مطلوب' });
+            let when = Number(b.send_at);
+            if (!Number.isFinite(when) || when <= 0) {
+                const parsed = Date.parse(String(b.send_at_iso || ''));
+                when = Number.isFinite(parsed) ? Math.floor(parsed / 1000) : NaN;
+            }
+            if (Number.isFinite(when) && when > 1e12) when = Math.floor(when / 1000);
+            if (!Number.isFinite(when) || when < Math.floor(Date.now() / 1000) - 60) {
+                return res.status(400).json({ success: false, error: 'وقت الإرسال غير صالح — يجب أن يكون مستقبلياً' });
+            }
+            const repeatRaw = String(b.repeat_interval || 'none').toLowerCase();
+            const repeat = ['none', 'daily', 'weekly', 'monthly'].includes(repeatRaw) ? repeatRaw : 'none';
+            const row = typeof database.createScheduledAnnouncement === 'function'
+                ? database.createScheduledAnnouncement(guildId, {
+                    channel_id: channelId,
+                    content,
+                    embed_json: embed ? JSON.stringify(embed).slice(0, 12000) : null,
+                    send_at: when,
+                    repeat_interval: repeat,
+                    created_by: req.session.user.id
+                })
+                : null;
+            if (!row) return res.status(400).json({ success: false, error: 'فشل إنشاء الإعلان' });
+            _logDashboardAction(guildId, req, 'announcement.create', String(row.id), 'channel=' + channelId + ' repeat=' + repeat);
+            return res.json({ success: true, announcement: row });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+    app.delete('/api/guild/:guildId/announcements/:id', requireGuildPermission, sensitiveActionLimiter, (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const id = parseInt(req.params.id, 10);
+            if (!Number.isInteger(id) || id < 1) return res.status(400).json({ success: false, error: 'معرف غير صالح' });
+            const r = typeof database.deleteScheduledAnnouncement === 'function'
+                ? database.deleteScheduledAnnouncement(req.params.guildId, id)
+                : { changes: 0 };
+            if (!r || !r.changes) return res.status(404).json({ success: false, error: 'الإعلان غير موجود' });
+            _logDashboardAction(req.params.guildId, req, 'announcement.delete', String(id), '');
+            return res.json({ success: true });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+
+    // 🧾 Dashboard audit log (surfaces dashboard_actions)
+    app.get('/api/guild/:guildId/audit-log', requireGuildPermission, apiLimiter, (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 50));
+            const rows = caseService.listDashboardActions(rawDb, req.params.guildId, limit) || [];
+            return res.json({ success: true, rows });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
+
+    // 📈 Advanced analytics (guild growth snapshots + top commands)
+    app.get('/api/guild/:guildId/analytics', requireGuildPermission, apiLimiter, (req, res) => {
+        try {
+            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+            const days = Math.max(1, Math.min(90, Number(req.query.days) || 30));
+            const data = analyticsService.getGuildAnalytics(req.params.guildId, { days });
+            return res.json({ success: true, ...data });
+        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
+    });
     async function _caseTag(id) {
         if (!id || id === 'AUTO') return id || '—';
         const u = client?.users?.cache?.get(String(id));
@@ -19144,6 +19470,7 @@ ${embedScriptHtml}
             try {
                 const _vk = settings && typeof settings === 'object' ? Object.keys(settings).filter(k => k.startsWith('verification_') || k.startsWith('verify_') || k === 'unverified_role') : [];
                 if (_vk.length) _logDashboardAction(guildId, req, 'verification.settings_update', null, _vk.join(','));
+                _logDashboardAction(guildId, req, 'settings.update', null, Object.keys(settings || {}).slice(0, 40).join(','));
             } catch (e) {}
             res.json({ success: true, verified: true });
         } catch (e) {
@@ -19365,6 +19692,9 @@ ${embedScriptHtml}
             rawDb.prepare('DELETE FROM giveaways WHERE guild_id = ?').run(guildId);
             rawDb.prepare('DELETE FROM suggestions WHERE guild_id = ?').run(guildId);
             rawDb.prepare('DELETE FROM security_logs WHERE guild_id = ?').run(guildId);
+            try { rawDb.prepare('DELETE FROM scheduled_announcements WHERE guild_id = ?').run(guildId); } catch (e) {}
+            try { rawDb.prepare('DELETE FROM guild_analytics WHERE guild_id = ?').run(guildId); } catch (e) {}
+            _logDashboardAction(guildId, req, 'guild.reset_data', null, 'reset-data');
             res.json({ success: true });
         } catch (e) {
             res.status(500).json({ success: false, error: 'حدث خطأ داخلي — جرّب لاحقاً وراقب السجلات.' });
@@ -20370,7 +20700,7 @@ ${embedScriptHtml}
     // =============================================
     // Nebula AI Live Chat API for Dashboard
     // =============================================
-    app.post('/api/guild/:guildId/ai/chat', express.json(), aiLimiter, validate(aiChatSchema), async (req, res) => {
+    app.post('/api/guild/:guildId/ai/chat', requireGuildPermission, express.json(), aiLimiter, validate(aiChatSchema), async (req, res) => {
         try {
             if (!req.session?.user) return res.status(401).json({ success: false, error: 'يجب تسجيل الدخول أولاً' });
             const { prompt } = req.body;

@@ -24,6 +24,15 @@ module.exports = {
     'events.onboarding.dashboard': 'Dashboard',
     'events.onboarding.support': 'Support server',
     'events.onboarding.footer': 'Nebula • Global server management',
+    'events.onboarding.btn_dashboard': 'Dashboard',
+    'events.onboarding.btn_setup': 'Quick Setup',
+    'events.onboarding.btn_help': 'Help & Commands',
+    'events.onboarding.help_title': 'Nebula Quick Help',
+    'events.onboarding.help_desc': 'Use **/help** to browse all commands.\nUse **/setup** for guided configuration.\nOpen the dashboard for full control and logs.',
+    'events.onboarding.need_manage': 'You need **Manage Server** permission to run quick setup.',
+    'events.onboarding.quick_title': 'Quick Setup Complete',
+    'events.onboarding.quick_desc': 'Recommended defaults were enabled: auto-publish, leveling, anti-spam, anti-mass-mention, and welcome/log channels.',
+    'events.onboarding.quick_failed': 'Quick setup failed. Please try again or use the dashboard.',
 
     // ===== events.rr (reaction roles) =====
     'events.rr.not_found': '{{E:error}} The specified role was not found.',
@@ -251,6 +260,15 @@ module.exports = {
     'events.onboarding.dashboard': 'لوحة التحكم',
     'events.onboarding.support': 'سيرفر الدعم',
     'events.onboarding.footer': 'Nebula • إدارة سيرفرات احترافية',
+    'events.onboarding.btn_dashboard': 'لوحة التحكم',
+    'events.onboarding.btn_setup': 'الإعداد السريع',
+    'events.onboarding.btn_help': 'المساعدة والأوامر',
+    'events.onboarding.help_title': 'مساعدة سريعة — Nebula',
+    'events.onboarding.help_desc': 'استخدم **/help** لتصفح جميع الأوامر.\nاستخدم **/setup** للإعداد الموجّه.\nافتح لوحة التحكم للتحكم الكامل والسجلات.',
+    'events.onboarding.need_manage': 'تحتاج صلاحية **إدارة السيرفر** لتشغيل الإعداد السريع.',
+    'events.onboarding.quick_title': 'تم الإعداد السريع',
+    'events.onboarding.quick_desc': 'تم تفعيل الإعدادات الموصى بها: النشر التلقائي، المستويات، مكافحة السبام، مكافحة المنشن الجماعي، وقنوات الترحيب/السجلات.',
+    'events.onboarding.quick_failed': 'فشل الإعداد السريع. حاول مرة أخرى أو استخدم لوحة التحكم.',
 
     // ===== events.rr =====
     'events.rr.not_found': '{{E:error}} لم يتم العثور على الرتبة المحددة.',

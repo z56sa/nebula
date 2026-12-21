@@ -4,12 +4,26 @@ const { PermissionFlagsBits } = require('discord.js');
  * Authentication & Authorization Middleware for Nebula Dashboard
  */
 
+function _alertAuthFailure(req, type, extra) {
+    try {
+        const securityAlerts = require('../../services/securityAlerts');
+        const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim();
+        securityAlerts.alert(type, Object.assign({
+            path: String(req.originalUrl || req.path || '').slice(0, 160),
+            method: req.method,
+            ip,
+            userId: req.session && req.session.user ? req.session.user.id : 'anonymous'
+        }, extra || {}), { severity: type === 'auth_forbidden' ? 'warn' : 'info', cooldownKey: type }).catch(() => {});
+    } catch {}
+}
+
 /**
  * Ensure user is logged in
  */
 function requireAuth(req, res, next) {
     if (!req.session || !req.session.user || !req.session.user.id) {
         if (req.originalUrl.startsWith('/api/')) {
+            _alertAuthFailure(req, 'auth_unauthorized');
             return res.status(401).json({ success: false, error: 'Unauthorized: يرجى تسجيل الدخول أولاً' });
         }
         return res.redirect('/auth/discord');
@@ -26,6 +40,7 @@ function createGuildAuthMiddleware(client) {
     return async function requireGuildPermission(req, res, next) {
         if (!req.session || !req.session.user || !req.session.user.id) {
             if (req.originalUrl.startsWith('/api/')) {
+                _alertAuthFailure(req, 'auth_unauthorized');
                 return res.status(401).json({ success: false, error: 'Unauthorized: يرجى تسجيل الدخول أولاً' });
             }
             return res.redirect('/auth/discord');
@@ -109,6 +124,7 @@ function createGuildAuthMiddleware(client) {
             }
 
             // User does not have permission
+            _alertAuthFailure(req, 'auth_forbidden', { guildId });
             if (req.originalUrl.startsWith('/api/')) {
                 return res.status(403).json({ 
                     success: false, 

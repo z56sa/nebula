@@ -2,6 +2,7 @@ const { tr: __tr } = require('./textI18n');
 const E = require('./emojis');
 const { GoogleGenAI } = require('@google/genai');
 const https = require('https');
+const { getBreaker } = require('./circuitBreaker');
 require('dotenv').config();
 
 let aiClient = null;
@@ -163,18 +164,19 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 async function generateWithSmartRetry(ai, contents, { isCoding = false } = {}) {
     const temperature = isCoding ? 0.15 : 0.72;
     let lastError;
+    const breaker = getBreaker('gemini', { failureThreshold: 8, resetTimeoutMs: 30000 });
 
     for (const model of MODELS) {
         for (let attempt = 0; attempt < 2; attempt++) {
             try {
-                const response = await ai.models.generateContent({
+                const response = await breaker.execute(() => ai.models.generateContent({
                     model,
                     contents,
                     config: {
                         systemInstruction: Nebula_SYSTEM_INSTRUCTION,
                         temperature
                     }
-                });
+                }));
                 const text = response.text || response.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (text) return { text, model };
                 throw new Error('EMPTY_RESPONSE');

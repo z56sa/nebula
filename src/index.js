@@ -30,6 +30,7 @@ const metrics = require('./utils/metrics');
 const health = require('./utils/health');
 const publicUrls = require('./utils/publicUrls');
 const { reportError } = require('./utils/errorReporter');
+const securityAlerts = require('./services/securityAlerts');
 
 const app = express();
 app.disable('x-powered-by');
@@ -40,25 +41,39 @@ app.set('trust proxy', 1);
 
 // 🛡️ Security headers — CSP حقيقية (متوافقة مع الصفحات المبنية بسكربتات/أنماط داخلية وonclick inline)
 // المصادر الخارجية مقفولة على ما تستعمله الصفحات فعلاً: cdn.tailwindcss (سكربت)، cdnjs + Google Fonts (أنماط/خطوط)، img https:+data:
+// CSP_STRICT=1 يفعّل الوضع الصارم (بدون unsafe-inline) للصفحات التي لا تعتمد سكربتات/معالجات داخلية.
+const _cspStrict = process.env.CSP_STRICT === '1';
+const _cspDirectives = {
+    defaultSrc: ["'self'"],
+    scriptSrc: _cspStrict ? ["'self'"] : ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com"],
+    scriptSrcAttr: _cspStrict ? ["'none'"] : ["'unsafe-inline'"], // معالجات onclick الداخلية بالصفحات
+    styleSrc: _cspStrict ? ["'self'", "https://fonts.googleapis.com"] : ["'self'", "'unsafe-inline'", "https://cdnjs.cloudflare.com", "https://fonts.googleapis.com"],
+    fontSrc: ["'self'", "data:", "https://cdnjs.cloudflare.com", "https://fonts.gstatic.com"],
+    imgSrc: ["'self'", "https:", "data:", "blob:"],
+    mediaSrc: ["'self'", "https:"],
+    connectSrc: ["'self'"],
+    objectSrc: ["'none'"],
+    frameSrc: ["'none'"],
+    workerSrc: ["'self'", "blob:"],
+    manifestSrc: ["'self'"],
+    baseUri: ["'self'"],
+    formAction: ["'self'"],
+    frameAncestors: ["'self'"],
+    upgradeInsecureRequests: null // التشغيل المحلي بالايف http — عند Render البروكسي يقدم https أصلاً
+};
 app.use(helmet({
     crossOriginEmbedderPolicy: false, // ضروري: صور أفتار/أيقونات من cdn.discordapp.com بدون CORP headers
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
-        directives: {
-            defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com"],
-            scriptSrcAttr: ["'unsafe-inline'"], // معالجات onclick الداخلية بالصفحات
-            styleSrc: ["'self'", "'unsafe-inline'", "https://cdnjs.cloudflare.com", "https://fonts.googleapis.com"],
-            fontSrc: ["'self'", "data:", "https://cdnjs.cloudflare.com", "https://fonts.gstatic.com"],
-            imgSrc: ["'self'", "https:", "data:", "blob:"],
-            connectSrc: ["'self'"],
-            objectSrc: ["'none'"],
-            baseUri: ["'self'"],
-            formAction: ["'self'"],
-            frameAncestors: ["'self'"],
-            upgradeInsecureRequests: null // التشغيل المحلي بالايف http — عند Render البروكسي يقدم https أصلاً
-        }
+        directives: _cspDirectives,
+        reportOnly: process.env.CSP_REPORT_ONLY === '1'
     }
 }));
+// Permissions-Policy: قفل صلاحيات المتصفح الحساسة (الكاميرا/المايك/الموقع/الدفع) على كل الصفحات
+app.use((req, res, next) => {
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+    next();
+});
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -153,10 +168,17 @@ aiAutoHealer.init(null);
 client.once('clientReady', async () => {
     logger.info('[Dashboard Discord] Connected as ' + client.user.tag);
     logger.info('[Dashboard Discord] Guilds: ' + client.guilds.cache.size);
+    try { securityAlerts.setClient(client); } catch (_) {}
     try {
         metrics.setGauge('discord_guilds', client.guilds.cache.size);
         metrics.setGauge('shards_total', client.shard?.count || 1);
     } catch (_) {}
+
+    // ⏱️ الخدمات الخلفية العامة (إعلانات مجدولة، تحليلات، صيانة القاعدة، مراقبة/تنبيهات)
+    try { require('./services/scheduledAnnouncements').start(client); } catch (e) { logger.warn('[Announcements] start failed: ' + e.message); }
+    try { require('./services/analyticsService').start(client); } catch (e) { logger.warn('[Analytics] start failed: ' + e.message); }
+    try { require('./services/dbMaintenance').start(); } catch (e) { logger.warn('[DB Maintenance] start failed: ' + e.message); }
+    try { require('./services/monitorAlerts').start(client); } catch (e) { logger.warn('[MonitorAlerts] start failed: ' + e.message); }
 
     // Attach Discord client to Auto-Healer so it can send owner DMs
     aiAutoHealer.init(client);
@@ -362,6 +384,7 @@ async function loginDashboardClient() {
     // 🏭 نسخة داشبورد فقط (DISABLE_BOT_GATEWAY=1): لا تسجيل دخول Gateway — نسخة رئيسية واحدة تشغّل البوت
     if (process.env.DISABLE_BOT_GATEWAY === '1') {
         console.log('[Dashboard] Bot gateway disabled on this instance (DISABLE_BOT_GATEWAY=1) — dashboard-only mode.');
+        try { require('./services/monitorAlerts').start(client); } catch (e) {}
         return;
     }
     const token = process.env.DISCORD_TOKEN || process.env.BOT_TOKEN || process.env.DASHBOARD_BOT_TOKEN;
@@ -409,12 +432,13 @@ async function shutdown(signal, exitCode = 0) {
     for (const key of ['_nebulaGiveawaySvc', '_nebulaTicketSlaSvc', '_nebulaReminderSvc', '_nebulaLevelLeaderboardSvc', '_nebulaStatSvc', '_staffShiftSvc']) {
         try { if (global[key] && typeof global[key].stop === 'function') global[key].stop(); } catch (_) {}
     }
-    for (const modPath of ['./services/botStats', './services/presenceRotator']) {
+    for (const modPath of ['./services/botStats', './services/presenceRotator', './services/scheduledAnnouncements', './services/analyticsService', './services/dbMaintenance', './services/monitorAlerts']) {
         try {
             const svc = require(modPath);
             if (svc && typeof svc.stop === 'function') svc.stop();
         } catch (_) {}
     }
+    try { require('./services/jobQueue').stop(); } catch (_) {}
     try { if (client.securityGuardian && typeof client.securityGuardian.stop === 'function') client.securityGuardian.stop(); } catch (_) {}
     // Flush pending Turso writes
     try {

@@ -276,6 +276,13 @@ module.exports = {
     const userId = message.author.id;
     const settings = db.getGuildSettings(guildId) || {};
 
+    // Auto-publish messages sent in Announcement channels when enabled for this guild
+    try {
+      if (settings.auto_publish && message.channel && Number(message.channel.type) === 5 && typeof message.crosspost === 'function') {
+        await message.crosspost().catch(() => {});
+      }
+    } catch {}
+
     // 🛡️ Security Guardian — يتشغّل فقط لغير المعفيين من الأوتومود، وحذف روابط الدعوات صار اختيارياً بالإعدادات
     // (security_guardian_invites افتراضياً مطفأ: الحذف التلقائي لأي رابط discord.gg كان يكسر نظام الدعوات —
     //  فحص الأسرار/المرفقات الخطرة يبقى شغال دائماً)

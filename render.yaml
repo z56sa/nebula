@@ -37,6 +37,22 @@ services:
       # اختياري: مراقبة الأخطاء (Sentry-compatible) — اتركه فارغاً لتعطيله
       - key: SENTRY_DSN
         sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: SECURITY_WEBHOOK_URL
+        sync: false
+      - key: SECURITY_LOG_CHANNEL_ID
+        sync: false
+      - key: TOPGG_TOKEN
+        sync: false
+      - key: TOPGG_WEBHOOK_SECRET
+        sync: false
+      - key: VOTE_REWARD_GUILD_ID
+        sync: false
+      - key: VOTE_REWARD_COINS
+        value: '100'
+      - key: METRICS_TOKEN
+        sync: false
 
   - type: web
     name: nebula-dashboard
@@ -46,6 +62,7 @@ services:
     branch: main
     buildCommand: npm install
     startCommand: node src/index.js
+    healthCheckPath: /health
     autoDeploy: true
     envVars:
       - key: BOT_TOKEN
@@ -62,5 +79,17 @@ services:
       - key: DISABLE_BOT_GATEWAY
         value: '1'
       - key: SENTRY_DSN
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: TOPGG_WEBHOOK_SECRET
+        sync: false
+      - key: VOTE_REWARD_GUILD_ID
+        sync: false
+      - key: SECURITY_WEBHOOK_URL
+        sync: false
+      - key: SECURITY_LOG_CHANNEL_ID
+        sync: false
+      - key: METRICS_TOKEN
         sync: false
 

@@ -9,6 +9,7 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 const tursoSync = require('./tursoSync');
+const metrics = require('../utils/metrics');
 const _guildTzCache = new Map();
 // Short TTL cache for guild settings to avoid a DB read on every message/command.
 // Explicitly invalidated on writes; bounded to keep memory safe on public bots.
@@ -19,6 +20,17 @@ function invalidateGuildSettingsCache(guildId) {
   try {
     if (guildId === undefined || guildId === null) _guildSettingsCache.clear();
     else _guildSettingsCache.delete(String(guildId));
+  } catch (e) {}
+}
+
+// Short TTL cache for auto-responder lookups (read on every message).
+const _autoRespondersCache = new Map();
+const _AUTO_RESPONDERS_CACHE_TTL_MS = Math.max(0, Number(process.env.AUTO_RESPONDERS_CACHE_TTL_MS ?? 3000));
+const _AUTO_RESPONDERS_CACHE_MAX = 5000;
+function invalidateAutoRespondersCache(guildId) {
+  try {
+    if (guildId === undefined || guildId === null) _autoRespondersCache.clear();
+    else _autoRespondersCache.delete(String(guildId));
   } catch (e) {}
 }
 
@@ -660,11 +672,52 @@ db.exec(`
     UNIQUE(user_id, guild_id, achievement_id)
   );
   CREATE INDEX IF NOT EXISTS idx_user_achievements_guild ON user_achievements(guild_id, awarded_at DESC);
+
+  -- Scheduled announcements (dashboard-managed)
+  CREATE TABLE IF NOT EXISTS scheduled_announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    content TEXT,
+    embed_json TEXT,
+    send_at INTEGER NOT NULL,
+    repeat_interval TEXT DEFAULT 'none',
+    status TEXT DEFAULT 'pending',
+    attempts INTEGER DEFAULT 0,
+    last_error TEXT,
+    created_by TEXT,
+    created_at INTEGER DEFAULT (strftime('%s','now')),
+    sent_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_scheduled_announcements_due ON scheduled_announcements(status, send_at);
+  CREATE INDEX IF NOT EXISTS idx_scheduled_announcements_guild ON scheduled_announcements(guild_id, send_at);
+
+  -- Daily guild analytics snapshots
+  CREATE TABLE IF NOT EXISTS guild_analytics (
+    guild_id TEXT NOT NULL,
+    day TEXT NOT NULL,
+    member_count INTEGER DEFAULT 0,
+    online_count INTEGER DEFAULT 0,
+    created_at INTEGER DEFAULT (strftime('%s','now')),
+    PRIMARY KEY (guild_id, day)
+  );
+
+  -- Top.gg / vote webhook records
+  CREATE TABLE IF NOT EXISTS vote_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    source TEXT DEFAULT 'topgg',
+    voted_at INTEGER DEFAULT (strftime('%s','now')),
+    reward_guild_id TEXT,
+    reward_coins INTEGER DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS idx_vote_records_user ON vote_records(user_id, voted_at DESC);
 `);
 
 
 
 // Migrations - إضافة الأعمدة الجديدة بشكل آمن
+try { db.exec("ALTER TABLE guild_settings ADD COLUMN auto_publish INTEGER DEFAULT 0;"); } catch(e) {}
 try { db.exec("ALTER TABLE honeypot_config ADD COLUMN notice_message_id TEXT;"); } catch(e) {}
 try { db.exec("ALTER TABLE honeypot_config ADD COLUMN notice_lang TEXT DEFAULT 'en';"); } catch(e) {}
 try { db.exec("ALTER TABLE auto_responders ADD COLUMN match_mode TEXT DEFAULT 'contains';"); } catch(e) {}
@@ -1767,9 +1820,11 @@ function getGuildSettings(guildId) {
   if (_GUILD_SETTINGS_CACHE_TTL_MS > 0) {
     const _hit = _guildSettingsCache.get(_cacheKey);
     if (_hit && (Date.now() - _hit.at) < _GUILD_SETTINGS_CACHE_TTL_MS) {
+      try { metrics.inc('cache_hits_total', { cache: 'guild_settings' }); } catch (e) {}
       return Object.assign({}, _hit.row);
     }
   }
+  try { metrics.inc('cache_misses_total', { cache: 'guild_settings' }); } catch (e) {}
   let row = db.prepare('SELECT * FROM guild_settings WHERE guild_id = ?').get(guildId);
   if (!row) {
     db.prepare('INSERT OR IGNORE INTO guild_settings (guild_id) VALUES (?)').run(guildId);
@@ -2929,6 +2984,7 @@ function addAutoResponder(guildId, data) {
     const triggerWord = data;
     const replyText = arguments[2] || '';
     const _r = db.prepare('INSERT INTO auto_responders (guild_id, trigger_word, reply_text) VALUES (?, ?, ?)').run(guildId, triggerWord.trim(), replyText);
+    invalidateAutoRespondersCache(guildId);
     try {
       const _row = db.prepare('SELECT * FROM auto_responders WHERE id = ?').get(_r.lastInsertRowid);
       syncRow('auto_responders', 'id', _row);
@@ -2956,6 +3012,7 @@ function addAutoResponder(guildId, data) {
     data.exempt_roles || data.exemptRoles || '',
     data.is_active !== undefined ? (data.is_active ? 1 : 0) : 1
   );
+  invalidateAutoRespondersCache(guildId);
   try {
     const _row = db.prepare('SELECT * FROM auto_responders WHERE id = ?').get(_r.lastInsertRowid);
     syncRow('auto_responders', 'id', _row);
@@ -2964,10 +3021,28 @@ function addAutoResponder(guildId, data) {
 }
 
 function getAutoResponders(guildId) {
-  return db.prepare('SELECT * FROM auto_responders WHERE guild_id = ? ORDER BY id DESC').all(guildId);
+  const _key = String(guildId);
+  if (_AUTO_RESPONDERS_CACHE_TTL_MS > 0) {
+    const _hit = _autoRespondersCache.get(_key);
+    if (_hit && (Date.now() - _hit.at) < _AUTO_RESPONDERS_CACHE_TTL_MS) {
+      try { metrics.inc('cache_hits_total', { cache: 'auto_responders' }); } catch (e) {}
+      return _hit.rows;
+    }
+  }
+  try { metrics.inc('cache_misses_total', { cache: 'auto_responders' }); } catch (e) {}
+  const rows = db.prepare('SELECT * FROM auto_responders WHERE guild_id = ? ORDER BY id DESC').all(guildId);
+  if (_AUTO_RESPONDERS_CACHE_TTL_MS > 0) {
+    if (_autoRespondersCache.size >= _AUTO_RESPONDERS_CACHE_MAX) {
+      const _oldest = _autoRespondersCache.keys().next().value;
+      if (_oldest !== undefined) _autoRespondersCache.delete(_oldest);
+    }
+    _autoRespondersCache.set(_key, { rows, at: Date.now() });
+  }
+  return rows;
 }
 
 function deleteAutoResponder(guildId, idOrTrigger) {
+  invalidateAutoRespondersCache(guildId);
   let changes = 0;
   if (typeof idOrTrigger === 'number' || !isNaN(idOrTrigger)) {
     const r1 = db.prepare('DELETE FROM auto_responders WHERE guild_id = ? AND id = ?').run(guildId, Number(idOrTrigger));
@@ -3796,6 +3871,120 @@ function trackCommandUse(commandName) {
   } catch (e) {}
 }
 
+function getTopCommandStats(limit = 10) {
+  try {
+    return db.prepare('SELECT command, uses, last_at FROM command_stats ORDER BY uses DESC LIMIT ?')
+      .all(Math.max(1, Math.min(50, Number(limit) || 10))) || [];
+  } catch (e) { return []; }
+}
+
+// ==========================================
+// Scheduled Announcements
+// ==========================================
+function createScheduledAnnouncement(guildId, data = {}) {
+  try {
+    const repeat = ['none', 'daily', 'weekly', 'monthly'].includes(String(data.repeat_interval || 'none').toLowerCase())
+      ? String(data.repeat_interval || 'none').toLowerCase() : 'none';
+    const content = data.content ? String(data.content).slice(0, 2000) : null;
+    const embedJson = data.embed_json
+      ? (typeof data.embed_json === 'string' ? data.embed_json : JSON.stringify(data.embed_json)).slice(0, 12000)
+      : null;
+    const r = db.prepare(`
+      INSERT INTO scheduled_announcements (guild_id, channel_id, content, embed_json, send_at, repeat_interval, status, created_by)
+      VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+    `).run(String(guildId), String(data.channel_id), content, embedJson, Math.floor(Number(data.send_at)), repeat, data.created_by ? String(data.created_by) : null);
+    const row = db.prepare('SELECT * FROM scheduled_announcements WHERE id = ?').get(r.lastInsertRowid);
+    if (row) syncRow('scheduled_announcements', 'id', row);
+    return row;
+  } catch (e) { return null; }
+}
+
+function listScheduledAnnouncements(guildId, limit = 50) {
+  try {
+    return db.prepare('SELECT * FROM scheduled_announcements WHERE guild_id = ? ORDER BY send_at ASC LIMIT ?')
+      .all(String(guildId), Math.max(1, Math.min(100, Number(limit) || 50))) || [];
+  } catch (e) { return []; }
+}
+
+function getDueScheduledAnnouncements(nowSec, limit = 20) {
+  try {
+    return db.prepare("SELECT * FROM scheduled_announcements WHERE status = 'pending' AND send_at <= ? ORDER BY send_at ASC LIMIT ?")
+      .all(Math.floor(Number(nowSec) || 0), Math.max(1, Math.min(100, Number(limit) || 20))) || [];
+  } catch (e) { return []; }
+}
+
+function updateScheduledAnnouncement(id, patch = {}) {
+  try {
+    const allowed = ['status', 'attempts', 'last_error', 'sent_at', 'send_at'];
+    const keys = Object.keys(patch).filter(k => allowed.includes(k));
+    if (!keys.length) return false;
+    const sets = keys.map(k => `${k} = ?`).join(', ');
+    const vals = keys.map(k => patch[k] === undefined ? null : patch[k]);
+    db.prepare(`UPDATE scheduled_announcements SET ${sets} WHERE id = ?`).run(...vals, Number(id));
+    const row = db.prepare('SELECT * FROM scheduled_announcements WHERE id = ?').get(Number(id));
+    if (row) syncRow('scheduled_announcements', 'id', row);
+    return true;
+  } catch (e) { return false; }
+}
+
+function deleteScheduledAnnouncement(guildId, id) {
+  try {
+    const row = db.prepare('SELECT * FROM scheduled_announcements WHERE id = ? AND guild_id = ?').get(Number(id), String(guildId));
+    if (!row) return { changes: 0 };
+    const r = db.prepare('DELETE FROM scheduled_announcements WHERE id = ? AND guild_id = ?').run(Number(id), String(guildId));
+    try { syncRowDelete('scheduled_announcements', 'id', Number(id)); } catch (e) {}
+    return { changes: Number(r.changes) || 0 };
+  } catch (e) { return { changes: 0 }; }
+}
+
+// ==========================================
+// Guild Analytics
+// ==========================================
+function upsertGuildAnalytics(guildId, day, data = {}) {
+  try {
+    const d = String(day || new Date().toISOString().slice(0, 10));
+    db.prepare(`
+      INSERT INTO guild_analytics (guild_id, day, member_count, online_count)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(guild_id, day) DO UPDATE SET
+        member_count = excluded.member_count,
+        online_count = excluded.online_count
+    `).run(String(guildId), d, Math.max(0, Number(data.member_count) || 0), Math.max(0, Number(data.online_count) || 0));
+    const row = db.prepare('SELECT * FROM guild_analytics WHERE guild_id = ? AND day = ?').get(String(guildId), d);
+    if (row) { try { syncRow('guild_analytics', ['guild_id', 'day'], row); } catch (e) {} }
+    return row;
+  } catch (e) { return null; }
+}
+
+function getGuildAnalyticsRows(guildId, days = 30) {
+  try {
+    const n = Math.max(1, Math.min(90, Number(days) || 30));
+    return db.prepare('SELECT * FROM guild_analytics WHERE guild_id = ? ORDER BY day DESC LIMIT ?')
+      .all(String(guildId), n)
+      .reverse();
+  } catch (e) { return []; }
+}
+
+// ==========================================
+// Vote Records
+// ==========================================
+function recordVote(userId, source, rewardGuildId, rewardCoins) {
+  try {
+    const r = db.prepare('INSERT INTO vote_records (user_id, source, reward_guild_id, reward_coins) VALUES (?, ?, ?, ?)')
+      .run(String(userId), String(source || 'topgg'), rewardGuildId ? String(rewardGuildId) : null, Math.max(0, Number(rewardCoins) || 0));
+    const row = db.prepare('SELECT * FROM vote_records WHERE id = ?').get(r.lastInsertRowid);
+    if (row) { try { syncRow('vote_records', 'id', row); } catch (e) {} }
+    return row;
+  } catch (e) { return null; }
+}
+
+function getUserVotes(userId, limit = 20) {
+  try {
+    return db.prepare('SELECT * FROM vote_records WHERE user_id = ? ORDER BY id DESC LIMIT ?')
+      .all(String(userId), Math.max(1, Math.min(100, Number(limit) || 20))) || [];
+  } catch (e) { return []; }
+}
+
 function getHoneypotConfig(guildId) {
   try {
     const row = db.prepare('SELECT * FROM honeypot_config WHERE guild_id = ?').get(String(guildId));
@@ -3840,6 +4029,17 @@ module.exports = {
   getHoneypotConfig,
   setHoneypotConfig,
   setHoneypotNoticeMessage,
+  invalidateAutoRespondersCache,
+  getTopCommandStats,
+  createScheduledAnnouncement,
+  listScheduledAnnouncements,
+  getDueScheduledAnnouncements,
+  updateScheduledAnnouncement,
+  deleteScheduledAnnouncement,
+  upsertGuildAnalytics,
+  getGuildAnalyticsRows,
+  recordVote,
+  getUserVotes,
   db,
   getDbHealth,
   closeDatabase,

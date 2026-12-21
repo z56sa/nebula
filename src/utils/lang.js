@@ -11,6 +11,7 @@
 const db = require('../database');
 const { LOCALES, SUPPORTED, RTL_CODES, localeByCode } = require('../lang/locales');
 const E = require('./emojis');
+const metrics = require('./metrics');
 
 const ALIASES = {
   NB: 'NO', NN: 'NO',
@@ -67,6 +68,7 @@ const PARTS = [
   '../lang/dict-i18n-core', // core keys translated for the remaining locales
   '../lang/dict-i18n-extra', // supplemental keys for every locale (post-release additions)
   '../lang/dict-i18n-extra2', // global-grade additions (cooldowns + onboarding)
+  '../lang/dict-i18n-extra3', // onboarding quick-setup buttons + help card
 ];
 
 const dict = {};
@@ -100,7 +102,11 @@ function getGuildLang(guildId) {
     if (!db.getGuildSettings) return 'EN';
     const key = String(guildId);
     const cached = _guildLangCache.get(key);
-    if (cached && cached.expires > Date.now()) return cached.lang;
+    if (cached && cached.expires > Date.now()) {
+      try { metrics.inc('cache_hits_total', { cache: 'guild_lang' }); } catch (e) {}
+      return cached.lang;
+    }
+    try { metrics.inc('cache_misses_total', { cache: 'guild_lang' }); } catch (e) {}
     const settings = db.getGuildSettings(guildId) || {};
     let lang;
     // اختيار يدوي صريح من أمر اللغة أو لوحة التحكم

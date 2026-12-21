@@ -1,5 +1,16 @@
 /node_modules
 /vendor
 /.git
+/.github
 *.log
 *.tmp
+.env
+database.sqlite
+terminal_logs
+blobs
+mingit
+manifests
+__pycache__
+scratch
+R8.c
+mlkc-autoresponder-clone

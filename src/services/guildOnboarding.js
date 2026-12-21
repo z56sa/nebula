@@ -1,7 +1,7 @@
 /**
  * Public bot onboarding: sends a localized welcome embed when Nebula joins a guild.
  */
-const { EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
+const { EmbedBuilder, ChannelType, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const config = require('../../config.json');
 const { t, normalizeLang } = require('../utils/lang');
 const { getDashboardBaseUrl, getSupportServerUrl } = require('../utils/publicUrls');
@@ -48,6 +48,29 @@ function buildOnboardingEmbed(guild, client) {
   return embed;
 }
 
+function buildOnboardingComponents(guild) {
+  const lang = resolveGuildLang(guild);
+  const row = new ActionRowBuilder();
+  const dash = getDashboardBaseUrl();
+  if (dash) {
+    row.addComponents(new ButtonBuilder()
+      .setLabel(String(t(lang, 'events.onboarding.btn_dashboard')).slice(0, 80))
+      .setStyle(ButtonStyle.Link)
+      .setURL(dash));
+  }
+  row.addComponents(
+    new ButtonBuilder()
+      .setCustomId('onboard_quick_setup')
+      .setLabel(String(t(lang, 'events.onboarding.btn_setup')).slice(0, 80))
+      .setStyle(ButtonStyle.Primary),
+    new ButtonBuilder()
+      .setCustomId('onboard_help')
+      .setLabel(String(t(lang, 'events.onboarding.btn_help')).slice(0, 80))
+      .setStyle(ButtonStyle.Secondary)
+  );
+  return [row];
+}
+
 function findWelcomeChannel(guild) {
   try {
     const me = guild && guild.members ? guild.members.me : null;
@@ -75,6 +98,7 @@ async function sendOnboarding(guild, client) {
     if (!channel) return false;
     await channel.send({
       embeds: [buildOnboardingEmbed(guild, client)],
+      components: buildOnboardingComponents(guild),
       allowedMentions: { parse: [] }
     });
     return true;
@@ -84,9 +108,85 @@ async function sendOnboarding(guild, client) {
   }
 }
 
+/**
+ * Handles onboarding buttons:
+ *  - onboard_quick_setup: applies safe recommended defaults (requires Manage Server)
+ *  - onboard_help: shows a short localized help card
+ */
+async function handleInteraction(interaction) {
+  if (!interaction || typeof interaction.isButton !== 'function' || !interaction.isButton()) return false;
+  const customId = String(interaction.customId || '');
+  if (!customId.startsWith('onboard_')) return false;
+  const lang = resolveGuildLang(interaction.guild);
+
+  if (customId === 'onboard_help') {
+    const embed = new EmbedBuilder()
+      .setColor(config.colors?.primary || '#7c3aed')
+      .setTitle(t(lang, 'events.onboarding.help_title'))
+      .setDescription(t(lang, 'events.onboarding.help_desc'))
+      .setTimestamp();
+    const links = [];
+    const dash = getDashboardBaseUrl();
+    const support = getSupportServerUrl();
+    if (dash) links.push(`[${t(lang, 'events.onboarding.dashboard')}](${dash})`);
+    if (support) links.push(`[${t(lang, 'events.onboarding.support')}](${support})`);
+    if (links.length) {
+      embed.addFields({ name: t(lang, 'events.onboarding.links_field'), value: links.join('\n'), inline: false });
+    }
+    await interaction.reply({ embeds: [embed], flags: 64 }).catch(() => {});
+    return true;
+  }
+
+  if (customId === 'onboard_quick_setup') {
+    const perms = interaction.memberPermissions;
+    const allowed = !!(perms && typeof perms.has === 'function' &&
+      (perms.has(PermissionFlagsBits.ManageGuild) || perms.has(PermissionFlagsBits.Administrator)));
+    if (!allowed) {
+      await interaction.reply({ content: t(lang, 'events.onboarding.need_manage'), flags: 64 }).catch(() => {});
+      return true;
+    }
+    if (!interaction.guildId || !interaction.guild) {
+      await interaction.reply({ content: t(lang, 'events.onboarding.quick_failed'), flags: 64 }).catch(() => {});
+      return true;
+    }
+    try {
+      const db = require('../database');
+      const settings = db.getGuildSettings ? (db.getGuildSettings(interaction.guildId) || {}) : {};
+      const set = (key, value) => {
+        try { db.setGuildSetting(interaction.guildId, key, value); } catch {}
+      };
+      set('auto_publish', 1);
+      set('leveling_enabled', 1);
+      set('anti_spam', 1);
+      set('anti_mass_mention', 1);
+      const sys = interaction.guild.systemChannel;
+      if (sys && sys.id) {
+        if (!settings.welcome_channel) {
+          set('welcome_channel', sys.id);
+          set('welcome_enabled', 1);
+        }
+        if (!settings.log_channel) set('log_channel', sys.id);
+      }
+      const embed = new EmbedBuilder()
+        .setColor(config.colors?.success || '#22c55e')
+        .setTitle(t(lang, 'events.onboarding.quick_title'))
+        .setDescription(t(lang, 'events.onboarding.quick_desc'))
+        .setTimestamp();
+      await interaction.reply({ embeds: [embed], flags: 64 }).catch(() => {});
+    } catch (e) {
+      logger.warn('[Onboarding] quick setup failed: ' + (e && e.message ? e.message : e));
+      await interaction.reply({ content: t(lang, 'events.onboarding.quick_failed'), flags: 64 }).catch(() => {});
+    }
+    return true;
+  }
+  return false;
+}
+
 module.exports = {
   resolveGuildLang,
   buildOnboardingEmbed,
+  buildOnboardingComponents,
   findWelcomeChannel,
-  sendOnboarding
+  sendOnboarding,
+  handleInteraction
 };

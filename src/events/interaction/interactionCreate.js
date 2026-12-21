@@ -68,6 +68,16 @@ module.exports = {
         try { metrics.inc('component_interactions_total'); } catch (_) {}
       }
 
+      // Public bot onboarding buttons (quick setup / help)
+      if (interaction.isButton() && String(interaction.customId || '').startsWith('onboard_')) {
+        try {
+          const handled = await require('../../services/guildOnboarding').handleInteraction(interaction);
+          if (handled) return;
+        } catch (e) {
+          logger.error('Onboarding interaction error:', e);
+        }
+      }
+
       // Autocomplete
       if (interaction.isAutocomplete()) {
         try { metrics.inc('autocomplete_total'); } catch (_) {}

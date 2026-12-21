@@ -97,6 +97,9 @@ const GENERIC_SYNC_TABLES = [
   { table: 'game_stats', pk: ['guild_id', 'user_id', 'game_type', 'season_key'] },
   { table: 'user_achievements', pk: ['id'] },
   { table: 'ticket_archives', pk: ['id'] },
+  { table: 'scheduled_announcements', pk: ['id'] },
+  { table: 'guild_analytics', pk: ['guild_id', 'day'] },
+  { table: 'vote_records', pk: ['id'] },
 ];
 
 class TursoSync {

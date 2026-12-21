@@ -1,0 +1,391 @@
+/**
+ * Supplemental translations (extra3): onboarding quick-setup buttons and help card.
+ * Covers all non-EN/AR locales; canonical English + Arabic keys live in dict-events.js.
+ */
+module.exports = {
+  "fr": {
+    "events.onboarding.btn_dashboard": "Tableau de bord",
+    "events.onboarding.btn_setup": "Configuration rapide",
+    "events.onboarding.btn_help": "Aide et commandes",
+    "events.onboarding.help_title": "Aide rapide Nebula",
+    "events.onboarding.help_desc": "Utilisez **/help** pour parcourir toutes les commandes.\nUtilisez **/setup** pour une configuration guidée.\nOuvrez le tableau de bord pour un contrôle complet et les journaux.",
+    "events.onboarding.need_manage": "Vous avez besoin de la permission **Gérer le serveur** pour lancer la configuration rapide.",
+    "events.onboarding.quick_title": "Configuration rapide terminée",
+    "events.onboarding.quick_desc": "Paramètres recommandés activés : publication automatique, niveaux, anti-spam, anti-mentions massives et salons de bienvenue/journaux.",
+    "events.onboarding.quick_failed": "La configuration rapide a échoué. Réessayez ou utilisez le tableau de bord."
+  },
+  "es": {
+    "events.onboarding.btn_dashboard": "Panel",
+    "events.onboarding.btn_setup": "Configuración rápida",
+    "events.onboarding.btn_help": "Ayuda y comandos",
+    "events.onboarding.help_title": "Ayuda rápida de Nebula",
+    "events.onboarding.help_desc": "Usa **/help** para ver todos los comandos.\nUsa **/setup** para la configuración guiada.\nAbre el panel para el control completo y los registros.",
+    "events.onboarding.need_manage": "Necesitas el permiso **Gestionar servidor** para ejecutar la configuración rápida.",
+    "events.onboarding.quick_title": "Configuración rápida completada",
+    "events.onboarding.quick_desc": "Se activaron los valores recomendados: publicación automática, niveles, anti-spam, anti-menciones masivas y canales de bienvenida/registros.",
+    "events.onboarding.quick_failed": "La configuración rápida falló. Inténtalo de nuevo o usa el panel."
+  },
+  "de": {
+    "events.onboarding.btn_dashboard": "Dashboard",
+    "events.onboarding.btn_setup": "Schnelleinrichtung",
+    "events.onboarding.btn_help": "Hilfe & Befehle",
+    "events.onboarding.help_title": "Nebula Schnellhilfe",
+    "events.onboarding.help_desc": "Nutze **/help** für alle Befehle.\nNutze **/setup** für die geführte Einrichtung.\nÖffne das Dashboard für volle Kontrolle und Protokolle.",
+    "events.onboarding.need_manage": "Du benötigst die Berechtigung **Server verwalten**, um die Schnelleinrichtung auszuführen.",
+    "events.onboarding.quick_title": "Schnelleinrichtung abgeschlossen",
+    "events.onboarding.quick_desc": "Empfohlene Standardeinstellungen aktiviert: Auto-Veröffentlichung, Levelsystem, Anti-Spam, Anti-Massen-Erwähnungen sowie Willkommens-/Log-Kanäle.",
+    "events.onboarding.quick_failed": "Schnelleinrichtung fehlgeschlagen. Versuche es erneut oder nutze das Dashboard."
+  },
+  "tr": {
+    "events.onboarding.btn_dashboard": "Panel",
+    "events.onboarding.btn_setup": "Hızlı Kurulum",
+    "events.onboarding.btn_help": "Yardım ve Komutlar",
+    "events.onboarding.help_title": "Nebula Hızlı Yardım",
+    "events.onboarding.help_desc": "Tüm komutlar için **/help** kullanın.\nYönlendirilmiş kurulum için **/setup** kullanın.\nTam kontrol ve günlükler için paneli açın.",
+    "events.onboarding.need_manage": "Hızlı kurulumu çalıştırmak için **Sunucuyu Yönet** iznine ihtiyacınız var.",
+    "events.onboarding.quick_title": "Hızlı Kurulum Tamamlandı",
+    "events.onboarding.quick_desc": "Önerilen varsayılanlar etkinleştirildi: otomatik yayınlama, seviyeler, anti-spam, toplu etiketleme önleme ve karşılama/günlük kanalları.",
+    "events.onboarding.quick_failed": "Hızlı kurulum başarısız oldu. Lütfen tekrar deneyin veya paneli kullanın."
+  },
+  "pt": {
+    "events.onboarding.btn_dashboard": "Painel",
+    "events.onboarding.btn_setup": "Configuração Rápida",
+    "events.onboarding.btn_help": "Ajuda e Comandos",
+    "events.onboarding.help_title": "Ajuda Rápida do Nebula",
+    "events.onboarding.help_desc": "Use **/help** para ver todos os comandos.\nUse **/setup** para configuração guiada.\nAbra o painel para controle total e registros.",
+    "events.onboarding.need_manage": "Você precisa da permissão **Gerenciar Servidor** para executar a configuração rápida.",
+    "events.onboarding.quick_title": "Configuração Rápida Concluída",
+    "events.onboarding.quick_desc": "Padrões recomendados ativados: publicação automática, níveis, anti-spam, anti-menções em massa e canais de boas-vindas/registros.",
+    "events.onboarding.quick_failed": "A configuração rápida falhou. Tente novamente ou use o painel."
+  },
+  "pt-br": {
+    "events.onboarding.btn_dashboard": "Painel",
+    "events.onboarding.btn_setup": "Configuração Rápida",
+    "events.onboarding.btn_help": "Ajuda e Comandos",
+    "events.onboarding.help_title": "Ajuda Rápida do Nebula",
+    "events.onboarding.help_desc": "Use **/help** para ver todos os comandos.\nUse **/setup** para a configuração guiada.\nAbra o painel para controle total e registros.",
+    "events.onboarding.need_manage": "Você precisa da permissão **Gerenciar Servidor** para executar a configuração rápida.",
+    "events.onboarding.quick_title": "Configuração Rápida Concluída",
+    "events.onboarding.quick_desc": "Padrões recomendados ativados: publicação automática, níveis, anti-spam, anti-menções em massa e canais de boas-vindas/registros.",
+    "events.onboarding.quick_failed": "A configuração rápida falhou. Tente novamente ou use o painel."
+  },
+  "it": {
+    "events.onboarding.btn_dashboard": "Pannello",
+    "events.onboarding.btn_setup": "Configurazione rapida",
+    "events.onboarding.btn_help": "Aiuto e comandi",
+    "events.onboarding.help_title": "Guida rapida di Nebula",
+    "events.onboarding.help_desc": "Usa **/help** per sfogliare tutti i comandi.\nUsa **/setup** per la configurazione guidata.\nApri il pannello per controllo completo e log.",
+    "events.onboarding.need_manage": "Hai bisogno del permesso **Gestisci server** per eseguire la configurazione rapida.",
+    "events.onboarding.quick_title": "Configurazione rapida completata",
+    "events.onboarding.quick_desc": "Impostazioni predefinite consigliate attivate: pubblicazione automatica, livelli, anti-spam, anti-menomassiva e canali di benvenuto/log.",
+    "events.onboarding.quick_failed": "Configurazione rapida non riuscita. Riprova o usa il pannello."
+  },
+  "nl": {
+    "events.onboarding.btn_dashboard": "Dashboard",
+    "events.onboarding.btn_setup": "Snelle installatie",
+    "events.onboarding.btn_help": "Hulp & opdrachten",
+    "events.onboarding.help_title": "Nebula Snelle hulp",
+    "events.onboarding.help_desc": "Gebruik **/help** om alle opdrachten te bekijken.\nGebruik **/setup** voor begeleide configuratie.\nOpen het dashboard voor volledige controle en logs.",
+    "events.onboarding.need_manage": "Je hebt de toestemming **Server beheren** nodig om de snelle installatie uit te voeren.",
+    "events.onboarding.quick_title": "Snelle installatie voltooid",
+    "events.onboarding.quick_desc": "Aanbevolen standaardwaarden ingeschakeld: automatisch publiceren, niveaus, anti-spam, anti-massamentions en welkomst-/logkanalen.",
+    "events.onboarding.quick_failed": "Snelle installatie mislukt. Probeer het opnieuw of gebruik het dashboard."
+  },
+  "bg": {
+    "events.onboarding.btn_dashboard": "Табло",
+    "events.onboarding.btn_setup": "Бърза настройка",
+    "events.onboarding.btn_help": "Помощ и команди",
+    "events.onboarding.help_title": "Бърза помощ на Nebula",
+    "events.onboarding.help_desc": "Използвайте **/help** за всички команди.\nИзползвайте **/setup** за насочена настройка.\nОтворете таблото за пълен контрол и логове.",
+    "events.onboarding.need_manage": "Нужно ви е разрешение **Управление на сървъра**, за да стартирате бързата настройка.",
+    "events.onboarding.quick_title": "Бързата настройка е завършена",
+    "events.onboarding.quick_desc": "Активирани препоръчани настройки: автоматично публикуване, нива, анти-спам, анти-масови споменавания и канали за посрещане/логове.",
+    "events.onboarding.quick_failed": "Бързата настройка не успя. Опитайте отново или използвайте таблото."
+  },
+  "cs": {
+    "events.onboarding.btn_dashboard": "Panel",
+    "events.onboarding.btn_setup": "Rychlé nastavení",
+    "events.onboarding.btn_help": "Nápověda a příkazy",
+    "events.onboarding.help_title": "Rychlá nápověda Nebula",
+    "events.onboarding.help_desc": "Pomocí **/help** procházejte všechny příkazy.\nPomocí **/setup** spusťte průvodce nastavením.\nOtevřete panel pro plnou kontrolu a protokoly.",
+    "events.onboarding.need_manage": "Pro rychlé nastavení potřebujete oprávnění **Spravovat server**.",
+    "events.onboarding.quick_title": "Rychlé nastavení dokončeno",
+    "events.onboarding.quick_desc": "Byly zapnuty doporučené výchozí hodnoty: automatické publikování, úrovně, anti-spam, anti-hromadné zmínky a kanály uvítání/protokolů.",
+    "events.onboarding.quick_failed": "Rychlé nastavení selhalo. Zkuste to znovu nebo použijte panel."
+  },
+  "da": {
+    "events.onboarding.btn_dashboard": "Dashboard",
+    "events.onboarding.btn_setup": "Hurtig opsætning",
+    "events.onboarding.btn_help": "Hjælp og kommandoer",
+    "events.onboarding.help_title": "Nebula Hurtig hjælp",
+    "events.onboarding.help_desc": "Brug **/help** til at se alle kommandoer.\nBrug **/setup** til guidet opsætning.\nÅbn dashboardet for fuld kontrol og logfiler.",
+    "events.onboarding.need_manage": "Du skal have tilladelsen **Administrer server** for at køre hurtig opsætning.",
+    "events.onboarding.quick_title": "Hurtig opsætning fuldført",
+    "events.onboarding.quick_desc": "Anbefalede standarder blev aktiveret: auto-publicering, niveauer, anti-spam, anti-masseomtaler og velkomst-/logkanaler.",
+    "events.onboarding.quick_failed": "Hurtig opsætning mislykkedes. Prøv igen, eller brug dashboardet."
+  },
+  "el": {
+    "events.onboarding.btn_dashboard": "Πίνακας",
+    "events.onboarding.btn_setup": "Γρήγορη ρύθμιση",
+    "events.onboarding.btn_help": "Βοήθεια & εντολές",
+    "events.onboarding.help_title": "Γρήγορη βοήθεια Nebula",
+    "events.onboarding.help_desc": "Χρησιμοποιήστε **/help** για όλες τις εντολές.\nΧρησιμοποιήστε **/setup** για καθοδηγούμενη ρύθμιση.\nΑνοίξτε τον πίνακα για πλήρη έλεγχο και αρχεία καταγραφής.",
+    "events.onboarding.need_manage": "Χρειάζεστε την άδεια **Διαχείριση διακομιστή** για να εκτελέσετε τη γρήγορη ρύθμιση.",
+    "events.onboarding.quick_title": "Η γρήγορη ρύθμιση ολοκληρώθηκε",
+    "events.onboarding.quick_desc": "Ενεργοποιήθηκαν οι προτεινόμενες προεπιλογές: αυτόματη δημοσίευση, επίπεδα, anti-spam, anti-mass-mention και κανάλια υποδοχής/καταγραφής.",
+    "events.onboarding.quick_failed": "Η γρήγορη ρύθμιση απέτυχε. Δοκιμάστε ξανά ή χρησιμοποιήστε τον πίνακα."
+  },
+  "fi": {
+    "events.onboarding.btn_dashboard": "Hallintapaneeli",
+    "events.onboarding.btn_setup": "Pika-asetus",
+    "events.onboarding.btn_help": "Ohje ja komennot",
+    "events.onboarding.help_title": "Nebulan pikayhteys",
+    "events.onboarding.help_desc": "Selaa komentoja komennolla **/help**.\nKäytä **/setup** opastettuun asetukseen.\nAvaa hallintapaneeli täysiin säätimiin ja lokeihin.",
+    "events.onboarding.need_manage": "Tarvitset **Hallinnoi palvelinta** -oikeuden pika-asetuksen suorittamiseen.",
+    "events.onboarding.quick_title": "Pika-asetus valmis",
+    "events.onboarding.quick_desc": "Suositellut oletukset otettiin käyttöön: automaattijulkaisu, tasot, anti-spam, anti-massamaininnat sekä tervetulo-/lokikanavat.",
+    "events.onboarding.quick_failed": "Pika-asetus epäonnistui. Yritä uudelleen tai käytä hallintapaneelia."
+  },
+  "hi": {
+    "events.onboarding.btn_dashboard": "डैशबोर्ड",
+    "events.onboarding.btn_setup": "त्वरित सेटअप",
+    "events.onboarding.btn_help": "सहायता और कमांड",
+    "events.onboarding.help_title": "Nebula त्वरित सहायता",
+    "events.onboarding.help_desc": "सभी कमांड देखने के लिए **/help** का उपयोग करें।\nनिर्देशित सेटअप के लिए **/setup** का उपयोग करें।\nपूर्ण नियंत्रण और लॉग के लिए डैशबोर्ड खोलें।",
+    "events.onboarding.need_manage": "त्वरित सेटअप चलाने के लिए आपको **सर्वर प्रबंधित करें** अनुमति चाहिए।",
+    "events.onboarding.quick_title": "त्वरित सेटअप पूर्ण",
+    "events.onboarding.quick_desc": "अनुशंसित डिफ़ॉल्ट सक्षम किए गए: ऑटो-पब्लिश, लेवलिंग, एंटी-स्पैम, एंटी-मास-मेंशन और स्वागत/लॉग चैनल।",
+    "events.onboarding.quick_failed": "त्वरित सेटअप विफल रहा। कृपया पुनः प्रयास करें या डैशबोर्ड का उपयोग करें।"
+  },
+  "hr": {
+    "events.onboarding.btn_dashboard": "Upravljačka ploča",
+    "events.onboarding.btn_setup": "Brzo postavljanje",
+    "events.onboarding.btn_help": "Pomoć i naredbe",
+    "events.onboarding.help_title": "Nebula brza pomoć",
+    "events.onboarding.help_desc": "Koristite **/help** za pregled svih naredbi.\nKoristite **/setup** za vođeno postavljanje.\nOtvorite ploču za potpunu kontrolu i zapise.",
+    "events.onboarding.need_manage": "Potrebna vam je dozvola **Upravljanje poslužiteljem** za pokretanje brzog postavljanja.",
+    "events.onboarding.quick_title": "Brzo postavljanje završeno",
+    "events.onboarding.quick_desc": "Omogućeni su preporučeni zadani podaci: automatska objava, razine, anti-spam, anti-mass-mention i kanali dobrodošlice/zapisa.",
+    "events.onboarding.quick_failed": "Brzo postavljanje nije uspjelo. Pokušajte ponovno ili koristite ploču."
+  },
+  "hu": {
+    "events.onboarding.btn_dashboard": "Vezérlőpult",
+    "events.onboarding.btn_setup": "Gyors beállítás",
+    "events.onboarding.btn_help": "Súgó és parancsok",
+    "events.onboarding.help_title": "Nebula gyors súgó",
+    "events.onboarding.help_desc": "A **/help** paranccsal böngészheti az összes parancsot.\nA **/setup** paranccsal irányított beállítást indíthat.\nNyissa meg a vezérlőpultot a teljes irányításért és naplókért.",
+    "events.onboarding.need_manage": "A gyors beállításhoz **Kiszolgáló kezelése** jogosultság szükséges.",
+    "events.onboarding.quick_title": "Gyors beállítás kész",
+    "events.onboarding.quick_desc": "Ajánlott alapértelmezések engedélyezve: automatikus közzététel, szintek, anti-spam, anti-tömeges említés és üdvözlő/napló csatornák.",
+    "events.onboarding.quick_failed": "A gyors beállítás sikertelen. Próbálja újra, vagy használja a vezérlőpultot."
+  },
+  "ja": {
+    "events.onboarding.btn_dashboard": "ダッシュボード",
+    "events.onboarding.btn_setup": "クイックセットアップ",
+    "events.onboarding.btn_help": "ヘルプとコマンド",
+    "events.onboarding.help_title": "Nebula クイックヘルプ",
+    "events.onboarding.help_desc": "**/help** ですべてのコマンドを確認できます。\n**/setup** でガイド付き設定を開始できます。\nダッシュボードで詳細な管理とログを確認できます。",
+    "events.onboarding.need_manage": "クイックセットアップを実行するには **サーバー管理** 権限が必要です。",
+    "events.onboarding.quick_title": "クイックセットアップ完了",
+    "events.onboarding.quick_desc": "おすすめの既定設定を有効にしました：自動公開、レベル、アンチスパム、一括メンション対策、ウェルカム/ログチャンネル。",
+    "events.onboarding.quick_failed": "クイックセットアップに失敗しました。再試行するかダッシュボードをご利用ください。"
+  },
+  "ko": {
+    "events.onboarding.btn_dashboard": "대시보드",
+    "events.onboarding.btn_setup": "빠른 설정",
+    "events.onboarding.btn_help": "도움말 및 명령어",
+    "events.onboarding.help_title": "Nebula 빠른 도움말",
+    "events.onboarding.help_desc": "**/help**로 모든 명령어를 확인하세요.\n**/setup**으로 안내 설정을 시작하세요.\n대시보드에서 전체 제어와 로그를 확인하세요.",
+    "events.onboarding.need_manage": "빠른 설정을 실행하려면 **서버 관리** 권한이 필요합니다.",
+    "events.onboarding.quick_title": "빠른 설정 완료",
+    "events.onboarding.quick_desc": "권장 기본값이 활성화되었습니다: 자동 게시, 레벨, 안티 스팸, 대량 멘션 방지, 환영/로그 채널.",
+    "events.onboarding.quick_failed": "빠른 설정에 실패했습니다. 다시 시도하거나 대시보드를 사용하세요."
+  },
+  "lt": {
+    "events.onboarding.btn_dashboard": "Valdymo skydelis",
+    "events.onboarding.btn_setup": "Greitas nustatymas",
+    "events.onboarding.btn_help": "Pagalba ir komandos",
+    "events.onboarding.help_title": "Nebula greitoji pagalba",
+    "events.onboarding.help_desc": "Naudokite **/help** visoms komandoms peržiūrėti.\nNaudokite **/setup** vedamam nustatymui.\nAtidarykite skydelį pilnai kontrolei ir žurnalams.",
+    "events.onboarding.need_manage": "Norėdami paleisti greitą nustatymą, jums reikia **Tvarkyti serverį** leidimo.",
+    "events.onboarding.quick_title": "Greitas nustatymas baigtas",
+    "events.onboarding.quick_desc": "Įjungti rekomenduojami numatytieji nustatymai: automatinis skelbimas, lygiai, anti-spam, apsauga nuo masinių paminėjimų ir pasveikinimo/žurnalų kanalai.",
+    "events.onboarding.quick_failed": "Greitas nustatymas nepavyko. Bandykite dar kartą arba naudokite skydelį."
+  },
+  "no": {
+    "events.onboarding.btn_dashboard": "Dashbord",
+    "events.onboarding.btn_setup": "Hurtigoppsett",
+    "events.onboarding.btn_help": "Hjelp og kommandoer",
+    "events.onboarding.help_title": "Nebula hurtighjelp",
+    "events.onboarding.help_desc": "Bruk **/help** for å se alle kommandoer.\nBruk **/setup** for veiledet oppsett.\nÅpne dashbordet for full kontroll og logger.",
+    "events.onboarding.need_manage": "Du trenger tillatelsen **Administrer server** for å kjøre hurtigoppsett.",
+    "events.onboarding.quick_title": "Hurtigoppsett fullført",
+    "events.onboarding.quick_desc": "Anbefalte standarder ble aktivert: automatisk publisering, nivåer, anti-spam, anti-masseomtaler og velkomst-/loggkanaler.",
+    "events.onboarding.quick_failed": "Hurtigoppsett mislyktes. Prøv igjen eller bruk dashbordet."
+  },
+  "pl": {
+    "events.onboarding.btn_dashboard": "Panel",
+    "events.onboarding.btn_setup": "Szybka konfiguracja",
+    "events.onboarding.btn_help": "Pomoc i komendy",
+    "events.onboarding.help_title": "Nebula szybka pomoc",
+    "events.onboarding.help_desc": "Użyj **/help**, aby przeglądać wszystkie komendy.\nUżyj **/setup**, aby uruchomić konfigurację z przewodnikiem.\nOtwórz panel, aby uzyskać pełną kontrolę i logi.",
+    "events.onboarding.need_manage": "Aby uruchomić szybką konfigurację, potrzebujesz uprawnienia **Zarządzanie serwerem**.",
+    "events.onboarding.quick_title": "Szybka konfiguracja zakończona",
+    "events.onboarding.quick_desc": "Włączono zalecane ustawienia domyślne: automatyczne publikowanie, poziomy, anti-spam, ochrona przed masowymi wzmiankami oraz kanały powitalne/logów.",
+    "events.onboarding.quick_failed": "Szybka konfiguracja nie powiodła się. Spróbuj ponownie lub użyj panelu."
+  },
+  "ro": {
+    "events.onboarding.btn_dashboard": "Panou",
+    "events.onboarding.btn_setup": "Configurare rapidă",
+    "events.onboarding.btn_help": "Ajutor și comenzi",
+    "events.onboarding.help_title": "Ajutor rapid Nebula",
+    "events.onboarding.help_desc": "Folosește **/help** pentru a vedea toate comenzile.\nFolosește **/setup** pentru configurare ghidată.\nDeschide panoul pentru control complet și jurnale.",
+    "events.onboarding.need_manage": "Ai nevoie de permisiunea **Gestionează serverul** pentru a rula configurarea rapidă.",
+    "events.onboarding.quick_title": "Configurare rapidă finalizată",
+    "events.onboarding.quick_desc": "Au fost activate valorile implicite recomandate: publicare automată, niveluri, anti-spam, anti-mențiuni în masă și canale de bun venit/jurnale.",
+    "events.onboarding.quick_failed": "Configurarea rapidă a eșuat. Încearcă din nou sau folosește panoul."
+  },
+  "ru": {
+    "events.onboarding.btn_dashboard": "Панель управления",
+    "events.onboarding.btn_setup": "Быстрая настройка",
+    "events.onboarding.btn_help": "Помощь и команды",
+    "events.onboarding.help_title": "Быстрая справка Nebula",
+    "events.onboarding.help_desc": "Используйте **/help** для просмотра всех команд.\nИспользуйте **/setup** для пошаговой настройки.\nОткройте панель для полного контроля и журналов.",
+    "events.onboarding.need_manage": "Для запуска быстрой настройки нужно разрешение **Управление сервером**.",
+    "events.onboarding.quick_title": "Быстрая настройка завершена",
+    "events.onboarding.quick_desc": "Включены рекомендуемые настройки: автопубликация, уровни, антиспам, защита от массовых упоминаний и каналы приветствия/журналов.",
+    "events.onboarding.quick_failed": "Быстрая настройка не удалась. Попробуйте снова или используйте панель."
+  },
+  "sv": {
+    "events.onboarding.btn_dashboard": "Dashboard",
+    "events.onboarding.btn_setup": "Snabbinställning",
+    "events.onboarding.btn_help": "Hjälp och kommandon",
+    "events.onboarding.help_title": "Nebula snabbhjälp",
+    "events.onboarding.help_desc": "Använd **/help** för att bläddra bland alla kommandon.\nAnvänd **/setup** för guidad konfiguration.\nÖppna dashboarden för full kontroll och loggar.",
+    "events.onboarding.need_manage": "Du behöver behörigheten **Hantera server** för att köra snabbinställning.",
+    "events.onboarding.quick_title": "Snabbinställning klar",
+    "events.onboarding.quick_desc": "Rekommenderade standardvärden aktiverades: automatisk publicering, nivåer, anti-spam, anti-massmention och välkomst-/loggkanaler.",
+    "events.onboarding.quick_failed": "Snabbinställningen misslyckades. Försök igen eller använd dashboarden."
+  },
+  "th": {
+    "events.onboarding.btn_dashboard": "แดชบอร์ด",
+    "events.onboarding.btn_setup": "ตั้งค่าด่วน",
+    "events.onboarding.btn_help": "ช่วยเหลือและคำสั่ง",
+    "events.onboarding.help_title": "ความช่วยเหลือด่วน Nebula",
+    "events.onboarding.help_desc": "ใช้ **/help** เพื่อดูคำสั่งทั้งหมด\nใช้ **/setup** สำหรับการตั้งค่าที่มีคำแนะนำ\nเปิดแดชบอร์ดเพื่อควบคุมเต็มรูปแบบและดูบันทึก",
+    "events.onboarding.need_manage": "คุณต้องมีสิทธิ์ **จัดการเซิร์ฟเวอร์** เพื่อเรียกใช้การตั้งค่าด่วน",
+    "events.onboarding.quick_title": "ตั้งค่าด่วนเสร็จสิ้น",
+    "events.onboarding.quick_desc": "เปิดใช้ค่าเริ่มต้นที่แนะนำแล้ว: เผยแพร่อัตโนมัติ, เลเวล, ป้องกันสแปม, ป้องกันการแท็กจำนวนมาก และช่องต้อนรับ/บันทึก",
+    "events.onboarding.quick_failed": "การตั้งค่าด่วนล้มเหลว โปรดลองอีกครั้งหรือใช้แดชบอร์ด"
+  },
+  "uk": {
+    "events.onboarding.btn_dashboard": "Панель керування",
+    "events.onboarding.btn_setup": "Швидке налаштування",
+    "events.onboarding.btn_help": "Довідка та команди",
+    "events.onboarding.help_title": "Швидка довідка Nebula",
+    "events.onboarding.help_desc": "Використовуйте **/help** для перегляду всіх команд.\nВикористовуйте **/setup** для покрокового налаштування.\nВідкрийте панель для повного контролю та журналів.",
+    "events.onboarding.need_manage": "Для запуску швидкого налаштування потрібен дозвіл **Керування сервером**.",
+    "events.onboarding.quick_title": "Швидке налаштування завершено",
+    "events.onboarding.quick_desc": "Увімкнено рекомендовані налаштування: автопублікація, рівні, антиспам, захист від масових згадок і канали привітання/журналів.",
+    "events.onboarding.quick_failed": "Швидке налаштування не вдалося. Спробуйте ще раз або скористайтеся панеллю."
+  },
+  "vi": {
+    "events.onboarding.btn_dashboard": "Bảng điều khiển",
+    "events.onboarding.btn_setup": "Thiết lập nhanh",
+    "events.onboarding.btn_help": "Trợ giúp & lệnh",
+    "events.onboarding.help_title": "Trợ giúp nhanh Nebula",
+    "events.onboarding.help_desc": "Dùng **/help** để xem tất cả lệnh.\nDùng **/setup** để thiết lập có hướng dẫn.\nMở bảng điều khiển để quản lý đầy đủ và xem nhật ký.",
+    "events.onboarding.need_manage": "Bạn cần quyền **Quản lý máy chủ** để chạy thiết lập nhanh.",
+    "events.onboarding.quick_title": "Đã hoàn tất thiết lập nhanh",
+    "events.onboarding.quick_desc": "Đã bật các mặc định khuyến nghị: tự động đăng, cấp độ, chống spam, chống nhắc hàng loạt và kênh chào mừng/nhật ký.",
+    "events.onboarding.quick_failed": "Thiết lập nhanh thất bại. Vui lòng thử lại hoặc dùng bảng điều khiển."
+  },
+  "zh-cn": {
+    "events.onboarding.btn_dashboard": "仪表盘",
+    "events.onboarding.btn_setup": "快速设置",
+    "events.onboarding.btn_help": "帮助与命令",
+    "events.onboarding.help_title": "Nebula 快速帮助",
+    "events.onboarding.help_desc": "使用 **/help** 浏览所有命令。\n使用 **/setup** 进行引导式配置。\n打开仪表盘进行完整控制并查看日志。",
+    "events.onboarding.need_manage": "您需要 **管理服务器** 权限才能运行快速设置。",
+    "events.onboarding.quick_title": "快速设置完成",
+    "events.onboarding.quick_desc": "已启用推荐默认设置：自动发布、等级、反垃圾、反批量提及以及欢迎/日志频道。",
+    "events.onboarding.quick_failed": "快速设置失败。请重试或使用仪表盘。"
+  },
+  "zh-tw": {
+    "events.onboarding.btn_dashboard": "儀表板",
+    "events.onboarding.btn_setup": "快速設定",
+    "events.onboarding.btn_help": "說明與指令",
+    "events.onboarding.help_title": "Nebula 快速說明",
+    "events.onboarding.help_desc": "使用 **/help** 瀏覽所有指令。\n使用 **/setup** 進行引導式設定。\n開啟儀表板以完整控制並查看日誌。",
+    "events.onboarding.need_manage": "您需要 **管理伺服器** 權限才能執行快速設定。",
+    "events.onboarding.quick_title": "快速設定完成",
+    "events.onboarding.quick_desc": "已啟用推薦預設值：自動發佈、等級、防垃圾訊息、防大量提及以及歡迎/日誌頻道。",
+    "events.onboarding.quick_failed": "快速設定失敗。請重試或使用儀表板。"
+  },
+  "fa": {
+    "events.onboarding.btn_dashboard": "داشبورد",
+    "events.onboarding.btn_setup": "راه‌اندازی سریع",
+    "events.onboarding.btn_help": "راهنما و دستورات",
+    "events.onboarding.help_title": "راهنمای سریع Nebula",
+    "events.onboarding.help_desc": "از **/help** برای مرور همه دستورات استفاده کنید.\nاز **/setup** برای پیکربندی راهنما استفاده کنید.\nبرای کنترل کامل و مشاهده گزارش‌ها داشبورد را باز کنید.",
+    "events.onboarding.need_manage": "برای اجرای راه‌اندازی سریع به مجوز **مدیریت سرور** نیاز دارید.",
+    "events.onboarding.quick_title": "راه‌اندازی سریع کامل شد",
+    "events.onboarding.quick_desc": "تنظیمات پیش‌فرض پیشنهادی فعال شد: انتشار خودکار، سطح‌بندی، ضد اسپم، ضد منشن انبوه و کانال‌های خوش‌آمدگویی/گزارش.",
+    "events.onboarding.quick_failed": "راه‌اندازی سریع ناموفق بود. دوباره تلاش کنید یا از داشبورد استفاده کنید."
+  },
+  "he": {
+    "events.onboarding.btn_dashboard": "לוח בקרה",
+    "events.onboarding.btn_setup": "הגדרה מהירה",
+    "events.onboarding.btn_help": "עזרה ופקודות",
+    "events.onboarding.help_title": "עזרה מהירה של Nebula",
+    "events.onboarding.help_desc": "השתמשו ב-**/help** לצפייה בכל הפקודות.\nהשתמשו ב-**/setup** להגדרה מודרכת.\nפתחו את לוח הבקרה לשליטה מלאה ויומנים.",
+    "events.onboarding.need_manage": "נדרשת הרשאת **ניהול שרת** כדי להפעיל הגדרה מהירה.",
+    "events.onboarding.quick_title": "ההגדרה המהירה הושלמה",
+    "events.onboarding.quick_desc": "הופעלו ברירות המחדל המומלצות: פרסום אוטומטי, רמות, אנטי-ספאם, אנטי-אזכור המוני וערוצי ברכה/יומן.",
+    "events.onboarding.quick_failed": "ההגדרה המהירה נכשלה. נסו שוב או השתמשו בלוח הבקרה."
+  },
+  "ku": {
+    "events.onboarding.btn_dashboard": "داشبۆرد",
+    "events.onboarding.btn_setup": "ڕێکخستنی خێرا",
+    "events.onboarding.btn_help": "یارمەتی و فەرمانەکان",
+    "events.onboarding.help_title": "یارمەتی خێرای Nebula",
+    "events.onboarding.help_desc": "بۆ بینینی هەموو فەرمانەکان **/help** بەکاربهێنە.\nبۆ ڕێکخستنی ڕێنماییکراو **/setup** بەکاربهێنە.\nداشبۆرد بکەرەوە بۆ کۆنترۆڵی تەواو و تۆمارەکان.",
+    "events.onboarding.need_manage": "پێویستت بە مۆڵەتی **بەڕێوەبردنی سێرڤەر** هەیە بۆ کارپێکردنی ڕێکخستنی خێرا.",
+    "events.onboarding.quick_title": "ڕێکخستنی خێرا تەواو بوو",
+    "events.onboarding.quick_desc": "ڕێکخستنە پێشنیارکراوەکان چالاک کران: بڵاوکردنەوەی خۆکار، ئاستەکان، دژە سپام، دژە ئاماژەی کۆمەڵی و کەناڵەکانی بەخێرهاتن/تۆمار.",
+    "events.onboarding.quick_failed": "ڕێکخستنی خێرا سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە یان داشبۆرد بەکاربهێنە."
+  },
+  "sr": {
+    "events.onboarding.btn_dashboard": "Контролна табла",
+    "events.onboarding.btn_setup": "Брзо подешавање",
+    "events.onboarding.btn_help": "Помоћ и команде",
+    "events.onboarding.help_title": "Nebula брза помоћ",
+    "events.onboarding.help_desc": "Користите **/help** за преглед свих команди.\nКористите **/setup** за вођено подешавање.\nОтворите таблу за потпуну контролу и дневнике.",
+    "events.onboarding.need_manage": "Потребна вам је дозвола **Управљање сервером** за покретање брзог подешавања.",
+    "events.onboarding.quick_title": "Брзо подешавање завршено",
+    "events.onboarding.quick_desc": "Омогућена су препоручена подразумевана подешавања: аутоматско објављивање, нивои, анти-спам, заштита од масовних помињања и канали добродошлице/дневника.",
+    "events.onboarding.quick_failed": "Брзо подешавање није успело. Покушајте поново или користите таблу."
+  },
+  "sk": {
+    "events.onboarding.btn_dashboard": "Panel",
+    "events.onboarding.btn_setup": "Rýchle nastavenie",
+    "events.onboarding.btn_help": "Pomoc a príkazy",
+    "events.onboarding.help_title": "Rýchla pomoc Nebula",
+    "events.onboarding.help_desc": "Pomocou **/help** prechádzajte všetky príkazy.\nPomocou **/setup** spustite sprievodcu nastavením.\nOtvorte panel pre plnú kontrolu a protokoly.",
+    "events.onboarding.need_manage": "Na spustenie rýchleho nastavenia potrebujete oprávnenie **Spravovať server**.",
+    "events.onboarding.quick_title": "Rýchle nastavenie dokončené",
+    "events.onboarding.quick_desc": "Boli zapnuté odporúčané predvolené hodnoty: automatické publikovanie, úrovne, anti-spam, anti-hromadné zmienky a kanály privítania/protokolu.",
+    "events.onboarding.quick_failed": "Rýchle nastavenie zlyhalo. Skúste to znova alebo použite panel."
+  },
+  "fil": {
+    "events.onboarding.btn_dashboard": "Dashboard",
+    "events.onboarding.btn_setup": "Mabilis na Setup",
+    "events.onboarding.btn_help": "Tulong at Mga Command",
+    "events.onboarding.help_title": "Mabilis na Tulong ng Nebula",
+    "events.onboarding.help_desc": "Gamitin ang **/help** para sa lahat ng command.\nGamitin ang **/setup** para sa guided setup.\nBuksan ang dashboard para sa buong kontrol at mga log.",
+    "events.onboarding.need_manage": "Kailangan mo ng pahintulot na **Pamahalaan ang Server** para patakbuhin ang mabilis na setup.",
+    "events.onboarding.quick_title": "Tapos na ang Mabilis na Setup",
+    "events.onboarding.quick_desc": "Naka-enable ang mga inirerekomendang default: auto-publish, leveling, anti-spam, anti-mass-mention, at welcome/log channels.",
+    "events.onboarding.quick_failed": "Nabigo ang mabilis na setup. Pakisubukang muli o gamitin ang dashboard."
+  }
+};

@@ -3,53 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="حالة بوت Nebula المباشرة: الاتصال، الزمن، السيرفرات، الشاردات، وآخر نشر.">
+<meta name="theme-color" content="#040210">
 <title>حالة Nebula | Nebula Status</title>
 <link rel="icon" type="image/x-icon" href="/assets/favicon.ico?v=2">
 <style>
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100dvh; background:#040210; color:#f5f0ff; font-family:'Cairo',system-ui,sans-serif; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .card { width:100%; max-width:440px; background:#13092e; border:1px solid rgba(152,49,249,.3); border-radius:22px; padding:28px; text-align:center; box-shadow:0 30px 80px -40px rgba(114,28,244,.8); }
-  .avatar { width:84px; height:84px; border-radius:24px; margin:0 auto 12px; border:2px solid rgba(152,49,249,.5); }
-  h1 { margin:0 0 4px; font-size:22px; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#08da6b; box-shadow:0 0 10px #08da6b; margin-inline-end:6px; }
-  .dot.down { background:#ff5c7a; box-shadow:0 0 10px #ff5c7a; }
-  .status-line { color:#a99bbf; font-size:14px; margin-bottom:20px; }
-  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .stat { background:#0f0725; border:1px solid rgba(152,49,249,.18); border-radius:16px; padding:14px 6px; }
-  .stat b { display:block; font-size:17px; }
-  .stat span { color:#7d6f9c; font-size:11px; }
-  .foot { margin-top:18px; font-size:12px; color:#7d6f9c; }
-  a { color:#d8c4ff; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100dvh; background: #040210; color: #f5f0ff;
+    font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    line-height: 1.5;
+  }
+  .card {
+    width: 100%; max-width: 520px; background: #13092e;
+    border: 1px solid rgba(152,49,249,.3); border-radius: 22px; padding: 28px;
+    text-align: center; box-shadow: 0 30px 80px -40px rgba(114,28,244,.8);
+  }
+  .avatar { width: 84px; height: 84px; border-radius: 24px; margin: 0 auto 12px; border: 2px solid rgba(152,49,249,.5); object-fit: cover; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .status-line { color: #a99bbf; font-size: 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #08da6b; box-shadow: 0 0 10px #08da6b; flex-shrink: 0; }
+  .dot.down { background: #ff5c7a; box-shadow: 0 0 10px #ff5c7a; }
+  .dot.warn { background: #f5b942; box-shadow: 0 0 10px #f5b942; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: #0f0725; border: 1px solid rgba(152,49,249,.18); border-radius: 16px; padding: 14px 6px; min-width: 0; }
+  .stat b { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat span { color: #7d6f9c; font-size: 11px; }
+  .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 11px; color: #8f81ad; }
+  .meta span { background: #0f0725; border: 1px solid rgba(152,49,249,.15); border-radius: 999px; padding: 4px 10px; }
+  .foot { margin-top: 18px; font-size: 12px; color: #7d6f9c; }
+  a { color: #d8c4ff; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid #b388ff; outline-offset: 3px; border-radius: 6px; }
+  @media (max-width: 380px) {
+    .card { padding: 20px 14px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-  <div class="card">
-    <img class="avatar" id="avatar" alt="" src="/assets/favicon-192.png">
+  <main class="card" aria-labelledby="botName">
+    <img class="avatar" id="avatar" alt="شعار Nebula" src="/assets/favicon-192.png" width="84" height="84">
     <h1 id="botName">Nebula</h1>
-    <div class="status-line"><span class="dot" id="dot"></span><span id="statusText">جارٍ الاتصال…</span></div>
+    <div class="status-line" role="status" aria-live="polite">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <span id="statusText">جارٍ التحقق…</span>
+    </div>
     <div class="grid">
       <div class="stat"><b id="ping">—</b><span>زمن الاستجابة</span></div>
       <div class="stat"><b id="guilds">—</b><span>السيرفرات</span></div>
       <div class="stat"><b id="users">—</b><span>الأعضاء</span></div>
+      <div class="stat"><b id="uptime">—</b><span>مدة التشغيل</span></div>
+      <div class="stat"><b id="shards">—</b><span>الشاردات</span></div>
+      <div class="stat"><b id="commit">—</b><span>آخر نشر</span></div>
     </div>
+    <div class="meta" id="meta" aria-label="تفاصيل إضافية"></div>
     <div class="foot"><a href="/">الرئيسية</a> · <a href="/dashboard">لوحة التحكم</a></div>
-  </div>
+  </main>
+  <noscript><p style="text-align:center;margin-top:16px;color:#a99bbf">تحتاج JavaScript لعرض حالة البوت المباشرة.</p></noscript>
   <script>
-    fetch('/api/bot-info')
-      .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
-      .then(function (d) {
-        document.getElementById('statusText').textContent = 'كل الأنظمة تعمل';
-        if (d.username) document.getElementById('botName').textContent = d.username;
-        if (d.avatar) document.getElementById('avatar').src = d.avatar;
-        document.getElementById('ping').textContent = Math.max(0, Math.round(d.ping || 0)) + 'ms';
-        document.getElementById('guilds').textContent = (d.guildsCount || 0).toLocaleString('en-US');
-        document.getElementById('users').textContent = (d.usersCount || 0).toLocaleString('en-US');
-      })
-      .catch(function () {
-        var dot = document.getElementById('dot');
-        dot.className = 'dot down';
-        document.getElementById('statusText').textContent = 'تعذر الاتصال بالبوت حالياً';
-      });
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      function fmtUptime(sec) {
+        sec = Math.max(0, Math.floor(Number(sec) || 0));
+        var d = Math.floor(sec / 86400);
+        var h = Math.floor((sec % 86400) / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        if (d > 0) return d + 'ي ' + h + 'س';
+        if (h > 0) return h + 'س ' + m + 'د';
+        return m + 'د';
+      }
+      function setText(id, value) { var el = $(id); if (el) el.textContent = value; }
+      function setDown(msg) {
+        var dot = $('dot'); if (dot) dot.className = 'dot down';
+        setText('statusText', msg || 'تعذر الاتصال بالبوت');
+      }
+
+      Promise.all([
+        fetch('/api/bot-info', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); }),
+        fetch('/ready', { cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); }).catch(function () { return { ok: false, body: {} }; })
+      ]).then(function (results) {
+        var d = results[0] || {};
+        var ready = results[1] || { ok: false, body: {} };
+        if (d.username) setText('botName', d.username);
+        if (d.avatar) $('avatar').src = d.avatar;
+        setText('ping', Math.max(0, Math.round(Number(d.ping) || 0)) + 'ms');
+        setText('guilds', Number(d.guildsCount || 0).toLocaleString('en-US'));
+        setText('users', Number(d.usersCount || 0).toLocaleString('en-US'));
+        setText('uptime', fmtUptime(d.uptime));
+        var shardCount = d.shards && d.shards.count ? d.shards.count : 1;
+        setText('shards', String(shardCount));
+        setText('commit', d.commit && d.commit !== 'unknown' ? String(d.commit).slice(0, 7) : '—');
+
+        var dot = $('dot');
+        var statusText = $('statusText');
+        var gatewayDisabled = ready.body && ready.body.gatewayDisabled;
+        if (ready.ok && ready.body && ready.body.ready) {
+          dot.className = 'dot';
+          statusText.textContent = 'البوت متصل ويعمل';
+        } else if (ready.body && ready.body.status === 'ok') {
+          dot.className = 'dot warn';
+          statusText.textContent = 'الخدمة تعمل — البوت في وضع الانتظار';
+        } else {
+          dot.className = 'dot warn';
+          statusText.textContent = gatewayDisabled ? 'لوحة التحكم تعمل (البوت على خدمة منفصلة)' : 'الخدمة قيد التهيئة';
+        }
+
+        var meta = $('meta');
+        if (meta) {
+          var parts = [];
+          if (ready.body && ready.body.db) parts.push('قاعدة البيانات: ' + (ready.body.db.ok ? 'سليمة' : 'غير جاهزة'));
+          if (d.startedAt) {
+            try { parts.push('بدأ التشغيل: ' + new Date(Number(d.startedAt)).toLocaleString('ar')); } catch (e) {}
+          }
+          parts.push('آخر فحص: ' + new Date().toLocaleTimeString('ar'));
+          meta.innerHTML = '';
+          parts.forEach(function (p) {
+            var s = document.createElement('span');
+            s.textContent = p;
+            meta.appendChild(s);
+          });
+        }
+      }).catch(function () { setDown(); });
+    })();
   </script>
 </body>
 </html>

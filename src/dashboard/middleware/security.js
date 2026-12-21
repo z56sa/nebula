@@ -84,6 +84,15 @@ function _reject(req, res, reason) {
     const metrics = require('../../utils/metrics');
     metrics.inc('origin_guard_blocked_total');
   } catch {}
+  try {
+    const securityAlerts = require('../../services/securityAlerts');
+    securityAlerts.alert('origin_guard_blocked', {
+      reason,
+      method: req.method,
+      path: String(req.originalUrl || req.path || '').slice(0, 160),
+      ip: String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim()
+    }, { severity: 'warn', cooldownKey: 'origin_guard_blocked' }).catch(() => {});
+  } catch {}
   if (String(req.originalUrl || req.url || '').startsWith('/api/')) {
     return res.status(403).json({ success: false, error: 'Forbidden: ' + reason });
   }

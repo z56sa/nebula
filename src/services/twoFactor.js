@@ -4,6 +4,18 @@
  */
 const crypto = require('crypto');
 const database = require('../database');
+const secretBox = require('../utils/secretBox');
+
+function _storeSecret(secret) {
+  try { return secretBox.encryptIfEnabled(secret); } catch { return secret; }
+}
+function _readSecret(row) {
+  if (!row || !row.secret) return '';
+  try {
+    const out = secretBox.decryptIfNeeded(row.secret);
+    return out === null ? '' : out;
+  } catch { return row.secret; }
+}
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -96,7 +108,7 @@ function beginSetup(userId) {
     INSERT INTO user_2fa (user_id, secret, enabled, backup_hashes, updated_at)
     VALUES (?, ?, 0, ?, ?)
     ON CONFLICT(user_id) DO UPDATE SET secret = excluded.secret, enabled = 0, backup_hashes = excluded.backup_hashes, updated_at = excluded.updated_at
-  `).run(String(userId), secret, JSON.stringify(hashes), Date.now());
+  `).run(String(userId), _storeSecret(secret), JSON.stringify(hashes), Date.now());
   sync2faRow(userId);
   return {
     secret,
@@ -108,7 +120,7 @@ function beginSetup(userId) {
 function confirmSetup(userId, code) {
   const r = dbRow(userId);
   if (!r || !r.secret) return false;
-  if (!verifyTotp(r.secret, code)) return false;
+  if (!verifyTotp(_readSecret(r), code)) return false;
   rawDb().prepare('UPDATE user_2fa SET enabled = 1, updated_at = ? WHERE user_id = ?').run(Date.now(), String(userId));
   sync2faRow(userId);
   return true;
@@ -124,7 +136,7 @@ function parseBackupHashes(r) {
 function verifyLogin(userId, code) {
   const r = dbRow(userId);
   if (!r || Number(r.enabled) !== 1 || !r.secret) return true; // غير مفعّل: مرّر
-  if (verifyTotp(r.secret, code)) return true;
+  if (verifyTotp(_readSecret(r), code)) return true;
   const h = hashCode(code);
   const hashes = parseBackupHashes(r);
   if (hashes.includes(h)) {
@@ -156,7 +168,7 @@ function disable(userId, code) {
   const r = dbRow(userId);
   if (!r || !r.secret) return false;
   let ok = false;
-  try { ok = verifyTotp(r.secret, code); } catch (e) {}
+  try { ok = verifyTotp(_readSecret(r), code); } catch (e) {}
   if (!ok) {
     const h = hashCode(code);
     ok = parseBackupHashes(r).includes(h);
