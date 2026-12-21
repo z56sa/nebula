@@ -68,13 +68,19 @@ module.exports = {
         try { metrics.inc('component_interactions_total'); } catch (_) {}
       }
 
-      // Autocomplete (اختيارات اللغة في set-language / set language)
+      // Autocomplete
       if (interaction.isAutocomplete()) {
         try { metrics.inc('autocomplete_total'); } catch (_) {}
-        const acCommand = client.commands.get(interaction.commandName);
-        if (acCommand && typeof acCommand.autocomplete === 'function') {
-          await acCommand.autocomplete(interaction);
-        } else {
+        try {
+          const acCommand = client.commands.get(interaction.commandName);
+          if (acCommand && typeof acCommand.autocomplete === 'function') {
+            await acCommand.autocomplete(interaction);
+          } else {
+            await interaction.respond([]).catch(() => { });
+          }
+        } catch (e) {
+          logger.error('autocomplete error:', e);
+          try { metrics.inc('autocomplete_errors_total'); } catch (_) {}
           await interaction.respond([]).catch(() => { });
         }
         return;
@@ -99,7 +105,11 @@ module.exports = {
           try { db.trackCommandUse(interaction.commandName); } catch (e) {}
         } catch (error) {
           logger.error(`خطأ أثناء تنفيذ أمر القائمة السياقية ${interaction.commandName}:`, error);
-          await interaction.reply({ content: t(interaction.guildId, 'events.common.slash_error_desc'), flags: 64 }).catch(() => { });
+          try { metrics.inc('context_command_errors_total'); } catch (_) {}
+          try { reportError(error instanceof Error ? error : new Error(String(error)), 'context:' + interaction.commandName); } catch (_) {}
+          const payload = { content: t(interaction.guildId, 'events.common.slash_error_desc'), flags: 64 };
+          if (interaction.replied || interaction.deferred) await interaction.followUp(payload).catch(() => { });
+          else await interaction.reply(payload).catch(() => { });
         }
         return;
       }
@@ -184,6 +194,8 @@ module.exports = {
           await command.execute(interaction, client);
         } catch (error) {
           logger.error(`خطأ أثناء تنفيذ أمر السلاش ${interaction.commandName}:`, error);
+          try { metrics.inc('slash_command_errors_total'); } catch (_) {}
+          try { reportError(error instanceof Error ? error : new Error(String(error)), 'slash:' + interaction.commandName); } catch (_) {}
           const errorEmbed = embedUtil.error(t(interaction.guildId, 'events.common.slash_error_title'), t(interaction.guildId, 'events.common.slash_error_desc'));
           if (interaction.replied || interaction.deferred) {
             await interaction.followUp({ embeds: [errorEmbed], flags: 64 }).catch(() => { });

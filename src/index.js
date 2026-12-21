@@ -16,7 +16,10 @@ console.log('[INIT] Environment PORT:', process.env.PORT);
 
 require('dotenv').config();
 
-fetch('https://api.ipify.org').then(r => r.text()).then(ip => console.log('[IP] Outbound IP:', ip)).catch(e => console.log('[IP] failed', e.message));
+// Optional outbound IP logging (disabled by default to avoid third-party calls on every boot).
+if (process.env.LOG_OUTBOUND_IP === '1') {
+    fetch('https://api.ipify.org').then(r => r.text()).then(ip => console.log('[IP] Outbound IP:', ip)).catch(e => console.log('[IP] failed', e.message));
+}
 
 const express = require('express');
 const helmet = require('helmet');
@@ -405,6 +408,12 @@ async function shutdown(signal, exitCode = 0) {
     // Stop background services
     for (const key of ['_nebulaGiveawaySvc', '_nebulaTicketSlaSvc', '_nebulaReminderSvc', '_nebulaLevelLeaderboardSvc', '_nebulaStatSvc', '_staffShiftSvc']) {
         try { if (global[key] && typeof global[key].stop === 'function') global[key].stop(); } catch (_) {}
+    }
+    for (const modPath of ['./services/botStats', './services/presenceRotator']) {
+        try {
+            const svc = require(modPath);
+            if (svc && typeof svc.stop === 'function') svc.stop();
+        } catch (_) {}
     }
     try { if (client.securityGuardian && typeof client.securityGuardian.stop === 'function') client.securityGuardian.stop(); } catch (_) {}
     // Flush pending Turso writes

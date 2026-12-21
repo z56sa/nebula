@@ -10,6 +10,17 @@ const path = require('path');
 const fs = require('fs');
 const tursoSync = require('./tursoSync');
 const _guildTzCache = new Map();
+// Short TTL cache for guild settings to avoid a DB read on every message/command.
+// Explicitly invalidated on writes; bounded to keep memory safe on public bots.
+const _guildSettingsCache = new Map();
+const _GUILD_SETTINGS_CACHE_TTL_MS = Math.max(0, Number(process.env.GUILD_SETTINGS_CACHE_TTL_MS ?? 3000));
+const _GUILD_SETTINGS_CACHE_MAX = 5000;
+function invalidateGuildSettingsCache(guildId) {
+  try {
+    if (guildId === undefined || guildId === null) _guildSettingsCache.clear();
+    else _guildSettingsCache.delete(String(guildId));
+  } catch (e) {}
+}
 
 // مجلد البيانات (يدعم Persistent Volume في Railway أو أي استضافة عبر متغير البيئة DATA_DIR أو DATABASE_PATH)
 const customDbPath = process.env.DATABASE_PATH;
@@ -1752,6 +1763,13 @@ function applyLockRemoval() {
 // Guild Settings
 // ==========================================
 function getGuildSettings(guildId) {
+  const _cacheKey = String(guildId);
+  if (_GUILD_SETTINGS_CACHE_TTL_MS > 0) {
+    const _hit = _guildSettingsCache.get(_cacheKey);
+    if (_hit && (Date.now() - _hit.at) < _GUILD_SETTINGS_CACHE_TTL_MS) {
+      return Object.assign({}, _hit.row);
+    }
+  }
   let row = db.prepare('SELECT * FROM guild_settings WHERE guild_id = ?').get(guildId);
   if (!row) {
     db.prepare('INSERT OR IGNORE INTO guild_settings (guild_id) VALUES (?)').run(guildId);
@@ -1759,7 +1777,14 @@ function getGuildSettings(guildId) {
     try { zeroModuleFlags(guildId); } catch {}
     row = db.prepare('SELECT * FROM guild_settings WHERE guild_id = ?').get(guildId);
   }
-  return row || { guild_id: guildId, prefix: '#' };
+  if (row && _GUILD_SETTINGS_CACHE_TTL_MS > 0) {
+    if (_guildSettingsCache.size >= _GUILD_SETTINGS_CACHE_MAX) {
+      const _oldestKey = _guildSettingsCache.keys().next().value;
+      if (_oldestKey !== undefined) _guildSettingsCache.delete(_oldestKey);
+    }
+    _guildSettingsCache.set(_cacheKey, { row, at: Date.now() });
+  }
+  return row ? Object.assign({}, row) : { guild_id: guildId, prefix: '#' };
 }
 
 function setGuildSetting(guildId, key, value) {
@@ -1778,6 +1803,7 @@ function setGuildSetting(guildId, key, value) {
     }
   }
   // تأكد السجل موجود
+  try { _guildSettingsCache.delete(String(guildId)); } catch (e) {}
   const _ins = db.prepare('INSERT OR IGNORE INTO guild_settings (guild_id) VALUES (?)').run(guildId);
   // الصفوف الجديدة: كل مفاتيح التفعيل مطفية افتراضياً ثم يُطبق المفتاح المطلوب فقط
   if (_ins && _ins.changes === 1) { try { zeroModuleFlags(guildId); } catch {} }
@@ -1812,6 +1838,7 @@ function setGuildSetting(guildId, key, value) {
   }
   // ✅ Sync full guild settings to Turso so single-key saves (dashboard toggles,
   // /set-shortcut, etc.) survive Render restarts (ephemeral disk + restore-on-boot)
+  try { _guildSettingsCache.delete(String(guildId)); } catch (e) {}
   try {
     const updatedRow = db.prepare('SELECT * FROM guild_settings WHERE guild_id = ?').get(guildId);
     if (updatedRow) tursoSync.queueGuildSettingsSync(guildId, updatedRow);
@@ -3817,6 +3844,7 @@ module.exports = {
   getDbHealth,
   closeDatabase,
   safeExit,
+  invalidateGuildSettingsCache,
   getGuildSettings,
   setGuildSetting,
   updateGuildSetting,

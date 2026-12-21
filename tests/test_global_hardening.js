@@ -260,6 +260,117 @@ const onboarding = require('../src/services/guildOnboarding');
     assert.ok(String(sent[0].embeds[0].data.title).includes('Welcome'));
   });
 
+  // ---------- dashboard security middleware ----------
+  check('originGuard allows same-origin POST and blocks cross-site', () => {
+    const security = require('../src/dashboard/middleware/security');
+    assert.strictEqual(security._hostOf('https://example.com:443/path'), 'example.com');
+    const mkRes = () => ({
+      statusCode: 200,
+      headers: {},
+      body: null,
+      status(c) { this.statusCode = c; return this; },
+      json(b) { this.body = b; return this; },
+      type() { return this; },
+      send(b) { this.body = b; return this; }
+    });
+    let nextCalled = 0;
+    const baseReq = {
+      method: 'POST',
+      path: '/api/test',
+      originalUrl: '/api/test',
+      headers: { host: 'dash.example.com', origin: 'https://dash.example.com' }
+    };
+    security.originGuard(baseReq, mkRes(), () => { nextCalled++; });
+    assert.strictEqual(nextCalled, 1);
+
+    const blockedRes = mkRes();
+    security.originGuard({
+      ...baseReq,
+      headers: { host: 'dash.example.com', origin: 'https://evil.example.com' }
+    }, blockedRes, () => { nextCalled++; });
+    assert.strictEqual(blockedRes.statusCode, 403);
+    assert.strictEqual(nextCalled, 1);
+
+    const csRes = mkRes();
+    security.originGuard({
+      ...baseReq,
+      headers: { host: 'dash.example.com', 'sec-fetch-site': 'cross-site' }
+    }, csRes, () => { nextCalled++; });
+    assert.strictEqual(csRes.statusCode, 403);
+
+    // GET requests always pass
+    security.originGuard({ method: 'GET', path: '/', headers: {} }, mkRes(), () => { nextCalled++; });
+    assert.strictEqual(nextCalled, 2);
+
+    // Internal endpoints are exempt
+    security.originGuard({
+      method: 'POST',
+      path: '/internal/sync/users',
+      headers: { host: 'dash.example.com', 'sec-fetch-site': 'cross-site' }
+    }, mkRes(), () => { nextCalled++; });
+    assert.strictEqual(nextCalled, 3);
+  });
+
+  check('noStoreApi sets no-store headers for API paths', () => {
+    const security = require('../src/dashboard/middleware/security');
+    const headers = {};
+    const res = { setHeader(k, v) { headers[k] = v; } };
+    let next = 0;
+    security.noStoreApi({ path: '/api/foo' }, res, () => { next++; });
+    assert.strictEqual(headers['Cache-Control'], 'no-store');
+    assert.strictEqual(next, 1);
+    const headers2 = {};
+    security.noStoreApi({ path: '/dashboard' }, { setHeader(k, v) { headers2[k] = v; } }, () => {});
+    assert.strictEqual(headers2['Cache-Control'], undefined);
+  });
+
+  // ---------- bot stats ----------
+  await checkAsync('botStats skips without token and posts with token', async () => {
+    const botStats = require('../src/services/botStats');
+    const prevToken = process.env.TOPGG_TOKEN;
+    const prevFetch = global.fetch;
+    delete process.env.TOPGG_TOKEN;
+    const skipped = await botStats.postStats({ user: { id: '123' }, guilds: { cache: new Map([['1', {}]]) } });
+    assert.strictEqual(skipped.skipped, true);
+    let calledUrl = '';
+    let calledBody = null;
+    process.env.TOPGG_TOKEN = 'test-token';
+    global.fetch = async (url, opts) => {
+      calledUrl = String(url);
+      calledBody = JSON.parse(opts.body);
+      return { ok: true, status: 200, text: async () => '' };
+    };
+    try {
+      const res = await botStats.postStats({ user: { id: '123' }, guilds: { cache: new Map([['1', {}], ['2', {}]]) } });
+      assert.strictEqual(res.ok, true);
+      assert.ok(calledUrl.includes('/bots/123/stats'));
+      assert.strictEqual(calledBody.server_count, 2);
+    } finally {
+      global.fetch = prevFetch;
+      if (prevToken === undefined) delete process.env.TOPGG_TOKEN; else process.env.TOPGG_TOKEN = prevToken;
+    }
+  });
+
+  // ---------- presence rotation ----------
+  check('presenceRotator builds expected activities and applies next presence', () => {
+    const presence = require('../src/services/presenceRotator');
+    const client = {
+      user: {
+        username: 'Nebula',
+        presence: null,
+        setPresence(p) { this.presence = p; }
+      },
+      guilds: { cache: new Map([['1', {}], ['2', {}], ['3', {}]]) }
+    };
+    const acts = presence.buildActivities(client);
+    assert.strictEqual(acts.length, 3);
+    assert.strictEqual(acts[0].name, '3 servers');
+    presence.applyNext(client);
+    assert.ok(Array.isArray(client.user.presence.activities));
+    assert.strictEqual(client.user.presence.activities[0].name, '3 servers');
+    assert.strictEqual(client.user.presence.status, 'online');
+  });
+
   Module._load = origLoad;
   console.log(`RESULT pass=${pass} fail=${fail}`);
   process.exit(fail ? 1 : 0);

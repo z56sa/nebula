@@ -105,6 +105,8 @@ function normalizeBotLanguage(value) {
 const { requireAuth, createGuildAuthMiddleware } = require('./middleware/auth');
 const { apiLimiter, sensitiveActionLimiter, aiLimiter, appealLimiter, syncLimiter, authLimiter, writeLimiter } = require('./middleware/rateLimiter');
 const { errorHandler } = require('./middleware/errorHandler');
+const { originGuard, noStoreApi } = require('./middleware/security');
+const logger = require('../utils/logger');
 const {
     validate,
     settingsSchema,
@@ -207,6 +209,11 @@ module.exports = function (app, client) {
     }
 
     const requireGuildPermission = createGuildAuthMiddleware(client);
+
+    // Global security guards: block cross-site state-changing requests and
+    // prevent caching of authenticated API responses.
+    app.use(originGuard);
+    app.use(noStoreApi);
 
     // 🔒 (سد R9-2) توكن خروج مشتق من سر الجلسة (HMAC لمعرف المستخدم) — روابط خارجية ما تقدر تولّده.
     // ثابت لكل مستخدم حتى بعد تسجيل دخول جديد → ما يتعارض مع كاش صفحات الداشبورد (الرابط القديم يبقى سليم)
@@ -18323,8 +18330,8 @@ ${embedScriptHtml}
             </html>
             `);
         } catch (error) {
-            console.error("Guild dashboard error:", error);
-            res.status(500).send(`<pre style="color:red;background:#111;padding:20px;font-family:monospace">${escHtml(String((error && (error.stack || error.message)) || error))}</pre>`);
+            logger.error("Guild dashboard error:", error);
+            res.status(500).send(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>Nebula</title></head><body style="background:#070d1d;color:#e2e8f0;font-family:'Segoe UI',Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;"><div style="text-align:center;"><h1 style="color:#ef4444;">حدث خطأ غير متوقع</h1><p style="color:#94a3b8;">يرجى المحاولة لاحقاً.</p><a href="/dashboard/manage" style="color:#a855f7;">العودة للوحة التحكم</a></div></body></html>`);
         }
     });
 
@@ -19351,6 +19358,7 @@ ${embedScriptHtml}
             if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
             const { guildId } = req.params;
             rawDb.prepare('DELETE FROM guild_settings WHERE guild_id = ?').run(guildId);
+            try { database.invalidateGuildSettingsCache && database.invalidateGuildSettingsCache(guildId); } catch (e) {}
             rawDb.prepare('DELETE FROM warnings WHERE guild_id = ?').run(guildId);
             rawDb.prepare('DELETE FROM autoresponders WHERE guild_id = ?').run(guildId);
             rawDb.prepare('DELETE FROM tickets WHERE guild_id = ?').run(guildId);

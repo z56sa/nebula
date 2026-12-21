@@ -75,6 +75,19 @@ module.exports = {
       status: String((savedPresence && savedPresence.status) || 'online')
     });
 
+    // Global ops: rotating presence (only when no custom presence is configured)
+    try {
+      const hasCustomPresence = !!(savedPresence && savedPresence.activity_text);
+      if (!hasCustomPresence) {
+        require('../../services/presenceRotator').start(client);
+      }
+    } catch (e) {}
+
+    // Global ops: post guild count to top.gg when TOPGG_TOKEN is configured
+    try {
+      require('../../services/botStats').start(client);
+    } catch (e) {}
+
     // إشعار حالة البوت عند التشغيل (مرة واحدة لكل تشغيل فعلي — حارس داخل العملية + مطالبة Turso عبر النسخ)
     try {
       if (!client._onlineStatusSent) {
