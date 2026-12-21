@@ -19,8 +19,6 @@ const { normalizeTimezone, DEFAULT_TIMEZONE, formatHHMM } = require('../utils/pe
 const { invalidateGuildLang } = require('../utils/lang');
 const { INVITE_PERMISSIONS } = require('../utils/inviteLink');
 const { getDashboardBaseUrl } = require('../utils/publicUrls');
-const analyticsService = require('../services/analyticsService');
-const topggVotes = require('../services/topggVotes');
 
 // المناطق الزمنية المتاحة لجدولة نشر المتصدرين
 const DASH_TIMEZONES = [
@@ -218,34 +216,8 @@ module.exports = function (app, client) {
     app.use(noStoreApi);
 
     // Top.gg vote webhook (exempt from originGuard via /api/webhooks/ prefix).
-    // Protected by TOPGG_WEBHOOK_SECRET (timing-safe compare); disabled when unset.
-    app.post('/api/webhooks/topgg', express.json({ limit: '64kb' }), async (req, res) => {
-        try {
-            const provided = String(
-                req.headers.authorization ||
-                req.headers['x-topgg-signature'] ||
-                req.headers['x-webhook-secret'] ||
-                ''
-            ).replace(/^Bearer\s+/i, '').trim();
-            const check = topggVotes.verifySecret(provided);
-            if (!check.configured) {
-                return res.status(503).json({ success: false, error: 'Top.gg webhook not configured' });
-            }
-            if (!check.ok) {
-                try {
-                    require('../services/securityAlerts').alert('topgg_webhook_unauthorized', {
-                        ip: String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim()
-                    }, { severity: 'warn', cooldownKey: 'topgg_webhook_unauthorized' }).catch(() => {});
-                } catch {}
-                return res.status(401).json({ success: false, error: 'Unauthorized' });
-            }
-            const result = await topggVotes.processVote(req.body, { client });
-            return res.json({ success: true, ...result });
-        } catch (e) {
-            console.error('[TopGG Webhook] Error:', e && e.message);
-            return res.status(500).json({ success: false, error: 'Internal error' });
-        }
-    });
+    // Route extracted to src/dashboard/routes/topggWebhook.js (Sprint 1).
+    app.use(require('./routes/topggWebhook')({ client }));
 
     // 🔒 (سد R9-2) توكن خروج مشتق من سر الجلسة (HMAC لمعرف المستخدم) — روابط خارجية ما تقدر تولّده.
     // ثابت لكل مستخدم حتى بعد تسجيل دخول جديد → ما يتعارض مع كاش صفحات الداشبورد (الرابط القديم يبقى سليم)
@@ -2620,74 +2592,8 @@ if (location.hash === '#privacy') _spaInitPrivacy();
 
     // 1.1 Real Bot Info API - used by landing page stats
     // 🏷️ نسخة التشغيل الحية (عام — للتحقق من وصول التحديثات للاستضافة)
-    let _gitCommitCache = null; // 🔒 يُحسب مرة واحدة — execSync بكل طلب كان يفتح process لكل زائر (DoS رخيص)
-    app.get('/api/version', (req, res) => {
-        if (_gitCommitCache === null) {
-            let commit = (process.env.RENDER_GIT_COMMIT || '').toString().slice(0, 7) || 'unknown';
-            if (!commit || commit === 'unknown') {
-                try {
-                    commit = require('child_process').execSync('git rev-parse --short HEAD', { timeout: 5000 }).toString().trim() || 'unknown';
-                } catch (e) {}
-            }
-            _gitCommitCache = commit;
-        }
-        res.json({ ok: true, commit: _gitCommitCache });
-    });
-    app.get('/api/bot-info', async (req, res) => {
-        try {
-            const botUser = client?.user;
-            const guildsCount = client?.guilds?.cache?.size || 0;
-            const ping = client?.ws?.ping || 0;
-
-            // حساب إجمالي الأعضاء من كل السيرفرات
-            let totalMembers = 0;
-            if (client?.guilds?.cache) {
-                client.guilds.cache.forEach(guild => {
-                    totalMembers += guild.memberCount || 0;
-                });
-            }
-
-            const guildsList = [];
-            if (client?.guilds?.cache) {
-                client.guilds.cache.forEach(g => {
-                    // استبعاد سيرفر الدعم أو سيرفر البوت الخاص
-                    const gName = (g.name || '').toLowerCase();
-                    if (gName.includes('nebula') || gName.includes('support') || g.id === '1558818246944227418' || g.id === process.env.GUILD_ID) {
-                        return;
-                    }
-                    const iconUrl = g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null;
-                    guildsList.push({
-                        id: g.id,
-                        name: g.name,
-                        icon: iconUrl,
-                        memberCount: g.memberCount || 0
-                    });
-                });
-                guildsList.sort((a, b) => b.memberCount - a.memberCount);
-            }
-
-            res.json({
-                id: botUser?.id || config.clientId,
-                username: botUser?.username || config.botName || 'Nebula',
-                avatar: botUser
-                    ? (botUser.avatar ? `https://cdn.discordapp.com/avatars/${botUser.id}/${botUser.avatar}.png?size=128` : `https://cdn.discordapp.com/embed/avatars/${parseInt(botUser.discriminator || '0') % 5}.png`)
-                    : null,
-                guildsCount,
-                ping: Math.max(0, ping),
-                usersCount: totalMembers,
-                uptime: Math.round(process.uptime()),
-                startedAt: global._nebulaBootTime || null,
-                shards: {
-                    count: (client?.shard && client.shard.count) || 1,
-                    ids: client?.shard && client.shard.ids ? Array.from(client.shard.ids) : [0]
-                },
-                commit: _gitCommitCache || (process.env.RENDER_GIT_COMMIT || '').toString().slice(0, 7) || 'unknown',
-                guilds: guildsList
-            });
-        } catch (err) {
-            res.json({ id: config.clientId, guildsCount: 0, ping: 0, usersCount: 0 });
-        }
-    });
+    // Routes extracted to src/dashboard/routes/public.js (Sprint 1).
+    app.use(require('./routes/public')({ client }));
 
     // ==========================================
     // 🌐 Interactive Web Transcript Viewer
@@ -18657,92 +18563,18 @@ ${embedScriptHtml}
         try { caseService.logDashboardAction(rawDb, guildId, req.session?.user?.id, req.session?.user?.username, action, targetId, details); } catch (e) {}
     }
 
-    // 📅 Scheduled Announcements API (dashboard-managed)
-    app.get('/api/guild/:guildId/announcements', requireGuildPermission, apiLimiter, (req, res) => {
-        try {
-            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
-            const rows = typeof database.listScheduledAnnouncements === 'function'
-                ? database.listScheduledAnnouncements(req.params.guildId, 100)
-                : [];
-            return res.json({ success: true, rows });
-        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
-    });
-    app.post('/api/guild/:guildId/announcements', requireGuildPermission, express.json(), sensitiveActionLimiter, (req, res) => {
-        try {
-            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
-            const guildId = req.params.guildId;
-            const b = req.body || {};
-            const channelId = String(b.channel_id || b.channelId || '').trim();
-            if (!/^\d{15,22}$/.test(channelId)) return res.status(400).json({ success: false, error: 'قناة غير صالحة' });
-            try {
-                const _g = client?.guilds?.cache?.get(guildId);
-                const _ch = _g?.channels?.cache?.get(channelId);
-                if (_ch && _ch.guildId && String(_ch.guildId) !== String(guildId)) {
-                    return res.status(400).json({ success: false, error: 'القناة ليست من هذا السيرفر' });
-                }
-            } catch (e) {}
-            const content = b.content ? String(b.content).slice(0, 2000) : '';
-            const embed = b.embed && typeof b.embed === 'object' ? b.embed : null;
-            if (!content.trim() && !embed) return res.status(400).json({ success: false, error: 'المحتوى أو الإيمبد مطلوب' });
-            let when = Number(b.send_at);
-            if (!Number.isFinite(when) || when <= 0) {
-                const parsed = Date.parse(String(b.send_at_iso || ''));
-                when = Number.isFinite(parsed) ? Math.floor(parsed / 1000) : NaN;
-            }
-            if (Number.isFinite(when) && when > 1e12) when = Math.floor(when / 1000);
-            if (!Number.isFinite(when) || when < Math.floor(Date.now() / 1000) - 60) {
-                return res.status(400).json({ success: false, error: 'وقت الإرسال غير صالح — يجب أن يكون مستقبلياً' });
-            }
-            const repeatRaw = String(b.repeat_interval || 'none').toLowerCase();
-            const repeat = ['none', 'daily', 'weekly', 'monthly'].includes(repeatRaw) ? repeatRaw : 'none';
-            const row = typeof database.createScheduledAnnouncement === 'function'
-                ? database.createScheduledAnnouncement(guildId, {
-                    channel_id: channelId,
-                    content,
-                    embed_json: embed ? JSON.stringify(embed).slice(0, 12000) : null,
-                    send_at: when,
-                    repeat_interval: repeat,
-                    created_by: req.session.user.id
-                })
-                : null;
-            if (!row) return res.status(400).json({ success: false, error: 'فشل إنشاء الإعلان' });
-            _logDashboardAction(guildId, req, 'announcement.create', String(row.id), 'channel=' + channelId + ' repeat=' + repeat);
-            return res.json({ success: true, announcement: row });
-        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
-    });
-    app.delete('/api/guild/:guildId/announcements/:id', requireGuildPermission, sensitiveActionLimiter, (req, res) => {
-        try {
-            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
-            const id = parseInt(req.params.id, 10);
-            if (!Number.isInteger(id) || id < 1) return res.status(400).json({ success: false, error: 'معرف غير صالح' });
-            const r = typeof database.deleteScheduledAnnouncement === 'function'
-                ? database.deleteScheduledAnnouncement(req.params.guildId, id)
-                : { changes: 0 };
-            if (!r || !r.changes) return res.status(404).json({ success: false, error: 'الإعلان غير موجود' });
-            _logDashboardAction(req.params.guildId, req, 'announcement.delete', String(id), '');
-            return res.json({ success: true });
-        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
-    });
-
-    // 🧾 Dashboard audit log (surfaces dashboard_actions)
-    app.get('/api/guild/:guildId/audit-log', requireGuildPermission, apiLimiter, (req, res) => {
-        try {
-            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
-            const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 50));
-            const rows = caseService.listDashboardActions(rawDb, req.params.guildId, limit) || [];
-            return res.json({ success: true, rows });
-        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
-    });
-
-    // 📈 Advanced analytics (guild growth snapshots + top commands)
-    app.get('/api/guild/:guildId/analytics', requireGuildPermission, apiLimiter, (req, res) => {
-        try {
-            if (!req.session?.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
-            const days = Math.max(1, Math.min(90, Number(req.query.days) || 30));
-            const data = analyticsService.getGuildAnalytics(req.params.guildId, { days });
-            return res.json({ success: true, ...data });
-        } catch (e) { return res.status(500).json({ success: false, error: 'حدث خطأ داخلي' }); }
-    });
+    // 📅 Scheduled Announcements + Audit Log + Analytics APIs
+    // Routes extracted to src/dashboard/routes/guildInsights.js (Sprint 1).
+    app.use(require('./routes/guildInsights')({
+        client,
+        database,
+        rawDb,
+        caseService,
+        requireGuildPermission,
+        apiLimiter,
+        sensitiveActionLimiter,
+        logAction: _logDashboardAction
+    }));
     async function _caseTag(id) {
         if (!id || id === 'AUTO') return id || '—';
         const u = client?.users?.cache?.get(String(id));

@@ -497,48 +497,57 @@ const { t } = require('../src/utils/lang');
   const indexSrc = read('src/index.js');
   const authSrc = read('src/dashboard/middleware/auth.js');
   const securitySrc = read('src/dashboard/middleware/security.js');
+  const publicSrc = read('src/dashboard/routes/public.js');
+  const topggSrc = read('src/dashboard/routes/topggWebhook.js');
+  const insightsSrc = read('src/dashboard/routes/guildInsights.js');
 
   check('global originGuard/noStoreApi are registered and webhook route is exempt', () => {
     assert.ok(serverSrc.includes('app.use(originGuard)'));
     assert.ok(serverSrc.includes('app.use(noStoreApi)'));
     assert.ok(securitySrc.includes("p.startsWith('/api/webhooks/')"));
-    assert.ok(serverSrc.includes("'/api/webhooks/topgg'"));
-    assert.ok(serverSrc.includes('topggVotes.verifySecret'));
+    assert.ok(serverSrc.includes("require('./routes/topggWebhook')({ client })"));
+    assert.ok(topggSrc.includes("router.post('/api/webhooks/topgg'"));
+    assert.ok(topggSrc.includes('votes.verifySecret'));
     assert.ok(securitySrc.includes("securityAlerts.alert('origin_guard_blocked'"));
   });
 
   check('all guild-scoped API routes require guild permission (store routes check membership)', () => {
-    const lines = serverSrc.split(/\r?\n/);
-    const re = /app\.(get|post|put|patch|delete)\(\s*(['"])(\/api\/guilds?\/:guildId[^'"]*)\2([^\n]*)/g;
-    let m;
+    const sources = [
+      { name: 'src/dashboard/server.js', src: serverSrc, obj: 'app' },
+      { name: 'src/dashboard/routes/guildInsights.js', src: insightsSrc, obj: 'router' }
+    ];
+    const re = /\b(app|router)\.(get|post|put|patch|delete)\(\s*(['"])(\/api\/guilds?\/:guildId[^'"]*)\2([^\n]*)/g;
     const unprotected = [];
-    while ((m = re.exec(serverSrc))) {
-      const route = m[3];
-      const rest = m[4];
-      const lineNo = serverSrc.slice(0, m.index).split('\n').length;
-      if (rest.includes('requireGuildPermission')) continue;
-      if (route.startsWith('/api/guild/:guildId/store/')) continue; // membership-checked inside handler
-      unprotected.push(lineNo + ' ' + m[1].toUpperCase() + ' ' + route);
+    for (const { name, src } of sources) {
+      let m;
+      while ((m = re.exec(src))) {
+        const route = m[3];
+        const rest = m[4];
+        const lineNo = src.slice(0, m.index).split('\n').length;
+        if (rest.includes('requireGuildPermission')) continue;
+        if (route.startsWith('/api/guild/:guildId/store/')) continue; // membership-checked inside handler
+        unprotected.push(name + ':' + lineNo + ' ' + m[1].toUpperCase() + ' ' + route);
+      }
     }
     assert.deepStrictEqual(unprotected, [], 'unprotected guild routes: ' + unprotected.join(' | '));
     // store routes must verify membership in the handler body
     const storeIdx = serverSrc.indexOf("app.get('/api/guild/:guildId/store/items'");
     assert.ok(storeIdx > 0 && serverSrc.slice(storeIdx, storeIdx + 800).includes('_isStoreMember'));
-    void lines;
   });
 
   check('new dashboard API routes exist with permission + limits', () => {
     for (const route of [
-      "app.get('/api/guild/:guildId/announcements', requireGuildPermission",
-      "app.post('/api/guild/:guildId/announcements', requireGuildPermission",
-      "app.delete('/api/guild/:guildId/announcements/:id', requireGuildPermission",
-      "app.get('/api/guild/:guildId/audit-log', requireGuildPermission",
-      "app.get('/api/guild/:guildId/analytics', requireGuildPermission"
+      "router.get('/api/guild/:guildId/announcements', requireGuildPermission",
+      "router.post('/api/guild/:guildId/announcements', requireGuildPermission",
+      "router.delete('/api/guild/:guildId/announcements/:id', requireGuildPermission",
+      "router.get('/api/guild/:guildId/audit-log', requireGuildPermission",
+      "router.get('/api/guild/:guildId/analytics', requireGuildPermission"
     ]) {
-      assert.ok(serverSrc.includes(route), 'missing route: ' + route);
+      assert.ok(insightsSrc.includes(route), 'missing route: ' + route);
     }
+    assert.ok(serverSrc.includes("require('./routes/guildInsights')({"));
     assert.ok(serverSrc.includes("app.post('/api/guild/:guildId/ai/chat', requireGuildPermission"));
-    assert.ok(serverSrc.includes("_logDashboardAction(guildId, req, 'announcement.create'"));
+    assert.ok(insightsSrc.includes("log(guildId, req, 'announcement.create'"));
     assert.ok(serverSrc.includes("_logDashboardAction(guildId, req, 'settings.update'"));
     assert.ok(serverSrc.includes("name=\"auto_publish\""));
     assert.ok(serverSrc.includes('id="annList"'));
@@ -596,9 +605,10 @@ const { t } = require('../src/utils/lang');
     // Syntax check the inline status-page script.
     new Function(scriptMatch[1]);
 
-    assert.ok(serverSrc.includes('uptime: Math.round(process.uptime())'));
-    assert.ok(serverSrc.includes('shards: {'));
-    assert.ok(serverSrc.includes('commit: _gitCommitCache'));
+    assert.ok(serverSrc.includes("require('./routes/public')({ client })"));
+    assert.ok(publicSrc.includes('uptime: Math.round(process.uptime())'));
+    assert.ok(publicSrc.includes('shards: {'));
+    assert.ok(publicSrc.includes('commit: resolveCommit()'));
 
     const dockerfile = read('Dockerfile');
     assert.ok(dockerfile.includes('AS deps'));

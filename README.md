@@ -76,9 +76,18 @@ npm test               # اختبارات المصادقة والمخططات + 
 - **أمان:** تدقيق صلاحيات مسارات API، تنبيهات فورية للأحداث المشبوهة، تشفير الأسرار، وسياسة أمان في [SECURITY.md](SECURITY.md).
 - **تشغيل:** CI عبر GitHub Actions (اختبارات + تدقيق تبعيات + حد الأوامر)، صفحة حالة محسّنة، Dockerfile متعدد المراحل بحجم أصغر و`HEALTHCHECK`.
 
+## بنية الداشبورد ومسارات API (Sprint 1)
+
+- تم فصل أول 3 مجموعات من المسارات من `src/dashboard/server.js` إلى `src/dashboard/routes/` مع الحفاظ على نفس السلوك:
+  - `public.js`: `GET /api/version` و`GET /api/bot-info`.
+  - `topggWebhook.js`: `POST /api/webhooks/topgg` (مستثنى من `originGuard` ومحمي بسر Top.gg).
+  - `guildInsights.js`: الإعلانات المجدولة + سجل التدقيق + التحليلات (كلها `requireGuildPermission` + limiter).
+- جرد مسارات API آلي: `node scripts/list-api-routes.js` (أو `--json` / `--write`) يفحص `server.js` و`routes/*.js` ويعرض حماية كل مسار، والنتيجة محفوظة في [docs/API_ROUTES.md](docs/API_ROUTES.md).
+- اختبارات تكامل حقيقية للراوترات الجديدة عبر Express + fetch في `tests/test_routes_integration.js` (بدون مكتبات إضافية)، وتتحقق أيضاً من حماية المسارات وتطابق جرد API مع الوثيقة.
+
 ## CI/CD والتشغيل
 
-- `.github/workflows/tests.yml` يشغّل عند كل Push/PR: تثبيت التبعيات ثم `npm test`، والذي يشغّل تلقائياً عبر `pretest`: فحص حدود أوامر Discord (`scripts/check-command-limits.js`) وتدقيق التبعيات (`scripts/ci-audit.js` — يفشل عند وجود ثغرة Critical في تبعيات الإنتاج)، ثم كامل الاختبارات (الداشبورد والمخططات واكتمال الترجمات والمراحل 1–4).
+- `.github/workflows/tests.yml` يشغّل عند كل Push/PR: تثبيت التبعيات ثم `npm test`، والذي يشغّل تلقائياً عبر `pretest`: فحص حدود أوامر Discord (`scripts/check-command-limits.js`) وتدقيق التبعيات (`scripts/ci-audit.js` — يفشل عند وجود ثغرة Critical في تبعيات الإنتاج)، ثم كامل الاختبارات (الداشبورد والمخططات واكتمال الترجمات والمراحل 1–4 وتكامل المسارات).
 - `.github/dependabot.yml` يفتح تحديثات أسبوعية لتبعيات npm وDocker وGitHub Actions.
 - فحوصات الصحة على Render: `/health` (Liveness)، `/ready` (جاهزية البوت والقاعدة)، `/api/version` (تأكيد الكوميت المنشور).
 - Docker: `docker build -t nebula .` ثم `docker compose up -d` (يستخدم `HEALTHCHECK` داخلياً عبر Node دون أدوات إضافية).
