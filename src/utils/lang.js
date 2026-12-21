@@ -66,6 +66,7 @@ const PARTS = [
   '../lang/dict-games',
   '../lang/dict-i18n-core', // core keys translated for the remaining locales
   '../lang/dict-i18n-extra', // supplemental keys for every locale (post-release additions)
+  '../lang/dict-i18n-extra2', // global-grade additions (cooldowns + onboarding)
 ];
 
 const dict = {};

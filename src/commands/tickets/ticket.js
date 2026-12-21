@@ -1,5 +1,8 @@
 const { tr: __tr } = require('../../utils/textI18n');
 const E = require('../../utils/emojis');
+// Avoid stale hardcoded fallback URLs
+const { getDashboardBaseUrl } = require('../../utils/publicUrls');
+
 // ========================================================
 // FILE: src/commands/tickets/ticket.js
 // أوامر إدارة التذاكر المتقدمة (Close, Claim, Unclaim, Transfer, Transcript, Add, Remove)
@@ -142,7 +145,7 @@ module.exports = {
         }
       } catch (e) {}
       if (transcriptResult) {
-        const baseUrl = process.env.DASHBOARD_URL || config.dashboardUrl || 'https://zeno-dashboard.onrender.com';
+        const baseUrl = getDashboardBaseUrl();
         const webUrl = `${baseUrl}/transcript/${interaction.channel.id}`;
 
         // إرسال لقناة السجلات

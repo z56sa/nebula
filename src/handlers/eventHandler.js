@@ -11,6 +11,8 @@ const logger = require('../utils/logger');
 const { Client } = require('discord.js');
 const SecretManager = require('../utils/secretManager'); // <-- CRITICAL: Import the Secret Manager for all external calls!
 const { withLangForContext } = require('../utils/textI18n');
+const metrics = require('../utils/metrics');
+const { reportError } = require('../utils/errorReporter');
 
 /**
  * Loads and registers all event listeners for the Discord client.
@@ -51,7 +53,9 @@ module.exports = (client) => {
                         try {
                             await withLangForContext(args[0], () => event.execute(...args, client));
                         } catch (e) {
-                            console.error(`[EVENT ERROR] ${event.name}:`, e instanceof Error ? (e.stack || e.message) : e);
+                            logger.error(`[EVENT ERROR] ${event.name}:`, e instanceof Error ? (e.stack || e.message) : e);
+                            try { metrics.inc('event_errors_total', { event: event.name }); } catch (_) {}
+                            try { reportError(e instanceof Error ? e : new Error(String(e)), `event:${event.name}`); } catch (_) {}
                         }
                     };
                     if (event.once) {

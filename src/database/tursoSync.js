@@ -1890,6 +1890,18 @@ class TursoSync {
   }
 
   // تصريف مع تقرير الجمل المسقَطة أثناء النافذة (يستخدمه مسار الشراء الحرج للتحقق)
+  getStatus() {
+    return {
+      enabled: !!this.enabled,
+      queued: Array.isArray(this.syncQueue) ? this.syncQueue.length : 0,
+      processing: !!this.isProcessingQueue,
+      dropped: this._droppedStatements || 0,
+      lastError: this.lastPacketError || null,
+      lastPullAt: (this.lastPull && this.lastPull.at) || 0,
+      lastPullOk: this.lastPull ? this.lastPull.ok : null
+    };
+  }
+
   async flushWithReport(timeoutMs = 10000) {
     const before = this._droppedStatements || 0;
     await this.flush(timeoutMs);

@@ -6,6 +6,7 @@ const db = require('../../database');
 const config = require('../../config.json');
 const caseService = require('../../services/caseService');
 const { getGuildLang, t } = require('../../utils/lang');
+const { getDashboardBaseUrl } = require('../../utils/publicUrls');
 
 module.exports = {
   name: 'ban',
@@ -53,7 +54,7 @@ module.exports = {
     if (durationMs && durationMs > 24 * 24 * 60 * 60 * 1000) {
       return interaction.editReply({ content: t(lang, 'moderation.ban.max_temp') }).catch(() => {});
     }
-    const baseUrl = process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-mqwb.onrender.com';
+    const baseUrl = getDashboardBaseUrl();
     const appealUrl = `${baseUrl}/appeal`;
 
     // إرسال DM قبل الحظر مع رابط تقديم الاستئناف

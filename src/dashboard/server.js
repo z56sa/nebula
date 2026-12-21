@@ -18,6 +18,7 @@ const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { normalizeTimezone, DEFAULT_TIMEZONE, formatHHMM } = require('../utils/period');
 const { invalidateGuildLang } = require('../utils/lang');
 const { INVITE_PERMISSIONS } = require('../utils/inviteLink');
+const { getDashboardBaseUrl } = require('../utils/publicUrls');
 
 // المناطق الزمنية المتاحة لجدولة نشر المتصدرين
 const DASH_TIMEZONES = [
@@ -127,7 +128,7 @@ function escHtml(str) {
 // 🔒 أساس URL موثوق للروابط المبنية من الطلب (OAuth redirect، روابط الملفات، روابط المراجعة):
 // ما نعاوج الـ Host/Fwd-Host ما إلا إذا طابق النطاق المُعدّ — يمنع تسمم الهيدرات
 function trustedBaseUrl(req) {
-    const configured = process.env.DASHBOARD_URL || config.dashboardUrl || '';
+    const configured = getDashboardBaseUrl();
     const proto = req ? (req.headers['x-forwarded-proto'] || req.protocol || 'https') : 'https';
     const host = req ? String(req.headers['x-forwarded-host'] || req.get('host') || '') : '';
     let base = host ? `${proto}://${host}` : configured;
@@ -393,11 +394,7 @@ module.exports = function (app, client) {
 
     // Apply API rate limiter to all API endpoints
     app.use('/api/', apiLimiter);
-    app.get('/health', (req, res) => {
-        const dbOk = Boolean(require('../database').getDb?.());
-        const discordOk = Boolean(client?.isReady?.());
-        res.status(dbOk ? 200 : 503).json({ status: dbOk ? 'ok' : 'degraded', discord: discordOk, db: dbOk });
-    });
+    // Health probes (/health, /ready, /metrics) are registered in src/index.js
     // 🔒 Rate limit مسارات الدخول — يمنع زراعة جلسات شبح (صفوف جلسات لا تنتهي) وضرب نقطة OAuth
     app.use(['/auth/discord', '/auth/discord/callback', '/logout'], authLimiter);
 
@@ -411,7 +408,7 @@ module.exports = function (app, client) {
         const forwardedProto = req ? (req.headers['x-forwarded-proto'] || req.protocol || 'https') : 'https';
         const host = req ? (req.headers['x-forwarded-host'] || req.get('host')) : null;
         const hostUrl = host ? `${forwardedProto}://${host}` : null;
-        let baseUrl = hostUrl || process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-q06l.onrender.com';
+        let baseUrl = hostUrl || getDashboardBaseUrl();
         baseUrl = baseUrl.replace(/\/+$/, '');
         const redirectUri = `${baseUrl}/auth/discord/callback`;
         return { clientId, clientSecret, redirectUri };

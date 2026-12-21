@@ -9,6 +9,9 @@ const logger = require('../../utils/logger');
 const config = require('../../config.json');
 const caseService = require('../../services/caseService');
 const moderationCenter = require('../../services/moderationCenter');
+const antiAbuse = require('../../utils/antiAbuse');
+const metrics = require('../../utils/metrics');
+const { reportError } = require('../../utils/errorReporter');
 
 // قفل لحظي ضد الضغط المزدوج: يمنع إنشاء تذكرتين بنفس اللحظة لنفس العضو
 const _ticketCreating = new Set();
@@ -41,8 +44,33 @@ module.exports = {
         if (handled) return;
       }
 
+      // Global anti-abuse guard: throttle autocomplete, components (buttons/selects/modals)
+      if (interaction.isAutocomplete()) {
+        const acLimit = antiAbuse.checkComponentCooldown(interaction.user.id, 'autocomplete', {
+          cooldownMs: antiAbuse.DEFAULTS.autocompleteCooldownMs
+        });
+        if (!acLimit.allowed) {
+          await interaction.respond([]).catch(() => { });
+          return;
+        }
+      } else if (
+        interaction.isButton() ||
+        (typeof interaction.isAnySelectMenu === 'function' && interaction.isAnySelectMenu()) ||
+        interaction.isModalSubmit()
+      ) {
+        const compLimit = antiAbuse.checkComponentCooldown(interaction.user.id, interaction.customId || String(interaction.type));
+        if (!compLimit.allowed) {
+          return interaction.reply({
+            content: t(interaction.guildId, 'events.common.cooldown', { seconds: (compLimit.retryAfterMs / 1000).toFixed(1) }),
+            flags: 64
+          }).catch(() => { });
+        }
+        try { metrics.inc('component_interactions_total'); } catch (_) {}
+      }
+
       // Autocomplete (اختيارات اللغة في set-language / set language)
       if (interaction.isAutocomplete()) {
+        try { metrics.inc('autocomplete_total'); } catch (_) {}
         const acCommand = client.commands.get(interaction.commandName);
         if (acCommand && typeof acCommand.autocomplete === 'function') {
           await acCommand.autocomplete(interaction);
@@ -58,7 +86,15 @@ module.exports = {
         if (!ctxCommand) {
           return interaction.reply({ content: t(interaction.guildId, 'events.common.cmd_not_found'), flags: 64 }).catch(() => { });
         }
+        const ctxLimit = antiAbuse.checkCommandCooldown(interaction.user.id, 'ctx:' + interaction.commandName);
+        if (!ctxLimit.allowed) {
+          return interaction.reply({
+            content: t(interaction.guildId, 'events.common.cooldown', { seconds: (ctxLimit.retryAfterMs / 1000).toFixed(1) }),
+            flags: 64
+          }).catch(() => { });
+        }
         try {
+          try { metrics.inc('context_commands_total'); } catch (_) {}
           await ctxCommand.execute(interaction, client);
           try { db.trackCommandUse(interaction.commandName); } catch (e) {}
         } catch (error) {
@@ -93,6 +129,17 @@ module.exports = {
         if (!command) {
           return interaction.reply({ content: t(interaction.guildId, 'events.common.cmd_not_found'), flags: 64 }).catch(() => { });
         }
+        const cmdCooldownSec = Number(command.cooldown);
+        const cmdLimit = antiAbuse.checkCommandCooldown(interaction.user.id, interaction.commandName, {
+          cooldownSec: Number.isFinite(cmdCooldownSec) ? cmdCooldownSec : undefined
+        });
+        if (!cmdLimit.allowed) {
+          return interaction.reply({
+            content: t(interaction.guildId, 'events.common.cooldown', { seconds: (cmdLimit.retryAfterMs / 1000).toFixed(1) }),
+            flags: 64
+          }).catch(() => { });
+        }
+        try { metrics.inc('slash_commands_total'); } catch (_) {}
 
         // فحص الأوامر المعطلة من لوحة الداشبورد
         if (interaction.guild) {
@@ -2588,6 +2635,8 @@ module.exports = {
       }
     } catch (err) {
       logger.error('خطأ في interactionCreate:', err);
+      try { metrics.inc('interaction_errors_total'); } catch (_) {}
+      try { reportError(err instanceof Error ? err : new Error(String(err)), 'interactionCreate'); } catch (_) {}
     }
   }
 };

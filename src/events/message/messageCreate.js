@@ -8,6 +8,8 @@ const { getGuildLang, t } = require('../../utils/lang');
 const { isEnabled } = require('../../utils/isEnabled');
 const { cacheMessage } = require('../../utils/messageCache');
 const { handleOwnerDM } = require('../../services/ownerAssistant');
+const antiAbuse = require('../../utils/antiAbuse');
+const metrics = require('../../utils/metrics');
 
 const spamMap = new Map();
 
@@ -883,7 +885,19 @@ module.exports = {
             !activeCfg.allowedChannels.includes(message.channelId)) return;
       }
 
+      const cmdCooldownSec = Number(command.cooldown);
+      const cmdLimit = antiAbuse.checkCommandCooldown(message.author.id, 'prefix:' + commandName, {
+        cooldownSec: Number.isFinite(cmdCooldownSec) ? cmdCooldownSec : undefined
+      });
+      if (!cmdLimit.allowed) {
+        return message.reply({
+          content: t(guildId, 'events.common.cooldown', { seconds: (cmdLimit.retryAfterMs / 1000).toFixed(1) }),
+          allowedMentions: { repliedUser: false }
+        }).catch(() => {});
+      }
+
       try { require('../../database').trackCommandUse(commandName); } catch (e) {}
+      try { metrics.inc('prefix_commands_total'); } catch (_) {}
       if (typeof command.executePrefix === 'function') {
         await command.executePrefix(message, args, client);
       } else if (typeof command.execute === 'function') {
@@ -892,6 +906,8 @@ module.exports = {
       }
     } catch (error) {
       console.error(`[CMD ERROR] ${commandName}:`, error);
+      try { metrics.inc('prefix_command_errors_total'); } catch (_) {}
+      try { require('../../utils/errorReporter').reportError(error instanceof Error ? error : new Error(String(error)), 'prefix:' + commandName); } catch (_) {}
       message.reply({
         embeds: [embedUtil.error(t(guildId, 'events.common.cmd_exec_error_title'), t(guildId, 'events.common.cmd_exec_error_desc'))]
       }).catch(() => {});

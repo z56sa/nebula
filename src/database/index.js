@@ -35,9 +35,10 @@ db.pragma('foreign_keys = ON');
 db.pragma('cache_size = -32000');    // 32MB cache للقراءة السريعة
 db.pragma('temp_store = MEMORY');    // العمليات المؤقتة في الذاكرة
 db.pragma('mmap_size = 134217728'); // 128MB memory-mapped I/O
+db.pragma('busy_timeout = 5000');   // انتظار الأقفال بدل الفشل الفوري
 
 // حفظ نسخة احتياطية فورية تلقائية كل 5 دقائق
-setInterval(() => {
+const _backupTimer = setInterval(() => {
   try {
     const backupDir = path.join(path.dirname(dbPath), 'backups');
     if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
@@ -45,9 +46,30 @@ setInterval(() => {
     db.backup(backupFile).catch(err => console.error('[DB-BACKUP] Error:', err.message));
   } catch (e) {}
 }, 5 * 60 * 1000);
+if (typeof _backupTimer.unref === 'function') _backupTimer.unref();
+
+let _dbClosed = false;
+
+function closeDatabase() {
+  if (_dbClosed) return;
+  _dbClosed = true;
+  try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (e) {}
+  try { db.close(); } catch (e) {}
+}
+
+function getDbHealth() {
+  const start = Date.now();
+  try {
+    if (_dbClosed) return { ok: false, error: 'closed', latencyMs: 0 };
+    db.prepare('SELECT 1').get();
+    return { ok: true, latencyMs: Date.now() - start };
+  } catch (e) {
+    return { ok: false, error: e && e.message ? e.message : 'db error', latencyMs: Date.now() - start };
+  }
+}
 
 // حفظ البيانات فوراً عند إيقاف تشغيل البوت أو إعادة تشغيل السيرفر
-async function safeExit() {
+async function safeExit(code = 0) {
   try {
     // ✅ Flush pending Turso writes first so recent dashboard saves survive the restart
     await Promise.race([
@@ -57,14 +79,10 @@ async function safeExit() {
   } catch (e) {}
   try {
     console.log('[DB] ' + E.save + E.save + ' Flushing and closing database safely...');
-    db.pragma('wal_checkpoint(TRUNCATE)');
-    db.close();
+    closeDatabase();
   } catch (e) {}
-  process.exit(0);
+  process.exit(code);
 }
-
-process.on('SIGINT', safeExit);
-process.on('SIGTERM', safeExit);
 
 // ==========================================
 // إنشاء الجداول
@@ -3796,6 +3814,9 @@ module.exports = {
   setHoneypotConfig,
   setHoneypotNoticeMessage,
   db,
+  getDbHealth,
+  closeDatabase,
+  safeExit,
   getGuildSettings,
   setGuildSetting,
   updateGuildSetting,

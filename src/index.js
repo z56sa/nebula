@@ -22,8 +22,14 @@ const express = require('express');
 const helmet = require('helmet');
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const dashboardServer = require('./dashboard/server');
+const logger = require('./utils/logger');
+const metrics = require('./utils/metrics');
+const health = require('./utils/health');
+const publicUrls = require('./utils/publicUrls');
+const { reportError } = require('./utils/errorReporter');
 
 const app = express();
+app.disable('x-powered-by');
 
 // Render terminates HTTPS at its proxy and forwards the request to this process.
 // Trust the first proxy so express-session can correctly set secure cookies.
@@ -52,15 +58,6 @@ app.use(helmet({
 }));
 
 const PORT = Number(process.env.PORT || 3000);
-
-// Render health/port endpoint.
-app.get('/health', (_req, res) => {
-    res.status(200).json({
-        status: 'ok',
-        service: 'nebula-dashboard',
-        discord: client.isReady() ? 'ready' : 'connecting'
-    });
-});
 
 // The dashboard code reads req.cookies without requiring cookie-parser.
 // Keep this tiny parser local so we don't add another dependency.
@@ -150,9 +147,13 @@ aiAutoHealer.init(null);
     }
 })();
 
-client.once('ready', async () => {
-    console.log('[Dashboard Discord] Connected as ' + client.user.tag);
-    console.log('[Dashboard Discord] Guilds: ' + client.guilds.cache.size);
+client.once('clientReady', async () => {
+    logger.info('[Dashboard Discord] Connected as ' + client.user.tag);
+    logger.info('[Dashboard Discord] Guilds: ' + client.guilds.cache.size);
+    try {
+        metrics.setGauge('discord_guilds', client.guilds.cache.size);
+        metrics.setGauge('shards_total', client.shard?.count || 1);
+    } catch (_) {}
 
     // Attach Discord client to Auto-Healer so it can send owner DMs
     aiAutoHealer.init(client);
@@ -247,11 +248,89 @@ client.once('ready', async () => {
 });
 
 client.on('error', (error) => {
-    console.error('[Dashboard Discord] Client error:', error);
+    logger.error('[Dashboard Discord] Client error:', error);
+    try { reportError(error instanceof Error ? error : new Error(String(error)), 'discord:client'); } catch (_) {}
+});
+
+client.on('warn', (message) => {
+    logger.warn('[Dashboard Discord] ' + message);
+});
+
+client.on('shardReady', (id) => {
+    try { metrics.inc('shard_ready_total'); } catch (_) {}
+    logger.info(`[Shard] ${id} ready`);
+});
+
+client.on('shardDisconnect', (event, id) => {
+    try { metrics.inc('shard_disconnect_total'); } catch (_) {}
+    logger.warn(`[Shard] ${id} disconnected (code=${event?.code ?? 'unknown'})`);
+});
+
+client.on('shardReconnect', (id) => {
+    try { metrics.inc('shard_reconnect_total'); } catch (_) {}
+    logger.info(`[Shard] ${id} reconnecting`);
+});
+
+client.on('shardError', (error, id) => {
+    try { metrics.inc('shard_error_total'); } catch (_) {}
+    logger.error(`[Shard] ${id} error:`, error);
+    try { reportError(error instanceof Error ? error : new Error(String(error)), `discord:shard:${id}`); } catch (_) {}
+});
+
+global._nebulaBootTime = Date.now();
+
+function _healthSnapshot() {
+    let dbHealth = null;
+    try {
+        const database = require('./database');
+        dbHealth = typeof database.getDbHealth === 'function' ? database.getDbHealth() : { ok: !!database.db };
+    } catch (e) {
+        dbHealth = { ok: false, error: e && e.message ? e.message : 'database unavailable' };
+    }
+    let tursoSync = null;
+    try { tursoSync = require('./database/tursoSync'); } catch (_) {}
+    return health.buildHealth({
+        client,
+        getDbHealth: () => dbHealth,
+        tursoSync,
+        startedAt: global._nebulaBootTime,
+        gatewayDisabled: process.env.DISABLE_BOT_GATEWAY === '1'
+    });
+}
+
+// Liveness probe (always 200 while the process is serving).
+app.get('/health', (_req, res) => {
+    const snapshot = _healthSnapshot();
+    res.status(200).json(health.toPublicHealth(snapshot));
+});
+
+// Readiness probe (503 until Discord gateway + DB are ready).
+app.get('/ready', (_req, res) => {
+    const snapshot = _healthSnapshot();
+    res.status(snapshot.ok ? 200 : 503).json({
+        ready: snapshot.ok,
+        ...health.toPublicHealth(snapshot),
+        memory: snapshot.memory,
+        db: {
+            ok: snapshot.db.ok,
+            latencyMs: snapshot.db.latencyMs,
+            turso: snapshot.db.turso
+        }
+    });
+});
+
+// Optional Prometheus metrics endpoint (enabled only when METRICS_TOKEN is configured).
+app.get('/metrics', (req, res) => {
+    const expected = String(process.env.METRICS_TOKEN || '').trim();
+    if (!expected) return res.status(404).end();
+    const provided = String(req.headers['x-metrics-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '')).trim();
+    if (provided !== expected) return res.status(401).end();
+    const snapshot = _healthSnapshot();
+    res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+    res.send(metrics.renderPrometheus(health.toPrometheusLines(snapshot)));
 });
 
 // Register the complete existing dashboard routes.
-global._nebulaBootTime = Date.now();
 dashboardServer(app, client);
 
 // 🌉 جسر مزامنة البيانات: يدفع مستخدمي البوت إلى صف الداشبورد عبر HTTP
@@ -263,12 +342,17 @@ try {
     console.error('[BRIDGE] Failed to start dashboard bridge:', e.message);
 }
 
+let _keepAliveTimer = null;
 const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log('[Dashboard] Listening on 0.0.0.0:' + PORT);
-    const keepAliveUrl = process.env.RENDER_EXTERNAL_URL || 'https://nebula-q06l.onrender.com';
-    setInterval(() => {
-        fetch(keepAliveUrl).catch(() => {});
-    }, 5 * 60 * 1000);
+    logger.info('[Dashboard] Listening on 0.0.0.0:' + PORT);
+    const keepAliveUrl = publicUrls.getKeepAliveUrl();
+    if (keepAliveUrl) {
+        _keepAliveTimer = setInterval(() => {
+            fetch(keepAliveUrl).catch(() => {});
+        }, 5 * 60 * 1000);
+        if (typeof _keepAliveTimer.unref === 'function') _keepAliveTimer.unref();
+        logger.info('[KeepAlive] Enabled for configured public URL.');
+    }
 });
 
 async function loginDashboardClient() {
@@ -309,18 +393,39 @@ async function loginDashboardClient() {
     }
 }
 
-async function shutdown(signal) {
-    console.log('[Dashboard] ' + signal + ' received. Shutting down...');
+let _shuttingDown = false;
+async function shutdown(signal, exitCode = 0) {
+    if (_shuttingDown) return;
+    _shuttingDown = true;
+    logger.info('[Dashboard] ' + signal + ' received. Shutting down...');
+    if (_keepAliveTimer) {
+        clearInterval(_keepAliveTimer);
+        _keepAliveTimer = null;
+    }
+    // Stop background services
+    for (const key of ['_nebulaGiveawaySvc', '_nebulaTicketSlaSvc', '_nebulaReminderSvc', '_nebulaLevelLeaderboardSvc', '_nebulaStatSvc', '_staffShiftSvc']) {
+        try { if (global[key] && typeof global[key].stop === 'function') global[key].stop(); } catch (_) {}
+    }
+    try { if (client.securityGuardian && typeof client.securityGuardian.stop === 'function') client.securityGuardian.stop(); } catch (_) {}
+    // Flush pending Turso writes
     try {
         const tursoSync = require('./database/tursoSync');
         await Promise.race([
             tursoSync.flush(8000),
             new Promise(r => setTimeout(r, 9000))
         ]);
-    } catch {}
-    try { client.destroy(); } catch {}
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 10000).unref();
+    } catch (_) {}
+    try { client.destroy(); } catch (_) {}
+    try {
+        const database = require('./database');
+        if (typeof database.closeDatabase === 'function') database.closeDatabase();
+    } catch (_) {}
+    const finish = () => process.exit(exitCode);
+    try {
+        if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
+        server.close(finish);
+    } catch (_) { finish(); }
+    setTimeout(finish, 3000).unref();
 }
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
@@ -329,16 +434,18 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 // 🔒 (سد R6-3) شبكة أمان العملية: أي await بلا معالجة ما ينهار السيرفر بعد الآن
 // (كان kick/kick_fault/timeout بلا catch يرمي unhandled rejection ويعمل kill للنود على Render)
 process.on('unhandledRejection', (reason) => {
-    console.error('[CRASH-GUARD] unhandledRejection:', reason instanceof Error ? (reason.stack || reason.message) : reason);
-    try { require('./utils/errorReporter').reportError(reason instanceof Error ? reason : new Error(String(reason?.message ?? reason)), 'unhandledRejection'); } catch (e) {}
+    logger.error('[CRASH-GUARD] unhandledRejection:', reason instanceof Error ? (reason.stack || reason.message) : reason);
+    try { metrics.inc('unhandled_rejections_total'); } catch (_) {}
+    try { reportError(reason instanceof Error ? reason : new Error(String(reason?.message ?? reason)), 'unhandledRejection'); } catch (_) {}
 });
 // خطأ استثنائي غير قابلة للاستمرار (حالة فاسدة محتملة): نسجل ثم ننزل نظيفًا بلمسة turso — Render يعيد الإقلاع
 process.on('uncaughtException', (err) => {
-    console.error('[CRASH-GUARD] uncaughtException:', err instanceof Error ? (err.stack || err.message) : err);
-    try { require('./utils/errorReporter').reportError(err, 'uncaughtException'); } catch (e) {}
-    shutdown('uncaughtException');
+    logger.error('[CRASH-GUARD] uncaughtException:', err instanceof Error ? (err.stack || err.message) : err);
+    try { metrics.inc('uncaught_exceptions_total'); } catch (_) {}
+    try { reportError(err instanceof Error ? err : new Error(String(err)), 'uncaughtException'); } catch (_) {}
+    shutdown('uncaughtException', 1);
 });
 
 loginDashboardClient().catch(error => {
-    console.error('[Dashboard] Discord startup error:', error);
+    logger.error('[Dashboard] Discord startup error:', error);
 });

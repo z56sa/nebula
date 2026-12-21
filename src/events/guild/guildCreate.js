@@ -17,6 +17,12 @@ module.exports = {
       await serverTracker.trackGuild(guild).catch(() => {});
     } catch (e) {}
 
+    // Public bot welcome message in the guild's preferred language
+    try {
+      const onboarding = require('../../services/guildOnboarding');
+      await onboarding.sendOnboarding(guild, client || guild.client);
+    } catch (e) {}
+
     // 📋 تسجيل أوامر القائمة السياقية لهذا السيرفر فوراً
     try {
       const _botToken = (process.env.BOT_TOKEN || process.env.DISCORD_TOKEN || process.env.TOKEN || '').trim();

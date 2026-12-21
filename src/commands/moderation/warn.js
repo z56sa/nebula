@@ -5,6 +5,7 @@ const db = require('../../database');
 const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
 const caseService = require('../../services/caseService');
+const { getDashboardBaseUrl } = require('../../utils/publicUrls');
 
 module.exports = {
   name: 'warn',
@@ -71,7 +72,7 @@ module.exports = {
       // عقوبات متدرجة تلقائياً (Advanced Escalation Sanctions)
       let autoPunishment = '';
       if (member) {
-        const baseUrl = process.env.DASHBOARD_URL || config.dashboardUrl || 'https://nebula-mqwb.onrender.com';
+        const baseUrl = getDashboardBaseUrl();
         const appealUrl = `${baseUrl}/appeal`;
 
         if (count >= 6) {

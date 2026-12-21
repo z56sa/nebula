@@ -15,6 +15,15 @@ module.exports = {
     'events.common.cmd_exec_error_title': 'Error',
     'events.common.cmd_exec_error_desc': 'An error occurred while trying to run this command.',
     'events.common.unexpected': '{{E:error}} An unexpected error occurred, please try again later.',
+    'events.common.cooldown': '{{E:timeout}} Slow down! Try again in **{seconds}s**.',
+
+    // ===== events.onboarding (public bot welcome) =====
+    'events.onboarding.title': 'Welcome to **Nebula**!',
+    'events.onboarding.desc': 'Nebula is ready to protect and manage **{guild}**.\nUse **/help** to explore commands and **/setup** for quick configuration.',
+    'events.onboarding.links_field': 'Quick links',
+    'events.onboarding.dashboard': 'Dashboard',
+    'events.onboarding.support': 'Support server',
+    'events.onboarding.footer': 'Nebula • Global server management',
 
     // ===== events.rr (reaction roles) =====
     'events.rr.not_found': '{{E:error}} The specified role was not found.',
@@ -233,6 +242,15 @@ module.exports = {
     'events.common.cmd_exec_error_title': 'خطأ',
     'events.common.cmd_exec_error_desc': 'حدث خطأ أثناء محاولة تنفيذ هذا الأمر.',
     'events.common.unexpected': '{{E:error}} حدث خطأ غير متوقع، يرجى المحاولة لاحقاً.',
+    'events.common.cooldown': '{{E:timeout}} تمهّل! حاول مرة أخرى بعد **{seconds} ث**.',
+
+    // ===== events.onboarding (public bot welcome) =====
+    'events.onboarding.title': 'مرحباً بك في **Nebula**!',
+    'events.onboarding.desc': 'بوت **Nebula** جاهز الآن لحماية وإدارة سيرفر **{guild}**.\nاستخدم **/help** لاستعراض الأوامر و **/setup** للإعداد السريع.',
+    'events.onboarding.links_field': 'روابط سريعة',
+    'events.onboarding.dashboard': 'لوحة التحكم',
+    'events.onboarding.support': 'سيرفر الدعم',
+    'events.onboarding.footer': 'Nebula • إدارة سيرفرات احترافية',
 
     // ===== events.rr =====
     'events.rr.not_found': '{{E:error}} لم يتم العثور على الرتبة المحددة.',
