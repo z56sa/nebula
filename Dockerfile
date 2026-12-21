@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: install production dependencies (with native build tools) ----
-FROM node:20-bookworm-slim AS deps
+FROM node:25-bookworm-slim AS deps
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
@@ -12,7 +12,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 
 # ---- Stage 2: minimal runtime image (no compilers) ----
-FROM node:20-bookworm-slim AS runtime
+FROM node:25-bookworm-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 
