@@ -36,6 +36,29 @@ function syncInvRow(row) {
   } catch (e) {}
 }
 
+function buildCoinHistoryEmbed(guildId, userId, limit = 15) {
+  const lang = getGuildLang(guildId);
+  let rows = [];
+  try { rows = database.getUserCoinTransactions ? database.getUserCoinTransactions(userId, guildId, limit) : []; } catch (e) { rows = []; }
+  const embed = new EmbedBuilder()
+    .setColor('#9831f9')
+    .setTitle(t(lang, 'economy.history.title'))
+    .setFooter({ text: t(lang, 'economy.history.footer', { count: rows.length }) })
+    .setTimestamp();
+  if (!rows.length) {
+    embed.setDescription(t(lang, 'economy.history.empty'));
+    return embed;
+  }
+  const lines = rows.map(r => {
+    const amt = Number(r.amount || 0);
+    const sign = amt > 0 ? '+' : '';
+    const note = r.note ? ` — ${String(r.note).slice(0, 80)}` : '';
+    return `• <t:${Number(r.created_at || 0)}:R> — \`${String(r.source || 'unknown')}\` — **${sign}${amt.toLocaleString()}** Orbit — ${t(lang, 'economy.history.balance', { balance: Number(r.balance_after || 0).toLocaleString() })}${note}`;
+  }).join('\n');
+  embed.setDescription(lines.slice(0, 4000));
+  return embed;
+}
+
 function buildInventoryEmbed(guildId, userId) {
   const lang = getGuildLang(guildId);
   let rows = [];
@@ -190,6 +213,11 @@ module.exports = {
       sub.setName('inventory')
         .setDescription('Show your shop inventory in this server'))
     .addSubcommand(sub =>
+      sub.setName('history')
+        .setDescription('Show your recent Orbit coin transactions')
+        .addIntegerOption(opt =>
+          opt.setName('limit').setDescription('Number of entries to show (default 15)').setMinValue(1).setMaxValue(50).setRequired(false)))
+    .addSubcommand(sub =>
       sub.setName('export')
         .setDescription('Download all data Nebula stores about you (JSON)'))
     .addSubcommand(sub =>
@@ -327,6 +355,10 @@ module.exports = {
         ? t(lang, 'account.delete_done')
         : t(lang, 'account.delete_failed'));
     }
+    if (sub === 'history') {
+      const limit = interaction.options.getInteger('limit') || 15;
+      return interaction.reply({ embeds: [buildCoinHistoryEmbed(interaction.guild.id, interaction.user.id, limit)], flags: 64 });
+    }
     if (sub === 'transfer') {
       const itemId = Number(interaction.options.getString('item_id') || 0);
       const target = interaction.options.getUser('user');
@@ -336,6 +368,7 @@ module.exports = {
       let row = null;
       try { row = rawDb().prepare('SELECT * FROM user_inventory WHERE id = ? AND user_id = ? AND guild_id = ?').get(itemId, String(interaction.user.id), String(interaction.guild.id)); } catch (e) {}
       if (!row) return interaction.reply({ content: t(lang, 'account.transfer_not_owned'), flags: 64 });
+      if (Number(row.is_listed || 0) === 1) return interaction.reply({ content: t(lang, 'account.item_listed'), flags: 64 });
       try {
         rawDb().prepare('UPDATE user_inventory SET user_id = ? WHERE id = ?').run(String(target.id), itemId);
         const updated = rawDb().prepare('SELECT * FROM user_inventory WHERE id = ?').get(itemId);
@@ -404,6 +437,10 @@ module.exports = {
       const result = await runDelete(message.client, message.author.id);
       return message.reply(result.ok ? t(lang, 'account.delete_done') : t(lang, 'account.delete_failed'));
     }
+    if (action === 'history' || action === 'سجل') {
+      const limit = Math.max(1, Math.min(50, parseInt(args[1], 10) || 15));
+      return message.reply({ embeds: [buildCoinHistoryEmbed(message.guild.id, message.author.id, limit)] });
+    }
     if (action === 'transfer') {
       const itemId = Number(args[1] || 0);
       const targetId = parseTargetId(args[2] || '');
@@ -413,6 +450,7 @@ module.exports = {
       let row = null;
       try { row = rawDb().prepare('SELECT * FROM user_inventory WHERE id = ? AND user_id = ? AND guild_id = ?').get(itemId, String(message.author.id), String(message.guild.id)); } catch (e) {}
       if (!row) return message.reply(t(lang, 'account.transfer_not_owned'));
+      if (Number(row.is_listed || 0) === 1) return message.reply(t(lang, 'account.item_listed'));
       try {
         rawDb().prepare('UPDATE user_inventory SET user_id = ? WHERE id = ?').run(targetId, itemId);
         syncInvRow(rawDb().prepare('SELECT * FROM user_inventory WHERE id = ?').get(itemId));

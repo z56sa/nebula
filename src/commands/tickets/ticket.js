@@ -13,6 +13,13 @@ const { generateHtmlTranscript } = require('../../utils/transcript');
 const config = require('../../config.json');
 const { getGuildLang, t } = require('../../utils/lang');
 
+function isTicketRatingEnabled(settings) {
+  if (!settings) return true;
+  const v = settings.ticket_rating_enabled;
+  if (v === undefined || v === null || v === '') return true;
+  return !['0', 'false', 'off', 'no'].includes(String(v).toLowerCase()) && Number(v) !== 0;
+}
+
 module.exports = {
   name: 'ticket',
   description: __tr('إدارة التذكرة الحالية (إغلاق، استلام، نقل، سجل، إضافة/إزالة عضو)'),
@@ -69,7 +76,9 @@ module.exports = {
     .addSubcommand(sub =>
       sub.setName('archive')
         .setDescription('List archived tickets or download a saved HTML transcript')
+        .setDescription('List archived tickets, search archives, or download a saved HTML transcript')
         .addStringOption(opt => opt.setName('ticket').setDescription('Archive ID or closed ticket channel ID').setRequired(false))
+        .addStringOption(opt => opt.setName('search').setDescription('Search archived tickets by user, category, reason, channel or transcript text').setRequired(false))
         .addIntegerOption(opt => opt.setName('limit').setDescription('Number of archived tickets to list (default 10)').setMinValue(1).setMaxValue(50).setRequired(false))
     )
     .addSubcommand(sub =>
@@ -78,7 +87,65 @@ module.exports = {
         .addIntegerOption(opt => opt.setName('hours').setDescription('SLA response limit in hours (default 24)').setMinValue(1).setMaxValue(720).setRequired(false))
         .addIntegerOption(opt => opt.setName('claim_hours').setDescription('Unclaimed alert threshold in hours (default 2)').setMinValue(1).setMaxValue(720).setRequired(false))
         .addChannelOption(opt => opt.setName('channel').setDescription('Channel used for SLA alerts (default: ticket log channel)').setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub.setName('canned-add')
+        .setDescription('Add a canned response for support tickets')
+        .addStringOption(opt => opt.setName('title').setDescription('Short name to recall this response').setRequired(true).setMaxLength(80))
+        .addStringOption(opt => opt.setName('content').setDescription('Response text sent to the ticket').setRequired(true).setMaxLength(1800))
+    )
+    .addSubcommand(sub =>
+      sub.setName('canned-remove')
+        .setDescription('Remove a canned response')
+        .addStringOption(opt => opt.setName('canned').setDescription('Canned response (choose from list)').setAutocomplete(true).setRequired(true))
+    )
+    .addSubcommand(sub =>
+      sub.setName('canned-list')
+        .setDescription('List saved canned responses')
+    )
+    .addSubcommand(sub =>
+      sub.setName('canned-send')
+        .setDescription('Send a canned response to the current channel or a chosen channel')
+        .addStringOption(opt => opt.setName('canned').setDescription('Canned response (choose from list)').setAutocomplete(true).setRequired(true))
+        .addChannelOption(opt => opt.setName('channel').setDescription('Channel to send the response in (default: current)').setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub.setName('category-config')
+        .setDescription('Configure a dropdown section: support role, category, label and enabled state')
+        .addStringOption(opt => opt.setName('panel').setDescription('Ticket panel to configure').setAutocomplete(true).setRequired(true))
+        .addStringOption(opt => opt.setName('section').setDescription('Section to edit').setRequired(true)
+          .addChoices(
+            { name: 'Section 1 (cat_1)', value: 'cat_1' },
+            { name: 'Section 2 (cat_2)', value: 'cat_2' },
+            { name: 'Section 3 (cat_3)', value: 'cat_3' },
+            { name: 'Section 4 (cat_4)', value: 'cat_4' }
+          ))
+        .addRoleOption(opt => opt.setName('role').setDescription('Support role assigned to tickets from this section').setRequired(false))
+        .addChannelOption(opt => opt.setName('category').setDescription('Discord category where tickets from this section open').setRequired(false))
+        .addStringOption(opt => opt.setName('label').setDescription('Section label shown in the dropdown').setRequired(false).setMaxLength(80))
+        .addStringOption(opt => opt.setName('emoji').setDescription('Section emoji').setRequired(false).setMaxLength(60))
+        .addBooleanOption(opt => opt.setName('enabled').setDescription('Enable or disable this section').setRequired(false))
     ),
+
+  async autocomplete(interaction) {
+    try {
+      const focused = interaction.options.getFocused(true);
+      if (!focused) return interaction.respond([]);
+      const q = String(focused.value || '').toLowerCase();
+      const gid = interaction.guildId;
+      let choices = [];
+      if (focused.name === 'canned') {
+        const rows = db.getCannedResponses ? db.getCannedResponses(gid, 25) : [];
+        choices = rows.map(r => ({ name: `${r.title} (#${r.id})`.slice(0, 100), value: String(r.id) }));
+      } else if (focused.name === 'panel') {
+        const rows = db.getGuildTicketPanels ? db.getGuildTicketPanels(gid) : [];
+        choices = (rows || []).slice(0, 25).map(p => ({ name: String(p.title || p.panel_id).slice(0, 100), value: String(p.panel_id) }));
+      }
+      return interaction.respond(choices.filter(c => c.name.toLowerCase().includes(q) || c.value.toLowerCase().includes(q)).slice(0, 25));
+    } catch (e) {
+      try { await interaction.respond([]); } catch (_) {}
+    }
+  },
 
   async execute(interaction, client) {
     const lang = getGuildLang(interaction.guild.id);
@@ -90,13 +157,18 @@ module.exports = {
       (supportRoleId && interaction.member.roles.cache.has(supportRoleId));
 
     // Global ticket management subcommands do not require being inside a ticket channel.
-    if (sub === 'report' || sub === 'archive' || sub === 'sla') {
+    if (sub === 'report' || sub === 'archive' || sub === 'sla' || sub === 'canned-add' || sub === 'canned-remove' || sub === 'canned-list' || sub === 'canned-send' || sub === 'category-config') {
       if (!isStaff && !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
         return interaction.reply({ content: t(lang, 'tickets.ticket.staff_only'), flags: 64 });
       }
       if (sub === 'report') return this.handleReport(interaction, lang);
       if (sub === 'archive') return this.handleArchive(interaction, lang);
       if (sub === 'sla') return this.handleSla(interaction, lang, settings);
+      if (sub === 'canned-add') return this.handleCannedAdd(interaction, lang);
+      if (sub === 'canned-remove') return this.handleCannedRemove(interaction, lang);
+      if (sub === 'canned-list') return this.handleCannedList(interaction, lang);
+      if (sub === 'canned-send') return this.handleCannedSend(interaction, lang);
+      if (sub === 'category-config') return this.handleCategoryConfig(interaction, lang, settings);
     }
 
     const ticket = db.getTicket(interaction.channel.id);
@@ -171,9 +243,10 @@ module.exports = {
           }
         }
 
-        // إرسال للمستخدم في الخاص مع أزرار التقييم
+        // إرسال للمستخدم في الخاص مع أزرار التقييم — يحترم مفتاح ticket_rating_enabled
         try {
-          const user = await client.users.fetch(ticket.user_id).catch(() => null);
+          const _ratingOn = isTicketRatingEnabled(settings);
+          const user = _ratingOn ? await client.users.fetch(ticket.user_id).catch(() => null) : null;
           if (user) {
             const staffId = ticket.claimed_by || interaction.user.id;
             const rateEmbed = new EmbedBuilder()
@@ -312,6 +385,7 @@ module.exports = {
     await interaction.deferReply({ flags: 64 }).catch(() => {});
     const gid = interaction.guild.id;
     const ticketRef = interaction.options.getString('ticket');
+    const search = interaction.options.getString('search');
     const limit = interaction.options.getInteger('limit') || 10;
 
     if (ticketRef) {
@@ -350,6 +424,27 @@ module.exports = {
         const attachment = new AttachmentBuilder(buffer, { name: `transcript-${archive?.channel_name || archive?.channel_id || 'ticket'}.html` });
         return interaction.editReply({ embeds: [embed], files: [attachment] });
       }
+      return interaction.editReply({ embeds: [embed] });
+    }
+
+    // 🔎 Sprint 2: البحث في أرشيف التذاكر (user / category / reason / channel / transcript text)
+    if (search && String(search).trim()) {
+      const q = String(search).trim();
+      let results = [];
+      try { results = db.searchTicketArchives ? db.searchTicketArchives(gid, q, limit) : []; } catch (e) { results = []; }
+      if (!results.length) {
+        return interaction.editReply({ content: t(lang, 'tickets.archive.search_empty', { query: q }) });
+      }
+      const lines = results.map(a => {
+        const reason = a.reason ? `\n  ↳ ${String(a.reason).slice(0, 120)}` : '';
+        return `• **#${a.id}** \`${a.channel_name || a.channel_id}\` — <@${a.user_id}> — ${a.category || 'General'} — ${a.closed_by ? `<@${a.closed_by}>` : '—'} — <t:${Number(a.closed_at || a.created_at_ts || 0)}:R>${reason}`;
+      }).join('\n');
+      const embed = new EmbedBuilder()
+        .setColor('#9333ea')
+        .setTitle(t(lang, 'tickets.archive.search_title', { query: q }))
+        .setDescription(lines.slice(0, 4000))
+        .setFooter({ text: t(lang, 'tickets.archive.search_footer', { count: results.length, query: q }) })
+        .setTimestamp();
       return interaction.editReply({ embeds: [embed] });
     }
 
@@ -417,6 +512,132 @@ module.exports = {
       .setTitle(__tr('⏱️ حالة SLA للتذاكر المفتوحة'))
       .setDescription(lines.slice(0, 4000))
       .setFooter({ text: __tr("حد الاستجابة {0} ساعة • حد الاستلام {1} ساعة", { 0: (slaHours), 1: (claimHours) }) })
+      .setTimestamp();
+    return interaction.reply({ embeds: [embed], flags: 64 });
+  },
+
+  // 💬 Canned Responses (الردود الجاهزة)
+  async handleCannedAdd(interaction, lang) {
+    const title = interaction.options.getString('title');
+    const content = interaction.options.getString('content');
+    const row = db.addCannedResponse ? db.addCannedResponse(interaction.guild.id, title, content, interaction.user.id) : null;
+    if (!row) return interaction.reply({ content: t(lang, 'tickets.canned.add_failed'), flags: 64 });
+    return interaction.reply({ content: t(lang, 'tickets.canned.added', { id: row.id, title: row.title }), flags: 64 });
+  },
+
+  async handleCannedRemove(interaction, lang) {
+    const key = interaction.options.getString('canned');
+    const removed = db.removeCannedResponse ? db.removeCannedResponse(interaction.guild.id, key) : false;
+    if (!removed) return interaction.reply({ content: t(lang, 'tickets.canned.not_found'), flags: 64 });
+    return interaction.reply({ content: t(lang, 'tickets.canned.removed', { key }), flags: 64 });
+  },
+
+  async handleCannedList(interaction, lang) {
+    await interaction.deferReply({ flags: 64 }).catch(() => {});
+    let rows = [];
+    try { rows = db.getCannedResponses ? db.getCannedResponses(interaction.guild.id, 50) : []; } catch (e) { rows = []; }
+    if (!rows.length) return interaction.editReply({ content: t(lang, 'tickets.canned.empty') });
+    const lines = rows.map(r => `• **#${r.id}** \`${r.title}\` — ${String(r.content || '').replace(/\n+/g, ' ').slice(0, 120)}`).join('\n');
+    const embed = new EmbedBuilder()
+      .setColor('#9333ea')
+      .setTitle(t(lang, 'tickets.canned.list_title'))
+      .setDescription(lines.slice(0, 4000))
+      .setFooter({ text: t(lang, 'tickets.canned.list_footer', { count: rows.length }) })
+      .setTimestamp();
+    return interaction.editReply({ embeds: [embed] });
+  },
+
+  async handleCannedSend(interaction, lang) {
+    const key = interaction.options.getString('canned');
+    const row = db.getCannedResponse ? db.getCannedResponse(interaction.guild.id, key) : null;
+    if (!row) return interaction.reply({ content: t(lang, 'tickets.canned.not_found'), flags: 64 });
+    const targetOpt = interaction.options.getChannel('channel');
+    const target = targetOpt ? (interaction.guild.channels.cache.get(targetOpt.id) || await interaction.guild.channels.fetch(targetOpt.id).catch(() => null)) : interaction.channel;
+    if (!target || !target.isTextBased || !target.isTextBased()) {
+      return interaction.reply({ content: t(lang, 'tickets.canned.invalid_channel'), flags: 64 });
+    }
+    try {
+      await target.send({ content: String(row.content).slice(0, 2000) });
+    } catch (e) {
+      return interaction.reply({ content: t(lang, 'tickets.canned.send_failed'), flags: 64 });
+    }
+    return interaction.reply({ content: t(lang, 'tickets.canned.sent', { id: row.id, title: row.title, channel: target.id }), flags: 64 });
+  },
+
+  // 🗂️ Category Config (تخصيص قسم في القائمة المنسدلة: رتبة/فئة/اسم/تفعيل)
+  async handleCategoryConfig(interaction, lang, settings) {
+    const panelId = interaction.options.getString('panel');
+    const section = interaction.options.getString('section');
+    let panel = null;
+    try {
+      panel = db.getTicketPanel ? db.getTicketPanel(panelId) : null;
+      if (panel && String(panel.guild_id) !== String(interaction.guild.id)) panel = null;
+    } catch (e) { panel = null; }
+    if (!panel) return interaction.reply({ content: t(lang, 'tickets.category.panel_not_found'), flags: 64 });
+
+    let cats = {};
+    if (panel.categories_json) {
+      try {
+        const parsed = JSON.parse(panel.categories_json);
+        if (Array.isArray(parsed)) parsed.forEach((c, i) => { cats['cat_' + (i + 1)] = c || {}; });
+        else if (parsed && typeof parsed === 'object') cats = parsed;
+      } catch (e) { cats = {}; }
+    }
+    const existing = (cats[section] && typeof cats[section] === 'object') ? { ...cats[section] } : {};
+
+    const roleOpt = interaction.options.getRole('role');
+    const categoryOpt = interaction.options.getChannel('category');
+    const labelOpt = interaction.options.getString('label');
+    const emojiOpt = interaction.options.getString('emoji');
+    const enabledOpt = interaction.options.getBoolean('enabled');
+    if (!roleOpt && !categoryOpt && labelOpt === null && emojiOpt === null && enabledOpt === null) {
+      return interaction.reply({ content: t(lang, 'tickets.category.no_changes'), flags: 64 });
+    }
+    if (categoryOpt && categoryOpt.type !== 4) {
+      return interaction.reply({ content: t(lang, 'tickets.category.invalid_category'), flags: 64 });
+    }
+    if (roleOpt) existing.role = roleOpt.id;
+    if (categoryOpt) existing.category = categoryOpt.id;
+    if (labelOpt !== null) existing.label = String(labelOpt).slice(0, 80);
+    if (emojiOpt !== null) existing.emoji = String(emojiOpt).slice(0, 60);
+    if (enabledOpt !== null) existing.enabled = enabledOpt;
+    if (existing.enabled === undefined) existing.enabled = true;
+    if (existing.description === undefined) existing.description = existing.desc || '';
+    cats[section] = existing;
+
+    const ok = db.updateTicketPanelCategories ? db.updateTicketPanelCategories(panel.panel_id, JSON.stringify(cats)) : false;
+    if (!ok) return interaction.reply({ content: t(lang, 'tickets.category.save_failed'), flags: 64 });
+
+    // مزامنة لوحة الداشبورد (guild_settings.ticket_panel_categories) بصيغة المصفوفة التي تتوقعها اللوحة
+    try {
+      const arr = Object.keys(cats).sort().map(k => {
+        const c = cats[k] || {};
+        return {
+          label: String(c.label || k),
+          desc: String(c.description || c.desc || ''),
+          emoji: String(c.emoji || ''),
+          enabled: c.enabled === false || c.enabled === 0 || c.enabled === '0' ? 0 : 1,
+          role: c.role || '',
+          category: c.category || ''
+        };
+      });
+      if (db.setGuildSetting) db.setGuildSetting(interaction.guild.id, 'ticket_panel_categories', JSON.stringify(arr));
+    } catch (e) {}
+
+    const roleTxt = existing.role ? `<@&${existing.role}>` : '—';
+    const catTxt = existing.category ? `<#${existing.category}>` : '—';
+    const enabledTxt = (existing.enabled === false || existing.enabled === 0 || existing.enabled === '0') ? t(lang, 'tickets.category.disabled_state') : t(lang, 'tickets.category.enabled_state');
+    const embed = new EmbedBuilder()
+      .setColor('#9333ea')
+      .setTitle(t(lang, 'tickets.category.updated_title'))
+      .addFields(
+        { name: t(lang, 'tickets.category.field_panel'), value: `\`${panel.title || panel.panel_id}\``, inline: true },
+        { name: t(lang, 'tickets.category.field_section'), value: `\`${section}\``, inline: true },
+        { name: t(lang, 'tickets.category.field_label'), value: String(existing.label || '—').slice(0, 200), inline: true },
+        { name: t(lang, 'tickets.category.field_role'), value: roleTxt, inline: true },
+        { name: t(lang, 'tickets.category.field_category'), value: catTxt, inline: true },
+        { name: t(lang, 'tickets.category.field_enabled'), value: enabledTxt, inline: true }
+      )
       .setTimestamp();
     return interaction.reply({ embeds: [embed], flags: 64 });
   },

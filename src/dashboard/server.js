@@ -18575,6 +18575,17 @@ ${embedScriptHtml}
         sensitiveActionLimiter,
         logAction: _logDashboardAction
     }));
+
+    // 🎫🪙 Sprint 2 guild extras: ticket archives search, canned responses,
+    // category config, coin transaction history and member market moderation.
+    app.use(require('./routes/guildExtras')({
+        database,
+        rawDb,
+        requireGuildPermission,
+        apiLimiter,
+        sensitiveActionLimiter,
+        logAction: _logDashboardAction
+    }));
     async function _caseTag(id) {
         if (!id || id === 'AUTO') return id || '—';
         const u = client?.users?.cache?.get(String(id));

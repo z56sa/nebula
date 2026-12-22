@@ -714,6 +714,48 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_vote_records_user ON vote_records(user_id, voted_at DESC);
 `);
 
+// 🎫 Sprint 2: canned ticket responses + guild feature flags + member market.
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS nebula_guild_features (
+      guild_id TEXT NOT NULL,
+      feature_key TEXT NOT NULL,
+      feature_value TEXT,
+      PRIMARY KEY (guild_id, feature_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS ticket_canned_responses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      guild_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      created_by TEXT,
+      created_at INTEGER DEFAULT (strftime('%s','now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_ticket_canned_guild ON ticket_canned_responses(guild_id, id DESC);
+
+    CREATE TABLE IF NOT EXISTS market_listings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      guild_id TEXT NOT NULL,
+      seller_id TEXT NOT NULL,
+      inventory_id INTEGER NOT NULL,
+      item_id INTEGER,
+      item_name TEXT,
+      quantity INTEGER DEFAULT 1,
+      price INTEGER NOT NULL,
+      status TEXT DEFAULT 'active',
+      buyer_id TEXT,
+      created_at INTEGER DEFAULT (strftime('%s','now')),
+      updated_at INTEGER DEFAULT (strftime('%s','now')),
+      closed_at INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_market_guild_status ON market_listings(guild_id, status, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_market_inventory ON market_listings(inventory_id, status);
+  `);
+} catch (e) { console.error('[DB] Sprint 2 tables create error:', e.message); }
+try { db.exec("ALTER TABLE tickets ADD COLUMN form_answers TEXT;"); } catch(e) {}
+try { db.exec("ALTER TABLE user_inventory ADD COLUMN is_listed INTEGER DEFAULT 0;"); } catch(e) {}
+
 
 
 // Migrations - إضافة الأعمدة الجديدة بشكل آمن
@@ -1917,6 +1959,40 @@ function updateGuildSetting(guildId, key, value) {
   return setGuildSetting(guildId, key, value);
 }
 
+// 🧩 Guild Feature Flags (مفاتيح ميزات مستقلة عن guild_settings)
+// جدول صغير (guild_id, feature_key, feature_value) — يخدم لوحة التذاكر بدون تضخيم guild_settings.
+function getGuildFeature(guildId, key, fallback = null) {
+  try {
+    const row = db.prepare('SELECT feature_value FROM nebula_guild_features WHERE guild_id = ? AND feature_key = ?').get(String(guildId), String(key));
+    if (!row) return fallback;
+    return row.feature_value === null || row.feature_value === undefined ? fallback : row.feature_value;
+  } catch (e) { return fallback; }
+}
+
+function setGuildFeature(guildId, key, value) {
+  try {
+    db.prepare(`
+      INSERT INTO nebula_guild_features (guild_id, feature_key, feature_value)
+      VALUES (?, ?, ?)
+      ON CONFLICT(guild_id, feature_key) DO UPDATE SET feature_value = excluded.feature_value
+    `).run(String(guildId), String(key), value === null || value === undefined ? null : String(value));
+    try {
+      const row = db.prepare('SELECT * FROM nebula_guild_features WHERE guild_id = ? AND feature_key = ?').get(String(guildId), String(key));
+      syncRow('nebula_guild_features', ['guild_id', 'feature_key'], row);
+    } catch (e) {}
+    return true;
+  } catch (e) {
+    console.error('[DB] setGuildFeature failed:', e.message);
+    return false;
+  }
+}
+
+function getGuildFeatureJSON(guildId, key, fallback = null) {
+  const raw = getGuildFeature(guildId, key, null);
+  if (!raw) return fallback;
+  try { return JSON.parse(raw); } catch (e) { return fallback; }
+}
+
 // ==========================================
 // Guild Banner Bytes (بانر الترحيب — ثبات دائم بلا أي رسالة ديسكورد)
 // ==========================================
@@ -2369,7 +2445,7 @@ function syncRow(table, pkCol, row) {
 function syncRowDelete(table, pkCol, id) {
   try { if (tursoSync && tursoSync.queueTableRowDelete) tursoSync.queueTableRowDelete(table, pkCol, id); } catch (e) {}
 }
-function createTicket(guildId, channelId, userId, category = 'General') {
+function createTicket(guildId, channelId, userId, category = 'General', formAnswers = null) {
   let ticketNumber = 1;
   try {
     const settings = db.prepare('SELECT ticket_counter FROM guild_settings WHERE guild_id = ?').get(guildId);
@@ -2377,7 +2453,11 @@ function createTicket(guildId, channelId, userId, category = 'General') {
     db.prepare('UPDATE guild_settings SET ticket_counter = ? WHERE guild_id = ?').run(ticketNumber, guildId);
   } catch (e) {}
 
-  db.prepare('INSERT OR IGNORE INTO tickets (guild_id, channel_id, user_id, category, status, ticket_number) VALUES (?, ?, ?, ?, ?, ?)').run(guildId, channelId, userId, category, 'open', ticketNumber);
+  let _answersJson = null;
+  if (formAnswers) {
+    try { _answersJson = typeof formAnswers === 'string' ? formAnswers.slice(0, 8000) : JSON.stringify(formAnswers).slice(0, 8000); } catch (e) {}
+  }
+  db.prepare('INSERT OR IGNORE INTO tickets (guild_id, channel_id, user_id, category, status, ticket_number, form_answers) VALUES (?, ?, ?, ?, ?, ?, ?)').run(guildId, channelId, userId, category, 'open', ticketNumber, _answersJson);
   const _tRow = db.prepare('SELECT * FROM tickets WHERE channel_id = ?').get(channelId);
   syncRow('tickets', 'id', _tRow);
   return _tRow;
@@ -2637,6 +2717,220 @@ function markTicketSlaAlerted(channelId, stage = 1) {
     if (row) syncRow('tickets', 'id', row);
   } catch (e) {}
 }
+
+// 💬 Canned Responses (الردود الجاهزة للتذاكر)
+function addCannedResponse(guildId, title, content, createdBy = null) {
+  const _title = String(title || '').trim().slice(0, 80);
+  const _content = String(content || '').trim().slice(0, 1800);
+  if (!_title || !_content) return null;
+  try {
+    const info = db.prepare(`
+      INSERT INTO ticket_canned_responses (guild_id, title, content, created_by)
+      VALUES (?, ?, ?, ?)
+    `).run(String(guildId), _title, _content, createdBy ? String(createdBy) : null);
+    const row = db.prepare('SELECT * FROM ticket_canned_responses WHERE id = ?').get(info.lastInsertRowid);
+    syncRow('ticket_canned_responses', 'id', row);
+    return row;
+  } catch (e) { return null; }
+}
+
+function removeCannedResponse(guildId, idOrTitle) {
+  try {
+    const key = String(idOrTitle || '').trim();
+    if (!key) return false;
+    let row = null;
+    if (/^\d+$/.test(key)) row = db.prepare('SELECT * FROM ticket_canned_responses WHERE guild_id = ? AND id = ?').get(String(guildId), Number(key));
+    if (!row) row = db.prepare('SELECT * FROM ticket_canned_responses WHERE guild_id = ? AND LOWER(title) = LOWER(?) ORDER BY id DESC LIMIT 1').get(String(guildId), key);
+    if (!row) return false;
+    db.prepare('DELETE FROM ticket_canned_responses WHERE id = ?').run(row.id);
+    syncRowDelete('ticket_canned_responses', 'id', row.id);
+    return true;
+  } catch (e) { return false; }
+}
+
+function getCannedResponses(guildId, limit = 50) {
+  try {
+    return db.prepare('SELECT * FROM ticket_canned_responses WHERE guild_id = ? ORDER BY id DESC LIMIT ?')
+      .all(String(guildId), Math.max(1, Math.min(100, Number(limit) || 50)));
+  } catch (e) { return []; }
+}
+
+function getCannedResponse(guildId, idOrTitle) {
+  try {
+    const key = String(idOrTitle || '').trim();
+    if (!key) return null;
+    if (/^\d+$/.test(key)) {
+      const byId = db.prepare('SELECT * FROM ticket_canned_responses WHERE guild_id = ? AND id = ?').get(String(guildId), Number(key));
+      if (byId) return byId;
+    }
+    return db.prepare('SELECT * FROM ticket_canned_responses WHERE guild_id = ? AND LOWER(title) = LOWER(?) ORDER BY id DESC LIMIT 1').get(String(guildId), key);
+  } catch (e) { return null; }
+}
+
+// 🔎 Ticket Archive Search (بحث في الأرشيف + محتوى النسخة النصية)
+function searchTicketArchives(guildId, query = '', limit = 20) {
+  const _limit = Math.max(1, Math.min(50, Number(limit) || 20));
+  const q = String(query || '').trim().slice(0, 100);
+  try {
+    if (!q) {
+      return db.prepare(`
+        SELECT a.*, t.html_content AS transcript_html
+        FROM ticket_archives a
+        LEFT JOIN ticket_transcripts t ON t.id = a.transcript_id
+        WHERE a.guild_id = ?
+        ORDER BY a.id DESC LIMIT ?
+      `).all(String(guildId), _limit);
+    }
+    const like = '%' + q.replace(/[%_]/g, m => '\\' + m) + '%';
+    const numeric = /^\d+$/.test(q) ? Number(q) : -1;
+    return db.prepare(`
+      SELECT a.*, t.html_content AS transcript_html
+      FROM ticket_archives a
+      LEFT JOIN ticket_transcripts t ON t.id = a.transcript_id
+      WHERE a.guild_id = ?
+        AND (
+          a.id = ? OR a.channel_id LIKE ? ESCAPE '\\' OR a.channel_name LIKE ? ESCAPE '\\'
+          OR a.user_id LIKE ? ESCAPE '\\' OR a.category LIKE ? ESCAPE '\\'
+          OR a.reason LIKE ? ESCAPE '\\' OR COALESCE(t.html_content, '') LIKE ? ESCAPE '\\'
+        )
+      ORDER BY a.id DESC LIMIT ?
+    `).all(String(guildId), numeric, like, like, like, like, like, like, _limit);
+  } catch (e) { return []; }
+}
+
+function updateTicketPanelCategories(panelId, categories) {
+  try {
+    const json = categories ? (typeof categories === 'string' ? categories : JSON.stringify(categories)) : null;
+    db.prepare('UPDATE ticket_panels SET categories_json = ? WHERE panel_id = ?').run(json, String(panelId));
+    const row = db.prepare('SELECT * FROM ticket_panels WHERE panel_id = ?').get(String(panelId));
+    if (row) syncRow('ticket_panels', 'panel_id', row);
+    return true;
+  } catch (e) { return false; }
+}
+
+// 🪙 Coin transaction history (سجل حركات العملات)
+function getUserCoinTransactions(userId, guildId = null, limit = 20) {
+  const _limit = Math.max(1, Math.min(100, Number(limit) || 20));
+  try {
+    if (guildId) {
+      return db.prepare('SELECT * FROM coin_transactions WHERE user_id = ? AND guild_id = ? ORDER BY id DESC LIMIT ?')
+        .all(String(userId), String(guildId), _limit);
+    }
+    return db.prepare('SELECT * FROM coin_transactions WHERE user_id = ? ORDER BY id DESC LIMIT ?')
+      .all(String(userId), _limit);
+  } catch (e) { return []; }
+}
+
+// 🛒 Member Market (سوق الأعضاء — بيع عناصر المخزون بين الأعضاء)
+function getMarketListings(guildId, options = {}) {
+  const _limit = Math.max(1, Math.min(50, Number(options.limit) || 20));
+  try {
+    const status = String(options.status || 'active');
+    if (status === 'all') {
+      return db.prepare('SELECT * FROM market_listings WHERE guild_id = ? ORDER BY id DESC LIMIT ?').all(String(guildId), _limit);
+    }
+    return db.prepare('SELECT * FROM market_listings WHERE guild_id = ? AND status = ? ORDER BY id DESC LIMIT ?')
+      .all(String(guildId), status, _limit);
+  } catch (e) { return []; }
+}
+
+function getMarketListing(guildId, id) {
+  try {
+    return db.prepare('SELECT * FROM market_listings WHERE guild_id = ? AND id = ?').get(String(guildId), Number(id));
+  } catch (e) { return null; }
+}
+
+function getUserMarketListings(guildId, sellerId, limit = 20) {
+  try {
+    return db.prepare("SELECT * FROM market_listings WHERE guild_id = ? AND seller_id = ? AND status = 'active' ORDER BY id DESC LIMIT ?")
+      .all(String(guildId), String(sellerId), Math.max(1, Math.min(50, Number(limit) || 20)));
+  } catch (e) { return []; }
+}
+
+// إنشاء عرض بيع: يقفل صف المخزون (is_listed=1) ذرّياً — ما ينباع مرتين
+const createMarketListing = db.transaction((guildId, sellerId, inventoryId, price) => {
+  const _price = Math.floor(Number(price) || 0);
+  if (!Number.isSafeInteger(_price) || _price < 1 || _price > 100000000) throw new Error('INVALID_PRICE');
+  const inv = db.prepare('SELECT * FROM user_inventory WHERE id = ? AND user_id = ? AND guild_id = ?').get(Number(inventoryId), String(sellerId), String(guildId));
+  if (!inv) throw new Error('ITEM_NOT_FOUND');
+  if (Number(inv.is_listed) === 1) throw new Error('ALREADY_LISTED');
+  const lock = db.prepare('UPDATE user_inventory SET is_listed = 1 WHERE id = ? AND COALESCE(is_listed, 0) = 0').run(inv.id);
+  if (!lock || lock.changes !== 1) throw new Error('ALREADY_LISTED');
+  let itemName = null;
+  try { itemName = db.prepare('SELECT name FROM store_items WHERE id = ?').get(inv.item_id)?.name || null; } catch (e) {}
+  const info = db.prepare(`
+    INSERT INTO market_listings (guild_id, seller_id, inventory_id, item_id, item_name, quantity, price, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'active')
+  `).run(String(guildId), String(sellerId), inv.id, inv.item_id, itemName, Math.max(1, Number(inv.quantity) || 1), _price);
+  const listing = db.prepare('SELECT * FROM market_listings WHERE id = ?').get(info.lastInsertRowid);
+  const invRow = db.prepare('SELECT * FROM user_inventory WHERE id = ?').get(inv.id);
+  syncRow('market_listings', 'id', listing);
+  syncRow('user_inventory', 'id', invRow);
+  return listing;
+});
+
+const cancelMarketListing = db.transaction((guildId, sellerId, listingId) => {
+  const listing = db.prepare('SELECT * FROM market_listings WHERE id = ? AND guild_id = ?').get(Number(listingId), String(guildId));
+  if (!listing) throw new Error('LISTING_NOT_FOUND');
+  if (String(listing.seller_id) !== String(sellerId)) throw new Error('NOT_OWNER');
+  const upd = db.prepare("UPDATE market_listings SET status = 'cancelled', closed_at = strftime('%s','now'), updated_at = strftime('%s','now') WHERE id = ? AND status = 'active'").run(listing.id);
+  if (!upd || upd.changes !== 1) throw new Error('NOT_ACTIVE');
+  db.prepare('UPDATE user_inventory SET is_listed = 0 WHERE id = ?').run(listing.inventory_id);
+  const row = db.prepare('SELECT * FROM market_listings WHERE id = ?').get(listing.id);
+  const invRow = db.prepare('SELECT * FROM user_inventory WHERE id = ?').get(listing.inventory_id);
+  syncRow('market_listings', 'id', row);
+  syncRow('user_inventory', 'id', invRow);
+  return row;
+});
+
+// شراء عرض: خصم من المشتري + إضافة للبائع + نقل ملكية العنصر — كله داخل معاملة واحدة
+const buyMarketListing = db.transaction((guildId, buyerId, listingId) => {
+  const listing = db.prepare('SELECT * FROM market_listings WHERE id = ? AND guild_id = ?').get(Number(listingId), String(guildId));
+  if (!listing) throw new Error('LISTING_NOT_FOUND');
+  if (String(listing.seller_id) === String(buyerId)) throw new Error('OWN_LISTING');
+  if (listing.status !== 'active') throw new Error('NOT_ACTIVE');
+  const price = Math.max(0, Math.floor(Number(listing.price) || 0));
+  const inv = db.prepare('SELECT * FROM user_inventory WHERE id = ? AND user_id = ? AND guild_id = ?').get(Number(listing.inventory_id), String(listing.seller_id), String(guildId));
+  if (!inv) throw new Error('ITEM_NOT_FOUND');
+
+  const buyer = getUser(buyerId, guildId);
+  const seller = getUser(listing.seller_id, guildId);
+  const unlimited = isUnlimitedGold(buyerId);
+  const buyerBefore = Number(buyer.coins || 0);
+  if (!unlimited && buyerBefore < price) throw new Error('INSUFFICIENT_FUNDS');
+
+  const claim = db.prepare("UPDATE market_listings SET status = 'sold', buyer_id = ?, closed_at = strftime('%s','now'), updated_at = strftime('%s','now') WHERE id = ? AND status = 'active'").run(String(buyerId), listing.id);
+  if (!claim || claim.changes !== 1) throw new Error('NOT_ACTIVE');
+
+  if (!unlimited && price > 0) {
+    db.prepare('UPDATE users SET coins = coins - ? WHERE user_id = ? AND guild_id = ?').run(price, String(buyerId), String(guildId));
+  }
+  if (price > 0) {
+    db.prepare('UPDATE users SET coins = coins + ? WHERE user_id = ? AND guild_id = ?').run(price, String(listing.seller_id), String(guildId));
+  }
+  const move = db.prepare('UPDATE user_inventory SET user_id = ?, is_listed = 0 WHERE id = ? AND user_id = ?').run(String(buyerId), inv.id, String(listing.seller_id));
+  if (!move || move.changes !== 1) throw new Error('ITEM_NOT_FOUND');
+
+  const buyerAfter = getUser(buyerId, guildId);
+  const sellerAfter = getUser(listing.seller_id, guildId);
+  tursoSync.queueUserSync(buyerAfter);
+  tursoSync.queueUserSync(sellerAfter);
+  if (!unlimited) recordCoinTransaction(buyerId, guildId, 'market_buy', -price, buyerAfter.coins || 0, 'market listing #' + listing.id);
+  recordCoinTransaction(listing.seller_id, guildId, 'market_sell', price, sellerAfter.coins || 0, 'market listing #' + listing.id);
+  const row = db.prepare('SELECT * FROM market_listings WHERE id = ?').get(listing.id);
+  const invRow = db.prepare('SELECT * FROM user_inventory WHERE id = ?').get(inv.id);
+  syncRow('market_listings', 'id', row);
+  syncRow('user_inventory', 'id', invRow);
+  invalidateDashboardCaches();
+  return {
+    listing: row,
+    itemName: listing.item_name || ('#' + listing.item_id),
+    price,
+    buyerBalance: buyerAfter.coins || 0,
+    sellerBalance: sellerAfter.coins || 0
+  };
+});
+
 
 // ==========================================
 // 🔗 Invites System (متتبع الدعوات)
@@ -4049,6 +4343,10 @@ module.exports = {
   setGuildSetting,
   updateGuildSetting,
   updateGuildSettings,
+  getGuildFeature,
+  setGuildFeature,
+  getGuildFeatureJSON,
+  getUserCoinTransactions,
   saveGuildBanner,
   getGuildBanner,
   deleteGuildBanner,
@@ -4117,6 +4415,19 @@ module.exports = {
   getTicketStaffReport,
   getTicketSlaCandidates,
   markTicketSlaAlerted,
+  searchTicketArchives,
+  updateTicketPanelCategories,
+  addCannedResponse,
+  removeCannedResponse,
+  getCannedResponses,
+  getCannedResponse,
+  // 🛒 Member Market
+  getMarketListings,
+  getMarketListing,
+  getUserMarketListings,
+  createMarketListing,
+  cancelMarketListing,
+  buyMarketListing,
   // 🔗 Invites
   getInvites,
   addInviteRecord,

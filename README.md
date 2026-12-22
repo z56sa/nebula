@@ -49,8 +49,8 @@ npm test               # اختبارات المصادقة والمخططات + 
 
 ## الأوامر
 
-- الاقتصاد: `/balance`، `/pay`، `/daily`، `/work`، `/bank`، `/leaderboard`، `/profile`، `/roleshop`، `/auction`، متجر الخلفيات والشارات من الداشبورد.
-- حسابك وبياناتك: `/account inventory` (مخزون متجر السيرفر)، `/account export` (ملف JSON بكل بياناتك)، `/account delete` (حذف نهائي بتأكيد)، `/account transfer/activate/equip/unequip/badges/cosmetics` — وأيضاً من قسم الخصوصية بالداشبورد، مع حماية دخول بخطوتين (TOTP) من نفس القسم.
+- الاقتصاد: `/balance`، `/pay`، `/daily`، `/work`، `/bank`، `/leaderboard`، `/profile`، `/roleshop`، `/auction`، `/shop market` (سوق الأعضاء) و`/shop sell/cancel/buy`، `/shop` للخلفيات والشارات، متجر الخلفيات والشارات من الداشبورد.
+- حسابك وبياناتك: `/account inventory` (مخزون متجر السيرفر)، `/account history` (سجل حركات Orbit)، `/account export` (ملف JSON بكل بياناتك)، `/account delete` (حذف نهائي بتأكيد)، `/account transfer/activate/equip/unequip/badges/cosmetics` — وأيضاً من قسم الخصوصية بالداشبورد، مع حماية دخول بخطوتين (TOTP) من نفس القسم.
 - التذكيرات: `/remind set <minutes> <text>`، `/remind list`، `/remind cancel <id>` (أو `#remind`).
 - أوامر القائمة السياقية (نقر يمين): «فحص الرسالة» و«عرض الملف» — تُسجَّل لكل سيرفر على حدة.
 - الداشبورد: PWA قابلة للتثبيت + وضع فاتح/داكن (أيقونة الشمس/القمر أعلى الصفحة).
@@ -85,9 +85,24 @@ npm test               # اختبارات المصادقة والمخططات + 
 - جرد مسارات API آلي: `node scripts/list-api-routes.js` (أو `--json` / `--write`) يفحص `server.js` و`routes/*.js` ويعرض حماية كل مسار، والنتيجة محفوظة في [docs/API_ROUTES.md](docs/API_ROUTES.md).
 - اختبارات تكامل حقيقية للراوترات الجديدة عبر Express + fetch في `tests/test_routes_integration.js` (بدون مكتبات إضافية)، وتتحقق أيضاً من حماية المسارات وتطابق جرد API مع الوثيقة.
 
+## تذاكر متقدمة واقتصاد أعمق (Sprint 2)
+
+- **نموذج ما قبل فتح التذكرة:** `/ticket-form` يضبط حتى 5 أسئلة اختيارية (و`clear:true` لإزالتها) تُحفظ في `nebula_guild_features`، وعند فتح التذكرة يظهر Modal بالأسئلة وتُسجَّل الإجابات في `tickets.form_answers` وتظهر داخل رسالة الترحيب.
+- **الردود الجاهزة:** `/ticket canned-add` و`canned-remove` و`canned-list` و`canned-send` (مع إكمال تلقائي للاختيار) محفوظة في جدول `ticket_canned_responses`.
+- **تخصيص أقسام اللوحة:** `/ticket category-config` لتحديد رتبة الدعم والفئة والاسم والإيموجي وتفعيل/تعطيل كل قسم (cat_1..cat_4) مع مزامنة `ticket_panel_categories` للداشبورد، وتُرفض الأقسام المعطلة عند الاختيار.
+- **البحث في الأرشيف:** `/ticket archive search:<q>` يبحث في صاحب التذكرة والقسم والسبب والقناة ومحتوى النسخة HTML.
+- **مفتاح تقييم التذاكر:** `ticket_rating_enabled` في إعدادات السيرفر يتحكم في إرسال دعوة التقييم في الخاص وأزرار التقييم والنموذج المرتبط بها.
+- **سوق الأعضاء:** `/shop market` لعرض العروض النشطة، `/shop sell <item_id> <price>` لعرض عنصر من مخزونك (يقفل العنصر بـ `is_listed` داخل معاملة ذرّية فلا يُباع مرتين)، `/shop cancel <listing_id>`، `/shop buy <listing_id>` (خصم المشتري + إيداع البائع + نقل ملكية العنصر + سجل حركتين `market_buy`/`market_sell` داخل معاملة واحدة).
+- **سجل العملات:** `/account history [limit]` (وسابقاً `#account history`) يعرض آخر حركات Orbit من `coin_transactions`، ويُمنع نقل عنصر معروض في السوق حتى يُلغى عرضه.
+- **واجهات الداشبورد الجديدة** (ضمن `src/dashboard/routes/guildExtras.js`، كلها `requireGuildPermission` + limiter):
+  `GET /api/guild/:guildId/tickets/archives/search`، `GET/POST /api/guild/:guildId/tickets/canned`، `DELETE /api/guild/:guildId/tickets/canned/:id`، `PUT /api/guild/:guildId/tickets/panels/:panelId/categories/:section`، `GET /api/guild/:guildId/economy/transactions`، `GET /api/guild/:guildId/economy/market`، `DELETE /api/guild/:guildId/economy/market/:id`.
+- **مزامنة Turso:** الجداول `nebula_guild_features` و`ticket_canned_responses` و`market_listings` ضمن المزامنة العامة، مع أعمدة `tickets.form_answers` و`user_inventory.is_listed` على الطرفين.
+- **الترجمات:** 52 مفتاحاً جديداً EN/AR + جميع اللغات الـ37 في `src/lang/dict-i18n-extra4.js`.
+- **الاختبارات:** `tests/test_sprint2.js` (راوتر الداشبورد + أوامر الشراء/السوق/السجل/الردود الجاهزة/البحث في الأرشيف + قيود المعاملات والمزامنة والترجمات).
+
 ## CI/CD والتشغيل
 
-- `.github/workflows/tests.yml` يشغّل عند كل Push/PR: تثبيت التبعيات ثم `npm test`، والذي يشغّل تلقائياً عبر `pretest`: فحص حدود أوامر Discord (`scripts/check-command-limits.js`) وتدقيق التبعيات (`scripts/ci-audit.js` — يفشل عند وجود ثغرة Critical في تبعيات الإنتاج)، ثم كامل الاختبارات (الداشبورد والمخططات واكتمال الترجمات والمراحل 1–4 وتكامل المسارات).
+- `.github/workflows/tests.yml` يشغّل عند كل Push/PR: تثبيت التبعيات ثم `npm test`، والذي يشغّل تلقائياً عبر `pretest`: فحص حدود أوامر Discord (`scripts/check-command-limits.js`) وتدقيق التبعيات (`scripts/ci-audit.js` — يفشل عند وجود ثغرة Critical في تبعيات الإنتاج)، ثم كامل الاختبارات (الداشبورد والمخططات واكتمال الترجمات والمراحل 1–4 وSprint 2 وتكامل المسارات).
 - `.github/dependabot.yml` يفتح تحديثات أسبوعية لتبعيات npm وDocker وGitHub Actions.
 - فحوصات الصحة على Render: `/health` (Liveness)، `/ready` (جاهزية البوت والقاعدة)، `/api/version` (تأكيد الكوميت المنشور).
 - Docker: `docker build -t nebula .` ثم `docker compose up -d` (يستخدم `HEALTHCHECK` داخلياً عبر Node دون أدوات إضافية).

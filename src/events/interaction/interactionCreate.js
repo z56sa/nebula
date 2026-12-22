@@ -28,6 +28,287 @@ function _pruneCaptchaSessions() {
   }
 }
 
+// 🎫 Sprint 2: جلسات نموذج ما قبل فتح التذكرة (Modal Intake Form)
+const _ticketFormSessions = new Map(); // token -> { userId, guildId, panelId, selectedCategoryType, categoryLabel, questions, expires }
+function _pruneTicketFormSessions() {
+  const now = Date.now();
+  for (const [k, v] of _ticketFormSessions) {
+    if (!v || v.expires < now) _ticketFormSessions.delete(k);
+  }
+}
+
+function _isTicketsEnabled(settings) {
+  if (!settings) return false;
+  const v = settings.tickets_enabled;
+  if (v === undefined || v === null || v === '') return false;
+  return !['0', 'false', 'off', 'no'].includes(String(v).toLowerCase()) && Number(v) !== 0;
+}
+
+function _isTicketRatingEnabled(settings) {
+  if (!settings) return true;
+  const v = settings.ticket_rating_enabled;
+  if (v === undefined || v === null || v === '') return true;
+  return !['0', 'false', 'off', 'no'].includes(String(v).toLowerCase()) && Number(v) !== 0;
+}
+
+function _getTicketFormQuestions(guildId) {
+  try {
+    let raw = null;
+    try { raw = db.getGuildFeature ? db.getGuildFeature(guildId, 'ticket_form', null) : null; } catch (e) {}
+    if (!raw) {
+      try {
+        const row = db.db.prepare('SELECT feature_value FROM nebula_guild_features WHERE guild_id = ? AND feature_key = ?').get(String(guildId), 'ticket_form');
+        raw = row?.feature_value || null;
+      } catch (e) {}
+    }
+    if (!raw) return [];
+    let parsed = raw;
+    if (typeof raw === 'string') {
+      try { parsed = JSON.parse(raw); } catch (e) { return []; }
+    }
+    const qs = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.questions) ? parsed.questions : []);
+    return qs.map(q => {
+      if (typeof q === 'string') return { text: q.trim(), type: 'paragraph' };
+      if (q && typeof q === 'object') return { text: String(q.text || q.question || '').trim(), type: q.type === 'short' ? 'short' : 'paragraph' };
+      return null;
+    }).filter(q => q && q.text).slice(0, 5);
+  } catch (e) { return []; }
+}
+
+async function _findExistingTicketChannel(interaction, cleanCategory) {
+  let existingTicket = null;
+  try {
+    const _open = db.getUserActiveTickets ? db.getUserActiveTickets(interaction.guild.id, interaction.user.id) : [];
+    if (_open && _open.length) {
+      for (const _tk of _open) {
+        try {
+          const _ch = interaction.guild.channels.cache.get(_tk.channel_id) || await interaction.guild.channels.fetch(_tk.channel_id).catch(() => null);
+          if (_ch) { existingTicket = _ch; break; }
+          // صف يتيم (القناة محذوفة يدوياً) — أغلقه لتنظيف السجل
+          try { if (db.closeTicket) db.closeTicket(_tk.channel_id, null, 'channel-deleted'); } catch {}
+        } catch {}
+      }
+    }
+  } catch {}
+  if (!existingTicket) {
+    existingTicket = interaction.guild.channels.cache.find(
+      c => c.name === `ticket-${interaction.user.username.toLowerCase()}` ||
+        c.name === `ticket-${cleanCategory}-${interaction.user.username.toLowerCase()}` ||
+        c.name.startsWith(`ticket-`) && c.name.endsWith(interaction.user.id.slice(-4))
+    ) || null;
+  }
+  return existingTicket;
+}
+
+// إنشاء قناة التذكرة + رسالة الترحيب (يُستدعى بعد deferReply من الزر/القائمة أو من إرسال النموذج)
+async function _createTicketChannel(interaction, client, ctx) {
+  if (_ticketCreating.has(interaction.user.id)) {
+    return interaction.editReply({
+      content: E.timeout + E.timeout + __tr(' تذكرتك قيد الإنشاء الآن — انتظر لحظات.')
+    }).catch(() => {});
+  }
+  _ticketCreating.add(interaction.user.id);
+  try {
+    const { panel, settings, selectedCategoryType, categoryLabel, catConfig, formAnswers } = ctx;
+    let supportRoleId = catConfig?.role || panel?.support_role || settings.support_role || settings.ticket_role;
+    let categoryId = catConfig?.category || panel?.category_id || settings.ticket_category;
+
+    // تحقق مبكر: صلاحية إدارة القنوات + تجاهل رتبة/فئة محذوفة (رسالة واضحة بدل التعليق)
+    try {
+      const _me = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+      if (!_me || !_me.permissions.has(PermissionFlagsBits.ManageChannels)) {
+        _ticketCreating.delete(interaction.user.id);
+        return interaction.editReply({ content: E.error + E.error + ' البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — فعّلها من إعدادات السيرفر ثم أعد المحاولة.' }).catch(() => {});
+      }
+    } catch {}
+    try {
+      if (supportRoleId && !interaction.guild.roles.cache.has(String(supportRoleId))) {
+        const _fr = await interaction.guild.roles.fetch(String(supportRoleId)).catch(() => null);
+        if (!_fr) supportRoleId = null;
+      }
+    } catch {}
+    try {
+      if (categoryId) {
+        const _c = interaction.guild.channels.cache.get(String(categoryId)) || await interaction.guild.channels.fetch(String(categoryId)).catch(() => null);
+        if (!_c || _c.type !== ChannelType.GuildCategory) categoryId = null;
+      }
+    } catch { categoryId = null; }
+
+    // رقم التذكرة للاسم — createTicket يتولى العدّ الرسمي وحده (منع القفز المزدوج)
+    const ticketNum = (settings.ticket_counter || 0) + 1;
+    const channelName = `ticket-${ticketNum}`;
+
+    const permissionOverwrites = [
+      {
+        id: interaction.guild.id,
+        deny: [PermissionFlagsBits.ViewChannel]
+      },
+      {
+        id: interaction.user.id,
+        allow: [
+          PermissionFlagsBits.ViewChannel,
+          PermissionFlagsBits.SendMessages,
+          PermissionFlagsBits.AttachFiles,
+          PermissionFlagsBits.ReadMessageHistory,
+          PermissionFlagsBits.EmbedLinks
+        ]
+      },
+      {
+        id: client.user.id,
+        allow: [
+          PermissionFlagsBits.ViewChannel,
+          PermissionFlagsBits.SendMessages,
+          PermissionFlagsBits.ManageChannels,
+          PermissionFlagsBits.ManageMessages,
+          PermissionFlagsBits.EmbedLinks,
+          PermissionFlagsBits.AttachFiles
+        ]
+      }
+    ];
+
+    if (supportRoleId) {
+      permissionOverwrites.push({
+        id: supportRoleId,
+        allow: [
+          PermissionFlagsBits.ViewChannel,
+          PermissionFlagsBits.SendMessages,
+          PermissionFlagsBits.AttachFiles,
+          PermissionFlagsBits.ReadMessageHistory,
+          PermissionFlagsBits.EmbedLinks
+        ]
+      });
+    }
+
+    const ticketChannel = await interaction.guild.channels.create({
+      name: channelName,
+      type: ChannelType.GuildText,
+      parent: categoryId || null,
+      permissionOverwrites: (() => {
+        // إسقاط أي تجاوز لمعرف غير معروف (يمنع InvalidType) — مع الحفاظ دائماً على السيرفر/العضو/البوت
+        try {
+          const _keep = new Set([String(interaction.guild.id), String(interaction.user.id), String(client.user.id)]);
+          const _safe = permissionOverwrites.filter(o => {
+            try {
+              const id = String(o && o.id);
+              if (_keep.has(id)) return true;
+              return interaction.guild.roles.cache.has(id) || interaction.guild.members.cache.has(id);
+            } catch { return false; }
+          });
+          return _safe.length ? _safe : permissionOverwrites.filter(o => { try { return _keep.has(String(o && o.id)); } catch { return false; } });
+        } catch { return permissionOverwrites; }
+      })()
+    });
+
+    db.createTicket(interaction.guild.id, ticketChannel.id, interaction.user.id, selectedCategoryType, formAnswers || null);
+
+    // Date string formatted like "Thursday, September 3, 2026 7:07 PM"
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }) + '\n' + now.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+
+    // Head Admin / Support display tag
+    const adminTag = supportRoleId ? `<@&${supportRoleId}>` : 'None';
+
+    // Welcome Embed - Exact match to Image 3
+    const welcomeEmbed = new EmbedBuilder()
+      .setColor('#06070a')
+      .addFields(
+        { name: '[ ' + E.user + E.user + ' ] : Ticket\nOwner', value: `<@${interaction.user.id}>`, inline: true },
+        { name: '[ ' + E.shield + E.shield + ' ] : Ticket\nAdmins', value: adminTag, inline: true },
+        { name: '[ ' + E.calendar + E.calendar + ' ] : Ticket Date', value: formattedDate, inline: false },
+        { name: '[ ' + E.logs + E.logs + ' ] : Ticket\nNumber', value: `\`\`\`${ticketNum}\`\`\``, inline: true },
+        { name: '[ ' + E.info + E.info + ' ] : Ticket\nSection', value: `\`\`\`${categoryLabel}\`\`\``, inline: true }
+      );
+
+    // NEBULA Sprint 2: إظهار إجابات نموذج ما قبل الفتح داخل رسالة الترحيب
+    if (Array.isArray(formAnswers) && formAnswers.length) {
+      for (const ans of formAnswers.slice(0, 5)) {
+        const qName = String(ans?.question || 'Question').slice(0, 200);
+        const aVal = String(ans?.answer || '—').slice(0, 400) || '—';
+        try {
+          welcomeEmbed.addFields({ name: `[ ${E.info}${E.info} ] : ${qName}`, value: aVal, inline: false });
+        } catch (e) {}
+      }
+    }
+
+    // Set thumbnail (User Avatar or Server Icon)
+    welcomeEmbed.setThumbnail(interaction.user.displayAvatarURL({ dynamic: true, size: 256 }));
+
+    // رسالة الترحيب المخصصة من الداشبورد (ticket_welcome_msg) — تُتجاهل إن كانت فارغة أو 'null' نصية
+    try {
+      const _twSet = db.getGuildSettings ? db.getGuildSettings(interaction.guildId) : {};
+      const _twRaw = _twSet.ticket_welcome_msg;
+      const _twTxt = (_twRaw === undefined || _twRaw === null) ? '' : String(_twRaw).trim();
+      if (_twTxt && _twTxt.toLowerCase() !== 'null' && _twTxt.toLowerCase() !== 'undefined') welcomeEmbed.setDescription(_twTxt.slice(0, 4000));
+    } catch {}
+
+    // Check if server or panel has a welcome image (URL صالح فقط — قيم 'null'/التالفة تُتجاهل بدل رمي استثناء)
+    const _rawWelcomeImg = panel?.welcome_image || settings.ticket_welcome_image;
+    const _wImg = (_rawWelcomeImg === undefined || _rawWelcomeImg === null) ? '' : String(_rawWelcomeImg).trim();
+    if (_wImg && /^https?:\/\//i.test(_wImg)) {
+      try { welcomeEmbed.setImage(_wImg); } catch {}
+    }
+
+    const ticketButtonsRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('ticket_options_menu_btn')
+        .setLabel('Ticket Options')
+        .setEmoji(E.parse('folder'))
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId('claim_ticket')
+        .setLabel('Claim')
+        .setEmoji(E.parse('economy'))
+        .setStyle(ButtonStyle.Secondary)
+    );
+
+    const mentionContent = `${interaction.user} ${supportRoleId ? `| <@&${supportRoleId}>` : ''}`;
+
+    const pinnedMsg = await ticketChannel.send({
+      content: mentionContent,
+      embeds: [welcomeEmbed],
+      components: [ticketButtonsRow]
+    });
+
+    // Auto-pin message (Image 3: Wicks pinned a message to this channel)
+    try {
+      await pinnedMsg.pin();
+    } catch (e) {}
+
+    // Ephemeral reply (Image 4: Ticket created: # 🎫 • 4)
+    return interaction.editReply({
+      content: `Ticket created: <#${ticketChannel.id}>`
+    });
+  } catch (err) {
+    try {
+      console.error('Ticket creation failed:', JSON.stringify({
+        message: err?.message, code: err?.code, status: err?.status,
+        method: err?.method, url: err?.url,
+        raw: err?.rawError ? JSON.stringify(err.rawError).slice(0, 1000) : undefined,
+        stack: err?.stack ? String(err.stack).split('\n').slice(0, 4).join(' | ') : undefined,
+      }));
+    } catch {}
+    console.error('Ticket creation failed:', err?.message || err);
+    const _code = err?.code;
+    const _status = err?.status;
+    const _tag = [_code !== undefined ? `code ${_code}` : '', _status ? `http ${_status}` : ''].filter(Boolean).join(' • ');
+    const msg = (_code === 50013 || _code === 50001)
+      ? E.error + E.error + ' فشل إنشاء التذكرة: البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — منحه الصلاحية (وتأكد أنها مفعّلة داخل فئة التذاكر) ثم أعد المحاولة.'
+      : E.error + E.error + ' فشل إنشاء قناة التذكرة' + (_tag ? ` [${_tag}]` : '') + (err?.message ? `: \`${String(err.message).slice(0, 200)}\`` : '') + ' — تحقق من صلاحيات البوت وفئة التذاكر.';
+    return interaction.editReply({ content: msg }).catch(() => {});
+  } finally {
+    try { _ticketCreating.delete(interaction.user.id); } catch {}
+  }
+}
+
 module.exports = {
   name: 'interactionCreate',
   async execute(interaction, client) {
@@ -985,266 +1266,123 @@ module.exports = {
       const isTicketButton = interaction.isButton() && (interaction.customId === 'open_ticket' || interaction.customId.startsWith('ticket_open_'));
       const isTicketSelect = interaction.isStringSelectMenu() && interaction.customId.startsWith('ticket_select_');
 
+      // 3.0 إرسال نموذج ما قبل فتح التذكرة (Intake Modal Submit)
+      if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket_form_modal|')) {
+        const _token = interaction.customId.slice('ticket_form_modal|'.length);
+        _pruneTicketFormSessions();
+        const _sess = _ticketFormSessions.get(_token);
+        _ticketFormSessions.delete(_token);
+        await interaction.deferReply({ flags: 64 }).catch(() => {});
+        try {
+          if (!_sess || String(_sess.userId) !== String(interaction.user.id) || String(_sess.guildId) !== String(interaction.guild.id)) {
+            return interaction.editReply({ content: t(interaction.guildId, 'tickets.form.expired') }).catch(() => {});
+          }
+          const _settings = db.getGuildSettings ? db.getGuildSettings(interaction.guildId) : {};
+          if (!_isTicketsEnabled(_settings)) return interaction.editReply({ content: E.ticket + E.ticket + ' نظام التذاكر معطل حالياً.' }).catch(() => {});
+          const _panel = _sess.panelId ? db.getTicketPanel(_sess.panelId) : null;
+          let _catConfig = null;
+          if (_panel?.categories_json) {
+            try { _catConfig = JSON.parse(_panel.categories_json)[_sess.selectedCategoryType]; } catch {}
+          }
+          if (_catConfig && (_catConfig.enabled === false || _catConfig.enabled === 0 || _catConfig.enabled === '0')) {
+            return interaction.editReply({ content: E.warn + E.warn + ' ' + t(interaction.guildId, 'tickets.category.section_disabled') }).catch(() => {});
+          }
+          const _cleanCat = String(_sess.selectedCategoryType || 'General').replace(/[^a-zA-Z0-9\u0621-\u064A]/g, '-').slice(0, 15);
+          if (_ticketCreating.has(interaction.user.id)) {
+            return interaction.editReply({ content: E.timeout + E.timeout + __tr(' تذكرتك قيد الإنشاء الآن — انتظر لحظات.') }).catch(() => {});
+          }
+          const _existing = await _findExistingTicketChannel(interaction, _cleanCat);
+          if (_existing) {
+            return interaction.editReply({ content: t(interaction.guildId, 'events.ticket.exists', { channel: _existing.id }) }).catch(() => {});
+          }
+          const _answers = (_sess.questions || []).map((q, i) => {
+            let answer = '';
+            try { answer = String(interaction.fields.getTextInputValue('q' + i) || '').trim().slice(0, 1000); } catch (e) {}
+            return { question: String(q.text || '').slice(0, 120), answer };
+          }).filter(a => a.answer);
+          return await _createTicketChannel(interaction, client, {
+            panel: _panel, settings: _settings,
+            selectedCategoryType: _sess.selectedCategoryType,
+            categoryLabel: _sess.categoryLabel,
+            catConfig: _catConfig,
+            formAnswers: _answers
+          });
+        } catch (err) {
+          console.error('Ticket form submit failed:', err?.message || err);
+          return interaction.editReply({ content: E.error + E.error + ' فشل إنشاء التذكرة — جرّب مرة أخرى.' }).catch(() => {});
+        }
+      }
+
       if (isTicketButton || isTicketSelect) {
-        await interaction.deferReply({ flags: 64 }).catch(() => { });
         try {
           const _tSettings = db.getGuildSettings ? db.getGuildSettings(interaction.guildId) : {};
-          const _tOn = (_tSettings.tickets_enabled === undefined || _tSettings.tickets_enabled === null || _tSettings.tickets_enabled === '') ? false : (!['0', 'false', 'off', 'no'].includes(String(_tSettings.tickets_enabled).toLowerCase()) && Number(_tSettings.tickets_enabled) !== 0);
-          if (!_tOn) return interaction.editReply({ content: E.ticket + E.ticket + ' نظام التذاكر معطل حالياً.' }).catch(() => {});
-        } catch {}
-
-        let panelId = null;
-        let selectedCategoryType = 'General';
-        let categoryLabel = 'Ticket';
-        try {
-
-        if (interaction.isButton() && interaction.customId.startsWith('ticket_open_')) {
-          panelId = interaction.customId.replace('ticket_open_', '');
-        } else if (interaction.isStringSelectMenu()) {
-          panelId = interaction.customId.replace('ticket_select_', '');
-          selectedCategoryType = interaction.values[0];
-
-          const selectedOption = interaction.component?.options?.find(o => o.value === selectedCategoryType);
-          if (selectedOption) {
-            categoryLabel = selectedOption.label || selectedCategoryType;
-          } else {
-            categoryLabel = selectedCategoryType;
+          if (!_isTicketsEnabled(_tSettings)) {
+            return interaction.reply({ content: E.ticket + E.ticket + ' نظام التذاكر معطل حالياً.', flags: 64 }).catch(() => {});
           }
-        }
-
-        const panel = panelId ? db.getTicketPanel(panelId) : null;
-        const settings = db.getGuildSettings(interaction.guild.id);
-
-        let catConfig = null;
-        if (panel?.categories_json) {
-          try {
-            const parsedCats = JSON.parse(panel.categories_json);
-            catConfig = parsedCats[selectedCategoryType];
-          } catch { }
-        }
-
-        const cleanCategory = selectedCategoryType.replace(/[^a-zA-Z0-9\u0621-\u064A]/g, '-').slice(0, 15);
-        // منع التكرار: تذكرة مفتوحة واحدة لكل عضو (فحص القاعدة أولاً — الأسماء مرقّمة ولا تطابق النمط القديم)
-        if (_ticketCreating.has(interaction.user.id)) {
-          return interaction.editReply({
-            content: E.timeout + E.timeout + __tr(' تذكرتك قيد الإنشاء الآن — انتظر لحظات.')
-          }).catch(() => {});
-        }
-        let existingTicket = null;
-        try {
-          const _open = db.getUserActiveTickets ? db.getUserActiveTickets(interaction.guild.id, interaction.user.id) : [];
-          if (_open && _open.length) {
-            for (const _tk of _open) {
-              try {
-                const _ch = interaction.guild.channels.cache.get(_tk.channel_id) || await interaction.guild.channels.fetch(_tk.channel_id).catch(() => null);
-                if (_ch) { existingTicket = _ch; break; }
-                // صف يتيم (القناة محذوفة يدوياً) — أغلقه لتنظيف السجل
-                try { if (db.closeTicket) db.closeTicket(_tk.channel_id, null, 'channel-deleted'); } catch {}
-              } catch {}
+          let panelId = null;
+          let selectedCategoryType = 'General';
+          let categoryLabel = 'Ticket';
+          if (interaction.isButton() && interaction.customId.startsWith('ticket_open_')) {
+            panelId = interaction.customId.replace('ticket_open_', '');
+          } else if (interaction.isStringSelectMenu()) {
+            panelId = interaction.customId.replace('ticket_select_', '');
+            selectedCategoryType = interaction.values[0];
+            const selectedOption = interaction.component?.options?.find(o => o.value === selectedCategoryType);
+            categoryLabel = selectedOption ? (selectedOption.label || selectedCategoryType) : selectedCategoryType;
+          }
+          const panel = panelId ? db.getTicketPanel(panelId) : null;
+          const settings = db.getGuildSettings(interaction.guild.id);
+          let catConfig = null;
+          if (panel?.categories_json) {
+            try { catConfig = JSON.parse(panel.categories_json)[selectedCategoryType]; } catch {}
+          }
+          if (catConfig && (catConfig.enabled === false || catConfig.enabled === 0 || catConfig.enabled === '0')) {
+            return interaction.reply({ content: E.warn + E.warn + ' ' + t(interaction.guildId, 'tickets.category.section_disabled'), flags: 64 }).catch(() => {});
+          }
+          const cleanCategory = selectedCategoryType.replace(/[^a-zA-Z0-9\u0621-\u064A]/g, '-').slice(0, 15);
+          if (_ticketCreating.has(interaction.user.id)) {
+            return interaction.reply({ content: E.timeout + E.timeout + __tr(' تذكرتك قيد الإنشاء الآن — انتظر لحظات.'), flags: 64 }).catch(() => {});
+          }
+          const existingTicket = await _findExistingTicketChannel(interaction, cleanCategory);
+          if (existingTicket) {
+            return interaction.reply({ content: t(interaction.guildId, 'events.ticket.exists', { channel: existingTicket.id }), flags: 64 }).catch(() => {});
+          }
+          const questions = _getTicketFormQuestions(interaction.guildId);
+          if (questions.length) {
+            _pruneTicketFormSessions();
+            const token = `${interaction.user.id}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+            _ticketFormSessions.set(token, {
+              userId: interaction.user.id,
+              guildId: interaction.guild.id,
+              panelId, selectedCategoryType, categoryLabel, questions,
+              expires: Date.now() + 10 * 60 * 1000
+            });
+            const modalTitle = String(t(interaction.guildId, 'tickets.form.modal_title') || __tr('نموذج فتح التذكرة')).slice(0, 45);
+            const modal = new ModalBuilder().setCustomId(`ticket_form_modal|${token}`).setTitle(modalTitle);
+            for (let i = 0; i < questions.length; i++) {
+              const q = questions[i];
+              const input = new TextInputBuilder()
+                .setCustomId('q' + i)
+                .setLabel(String(q.text || ('Question ' + (i + 1))).slice(0, 45))
+                .setStyle(q.type === 'short' ? TextInputStyle.Short : TextInputStyle.Paragraph)
+                .setRequired(i === 0)
+                .setMaxLength(q.type === 'short' ? 200 : 1000);
+              modal.addComponents(new ActionRowBuilder().addComponents(input));
             }
+            return interaction.showModal(modal);
           }
-        } catch {}
-        if (!existingTicket) {
-          existingTicket = interaction.guild.channels.cache.find(
-            c => c.name === `ticket-${interaction.user.username.toLowerCase()}` ||
-              c.name === `ticket-${cleanCategory}-${interaction.user.username.toLowerCase()}` ||
-              c.name.startsWith(`ticket-`) && c.name.endsWith(interaction.user.id.slice(-4))
-          ) || null;
-        }
-
-        if (existingTicket) {
-          return interaction.editReply({
-            content: t(interaction.guildId, 'events.ticket.exists', { channel: existingTicket.id })
-          }).catch(() => {});
-        }
-        _ticketCreating.add(interaction.user.id);
-
-        let supportRoleId = catConfig?.role || panel?.support_role || settings.support_role || settings.ticket_role;
-        let categoryId = catConfig?.category || panel?.category_id || settings.ticket_category;
-
-        // تحقق مبكر: صلاحية إدارة القنوات + تجاهل رتبة/فئة محذوفة (رسالة واضحة بدل التعليق)
-        try {
-          const _me = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
-          if (!_me || !_me.permissions.has(PermissionFlagsBits.ManageChannels)) {
-            _ticketCreating.delete(interaction.user.id);
-            return interaction.editReply({ content: E.error + E.error + ' البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — فعّلها من إعدادات السيرفر ثم أعد المحاولة.' }).catch(() => {});
-          }
-        } catch {}
-        try {
-          if (supportRoleId && !interaction.guild.roles.cache.has(String(supportRoleId))) {
-            const _fr = await interaction.guild.roles.fetch(String(supportRoleId)).catch(() => null);
-            if (!_fr) supportRoleId = null;
-          }
-        } catch {}
-        try {
-          if (categoryId) {
-            const _c = interaction.guild.channels.cache.get(String(categoryId)) || await interaction.guild.channels.fetch(String(categoryId)).catch(() => null);
-            if (!_c || _c.type !== ChannelType.GuildCategory) categoryId = null;
-          }
-        } catch { try { categoryId = null; } catch {} }
-
-        // رقم التذكرة للاسم — createTicket يتولى العدّ الرسمي وحده (منع القفز المزدوج)
-        const ticketNum = (settings.ticket_counter || 0) + 1;
-
-        const channelName = `ticket-${ticketNum}`;
-
-        const permissionOverwrites = [
-          {
-            id: interaction.guild.id,
-            deny: [PermissionFlagsBits.ViewChannel]
-          },
-          {
-            id: interaction.user.id,
-            allow: [
-              PermissionFlagsBits.ViewChannel,
-              PermissionFlagsBits.SendMessages,
-              PermissionFlagsBits.AttachFiles,
-              PermissionFlagsBits.ReadMessageHistory,
-              PermissionFlagsBits.EmbedLinks
-            ]
-          },
-          {
-            id: client.user.id,
-            allow: [
-              PermissionFlagsBits.ViewChannel,
-              PermissionFlagsBits.SendMessages,
-              PermissionFlagsBits.ManageChannels,
-              PermissionFlagsBits.ManageMessages,
-              PermissionFlagsBits.EmbedLinks,
-              PermissionFlagsBits.AttachFiles
-            ]
-          }
-        ];
-
-        if (supportRoleId) {
-          permissionOverwrites.push({
-            id: supportRoleId,
-            allow: [
-              PermissionFlagsBits.ViewChannel,
-              PermissionFlagsBits.SendMessages,
-              PermissionFlagsBits.AttachFiles,
-              PermissionFlagsBits.ReadMessageHistory,
-              PermissionFlagsBits.EmbedLinks
-            ]
+          await interaction.deferReply({ flags: 64 }).catch(() => {});
+          return await _createTicketChannel(interaction, client, {
+            panel, settings, selectedCategoryType, categoryLabel, catConfig, formAnswers: null
           });
-        }
-
-        const ticketChannel = await interaction.guild.channels.create({
-          name: channelName,
-          type: ChannelType.GuildText,
-          parent: categoryId || null,
-          permissionOverwrites: (() => {
-            // إسقاط أي تجاوز لمعرف غير معروف (يمنع InvalidType) — مع الحفاظ دائماً على السيرفر/العضو/البوت
-            try {
-              const _keep = new Set([String(interaction.guild.id), String(interaction.user.id), String(client.user.id)]);
-              const _safe = permissionOverwrites.filter(o => {
-                try {
-                  const id = String(o && o.id);
-                  if (_keep.has(id)) return true;
-                  return interaction.guild.roles.cache.has(id) || interaction.guild.members.cache.has(id);
-                } catch { return false; }
-              });
-              return _safe.length ? _safe : permissionOverwrites.filter(o => { try { return _keep.has(String(o && o.id)); } catch { return false; } });
-            } catch { return permissionOverwrites; }
-          })()
-        });
-
-        db.createTicket(interaction.guild.id, ticketChannel.id, interaction.user.id, selectedCategoryType);
-
-        // Date string formatted like "Thursday, September 3, 2026 7:07 PM"
-        const now = new Date();
-        const formattedDate = now.toLocaleDateString('en-US', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        }) + '\n' + now.toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-
-        // Head Admin / Support display tag
-        const adminTag = supportRoleId ? `<@&${supportRoleId}>` : 'None';
-
-        // Welcome Embed - Exact match to Image 3
-        const welcomeEmbed = new EmbedBuilder()
-          .setColor('#06070a')
-          .addFields(
-            { name: '[ ' + E.user + E.user + ' ] : Ticket\nOwner', value: `<@${interaction.user.id}>`, inline: true },
-            { name: '[ ' + E.shield + E.shield + ' ] : Ticket\nAdmins', value: adminTag, inline: true },
-            { name: '[ ' + E.calendar + E.calendar + ' ] : Ticket Date', value: formattedDate, inline: false },
-            { name: '[ ' + E.logs + E.logs + ' ] : Ticket\nNumber', value: `\`\`\`${ticketNum}\`\`\``, inline: true },
-            { name: '[ ' + E.info + E.info + ' ] : Ticket\nSection', value: `\`\`\`${categoryLabel}\`\`\``, inline: true }
-          );
-
-        // Set thumbnail (User Avatar or Server Icon)
-        welcomeEmbed.setThumbnail(interaction.user.displayAvatarURL({ dynamic: true, size: 256 }));
-
-        // رسالة الترحيب المخصصة من الداشبورد (ticket_welcome_msg) — تُتجاهل إن كانت فارغة أو 'null' نصية
-        try {
-          const _twSet = db.getGuildSettings ? db.getGuildSettings(interaction.guildId) : {};
-          const _twRaw = _twSet.ticket_welcome_msg;
-          const _twTxt = (_twRaw === undefined || _twRaw === null) ? '' : String(_twRaw).trim();
-          if (_twTxt && _twTxt.toLowerCase() !== 'null' && _twTxt.toLowerCase() !== 'undefined') welcomeEmbed.setDescription(_twTxt.slice(0, 4000));
-        } catch {}
-
-        // Check if server or panel has a welcome image (URL صالح فقط — قيم 'null'/التالفة تُتجاهل بدل رمي استثناء)
-        const _rawWelcomeImg = panel?.welcome_image || settings.ticket_welcome_image;
-        const _wImg = (_rawWelcomeImg === undefined || _rawWelcomeImg === null) ? '' : String(_rawWelcomeImg).trim();
-        if (_wImg && /^https?:\/\//i.test(_wImg)) {
-          try { welcomeEmbed.setImage(_wImg); } catch {}
-        }
-
-        const ticketButtonsRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
-            .setCustomId('ticket_options_menu_btn')
-            .setLabel('Ticket Options')
-            .setEmoji(E.parse('folder'))
-            .setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder()
-            .setCustomId('claim_ticket')
-            .setLabel('Claim')
-            .setEmoji(E.parse('economy'))
-            .setStyle(ButtonStyle.Secondary)
-        );
-
-        const mentionContent = `${interaction.user} ${supportRoleId ? `| <@&${supportRoleId}>` : ''}`;
-
-        const pinnedMsg = await ticketChannel.send({
-          content: mentionContent,
-          embeds: [welcomeEmbed],
-          components: [ticketButtonsRow]
-        });
-
-        // Auto-pin message (Image 3: Wicks pinned a message to this channel)
-        try {
-          await pinnedMsg.pin();
-        } catch (e) {}
-
-        // Ephemeral reply (Image 4: Ticket created: # 🎫 • 4)
-        return interaction.editReply({
-          content: `Ticket created: <#${ticketChannel.id}>`
-        });
         } catch (err) {
           try {
-            console.error('Ticket creation failed:', JSON.stringify({
-              message: err?.message, code: err?.code, status: err?.status,
-              method: err?.method, url: err?.url,
-              raw: err?.rawError ? JSON.stringify(err.rawError).slice(0, 1000) : undefined,
-              stack: err?.stack ? String(err.stack).split('\n').slice(0, 4).join(' | ') : undefined,
-            }));
+            console.error('Ticket open flow failed:', JSON.stringify({ message: err?.message, code: err?.code, status: err?.status }));
           } catch {}
-          console.error('Ticket creation failed:', err?.message || err);
-          const _code = err?.code;
-          const _status = err?.status;
-          const _tag = [_code !== undefined ? `code ${_code}` : '', _status ? `http ${_status}` : ''].filter(Boolean).join(' • ');
-          const msg = (_code === 50013 || _code === 50001)
-            ? E.error + E.error + ' فشل إنشاء التذكرة: البوت يفتقد صلاحية **إدارة القنوات (Manage Channels)** — منحه الصلاحية (وتأكد أنها مفعّلة داخل فئة التذاكر) ثم أعد المحاولة.'
-            : E.error + E.error + ' فشل إنشاء قناة التذكرة' + (_tag ? ` [${_tag}]` : '') + (err?.message ? `: \`${String(err.message).slice(0, 200)}\`` : '') + ' — تحقق من صلاحيات البوت وفئة التذاكر.';
-          return interaction.editReply({ content: msg }).catch(() => {});
-        } finally {
-          try { _ticketCreating.delete(interaction.user.id); } catch {}
+          try {
+            if (interaction.deferred || interaction.replied) return interaction.editReply({ content: E.error + E.error + ' فشل فتح التذكرة — جرّب مرة أخرى.' }).catch(() => {});
+            return interaction.reply({ content: E.error + E.error + ' فشل فتح التذكرة — جرّب مرة أخرى.', flags: 64 }).catch(() => {});
+          } catch {}
         }
       }
 
@@ -1942,7 +2080,8 @@ module.exports = {
         // إرسال نسخة في الخاص لصاحب التذكرة مع أزرار التقييم
         // 🔒 (سد M10): بوابة التقييم تعتمد على transcript محفوظ — إذا فشل التوليد/الحفظ ما تنرسل أزرار تقييم هدر، بس رسالة الختام تصير بلا أزرار
         const _trSaved = typeof db.getTranscript === 'function' ? db.getTranscript(interaction.channel.id) : null;
-        if (ticketData?.user_id) {
+        const _ratingEnabled = _isTicketRatingEnabled(settings);
+        if (ticketData?.user_id && _ratingEnabled) {
           try {
             const ticketOwner = await client.users.fetch(ticketData.user_id).catch(() => null);
             if (ticketOwner) {
@@ -2118,6 +2257,13 @@ module.exports = {
         const staffId = parts[4] || '0';
         const guildId = parts[5] || interaction.guildId;
         const _tLang = guildId || interaction.guildId;
+        // 🎫 Sprint 2: احترام مفتاح ticket_rating_enabled
+        try {
+          const _rSet = db.getGuildSettings ? db.getGuildSettings(guildId) : null;
+          if (_rSet && !_isTicketRatingEnabled(_rSet)) {
+            return interaction.reply({ content: E.warn + E.warn + ' ' + t(_tLang, 'tickets.rating.disabled'), flags: 64 });
+          }
+        } catch {}
         // 🔒 بوابة تقييم: التذكرة لازم تكون موجودة، لصاحبها فقط، وتطابق سيرفر الزر — يمنع تزوير نقاط الطاقم بأزرار مضروبة
         const _rtTicket = db.getTranscript ? db.getTranscript(ticketId) : null;
         if (!_rtTicket) {
@@ -2166,6 +2312,12 @@ module.exports = {
         const ticketId = parts[3];
         const staffId = parts[4] !== '0' ? parts[4] : null;
         const guildId = parts[5] || interaction.guildId;
+        try {
+          const _rSet = db.getGuildSettings ? db.getGuildSettings(guildId) : null;
+          if (_rSet && !_isTicketRatingEnabled(_rSet)) {
+            return interaction.editReply({ content: E.warn + E.warn + ' ' + t(guildId || interaction.guildId, 'tickets.rating.disabled') });
+          }
+        } catch {}
         const comment = interaction.fields.getTextInputValue('review_comment') || t(guildId || interaction.guildId, 'events.ticket.rate_no_comment');
 
         // 🔒 نفس بوابة الزر: التذكرة موجودة + صاحبها نفس الضاغط + السيرفر مطابق — سد تزييف النقاط عبر النافذة

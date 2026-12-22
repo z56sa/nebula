@@ -174,6 +174,17 @@ module.exports = {
       sentMessage = await channel.send({ embeds: [embed], components: [actionRow] });
     }
 
+    // 🎫 Sprint 2: حفظ إعدادات الأقسام (categories_json) لكل خيار في القائمة المنسدلة
+    let categoriesJson = null;
+    if (panelType === 'dropdown') {
+      categoriesJson = JSON.stringify({
+        cat_1: { label: cat1Name, description: cat1Desc, emoji: cat1Emoji, role: null, category: null, enabled: true },
+        cat_2: { label: cat2Name, description: cat2Desc, emoji: cat2Emoji, role: null, category: null, enabled: true },
+        cat_3: { label: cat3Name, description: cat3Desc, emoji: cat3Emoji, role: null, category: null, enabled: true },
+        cat_4: { label: cat4Name, description: cat4Desc, emoji: cat4Emoji, role: null, category: null, enabled: true }
+      });
+    }
+
     db.saveTicketPanel({
       panel_id: panelId,
       guild_id: interaction.guild.id,
@@ -189,9 +200,22 @@ module.exports = {
       category_id: category ? category.id : null,
       naming_scheme: namingScheme,
       logs_channel: logsChannel ? logsChannel.id : null,
+      categories_json: categoriesJson,
       banner_url: bannerUrl || null,
       welcome_image: welcomeImage || null
     });
+
+    // مزامنة إعدادات الأقسام مع لوحة الداشبورد (guild_settings.ticket_panel_categories)
+    if (panelType === 'dropdown' && db.setGuildSetting) {
+      try {
+        db.setGuildSetting(interaction.guild.id, 'ticket_panel_categories', JSON.stringify([
+          { label: cat1Name, desc: cat1Desc, emoji: cat1Emoji, enabled: 1, role: (supportRole && supportRole.id) || '', category: (category && category.id) || '' },
+          { label: cat2Name, desc: cat2Desc, emoji: cat2Emoji, enabled: 1, role: (supportRole && supportRole.id) || '', category: (category && category.id) || '' },
+          { label: cat3Name, desc: cat3Desc, emoji: cat3Emoji, enabled: 1, role: (supportRole && supportRole.id) || '', category: (category && category.id) || '' },
+          { label: cat4Name, desc: cat4Desc, emoji: cat4Emoji, enabled: 1, role: (supportRole && supportRole.id) || '', category: (category && category.id) || '' }
+        ]));
+      } catch (e) {}
+    }
 
     await interaction.reply({ content: t(lang, 'tickets.ticketsetup.panel_sent', { channel: channel.id }), flags: 64 });
   }

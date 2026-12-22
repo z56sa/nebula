@@ -1,7 +1,41 @@
 const { tr: __tr } = require('../../utils/textI18n');
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const shop = require('../../utils/shopService');
+const db = require('../../database');
+const { getGuildLang, t } = require('../../utils/lang');
 const { evaluateAchievements, getAchievementsFor } = require('../../utils/achievements');
+
+function marketErrorText(lang, code) {
+  const map = {
+    INVALID_PRICE: 'economy.market.invalid_price',
+    ITEM_NOT_FOUND: 'economy.market.item_not_found',
+    ALREADY_LISTED: 'economy.market.already_listed',
+    LISTING_NOT_FOUND: 'economy.market.listing_not_found',
+    NOT_OWNER: 'economy.market.not_owner',
+    NOT_ACTIVE: 'economy.market.not_active',
+    OWN_LISTING: 'economy.market.own_listing',
+    INSUFFICIENT_FUNDS: 'economy.market.insufficient_funds'
+  };
+  return t(lang, map[code] || 'economy.market.action_failed');
+}
+
+function buildMarketEmbed(guildId, lang) {
+  let rows = [];
+  try { rows = db.getMarketListings ? db.getMarketListings(guildId, { status: 'active', limit: 20 }) : []; } catch (e) { rows = []; }
+  if (!rows.length) {
+    return new EmbedBuilder()
+      .setColor('#8b5cf6')
+      .setTitle(t(lang, 'economy.market.title'))
+      .setDescription(t(lang, 'economy.market.empty'));
+  }
+  const lines = rows.map(l => `• **#${l.id}** — ${String(l.item_name || ('Item #' + l.item_id)).slice(0, 60)}${Number(l.quantity) > 1 ? ` ×${l.quantity}` : ''} — **${Number(l.price || 0).toLocaleString()}** Orbit — ${t(lang, 'economy.market.seller', { seller: `<@${l.seller_id}>` })}`).join('\n');
+  return new EmbedBuilder()
+    .setColor('#8b5cf6')
+    .setTitle(t(lang, 'economy.market.title'))
+    .setDescription(lines.slice(0, 4000))
+    .setFooter({ text: t(lang, 'economy.market.footer') })
+    .setTimestamp();
+}
 
 function formatAchievementDate(ts) {
   try { return `<t:${Number(ts)}:D>`; } catch (e) { return ''; }
@@ -115,7 +149,52 @@ module.exports = {
       sub.setName('achievements')
         .setDescription('View permanent achievements and rewards')
         .addUserOption(o => o.setName('user').setDescription('Member to view achievements for').setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub.setName('market')
+        .setDescription('Browse active member market listings')
+    )
+    .addSubcommand(sub =>
+      sub.setName('sell')
+        .setDescription('List one of your inventory items on the member market')
+        .addStringOption(o => o.setName('item_id').setDescription('Inventory item to sell').setAutocomplete(true).setRequired(true))
+        .addIntegerOption(o => o.setName('price').setDescription('Sale price in Orbit coins').setRequired(true).setMinValue(1).setMaxValue(100000000))
+    )
+    .addSubcommand(sub =>
+      sub.setName('cancel')
+        .setDescription('Cancel one of your market listings')
+        .addIntegerOption(o => o.setName('listing_id').setDescription('Listing ID from /shop market').setRequired(true).setMinValue(1))
+    )
+    .addSubcommand(sub =>
+      sub.setName('buy')
+        .setDescription('Buy a market listing')
+        .addIntegerOption(o => o.setName('listing_id').setDescription('Listing ID from /shop market').setRequired(true).setMinValue(1))
     ),
+
+  async autocomplete(interaction) {
+    try {
+      const focused = interaction.options.getFocused(true);
+      if (!focused || focused.name !== 'item_id') return interaction.respond([]);
+      const q = String(focused.value || '').toLowerCase();
+      const rawDb = db.db || db;
+      let rows = [];
+      try {
+        rows = rawDb.prepare(`
+          SELECT ui.id, ui.item_id, ui.quantity, si.name AS item_name
+          FROM user_inventory ui LEFT JOIN store_items si ON si.id = ui.item_id
+          WHERE ui.user_id = ? AND ui.guild_id = ? AND COALESCE(ui.is_listed, 0) = 0
+          ORDER BY ui.id DESC LIMIT 25
+        `).all(String(interaction.user.id), String(interaction.guildId));
+      } catch (e) { rows = []; }
+      const choices = rows.map(r => ({
+        name: `${r.item_name || ('Item #' + r.item_id)} x${r.quantity || 1} (#${r.id})`.slice(0, 100),
+        value: String(r.id)
+      })).filter(c => c.name.toLowerCase().includes(q) || c.value.includes(q)).slice(0, 25);
+      return interaction.respond(choices);
+    } catch (e) {
+      try { await interaction.respond([]); } catch (_) {}
+    }
+  },
 
   async execute(interaction) {
     const sub = interaction.options.getSubcommand();
@@ -134,6 +213,66 @@ module.exports = {
     if (sub === 'achievements') {
       const target = interaction.options.getUser('user') || interaction.user;
       return interaction.reply({ embeds: [buildAchievementsEmbed(target, guildId)] });
+    }
+
+    const lang = getGuildLang(guildId);
+    if (sub === 'market') {
+      return interaction.reply({ embeds: [buildMarketEmbed(guildId, lang)], flags: 64 });
+    }
+    if (sub === 'sell') {
+      const invId = parseInt(interaction.options.getString('item_id'), 10);
+      const price = interaction.options.getInteger('price');
+      try {
+        const listing = db.createMarketListing(guildId, userId, invId, price);
+        return interaction.reply({
+          content: t(lang, 'economy.market.listed', {
+            id: listing.id,
+            item: String(listing.item_name || ('#' + listing.item_id)).slice(0, 80),
+            price: Number(listing.price || 0).toLocaleString()
+          }),
+          flags: 64
+        });
+      } catch (e) {
+        return interaction.reply({ content: '❌ ' + marketErrorText(lang, e.message), flags: 64 });
+      }
+    }
+    if (sub === 'cancel') {
+      const listingId = interaction.options.getInteger('listing_id');
+      try {
+        const listing = db.cancelMarketListing(guildId, userId, listingId);
+        return interaction.reply({
+          content: t(lang, 'economy.market.cancelled', { id: listing.id, item: String(listing.item_name || ('#' + listing.item_id)).slice(0, 80) }),
+          flags: 64
+        });
+      } catch (e) {
+        return interaction.reply({ content: '❌ ' + marketErrorText(lang, e.message), flags: 64 });
+      }
+    }
+    if (sub === 'buy') {
+      const listingId = interaction.options.getInteger('listing_id');
+      try {
+        const result = db.buyMarketListing(guildId, userId, listingId);
+        try {
+          const sellerId = result.listing?.seller_id;
+          if (sellerId) {
+            const sellerUser = await interaction.client.users.fetch(String(sellerId)).catch(() => null);
+            if (sellerUser) {
+              await sellerUser.send({ content: t(lang, 'economy.market.seller_dm', { item: String(result.itemName || '').slice(0, 80), price: Number(result.price || 0).toLocaleString(), buyer: interaction.user.tag }) }).catch(() => {});
+            }
+          }
+        } catch (e) {}
+        return interaction.reply({
+          content: t(lang, 'economy.market.bought', {
+            id: result.listing.id,
+            item: String(result.itemName || '').slice(0, 80),
+            price: Number(result.price || 0).toLocaleString(),
+            balance: Number(result.buyerBalance || 0).toLocaleString()
+          }),
+          flags: 64
+        });
+      } catch (e) {
+        return interaction.reply({ content: '❌ ' + marketErrorText(lang, e.message), flags: 64 });
+      }
     }
 
     const id = interaction.options.getString('id');
@@ -170,9 +309,49 @@ module.exports = {
     const guildId = message.guild?.id;
     const userId = message.author.id;
     if (!guildId) return message.reply(__tr('هذا الأمر يعمل داخل السيرفر فقط.'));
+    const lang = getGuildLang(guildId);
     if (sub === 'view' || sub === 'عرض') return message.reply({ embeds: [buildShopEmbed()] });
     if (sub === 'backgrounds') return message.reply({ embeds: [buildBackgroundsEmbed()] });
     if (sub === 'badges') return message.reply({ embeds: [buildBadgesEmbed()] });
+    if (sub === 'market' || sub === 'سوق') return message.reply({ embeds: [buildMarketEmbed(guildId, lang)] });
+    if (sub === 'sell' || sub === 'بيع') {
+      const invId = parseInt(args[1], 10);
+      const price = parseInt(args[2], 10);
+      if (!invId || !price) return message.reply(t(lang, 'economy.market.prefix_usage'));
+      try {
+        const listing = db.createMarketListing(guildId, userId, invId, price);
+        return message.reply(t(lang, 'economy.market.listed', { id: listing.id, item: String(listing.item_name || ('#' + listing.item_id)).slice(0, 80), price: Number(listing.price || 0).toLocaleString() }));
+      } catch (e) {
+        return message.reply('❌ ' + marketErrorText(lang, e.message));
+      }
+    }
+    if (sub === 'cancel' || sub === 'الغاء' || sub === 'إلغاء') {
+      const listingId = parseInt(args[1], 10);
+      if (!listingId) return message.reply(t(lang, 'economy.market.prefix_usage'));
+      try {
+        const listing = db.cancelMarketListing(guildId, userId, listingId);
+        return message.reply(t(lang, 'economy.market.cancelled', { id: listing.id, item: String(listing.item_name || ('#' + listing.item_id)).slice(0, 80) }));
+      } catch (e) {
+        return message.reply('❌ ' + marketErrorText(lang, e.message));
+      }
+    }
+    if (sub === 'buy' || sub === 'شراء') {
+      const listingId = parseInt(args[1], 10);
+      if (!listingId) return message.reply(t(lang, 'economy.market.prefix_usage'));
+      try {
+        const result = db.buyMarketListing(guildId, userId, listingId);
+        try {
+          const sellerId = result.listing?.seller_id;
+          if (sellerId) {
+            const sellerUser = await message.client.users.fetch(String(sellerId)).catch(() => null);
+            if (sellerUser) await sellerUser.send({ content: t(lang, 'economy.market.seller_dm', { item: String(result.itemName || '').slice(0, 80), price: Number(result.price || 0).toLocaleString(), buyer: message.author.tag }) }).catch(() => {});
+          }
+        } catch (e) {}
+        return message.reply(t(lang, 'economy.market.bought', { id: result.listing.id, item: String(result.itemName || '').slice(0, 80), price: Number(result.price || 0).toLocaleString(), balance: Number(result.buyerBalance || 0).toLocaleString() }));
+      } catch (e) {
+        return message.reply('❌ ' + marketErrorText(lang, e.message));
+      }
+    }
     if (sub === 'achievements' || sub === 'إنجازات' || sub === 'انجازات') {
       const target = message.mentions.users.first() ||
         (args[1] ? await message.client.users.fetch(args[1]).catch(() => null) : null) ||

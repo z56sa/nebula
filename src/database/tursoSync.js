@@ -100,6 +100,10 @@ const GENERIC_SYNC_TABLES = [
   { table: 'scheduled_announcements', pk: ['id'] },
   { table: 'guild_analytics', pk: ['guild_id', 'day'] },
   { table: 'vote_records', pk: ['id'] },
+  // Sprint 2: feature flags, canned ticket responses, member market
+  { table: 'nebula_guild_features', pk: ['guild_id', 'feature_key'] },
+  { table: 'ticket_canned_responses', pk: ['id'] },
+  { table: 'market_listings', pk: ['id'] },
 ];
 
 class TursoSync {
@@ -476,6 +480,9 @@ class TursoSync {
           created_at INTEGER DEFAULT (strftime('%s','now'))
         );
       `);
+      // Sprint 2: new columns on existing persisted tables (safe if already present)
+      try { await this.client.execute("ALTER TABLE tickets ADD COLUMN form_answers TEXT;"); } catch (e) {}
+      try { await this.client.execute("ALTER TABLE user_inventory ADD COLUMN is_listed INTEGER DEFAULT 0;"); } catch (e) {}
       // 🔒 العقوبات + الجيوايز/الاقتراحات/الشيفتات: القرص مؤقت على Render — بدونها فريم الريستارت يخرب عقوبات شغّالة (سجن/كتم/بان مؤقت)
       await this.client.execute(`
         CREATE TABLE IF NOT EXISTS jail_users (

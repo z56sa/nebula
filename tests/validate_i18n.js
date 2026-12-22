@@ -18,7 +18,9 @@ const extra = require(path.join(LANG_DIR, 'dict-i18n-extra.js'));
 Object.assign(ar, extra.ar || {});
 const extra2 = require(path.join(LANG_DIR, 'dict-i18n-extra2.js'));
 const extra3 = require(path.join(LANG_DIR, 'dict-i18n-extra3.js'));
+const extra4 = require(path.join(LANG_DIR, 'dict-i18n-extra4.js'));
 Object.assign(ar, extra2.ar || {});
+Object.assign(ar, extra4.ar || {});
 const EN_KEYS = Object.keys(en);
 const { SUPPORTED } = require(path.join(LANG_DIR, 'locales.js'));
 const core = require(path.join(LANG_DIR, 'dict-i18n-core.js'));
@@ -63,6 +65,7 @@ for (const code of SUPPORTED) {
   if (extra[key]) Object.assign(table, extra[key]);
   if (extra2[key]) Object.assign(table, extra2[key]);
   if (extra3[key]) Object.assign(table, extra3[key]);
+  if (extra4[key]) Object.assign(table, extra4[key]);
   const fullPath = path.join(LANG_DIR, 'full', key + '.js');
   if (fs.existsSync(fullPath)) {
     delete require.cache[require.resolve(fullPath)];

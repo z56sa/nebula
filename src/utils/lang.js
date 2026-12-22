@@ -69,6 +69,7 @@ const PARTS = [
   '../lang/dict-i18n-extra', // supplemental keys for every locale (post-release additions)
   '../lang/dict-i18n-extra2', // global-grade additions (cooldowns + onboarding)
   '../lang/dict-i18n-extra3', // onboarding quick-setup buttons + help card
+  '../lang/dict-i18n-extra4', // Sprint 2: ticket form/canned/category/archive + member market + coin history
 ];
 
 const dict = {};

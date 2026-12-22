@@ -522,7 +522,7 @@ function buildInsightsFixture() {
     const s = summarize(routes);
     assert.strictEqual(s.unknown, 0, 'unknown API routes: ' + routes.filter(r => r.isApi && r.auth === 'none').map(r => r.method + ' ' + r.path).join(', '));
     assert.strictEqual(s.publicApi, 3);
-    assert.strictEqual(s.apiRoutes, 110);
+    assert.strictEqual(s.apiRoutes, 118);
 
     assert.deepStrictEqual(
       routes.filter(r => r.auth === 'public').map(r => r.method + ' ' + r.path).sort(),

@@ -145,7 +145,7 @@ function makeFakeTurso(store, failOnTable) {
   ok(account.name === 'account', 'command name account');
   const json = account.data.toJSON();
   const subs = json.options.map(o => o.name);
-  ok(subs.join(',') === 'inventory,export,delete,transfer,activate,equip,unequip,badges,cosmetics', 'slash subs incl new: ' + subs.join(','));
+  ok(subs.join(',') === 'inventory,history,export,delete,transfer,activate,equip,unequip,badges,cosmetics', 'slash subs incl new: ' + subs.join(','));
   const del = json.options.find(o => o.name === 'delete');
   ok(!!(del && del.options && del.options.find(o => o.name === 'confirm')), 'delete sub has confirm option');
   ok(account.aliases.includes('inventory') && account.aliases.includes('privacy'), 'prefix aliases inventory/privacy');
